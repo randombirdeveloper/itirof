@@ -17,6 +17,8 @@ final class ThemeManager
 {
     private string $activeTheme = 'default';
     private array $activeManifest = [];
+    private array $activeComponents = [];
+    private string $activeChainHash = '';
     private array $registeredViewDirs = [];
     private array $registeredTransNamespaces = [];
 
@@ -26,6 +28,7 @@ final class ThemeManager
         private readonly ManifestValidator $validator = new ManifestValidator(),
         private readonly TwigRenderer $twig = new TwigRenderer(),
         private readonly TranslatorInterface $translator = new Translator(),
+        private readonly ComponentManifestValidator $componentValidator = new ComponentManifestValidator(),
     ) {}
 
     public function activate(string $themeSlug): array
@@ -35,21 +38,10 @@ final class ThemeManager
         }
 
         $chain = $this->resolveThemeChain($themeSlug);
-
-        foreach ($this->registeredViewDirs as $dir) {
-            if (is_string($dir)) {
-                $this->twig->removePath($dir);
-            }
-        }
-        foreach ($this->registeredTransNamespaces as $ns) {
-            if (is_string($ns)) {
-                $this->translator->unregisterNamespace($ns);
-            }
-        }
-        $this->registeredViewDirs = [];
-        $this->registeredTransNamespaces = [];
+        $this->clearRegisteredPathsAndTranslations();
 
         $orderedViews = [];
+        $hashParts = [];
 
         foreach (array_reverse($chain) as $item) {
             if (!is_array($item)) {
@@ -57,6 +49,8 @@ final class ThemeManager
             }
             $slug = is_string($item['slug'] ?? null) ? $item['slug'] : '';
             $manifest = is_array($item['manifest'] ?? null) ? $item['manifest'] : [];
+            $hashParts[] = $slug . ':' . json_encode($manifest);
+
             $viewsRel = is_string($manifest['views'] ?? null) ? $manifest['views'] : 'views';
             $viewDir = $this->fileConfig->path(FileConfig::THEMES, $slug . '/' . $viewsRel);
             if (is_dir($viewDir)) {
@@ -77,6 +71,9 @@ final class ThemeManager
             $this->registeredViewDirs[] = $viewDir;
         }
 
+        $this->activeComponents = $this->mergeChainComponents($chain);
+        $this->activeChainHash = hash('sha256', implode('|', $hashParts));
+
         $primary = is_array($chain[0] ?? null) ? $chain[0] : [];
         $this->activeTheme = $themeSlug;
         $this->activeManifest = is_array($primary['manifest'] ?? null) ? $primary['manifest'] : [];
@@ -94,6 +91,65 @@ final class ThemeManager
         return $this->activeManifest;
     }
 
+    public function activeComponents(): array
+    {
+        return $this->activeComponents;
+    }
+
+    public function activeChainSignature(): string
+    {
+        $hash = $this->activeChainHash !== '' ? substr($this->activeChainHash, 0, 16) : 'none';
+
+        return $this->activeTheme . '.' . $hash;
+    }
+
+    private function clearRegisteredPathsAndTranslations(): void
+    {
+        foreach ($this->registeredViewDirs as $dir) {
+            if (is_string($dir)) {
+                $this->twig->removePath($dir);
+            }
+        }
+        foreach ($this->registeredTransNamespaces as $ns) {
+            if (is_string($ns)) {
+                $this->translator->unregisterNamespace($ns);
+            }
+        }
+        $this->registeredViewDirs = [];
+        $this->registeredTransNamespaces = [];
+    }
+
+    private function mergeChainComponents(array $chain): array
+    {
+        $merged = [];
+        foreach (array_reverse($chain) as $item) {
+            if (!is_array($item)) {
+                continue;
+            }
+            $slug = is_string($item['slug'] ?? null) ? $item['slug'] : '';
+            $manifest = is_array($item['manifest'] ?? null) ? $item['manifest'] : [];
+            $rawComponents = is_array($manifest['components'] ?? null) ? $manifest['components'] : [];
+            if ($rawComponents === []) {
+                continue;
+            }
+
+            $definitions = $this->componentValidator->validateComponents(
+                $rawComponents,
+                $this->registeredViewDirs,
+                $this->translator,
+                array_keys($merged),
+                'theme.' . $slug,
+            );
+            foreach ($definitions as $definition) {
+                if ($definition instanceof ComponentDefinition) {
+                    $merged[$definition->name] = $definition;
+                }
+            }
+        }
+
+        return $merged;
+    }
+
     private function resolveThemeChain(string $themeSlug, array $visited = []): array
     {
         if (in_array($themeSlug, $visited, true)) {
@@ -103,21 +159,40 @@ final class ThemeManager
         $visited[] = $themeSlug;
         $manifestPath = $this->fileConfig->path(FileConfig::THEMES, $themeSlug . '/theme.json');
         $manifest = $this->fileLoader->loadJson($manifestPath);
-        $this->validator->validateTheme($manifest);
 
-        $chain = [
-            [
-                'slug' => $themeSlug,
-                'manifest' => $manifest,
-            ],
-        ];
-
+        $parentChain = [];
         $parent = $manifest['parent'] ?? null;
         if (is_string($parent) && $parent !== '') {
+            if (preg_match('/^[a-z0-9_-]+$/', $parent) !== 1) {
+                throw new ExtensionException(LangKey::ERROR_EXTENSION_INVALID, parameters: ['theme' => $parent]);
+            }
             $parentChain = $this->resolveThemeChain($parent, $visited);
-            $chain = array_merge($chain, $parentChain);
         }
 
-        return $chain;
+        $knownNames = $this->extractChainComponentNames($parentChain);
+        $this->validator->validateTheme($manifest, knownComponentNames: $knownNames);
+
+        return array_merge(
+            [[
+                'slug' => $themeSlug,
+                'manifest' => $manifest,
+            ]],
+            $parentChain,
+        );
+    }
+
+    private function extractChainComponentNames(array $chain): array
+    {
+        $names = [];
+        foreach ($chain as $item) {
+            $manifest = is_array($item) && is_array($item['manifest'] ?? null) ? $item['manifest'] : [];
+            foreach (is_array($manifest['components'] ?? null) ? $manifest['components'] : [] as $comp) {
+                if (is_array($comp) && is_string($comp['name'] ?? null) && $comp['name'] !== '') {
+                    $names[] = $comp['name'];
+                }
+            }
+        }
+
+        return $names;
     }
 }

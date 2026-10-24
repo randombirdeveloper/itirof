@@ -198,7 +198,7 @@ Detailed steps: `docs/PAGEBUILDER.md` §6.
 ## Phase 14 — Theme Component Contract (Core)
 
 - [x] `PropType`, `ComponentDefinition`, `PropDefinition`, `ComponentManifestValidator`, `components` in theme manifests
-- [ ] `ThemeManager::activeComponents()` merges the parent chain
+- [x] `ThemeManager::activeComponents()` merges the parent chain
 - [ ] `ThemeComponentRegistry` with extension registration, theme-over-extension precedence, cache under `CacheKey::COMPONENTS`
 - [ ] `PropOptionsSourceInterface` for `choice` props
 - [ ] `themes/default` components `heading`, `text`, `button`, `card` with views and i18n labels

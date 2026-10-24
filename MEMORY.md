@@ -3,8 +3,8 @@
 > Read this file first on every command. Update it after every command. Split into `docs/memory/*.md` once it exceeds 300 lines.
 
 - **Last updated:** 2026-10-24
-- **Current roadmap phase:** Phase 14 in progress (Step 14.1 complete; Steps 14.2–14.6 and Phases 15–19 pending per `docs/PAGEBUILDER.md`)
-- **Last commit:** `c87690e`
+- **Current roadmap phase:** Phase 14 in progress (Steps 14.1–14.2 complete; Steps 14.3–14.6 and Phases 15–19 pending per `docs/PAGEBUILDER.md`)
+- **Last commit:** `a542f73`
 
 ---
 
@@ -150,8 +150,8 @@ Root namespace: `App\` (PSR-4).
 | `themes/default` | Sample Theme (`vendor/default-theme`) | active | Provides all standard layout hook points |
 | `extensions/example` | Sample Extension (`vendor/example`) | available | Hooks `header.after` via `HeaderBadge` |
 | `ExtensionRegistrar`, `ExtensionRuntime`, `ExtensionDependencyGuard` | Core (Phase 13) | active | Shared extension registration, runtime boot of `ATTACHED` extensions with failure isolation (`FAILED`), dependency enforcement on lifecycle actions |
-| `PropType`, `PropDefinition`, `ComponentDefinition`, `ComponentManifestValidator` | Core (Phase 14.1) | active | Typed component schema and manifest validation (`components` in `theme.json`) |
-| `ThemeComponentRegistry` | Core contract (Phase 14.2–14.4) | planned | Reads `theme.json` `components`; see `docs/EXTENSIONS.md` §11 |
+| `PropType`, `PropDefinition`, `ComponentDefinition`, `ComponentManifestValidator`, `ThemeManager::activeComponents()` | Core (Phase 14.1–14.2) | active | Typed component schema, manifest validation, and parent-to-child theme component merging |
+| `ThemeComponentRegistry` | Core contract (Phase 14.3–14.4) | planned | Reads `theme.json` `components`; see `docs/EXTENSIONS.md` §11 |
 | `extensions/menu` | Extension (Phase 15) | planned | Registers `menu` component; permissions `menu.view`, `menu.manage` |
 | `extensions/pagebuilder` | Extension (Phases 16–18) | planned | `dependencies` includes `vendor/menu`; action `layout.slot` via Twig `hook()`; permissions `pagebuilder.view`, `pagebuilder.edit`, `pagebuilder.publish`; primitives `container`, `row`, `column`, `section` |
 
@@ -190,10 +190,11 @@ Supported locales: `en` (default, `Locale::EN`), `tr` (`Locale::TR`).
 | `Tests\Unit\Security\SecurityCoreUnitTest` | Unit | `RedisCache` & `FileCache` isolation/TTL/atomic `incrementScoped`, `CacheDriver` binding, `SessionManager` strict mode/regeneration/timeouts, `CsrfGuard`, `AuthService` Argon2id/uniform errors, `PasswordResetService`, `EmailVerificationService`, `AuditLogger`, `RateLimiter` |
 | `Tests\Unit\Hooks\HookDispatcherTest` | Unit | Action/filter priorities, failure isolation, extension listener removal, Twig `hook()` function rendering |
 | `Tests\Unit\Assets\AssetLoaderTest` | Unit | Topological dependency sorting, SRI `sha384`, versioning, conditional loading, circular dependency detection |
-| `Tests\Unit\Extensions\ComponentManifestValidatorTest` | Unit | `PropType`, `PropDefinition`, `ComponentDefinition` roundtrip, and `ComponentManifestValidator` rejection matrix (unknown keys, regex/duplicate names, `accepts`, view paths, prop types/options/sources/defaults/max, locale label parity) |
+| `Tests\Unit\Extensions\ComponentManifestValidatorTest` | Unit | `PropType`, `PropDefinition`, `ComponentDefinition` roundtrip, and `ComponentManifestValidator` rejection matrix |
 | `Tests\Integration\Database\OrmAndMigrationsIntegrationTest` | Integration | Migrations up/down, seeders, chainable Entity API, soft deletes, optimistic lock, mass assignment, relations + N+1 query counter, `TableBlueprint::longText()` |
 | `Tests\Integration\Extensions\ExtensionAndThemeLifecycleTest` | Integration | `ManifestValidator`, package SHA-256/HMAC verification, `ThemeManager` activation, `ExtensionManager` install/attach/detach/uninstall |
 | `Tests\Integration\Extensions\ExtensionDependencyGuardIntegrationTest` | Integration | `ExtensionDependencyGuard` blocks install when dependency missing, blocks attach when dependency unattached, and blocks detach/uninstall while dependent is attached |
+| `Tests\Integration\Extensions\ThemeComponentChainIntegrationTest` | Integration | `ThemeManager::activeComponents()` merges parent-to-child theme component chains with child precedence and cross-chain `accepts` |
 | `Tests\Integration\Console\ConsoleCommandsIntegrationTest` | Integration | CLI commands (`migrate`, `migrate:rollback`, `db:seed`, `cache:clear`, `route:list`, `assets:publish`, `extension:*`, `make:*` compliant scaffolding) |
 | `Tests\Feature\Http\HttpPipelineFeatureTest` | Feature | Full HTTP pipeline (`/health`, 422 validation error, 404 localized error, middleware toggle) |
 | `Tests\Feature\I18n\LocalizedViewFeatureTest` | Feature | Same page rendered in `en` and `tr` with localized slugs, locked route enforcement, Twig autoescape |
@@ -229,7 +230,7 @@ Supported locales: `en` (default, `Locale::EN`), `tr` (`Locale::TR`).
 
 ## 14. Open Tasks
 
-- Phase 14 Steps 14.2–14.6 and Phases 15–19 of `docs/ROADMAP.md` per `docs/PAGEBUILDER.md`.
+- Phase 14 Steps 14.3–14.6 and Phases 15–19 of `docs/ROADMAP.md` per `docs/PAGEBUILDER.md`.
 
 ---
 
@@ -256,5 +257,6 @@ Supported locales: `en` (default, `Locale::EN`), `tr` (`Locale::TR`).
 | 2026-10-24 | Complete Phases 0–12 (`v1.0.0`), security/performance hardening, and non-Docker hosting support (`FileCache`, `.env`, `assets:publish`, `deploy/hosting/*`) | `app/*`, `config/*`, `database/*`, `docker/*`, `deploy/hosting/*`, `resources/*`, `tests/*` | `3491372`..`bb6ff63` |
 | 2026-10-24 | Plan Menu and Pagebuilder (`agent.md` §21.1, `docs/EXTENSIONS.md` §11, `docs/PAGEBUILDER.md`, `docs/ROADMAP.md` Phases 13–19) | `agent.md`, `docs/PAGEBUILDER.md`, `docs/EXTENSIONS.md`, `docs/ROADMAP.md`, `MEMORY.md` | `95ebb70`..`7357384` |
 | 2026-10-24 | Phase 13 (Steps 13.1–13.6): Runtime bootstrap (`ExtensionRegistrar`, `ExtensionRuntime::bootAttached()`), theme chain activation at boot, `ExtensionDependencyGuard`, generic core enum/schema/i18n additions, and `docs/EXTENSIONS.md` sync | `app/*`, `config/app.php`, `resources/lang/*`, `docs/*`, `tests/*`, `MEMORY.md` | `14b53b2`..`c87690e` |
-| 2026-10-24 | Phase 14.1: Add `PropType`, `PropDefinition`, `ComponentDefinition`, `ComponentManifestValidator`, `components` in theme manifests, and unit rejection tests | `app/Enums/PropType.php`, `app/Extensions/{PropDefinition,ComponentDefinition,ComponentManifestValidator,ManifestValidator}.php`, `app/Kernel/Providers/ViewServiceProvider.php`, `tests/Unit/Extensions/ComponentManifestValidatorTest.php`, `docs/ROADMAP.md`, `MEMORY.md` | `HEAD` |
+| 2026-10-24 | Phase 14.1: Add `PropType`, `PropDefinition`, `ComponentDefinition`, `ComponentManifestValidator`, `components` in theme manifests, and unit rejection tests | `app/Enums/PropType.php`, `app/Extensions/{PropDefinition,ComponentDefinition,ComponentManifestValidator,ManifestValidator}.php`, `app/Kernel/Providers/ViewServiceProvider.php`, `tests/Unit/Extensions/ComponentManifestValidatorTest.php`, `docs/ROADMAP.md`, `MEMORY.md` | `a542f73` |
+| 2026-10-24 | Phase 14.2: Add `ThemeManager::activeComponents()` and `activeChainSignature()` merging parent-to-child theme component chains | `app/Extensions/ThemeManager.php`, `tests/Integration/Extensions/ThemeComponentChainIntegrationTest.php`, `docs/ROADMAP.md`, `MEMORY.md` | `HEAD` |
 
