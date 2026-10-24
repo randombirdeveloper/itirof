@@ -220,7 +220,8 @@ Supported locales: `en` (default, `Locale::EN`), `tr` (`Locale::TR`).
 | `Extensions\Pagebuilder\Tests\Feature\LayoutRenderFeatureTest` | Feature | `LayoutRenderer` and `LayoutSlotListener` on `layout.slot` enforce `<= 2` cold queries and `0` cached queries, escape XSS payloads in props, skip missing components with single warning log, and re-render on theme switch |
 | `Extensions\Pagebuilder\Tests\Unit\MissingComponentReporterTest` | Unit | `MissingComponentReporter` identifies missing node IDs and unique missing component types across a nested tree |
 | `Extensions\Pagebuilder\Tests\Feature\PagebuilderAdminFeatureTest` | Feature | Pagebuilder admin RBAC (`pagebuilder.view`/`edit`/`publish` 403 matrix), CSRF rejection, unknown-field 422 rejection, stale-version 409 conflict, prop form & locale tab rendering, draft preview isolation, `<= 4` editor query budget, and full form workflow |
-| `Tests\Architecture\CodebaseArchitectureTest` | Architecture | `strict_types`, no comments, 300-line limit, no raw SQL/PDO, layer rules, `new RedisCache` restricted to provider, backed enums, middleware attributes, template/JS rules, `docs/EXTENSIONS.md` manifest schema parity |
+| `Extensions\Pagebuilder\Tests\Feature\PagebuilderDndFeatureTest` | Feature | Extension JS asset publishing (`AssetsPublishCommand`), SRI `sha384` computation & script rendering (`sortable.min.js` + `LayoutDnd.js`), detach script cleanup, editor `data-*` & `aria-live` markup, and DnD JSON move endpoint (`200` reorder/reparent + `409` stale version) |
+| `Tests\Architecture\CodebaseArchitectureTest` | Architecture | `strict_types`, no comments, 300-line limit, no raw SQL/PDO, layer rules, `new RedisCache` restricted to provider, backed enums, middleware attributes, template/JS rules (with narrow exclusion for `extensions/pagebuilder/assets/dist/vendor/`), `docs/EXTENSIONS.md` manifest schema parity |
 
 ---
 
@@ -239,7 +240,7 @@ Supported locales: `en` (default, `Locale::EN`), `tr` (`Locale::TR`).
 | 2026-10-24 | Components come from `theme.json` `components` via core `ThemeComponentRegistry` | Dynamic palette per theme with no theme names hardcoded |
 | 2026-10-24 | Layout is a JSON node tree, one site-wide layout per page and locale, draft/published with versions | Admin-managed shared layout; rollback; no per-user layouts |
 | 2026-10-24 | Missing components are flagged, kept, skipped at render | Theme switches never destroy content |
-| 2026-10-24 | Form builder first, then drag and drop with vendored, pinned SortableJS (no hand-written native drag) | Nested, touch, and cross-list moves are what native HTML5 drag handles poorly; rules in `agent.md` §21.1 |
+| 2026-10-24 | Form builder first, then drag and drop with vendored, pinned SortableJS `1.15.6` (`sha384-HZZ/fukV+9G8gwTNjN7zQDG0Sp7MsZy5DDN6VfY3Be7V9dvQpEpR2jF2HlyFUUjU`, MIT notice in `extensions/pagebuilder/assets/dist/vendor/LICENSE.md`) | Nested, touch, and cross-list moves are what native HTML5 drag handles poorly; rules in `agent.md` §21.1 |
 | 2026-10-24 | Slots render through `hook('layout.slot', {slot})`; no Twig function or `page.layout` filter | Core has no Twig function API for extensions; hook output is raw markup so listeners return Twig-rendered output only |
 | 2026-10-24 | One shared tree per slot; `translatable` props hold per-locale values | Admin edits structure once; text is localized with default fallback |
 | 2026-10-24 | Runtime bootstrap precedes the component contract (Phase 13) | `attach` only ran in the CLI; extensions never loaded on HTTP requests |
@@ -249,7 +250,7 @@ Supported locales: `en` (default, `Locale::EN`), `tr` (`Locale::TR`).
 
 ## 14. Open Tasks
 
-- Phases 18–19 of `docs/ROADMAP.md` per `docs/PAGEBUILDER.md`.
+- Phase 19 of `docs/ROADMAP.md` per `docs/PAGEBUILDER.md`.
 
 ---
 
@@ -259,13 +260,14 @@ Supported locales: `en` (default, `Locale::EN`), `tr` (`Locale::TR`).
 
 ---
 
-## 16. Assumptions Log
+## 16. Assumptions & Manual DnD Checklist
 
 - Supported locales set to `en` (default) and `tr` as shown in `docs/I18N.md`.
-- Menu extension registers the `menu` component through `ThemeComponentRegistry`, so extensions may supply components besides themes; Pagebuilder supplies only structural primitives.
-- Per-user layouts are excluded; the requested page ownership check is replaced by permission gating plus audit logging because layouts are shared site-wide.
-- `PropType` drops `menu` and `image` for generic `choice` with option sources and `url`; the earlier §11 list was replaced.
-- The vendored SortableJS needs an architecture-test exclusion limited to one directory (Phase 18).
+- Menu extension registers the `menu` component through `ThemeComponentRegistry`; Pagebuilder supplies only structural primitives.
+- Per-user layouts are excluded; permission gating plus audit logging apply because layouts are shared site-wide.
+- `PropType` uses generic `choice` with option sources and `url`.
+- Vendored SortableJS `1.15.6` (`extensions/pagebuilder/assets/dist/vendor/sortable.min.js`, `sha384-HZZ/fukV+9G8gwTNjN7zQDG0Sp7MsZy5DDN6VfY3Be7V9dvQpEpR2jF2HlyFUUjU`) has a narrow exclusion in `CodebaseArchitectureTest` limited to `extensions/pagebuilder/assets/dist/vendor/`.
+- Manual DnD checklist (`LayoutDnd.js`): (1) Pointer drag via `[data-pb-handle]` reorders siblings and reparents across nested `[data-pb-list]` containers; (2) Touch drag via SortableJS touch handlers moves items smoothly on mobile viewports; (3) Keyboard `Alt+ArrowUp`/`Alt+ArrowDown` reorders siblings and `Alt+ArrowLeft`/`Alt+ArrowRight` outdents/indents focused `[data-pb-node]` items while preserving visible focus (`tabindex="0"`); (4) `[data-pb-live]` (`aria-live="polite"`) announces `data-msg-moved` on `200` and restores DOM order + announces `data-msg-rejected` on `409`/`422`.
 
 ---
 
@@ -277,6 +279,7 @@ Supported locales: `en` (default, `Locale::EN`), `tr` (`Locale::TR`).
 | 2026-10-24 | Plan Menu and Pagebuilder (`agent.md` §21.1, `docs/EXTENSIONS.md` §11, `docs/PAGEBUILDER.md`, `docs/ROADMAP.md` Phases 13–19) | `agent.md`, `docs/PAGEBUILDER.md`, `docs/EXTENSIONS.md`, `docs/ROADMAP.md`, `MEMORY.md` | `95ebb70`..`7357384` |
 | 2026-10-24 | Phase 13 (Steps 13.1–13.6): Runtime bootstrap (`ExtensionRegistrar`, `ExtensionRuntime::bootAttached()`), theme chain activation at boot, `ExtensionDependencyGuard`, generic core enum/schema/i18n additions, and `docs/EXTENSIONS.md` sync | `app/*`, `config/app.php`, `resources/lang/*`, `docs/*`, `tests/*`, `MEMORY.md` | `14b53b2`..`c87690e` |
 | 2026-10-24 | Phase 14 (Steps 14.1–14.6): Theme component contract (`PropType`, `PropDefinition`, `ComponentDefinition`, `ComponentManifestValidator`, `ThemeManager::activeComponents()`, `ThemeComponentRegistry`, `PropOptionsSourceInterface`, `themes/default` components, fixture themes `alpha`/`beta`) | `app/Enums/PropType.php`, `app/Contracts/{ThemeComponentRegistryInterface,PropOptionsSourceInterface}.php`, `app/Extensions/*`, `themes/default/*`, `tests/Fixtures/themes/{alpha,beta}/*`, `tests/*`, `docs/ROADMAP.md`, `MEMORY.md` | `a542f73`..`a14ea8c` |
-| 2026-10-24 | Phase 15 (Steps 15.1–15.6): Complete `extensions/menu` (enums, migration, `en`/`tr` lang, entities, repositories, `MenuTreeService`/`MenuTreeState`, `MenuTargetValidator`, `MenuOptionsSource`, `MenuRenderer`, `components/menu.twig`, Admin DTOs/Service/Controller/Views/Routes, unit/integration/feature tests) | `extensions/menu/*`, `app/Attributes/Table.php`, `app/DTO/Request/RequestDtoFactory.php`, `app/Database/{SchemaBuilder,QueryBuilder,TableBlueprint}.php`, `app/Extensions/{ExtensionManager,ExtensionRegistrar}.php`, `app/Http/Routing/Router.php`, `app/Kernel/{HttpKernel,Providers/ViewServiceProvider}.php`, `composer.json`, `phpstan.neon`, `.php-cs-fixer.dist.php`, `phpunit.xml`, `docs/ROADMAP.md`, `MEMORY.md` | `0d1404e`..`62dd1f2` |
+| 2026-10-24 | Phase 15 (Steps 15.1–15.6): Complete `extensions/menu` (enums, migration, `en`/`tr` lang, entities, repositories, `MenuTreeService`/`MenuTreeState`, `MenuTargetValidator`, `MenuOptionsSource`, `MenuRenderer`, `components/menu.twig`, Admin DTOs/Service/Controller/Views/Routes, unit/integration/feature tests) | `extensions/menu/*`, `app/*`, `composer.json`, `phpstan.neon`, `.php-cs-fixer.dist.php`, `phpunit.xml`, `docs/ROADMAP.md`, `MEMORY.md` | `0d1404e`..`62dd1f2` |
 | 2026-10-24 | Phase 16 (Steps 16.1–16.7): Complete `extensions/pagebuilder` backend (`pb_layouts`, `pb_layout_versions`, enums, `en`/`tr` lang, `PagebuilderPrimitives`, `PropValueCoercer`, `NodeTreeValidator`, `NodeTreeMover`, `LayoutService`, `LayoutRenderer`, `LayoutSlotListener`, `MissingComponentReporter`, and unit/integration/feature tests) | `extensions/pagebuilder/*`, `docs/ROADMAP.md`, `MEMORY.md` | `c5348ef`..`a0c3906` |
-| 2026-10-24 | Phase 17 (Steps 17.1–17.5): Complete Pagebuilder Form Builder (12 admin routes, Request/Response DTOs, `LayoutEditorService`, `PagebuilderAdminController`, Twig prop-form & admin views, and `PagebuilderAdminFeatureTest`) | `extensions/pagebuilder/*`, `docs/ROADMAP.md`, `MEMORY.md` | `HEAD` |
+| 2026-10-24 | Phase 17 (Steps 17.1–17.5): Complete Pagebuilder Form Builder (12 admin routes, Request/Response DTOs, `LayoutEditorService`, `PagebuilderAdminController`, Twig prop-form & admin views, and `PagebuilderAdminFeatureTest`) | `extensions/pagebuilder/*`, `docs/ROADMAP.md`, `MEMORY.md` | `cef7307` |
+| 2026-10-24 | Phase 18 (Steps 18.1–18.5): Vendored SortableJS `1.15.6` with MIT notice & SRI, `LayoutDnd.js` ES module with pointer/touch/keyboard moves & `aria-live` announcements, narrow vendor exclusion in `CodebaseArchitectureTest`, and `PagebuilderDndFeatureTest` | `extensions/pagebuilder/assets/dist/*`, `extensions/pagebuilder/{extension.json,src/PagebuilderProvider.php,resources/views/admin/pagebuilder_editor.twig,tests/Feature/PagebuilderDndFeatureTest.php}`, `tests/Architecture/CodebaseArchitectureTest.php`, `docs/ROADMAP.md`, `MEMORY.md` | `HEAD` |

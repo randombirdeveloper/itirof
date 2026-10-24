@@ -243,10 +243,10 @@ Detailed steps: `docs/PAGEBUILDER.md` §6.
 
 ## Phase 18 — Drag and Drop (SortableJS)
 
-- [ ] Extension JS module delivery verified; SortableJS vendored, pinned, SRI, version and hash in `MEMORY.md`
-- [ ] `LayoutDnd.js` driven by `data-*`; moves use the same server move service as forms
-- [ ] Keyboard moves, `aria-live` announcements, touch support
-- [ ] Documented architecture-test exclusion limited to the vendor directory
+- [x] Extension JS module delivery verified; SortableJS vendored, pinned, SRI, version and hash in `MEMORY.md`
+- [x] `LayoutDnd.js` driven by `data-*`; moves use the same server move service as forms
+- [x] Keyboard moves, `aria-live` announcements, touch support
+- [x] Documented architecture-test exclusion limited to the vendor directory
 
 **Done when:** nested moves work by pointer, touch, and keyboard and every move passes the server validator.
 

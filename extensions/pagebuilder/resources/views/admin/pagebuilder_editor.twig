@@ -48,6 +48,7 @@
     data-layout-id="{{ layout.id }}"
     data-version="{{ layout.version }}"
     data-move-url="{{ route('ext.pagebuilder.admin.node.move', {id: layout.id}) }}"
+    data-csrf-selector="meta[name='csrf-token']"
     data-list-selector="[data-pb-list]"
     data-item-selector="[data-pb-node]"
     data-handle-selector="[data-pb-handle]"

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Extensions\Pagebuilder;
 
+use App\Contracts\AssetLoaderInterface;
 use App\Contracts\ContainerInterface;
 use App\Contracts\ExtensionProviderInterface;
 use App\Contracts\HookDispatcherInterface;
@@ -63,9 +64,21 @@ final class PagebuilderProvider implements ExtensionProviderInterface
         if ($router instanceof RouterInterface) {
             $this->registerRoutes($router);
         }
+
+        $assets = $container->get(AssetLoaderInterface::class);
+        if ($assets instanceof AssetLoaderInterface) {
+            $assets->registerScript('pagebuilder-sortable', 'vendor/sortable.min.js', extensionNamespace: self::EXTENSION_NAMESPACE);
+            $assets->registerScript('pagebuilder-layout-dnd', 'modules/LayoutDnd.js', ['pagebuilder-sortable'], extensionNamespace: self::EXTENSION_NAMESPACE);
+        }
     }
 
-    public function detach(ContainerInterface $container, HookDispatcherInterface $hooks): void {}
+    public function detach(ContainerInterface $container, HookDispatcherInterface $hooks): void
+    {
+        $assets = $container->get(AssetLoaderInterface::class);
+        if ($assets instanceof AssetLoaderInterface) {
+            $assets->removeByExtension(self::EXTENSION_NAMESPACE);
+        }
+    }
 
     private function registerRoutes(RouterInterface $router): void
     {

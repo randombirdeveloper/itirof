@@ -29,7 +29,10 @@
   "middleware": [],
   "assets": {
     "css": [],
-    "js": []
+    "js": [
+      "assets/dist/vendor/sortable.min.js",
+      "assets/dist/modules/LayoutDnd.js"
+    ]
   },
   "translations": "resources/lang",
   "views": "resources/views"

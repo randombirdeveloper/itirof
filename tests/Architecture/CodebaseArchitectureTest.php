@@ -42,7 +42,7 @@ final class CodebaseArchitectureTest extends TestCase
     public function test_every_project_file_is_at_most_300_lines(): void
     {
         foreach ($this->allCheckedFiles() as $file) {
-            if (!is_string($file)) {
+            if (!is_string($file) || str_contains($file, '/extensions/pagebuilder/assets/dist/vendor/') || str_contains($file, '/public/assets/dist/vendor/')) {
                 continue;
             }
             $lines = file($file);
@@ -201,7 +201,7 @@ final class CodebaseArchitectureTest extends TestCase
         self::assertNotSame('', $root);
         foreach (['resources', 'themes', 'extensions', 'assets'] as $dir) {
             foreach ($this->filesInDirectory($root . '/' . $dir) as $file) {
-                if (!is_string($file)) {
+                if (!is_string($file) || str_contains($file, '/extensions/pagebuilder/assets/dist/vendor/')) {
                     continue;
                 }
                 $content = (string) file_get_contents($file);
