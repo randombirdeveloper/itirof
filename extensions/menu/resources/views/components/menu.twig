@@ -1,0 +1,20 @@
+{% macro render_items(items, level) %}
+    {% if items is iterable and items|length > 0 and level <= 5 %}
+        <ul class="menu-list menu-level-{{ level }}">
+            {% for item in items %}
+                <li class="menu-item" data-menu-item-id="{{ item.id }}">
+                    <a class="menu-link" href="{{ item.url }}"{% if item.rel %} rel="{{ item.rel }}"{% endif %}>{{ item.label }}</a>
+                    {{ _self.render_items(item.children, level + 1) }}
+                </li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+{% endmacro %}
+{% if items is defined %}
+    {% set resolved_orientation = orientation|default('horizontal') %}
+    <nav class="menu-nav menu-orientation-{{ resolved_orientation }}" data-menu-slug="{{ menu_slug|default('') }}" data-menu-orientation="{{ resolved_orientation }}">
+        {{ _self.render_items(items, 1) }}
+    </nav>
+{% elseif props is defined %}
+    {{ hook('menu.render', {menu: props.menu|default(''), orientation: props.orientation|default('horizontal')}) }}
+{% endif %}
