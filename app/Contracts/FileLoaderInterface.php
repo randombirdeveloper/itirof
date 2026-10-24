@@ -15,4 +15,6 @@ interface FileLoaderInterface
     public function writeFile(string $path, string $content): void;
 
     public function loadPhpArray(string $path): array;
+
+    public function loadPhpValue(string $path): mixed;
 }

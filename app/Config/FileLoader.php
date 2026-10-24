@@ -85,13 +85,19 @@ final readonly class FileLoader implements FileLoaderInterface
 
     public function loadPhpArray(string $path): array
     {
-        $realPath = $this->resolveSafePath($path, true);
-        $loaded = require $realPath;
+        $loaded = $this->loadPhpValue($path);
         if (!is_array($loaded)) {
             throw new FileAccessException(LangKey::ERROR_FILE_NOT_FOUND, ['path' => $path]);
         }
 
         return $loaded;
+    }
+
+    public function loadPhpValue(string $path): mixed
+    {
+        $realPath = $this->resolveSafePath($path, true);
+
+        return require $realPath;
     }
 
     private function assertWithinAllowedRoots(string $resolvedPath): void

@@ -52,17 +52,17 @@ The core stays domain-agnostic. Example products (blog, forum, and so on) are fu
 
 ## Phase 3 — Database and ORM
 
-- [ ] Connection manager (PDO, prepared statements only, strict mode)
-- [ ] `QueryBuilder` and `SchemaBuilder`
-- [ ] Migration runner with up and down
-- [ ] `BaseEntity` with `find`, `findAll`, `findBy`, `where`, `orderBy`, `with`, `save`, `update`, `delete`, `paginate`, `count`
-- [ ] Attributes: `#[Table]`, `#[Fillable]`, `#[Hidden]`
-- [ ] Relations: has one, has many, belongs to, belongs to many
-- [ ] Eager loading without N+1; lazy loading support
-- [ ] Soft delete, timestamps, optimistic locking
-- [ ] Repository base and `EntityCollection`
-- [ ] Seeders
-- [ ] `TableName` and column enums
+- [x] Connection manager (PDO, prepared statements only, strict mode)
+- [x] `QueryBuilder` and `SchemaBuilder`
+- [x] Migration runner with up and down
+- [x] `BaseEntity` with `find`, `findAll`, `findBy`, `where`, `orderBy`, `with`, `save`, `update`, `delete`, `paginate`, `count`
+- [x] Attributes: `#[Table]`, `#[Fillable]`, `#[Hidden]`
+- [x] Relations: has one, has many, belongs to, belongs to many
+- [x] Eager loading without N+1; lazy loading support
+- [x] Soft delete, timestamps, optimistic locking
+- [x] Repository base and `EntityCollection`
+- [x] Seeders
+- [x] `TableName` and column enums
 
 **Done when:** entities persist and load through the chain API, migrations run forward and back, and a query counter test proves no N+1 on eager loads.
 
