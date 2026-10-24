@@ -9,8 +9,10 @@ use App\Contracts\ExtensionProviderInterface;
 use App\Contracts\HookDispatcherInterface;
 use App\Contracts\ThemeComponentRegistryInterface;
 use App\Extensions\ComponentDefinition;
+use Extensions\Pagebuilder\Listeners\LayoutSlotListener;
 use Extensions\Pagebuilder\Repositories\LayoutRepository;
 use Extensions\Pagebuilder\Repositories\LayoutVersionRepository;
+use Extensions\Pagebuilder\Services\LayoutRenderer;
 use Extensions\Pagebuilder\Services\LayoutService;
 use Extensions\Pagebuilder\Services\NodeTreeMover;
 use Extensions\Pagebuilder\Services\NodeTreeValidator;
@@ -28,6 +30,8 @@ final class PagebuilderProvider implements ExtensionProviderInterface
         $container->singleton(NodeTreeValidator::class);
         $container->singleton(NodeTreeMover::class);
         $container->singleton(LayoutService::class);
+        $container->singleton(LayoutRenderer::class);
+        $container->singleton(LayoutSlotListener::class);
     }
 
     public function boot(ContainerInterface $container, HookDispatcherInterface $hooks): void

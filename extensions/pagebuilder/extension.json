@@ -18,7 +18,11 @@
     "pagebuilder.publish"
   ],
   "hooks": {
-    "actions": {},
+    "actions": {
+      "layout.slot": [
+        "Extensions\\Pagebuilder\\Listeners\\LayoutSlotListener"
+      ]
+    },
     "filters": {}
   },
   "migrations": "database/migrations",
