@@ -6,6 +6,7 @@ namespace App\Kernel\Providers;
 
 use App\Cache\RedisCache;
 use App\Contracts\AuditLoggerInterface;
+use App\Contracts\AuthorizerInterface;
 use App\Contracts\AuthServiceInterface;
 use App\Contracts\CacheStoreInterface;
 use App\Contracts\ContainerInterface;
@@ -17,9 +18,11 @@ use App\Security\CsrfGuard;
 use App\Security\RateLimiter;
 use App\Security\SessionManager;
 use App\Services\AuditLogger;
+use App\Services\Authorizer;
 use App\Services\AuthService;
 use App\Services\EmailVerificationService;
 use App\Services\PasswordResetService;
+use App\Services\UserService;
 use App\View\TwigRenderer;
 use Psr\SimpleCache\CacheInterface;
 
@@ -46,8 +49,12 @@ final class SecurityServiceProvider implements ServiceProviderInterface
         $container->singleton(AuthService::class);
         $container->singleton(AuthServiceInterface::class, AuthService::class);
 
+        $container->singleton(Authorizer::class);
+        $container->singleton(AuthorizerInterface::class, Authorizer::class);
+
         $container->singleton(PasswordResetService::class);
         $container->singleton(EmailVerificationService::class);
+        $container->singleton(UserService::class);
     }
 
     public function boot(ContainerInterface $container): void

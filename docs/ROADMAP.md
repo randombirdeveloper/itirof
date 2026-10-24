@@ -112,11 +112,11 @@ The core stays domain-agnostic. Example products (blog, forum, and so on) are fu
 
 ## Phase 7 — RBAC
 
-- [ ] Tables: `roles`, `permissions`, `role_permissions`, `user_roles`
-- [ ] `PermissionKey` enum and registry
-- [ ] `Authorizer` service and authorization middleware
-- [ ] Redis permission cache with invalidation
-- [ ] Ownership (object-level) checks helper
+- [x] Tables: `roles`, `permissions`, `role_permissions`, `user_roles`
+- [x] `PermissionKey` enum and registry
+- [x] `Authorizer` service and authorization middleware
+- [x] Redis permission cache with invalidation
+- [x] Ownership (object-level) checks helper
 
 **Done when:** permission checks are default-deny, cached, and verified by IDOR and privilege-escalation tests.
 

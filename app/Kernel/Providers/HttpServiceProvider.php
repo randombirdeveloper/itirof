@@ -12,11 +12,13 @@ use App\Contracts\HttpKernelInterface;
 use App\Contracts\RouterInterface;
 use App\Contracts\ServiceProviderInterface;
 use App\Controllers\SystemController;
+use App\Controllers\UserController;
 use App\DTO\Request\RequestDtoFactory;
 use App\Enums\HttpMethod;
 use App\Enums\LangKey;
 use App\Enums\MiddlewareGroup;
 use App\Enums\RouteName;
+use App\Enums\RouteParam;
 use App\Http\JsonResponder;
 use App\Http\Message\HttpFactory;
 use App\Http\MiddlewareRegistry;
@@ -96,6 +98,17 @@ final class HttpServiceProvider implements ServiceProviderInterface
             controller: SystemController::class,
             action: 'health',
             group: MiddlewareGroup::WEB,
+            localized: true,
+        ));
+
+        $router->add(new RouteDefinition(
+            name: RouteName::USER_PROFILE,
+            method: HttpMethod::GET,
+            slugKey: LangKey::ROUTE_USER_PROFILE,
+            controller: UserController::class,
+            action: 'show',
+            group: MiddlewareGroup::WEB,
+            constraints: [RouteParam::ID->value => '[0-9]+'],
             localized: true,
         ));
     }

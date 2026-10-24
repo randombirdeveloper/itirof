@@ -25,6 +25,13 @@ abstract class BaseEntity
     protected array $original = [];
     protected bool $exists = false;
 
+    public function __construct(array $attributes = [])
+    {
+        if ($attributes !== []) {
+            $this->fill($attributes);
+        }
+    }
+
     public static function setConnection(ConnectionInterface $connection): void
     {
         self::$connection = $connection;
