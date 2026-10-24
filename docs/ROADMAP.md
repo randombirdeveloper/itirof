@@ -199,7 +199,7 @@ Detailed steps: `docs/PAGEBUILDER.md` §6.
 
 - [x] `PropType`, `ComponentDefinition`, `PropDefinition`, `ComponentManifestValidator`, `components` in theme manifests
 - [x] `ThemeManager::activeComponents()` merges the parent chain
-- [ ] `ThemeComponentRegistry` with extension registration, theme-over-extension precedence, cache under `CacheKey::COMPONENTS`
+- [x] `ThemeComponentRegistry` with extension registration, theme-over-extension precedence, cache under `CacheKey::COMPONENTS`
 - [ ] `PropOptionsSourceInterface` for `choice` props
 - [ ] `themes/default` components `heading`, `text`, `button`, `card` with views and i18n labels
 - [ ] Fixture themes `alpha` and `beta`

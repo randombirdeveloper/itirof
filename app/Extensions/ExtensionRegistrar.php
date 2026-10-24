@@ -11,6 +11,7 @@ use App\Contracts\ExtensionProviderInterface;
 use App\Contracts\FileLoaderInterface;
 use App\Contracts\HookDispatcherInterface;
 use App\Contracts\RouterInterface;
+use App\Contracts\ThemeComponentRegistryInterface;
 use App\Contracts\TranslatorInterface;
 use App\Enums\LangKey;
 use App\Exceptions\ExtensionException;
@@ -37,6 +38,7 @@ final class ExtensionRegistrar
         private readonly MiddlewareRegistry $middleware = new MiddlewareRegistry(autoScan: false),
         private readonly TwigRenderer $twig = new TwigRenderer(),
         private readonly TranslatorInterface $translator = new Translator(),
+        private readonly ThemeComponentRegistryInterface $components = new ThemeComponentRegistry(),
     ) {}
 
     public function loadManifest(string $slug): array
@@ -172,6 +174,7 @@ final class ExtensionRegistrar
         $this->hooks->removeByExtension($namespace);
         $this->middleware->removeByExtension($namespace);
         $this->router->removeByExtension($namespace);
+        $this->components->removeByExtension($namespace);
 
         $viewsDir = $this->fileConfig->path(FileConfig::EXTENSIONS, $slug . '/' . $this->strField($manifest, 'views', 'resources/views'));
         $this->twig->removePath($viewsDir);

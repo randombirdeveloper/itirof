@@ -49,7 +49,7 @@ Root namespace: `App\` (PSR-4).
 | `app/View` | `TwigRenderer` | active |
 | `app/Assets` | `AssetLoader` | active |
 | `app/Hooks` | `HookDispatcher`, `HookContext` | active |
-| `app/Extensions` | `ManifestValidator`, `ComponentManifestValidator`, `ComponentDefinition`, `PropDefinition`, `ThemeManager`, `ExtensionRegistrar`, `ExtensionDependencyGuard`, `ExtensionRuntime`, `ExtensionManager` | active |
+| `app/Extensions` | `ManifestValidator`, `ComponentManifestValidator`, `ComponentDefinition`, `PropDefinition`, `ThemeManager`, `ThemeComponentRegistry`, `ExtensionRegistrar`, `ExtensionDependencyGuard`, `ExtensionRuntime`, `ExtensionManager` | active |
 | `app/Cache` | `RedisCache` (`ext-redis` `SETEX`/`INCR`+`EXPIRE`), `FileCache` (`storage/cache/store` with `flock` atomic `incrementScoped`, TTL, host/locale isolation) | active |
 | `app/Support` | `SupportRegistry`, `Sanitizer`, `LocalizedDate`, `Uploader`, `Seo`, `Slugger`, `Formatter`, `HttpClient` | active |
 | `app/Security` | `SessionManager`, `CsrfGuard`, `RateLimiter`, `RedirectGuard` | active |
@@ -75,7 +75,7 @@ Root namespace: `App\` (PSR-4).
 |---|---|
 | Kernel & Console | `Application`, `Container`, `ProviderRegistry`, `ErrorHandler`, `HttpKernel`, `ConsoleKernel`, `Commands/*`, `CoreServiceProvider`, `HttpServiceProvider`, `DatabaseServiceProvider`, `ViewServiceProvider`, `SupportServiceProvider`, `SecurityServiceProvider` |
 | Config & Cache | `FileConfig`, `FileLoader`, `EnvironmentLoader`, `ConfigRepository`, `RedisCache`, `FileCache` |
-| Http, View, Assets, Hooks & Extensions | `Stream`, `Uri`, `UploadedFile`, `MessageTrait`, `Response`, `ServerRequest`, `HttpFactory`, `RouteDefinition`, `RouteMatch`, `Router`, `MiddlewarePipeline`, `MiddlewareRegistry`, `JsonResponder`, `Translator`, `LocaleResolver`, `TwigRenderer`, `AssetLoader`, `HookDispatcher`, `HookContext`, `ManifestValidator`, `ComponentManifestValidator`, `ComponentDefinition`, `PropDefinition`, `ThemeManager`, `ExtensionRegistrar`, `ExtensionDependencyGuard`, `ExtensionRuntime`, `ExtensionManager` |
+| Http, View, Assets, Hooks & Extensions | `Stream`, `Uri`, `UploadedFile`, `MessageTrait`, `Response`, `ServerRequest`, `HttpFactory`, `RouteDefinition`, `RouteMatch`, `Router`, `MiddlewarePipeline`, `MiddlewareRegistry`, `JsonResponder`, `Translator`, `LocaleResolver`, `TwigRenderer`, `AssetLoader`, `HookDispatcher`, `HookContext`, `ManifestValidator`, `ComponentManifestValidator`, `ComponentDefinition`, `PropDefinition`, `ThemeManager`, `ThemeComponentRegistry`, `ExtensionRegistrar`, `ExtensionDependencyGuard`, `ExtensionRuntime`, `ExtensionManager` |
 | Database | `ConnectionManager`, `QueryBuilder`, `TableBlueprint`, `SchemaBuilder`, `MigrationRunner`, `SeederRunner` |
 | Support & Security | `SupportRegistry`, `Sanitizer`, `LocalizedDate`, `Uploader`, `Seo`, `Slugger`, `Formatter`, `HttpClient`, `RedirectGuard`, `SessionManager`, `CsrfGuard`, `RateLimiter` |
 | Controllers | `SystemController`, `UserController`, `AuthController` |
@@ -191,6 +191,7 @@ Supported locales: `en` (default, `Locale::EN`), `tr` (`Locale::TR`).
 | `Tests\Unit\Hooks\HookDispatcherTest` | Unit | Action/filter priorities, failure isolation, extension listener removal, Twig `hook()` function rendering |
 | `Tests\Unit\Assets\AssetLoaderTest` | Unit | Topological dependency sorting, SRI `sha384`, versioning, conditional loading, circular dependency detection |
 | `Tests\Unit\Extensions\ComponentManifestValidatorTest` | Unit | `PropType`, `PropDefinition`, `ComponentDefinition` roundtrip, and `ComponentManifestValidator` rejection matrix |
+| `Tests\Unit\Extensions\ThemeComponentRegistryTest` | Unit | `ThemeComponentRegistry` theme-over-extension precedence, collision warning, `CacheKey::COMPONENTS` caching, `removeByExtension`, and rebuild after theme switch |
 | `Tests\Integration\Database\OrmAndMigrationsIntegrationTest` | Integration | Migrations up/down, seeders, chainable Entity API, soft deletes, optimistic lock, mass assignment, relations + N+1 query counter, `TableBlueprint::longText()` |
 | `Tests\Integration\Extensions\ExtensionAndThemeLifecycleTest` | Integration | `ManifestValidator`, package SHA-256/HMAC verification, `ThemeManager` activation, `ExtensionManager` install/attach/detach/uninstall |
 | `Tests\Integration\Extensions\ExtensionDependencyGuardIntegrationTest` | Integration | `ExtensionDependencyGuard` blocks install when dependency missing, blocks attach when dependency unattached, and blocks detach/uninstall while dependent is attached |
@@ -230,7 +231,7 @@ Supported locales: `en` (default, `Locale::EN`), `tr` (`Locale::TR`).
 
 ## 14. Open Tasks
 
-- Phase 14 Steps 14.3–14.6 and Phases 15–19 of `docs/ROADMAP.md` per `docs/PAGEBUILDER.md`.
+- Phase 14 Steps 14.4–14.6 and Phases 15–19 of `docs/ROADMAP.md` per `docs/PAGEBUILDER.md`.
 
 ---
 
@@ -258,5 +259,6 @@ Supported locales: `en` (default, `Locale::EN`), `tr` (`Locale::TR`).
 | 2026-10-24 | Plan Menu and Pagebuilder (`agent.md` §21.1, `docs/EXTENSIONS.md` §11, `docs/PAGEBUILDER.md`, `docs/ROADMAP.md` Phases 13–19) | `agent.md`, `docs/PAGEBUILDER.md`, `docs/EXTENSIONS.md`, `docs/ROADMAP.md`, `MEMORY.md` | `95ebb70`..`7357384` |
 | 2026-10-24 | Phase 13 (Steps 13.1–13.6): Runtime bootstrap (`ExtensionRegistrar`, `ExtensionRuntime::bootAttached()`), theme chain activation at boot, `ExtensionDependencyGuard`, generic core enum/schema/i18n additions, and `docs/EXTENSIONS.md` sync | `app/*`, `config/app.php`, `resources/lang/*`, `docs/*`, `tests/*`, `MEMORY.md` | `14b53b2`..`c87690e` |
 | 2026-10-24 | Phase 14.1: Add `PropType`, `PropDefinition`, `ComponentDefinition`, `ComponentManifestValidator`, `components` in theme manifests, and unit rejection tests | `app/Enums/PropType.php`, `app/Extensions/{PropDefinition,ComponentDefinition,ComponentManifestValidator,ManifestValidator}.php`, `app/Kernel/Providers/ViewServiceProvider.php`, `tests/Unit/Extensions/ComponentManifestValidatorTest.php`, `docs/ROADMAP.md`, `MEMORY.md` | `a542f73` |
-| 2026-10-24 | Phase 14.2: Add `ThemeManager::activeComponents()` and `activeChainSignature()` merging parent-to-child theme component chains | `app/Extensions/ThemeManager.php`, `tests/Integration/Extensions/ThemeComponentChainIntegrationTest.php`, `docs/ROADMAP.md`, `MEMORY.md` | `HEAD` |
+| 2026-10-24 | Phase 14.2: Add `ThemeManager::activeComponents()` and `activeChainSignature()` merging parent-to-child theme component chains | `app/Extensions/ThemeManager.php`, `tests/Integration/Extensions/ThemeComponentChainIntegrationTest.php`, `docs/ROADMAP.md`, `MEMORY.md` | `461c011` |
+| 2026-10-24 | Phase 14.3: Add `ThemeComponentRegistryInterface` and `ThemeComponentRegistry` with precedence, collision logging, `CacheKey::COMPONENTS` cache, and detach cleanup | `app/Contracts/ThemeComponentRegistryInterface.php`, `app/Extensions/{ThemeComponentRegistry,ExtensionRegistrar}.php`, `app/Kernel/Providers/ViewServiceProvider.php`, `tests/Unit/Extensions/ThemeComponentRegistryTest.php`, `docs/ROADMAP.md`, `MEMORY.md` | `HEAD` |
 
