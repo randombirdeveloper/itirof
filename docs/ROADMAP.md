@@ -149,10 +149,10 @@ The core stays domain-agnostic. Example products (blog, forum, and so on) are fu
 
 ## Phase 10 — Asset Loader
 
-- [ ] PHP `AssetLoader` with dependency order, versioning, SRI, defer/async
-- [ ] `loader.js` module loader driven by `data-*` attributes
-- [ ] Build pipeline producing `assets/dist`
-- [ ] Conditional loading per page and extension
+- [x] PHP `AssetLoader` with dependency order, versioning, SRI, defer/async
+- [x] `loader.js` module loader driven by `data-*` attributes
+- [x] Build pipeline producing `assets/dist`
+- [x] Conditional loading per page and extension
 
 **Done when:** pages load only needed assets, with no inline literal text in JavaScript.
 

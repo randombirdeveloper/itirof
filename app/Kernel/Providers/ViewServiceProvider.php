@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace App\Kernel\Providers;
 
+use App\Assets\AssetLoader;
 use App\Config\ConfigRepository;
 use App\Config\FileConfig;
 use App\Config\FileLoader;
+use App\Contracts\AssetLoaderInterface;
 use App\Contracts\ConfigInterface;
 use App\Contracts\ContainerInterface;
 use App\Contracts\FileLoaderInterface;
@@ -76,6 +78,9 @@ final class ViewServiceProvider implements ServiceProviderInterface
         $container->singleton(HookDispatcher::class);
         $container->singleton(HookDispatcherInterface::class, HookDispatcher::class);
 
+        $container->singleton(AssetLoader::class);
+        $container->singleton(AssetLoaderInterface::class, AssetLoader::class);
+
         $container->singleton(TwigRenderer::class);
         $container->singleton(ViewRendererInterface::class, TwigRenderer::class);
 
@@ -86,13 +91,25 @@ final class ViewServiceProvider implements ServiceProviderInterface
 
     public function boot(ContainerInterface $container): void
     {
-        if ($container->has(TwigRenderer::class) && $container->has(HookDispatcherInterface::class)) {
+        if ($container->has(TwigRenderer::class)) {
             $twig = $container->get(TwigRenderer::class);
-            $hooks = $container->get(HookDispatcherInterface::class);
-            if ($twig instanceof TwigRenderer && $hooks instanceof HookDispatcherInterface) {
-                $twig->setHookRenderer(
-                    static fn(string $hook, array $payload = []): string => $hooks->render($hook, $payload),
-                );
+            if ($twig instanceof TwigRenderer) {
+                if ($container->has(HookDispatcherInterface::class)) {
+                    $hooks = $container->get(HookDispatcherInterface::class);
+                    if ($hooks instanceof HookDispatcherInterface) {
+                        $twig->setHookRenderer(
+                            static fn(string $hook, array $payload = []): string => $hooks->render($hook, $payload),
+                        );
+                    }
+                }
+                if ($container->has(AssetLoaderInterface::class)) {
+                    $assets = $container->get(AssetLoaderInterface::class);
+                    if ($assets instanceof AssetLoaderInterface) {
+                        $twig->setAssetResolver(
+                            static fn(string $path): string => $assets->url($path),
+                        );
+                    }
+                }
             }
         }
 

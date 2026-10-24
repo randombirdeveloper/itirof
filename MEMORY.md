@@ -3,8 +3,8 @@
 > Read this file first on every command. Update it after every command. Split into `docs/memory/*.md` once it exceeds 300 lines.
 
 - **Last updated:** 2026-10-24
-- **Current roadmap phase:** Phase 10 — Asset Loader (Phases 0–9 complete)
-- **Last commit:** `5c5e97b`
+- **Current roadmap phase:** Phase 11 — CLI and Scaffolding (Phases 0–10 complete)
+- **Last commit:** `aa625af`
 
 ---
 
@@ -46,6 +46,7 @@ Root namespace: `App\` (PSR-4).
 | `app/Database` | `ConnectionManager`, `QueryBuilder`, `TableBlueprint`, `SchemaBuilder`, `MigrationRunner`, `SeederRunner` | active |
 | `app/I18n` | `Translator`, `LocaleResolver` | active |
 | `app/View` | `TwigRenderer` | active |
+| `app/Assets` | `AssetLoader` | active |
 | `app/Hooks` | `HookDispatcher`, `HookContext` | active |
 | `app/Extensions` | `ManifestValidator`, `ThemeManager`, `ExtensionManager` | active |
 | `app/Cache` | `RedisCache` (PSR-16 with host/locale isolation) | active |
@@ -61,7 +62,7 @@ Root namespace: `App\` (PSR-4).
 | `app/Middleware` | `ErrorHandlingMiddleware`, `SecurityHeadersMiddleware`, `LocaleMiddleware`, `SessionMiddleware`, `RateLimitMiddleware`, `CsrfMiddleware`, `AuthenticationMiddleware`, `AuthorizationMiddleware`, `LoggingMiddleware` | active |
 | `extensions/`, `themes/` | `extensions/example`, `themes/default` | active |
 | `resources/lang`, `resources/views` | `en`/`tr` translations, core Twig views | active |
-| `assets/src`, `assets/dist` | Front-end sources and builds | planned |
+| `assets/src`, `assets/dist` | `loader.js`, `modules/ConfirmDelete.js`, `app.css` | active |
 | `database/migrations`, `database/seeders` | Schema and seed data | active |
 | `storage/`, `tests/`, `docker/`, `public/` | Storage, tests, containers, front controller | active |
 
@@ -73,7 +74,7 @@ Root namespace: `App\` (PSR-4).
 |---|---|
 | Kernel | `Application`, `Container`, `ProviderRegistry`, `ErrorHandler`, `HttpKernel`, `CoreServiceProvider`, `HttpServiceProvider`, `DatabaseServiceProvider`, `ViewServiceProvider`, `SupportServiceProvider`, `SecurityServiceProvider` |
 | Config & Cache | `FileConfig`, `FileLoader`, `EnvironmentLoader`, `ConfigRepository`, `RedisCache` |
-| Http, View, Hooks & Extensions | `Stream`, `Uri`, `UploadedFile`, `MessageTrait`, `Response`, `ServerRequest`, `HttpFactory`, `RouteDefinition`, `RouteMatch`, `Router`, `MiddlewarePipeline`, `MiddlewareRegistry`, `JsonResponder`, `Translator`, `LocaleResolver`, `TwigRenderer`, `HookDispatcher`, `HookContext`, `ManifestValidator`, `ThemeManager`, `ExtensionManager` |
+| Http, View, Assets, Hooks & Extensions | `Stream`, `Uri`, `UploadedFile`, `MessageTrait`, `Response`, `ServerRequest`, `HttpFactory`, `RouteDefinition`, `RouteMatch`, `Router`, `MiddlewarePipeline`, `MiddlewareRegistry`, `JsonResponder`, `Translator`, `LocaleResolver`, `TwigRenderer`, `AssetLoader`, `HookDispatcher`, `HookContext`, `ManifestValidator`, `ThemeManager`, `ExtensionManager` |
 | Database | `ConnectionManager`, `QueryBuilder`, `TableBlueprint`, `SchemaBuilder`, `MigrationRunner`, `SeederRunner` |
 | Support & Security | `SupportRegistry`, `Sanitizer`, `LocalizedDate`, `Uploader`, `Seo`, `Slugger`, `Formatter`, `HttpClient`, `RedirectGuard`, `SessionManager`, `CsrfGuard`, `RateLimiter` |
 | Controllers | `SystemController`, `UserController` |
@@ -179,6 +180,7 @@ Supported locales: `en` (default, `Locale::EN`), `tr` (`Locale::TR`).
 | `Tests\Unit\Support\SupportServicesAndSecurityTest` | Unit | `SupportRegistry`, `Sanitizer`, `Slugger`, `Seo`, `Uploader` security, `HttpClient` SSRF/DNS rebinding, `RedirectGuard` |
 | `Tests\Unit\Security\SecurityCoreUnitTest` | Unit | `RedisCache` isolation, `SessionManager` strict mode/regeneration/timeouts, `CsrfGuard`, `AuthService` Argon2id/uniform errors, `PasswordResetService`, `EmailVerificationService`, `AuditLogger`, `RateLimiter` |
 | `Tests\Unit\Hooks\HookDispatcherTest` | Unit | Action/filter priorities, failure isolation, extension listener removal, Twig `hook()` function rendering |
+| `Tests\Unit\Assets\AssetLoaderTest` | Unit | Topological dependency sorting, SRI `sha384`, versioning, conditional loading, circular dependency detection |
 | `Tests\Integration\Database\OrmAndMigrationsIntegrationTest` | Integration | Migrations up/down, seeders, chainable Entity API, soft deletes, optimistic lock, mass assignment, relations + N+1 query counter |
 | `Tests\Integration\Extensions\ExtensionAndThemeLifecycleTest` | Integration | `ManifestValidator`, package SHA-256/HMAC verification, `ThemeManager` activation, `ExtensionManager` install/attach/detach/uninstall |
 | `Tests\Feature\Http\HttpPipelineFeatureTest` | Feature | Full HTTP pipeline (`/health`, 422 validation error, 404 localized error, middleware toggle) |
@@ -204,7 +206,7 @@ Supported locales: `en` (default, `Locale::EN`), `tr` (`Locale::TR`).
 
 ## 14. Open Tasks
 
-- [ ] Implement Phase 10 — Asset Loader from `docs/ROADMAP.md`
+- [ ] Implement Phase 11 — CLI and Scaffolding from `docs/ROADMAP.md`
 
 ---
 
@@ -234,4 +236,5 @@ None.
 | 2026-10-24 | Complete Phase 6 Security Core | `app/Cache/*`, `app/Security/*`, `app/Services/*`, `app/Middleware/*`, `tests/*` | `dde614d` |
 | 2026-10-24 | Complete Phase 7 RBAC | `app/Services/*`, `app/Controllers/*`, `app/DTO/*`, `app/Mappers/*`, `app/Middleware/*`, `tests/Feature/Security/*` | `6028e27` |
 | 2026-10-24 | Complete Phase 8 Hook System | `app/Hooks/*`, `app/Enums/HookName.php`, `app/Contracts/*`, `app/Kernel/Providers/ViewServiceProvider.php`, `tests/Unit/Hooks/*` | `5c5e97b` |
-| 2026-10-24 | Complete Phase 9 Extension and Theme Engine: `ManifestValidator`, `ThemeManager`, `ExtensionManager`, sample theme & extension, lifecycle integration tests | `app/Extensions/*`, `app/Entities/ExtensionRecord.php`, `app/Repositories/ExtensionRepository.php`, `themes/default/*`, `extensions/example/*`, `tests/Integration/Extensions/*` | pending |
+| 2026-10-24 | Complete Phase 9 Extension and Theme Engine | `app/Extensions/*`, `app/Entities/ExtensionRecord.php`, `app/Repositories/ExtensionRepository.php`, `themes/default/*`, `extensions/example/*`, `tests/Integration/Extensions/*` | `aa625af` |
+| 2026-10-24 | Complete Phase 10 Asset Loader: `AssetLoader`, `loader.js`, `ConfirmDelete.js`, `app.css`, SRI & versioning, unit tests | `app/Assets/*`, `assets/src/*`, `assets/dist/*`, `tests/Unit/Assets/*` | pending |

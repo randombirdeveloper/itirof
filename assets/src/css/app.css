@@ -1,0 +1,20 @@
+:root {
+  --brand-primary: rgb(15, 23, 42);
+  --brand-accent: rgb(37, 99, 235);
+  --brand-surface: rgb(255, 255, 255);
+}
+
+.site-header {
+  padding: 1rem 2rem;
+  background-color: var(--brand-surface);
+}
+
+.site-main {
+  max-width: 64rem;
+  margin: 2rem auto;
+  padding: 0 1rem;
+}
+
+.site-footer {
+  padding: 1rem 2rem;
+}

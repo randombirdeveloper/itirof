@@ -1,0 +1,227 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Assets;
+
+use App\Config\FileConfig;
+use App\Config\FileLoader;
+use App\Contracts\AssetLoaderInterface;
+use App\Contracts\FileLoaderInterface;
+use App\Enums\LangKey;
+use App\Exceptions\ConfigException;
+
+final class AssetLoader implements AssetLoaderInterface
+{
+    private array $styles = [];
+    private array $scripts = [];
+    private array $activeConditions = [];
+
+    public function __construct(
+        private readonly FileConfig $fileConfig = new FileConfig(),
+        private readonly FileLoaderInterface $fileLoader = new FileLoader(),
+    ) {}
+
+    public function registerStyle(
+        string $handle,
+        string $path,
+        array $dependencies = [],
+        ?string $version = null,
+        ?string $integrity = null,
+        ?string $condition = null,
+        ?string $extensionNamespace = null,
+    ): void {
+        $this->styles[$handle] = [
+            'handle' => $handle,
+            'path' => $path,
+            'dependencies' => array_values(array_filter($dependencies, 'is_string')),
+            'version' => $version,
+            'integrity' => $integrity ?? $this->computeSri($path),
+            'condition' => $condition,
+            'extension' => $extensionNamespace,
+        ];
+    }
+
+    public function registerScript(
+        string $handle,
+        string $path,
+        array $dependencies = [],
+        ?string $version = null,
+        ?string $integrity = null,
+        bool $defer = true,
+        bool $async = false,
+        ?string $condition = null,
+        ?string $extensionNamespace = null,
+    ): void {
+        $this->scripts[$handle] = [
+            'handle' => $handle,
+            'path' => $path,
+            'dependencies' => array_values(array_filter($dependencies, 'is_string')),
+            'version' => $version,
+            'integrity' => $integrity ?? $this->computeSri($path),
+            'defer' => $defer,
+            'async' => $async,
+            'condition' => $condition,
+            'extension' => $extensionNamespace,
+        ];
+    }
+
+    public function enableCondition(string $condition): void
+    {
+        $this->activeConditions[$condition] = true;
+    }
+
+    public function removeByExtension(string $extensionNamespace): void
+    {
+        foreach ($this->styles as $handle => $item) {
+            if (is_array($item) && ($item['extension'] ?? null) === $extensionNamespace) {
+                unset($this->styles[$handle]);
+            }
+        }
+        foreach ($this->scripts as $handle => $item) {
+            if (is_array($item) && ($item['extension'] ?? null) === $extensionNamespace) {
+                unset($this->scripts[$handle]);
+            }
+        }
+    }
+
+    public function url(string $path, ?string $version = null): string
+    {
+        $clean = ltrim($path, '/');
+        $base = str_starts_with($clean, 'assets/dist/') ? '/' . $clean : '/assets/dist/' . $clean;
+        $ver = $version ?? $this->versionHash($clean);
+
+        return $ver !== null && $ver !== '' ? $base . '?v=' . rawurlencode($ver) : $base;
+    }
+
+    public function computeSri(string $relativeDistPath): ?string
+    {
+        $clean = ltrim($relativeDistPath, '/');
+        if (str_starts_with($clean, 'assets/dist/')) {
+            $clean = substr($clean, strlen('assets/dist/'));
+        }
+        $fullPath = $this->fileConfig->path(FileConfig::ASSETS_DIST, $clean);
+        if (!$this->fileLoader->exists($fullPath)) {
+            return null;
+        }
+        $content = $this->fileLoader->readFile($fullPath);
+        $rawHash = hash('sha384', $content, true);
+
+        return 'sha384-' . base64_encode($rawHash);
+    }
+
+    public function renderStyles(?string $nonce = null): string
+    {
+        $ordered = $this->resolveOrder($this->styles);
+        $tags = [];
+        foreach ($ordered as $item) {
+            if (!is_array($item) || !$this->matchesCondition($item['condition'] ?? null)) {
+                continue;
+            }
+            $path = is_string($item['path'] ?? null) ? $item['path'] : '';
+            $ver = is_string($item['version'] ?? null) ? $item['version'] : null;
+            $href = htmlspecialchars($this->url($path, $ver), ENT_QUOTES, 'UTF-8');
+            $attrs = ['rel="stylesheet"', 'href="' . $href . '"'];
+            if (is_string($item['integrity'] ?? null) && $item['integrity'] !== '') {
+                $attrs[] = 'integrity="' . htmlspecialchars($item['integrity'], ENT_QUOTES, 'UTF-8') . '"';
+                $attrs[] = 'crossorigin="anonymous"';
+            }
+            if ($nonce !== null && $nonce !== '') {
+                $attrs[] = 'nonce="' . htmlspecialchars($nonce, ENT_QUOTES, 'UTF-8') . '"';
+            }
+            $tags[] = '<link ' . implode(' ', $attrs) . '>';
+        }
+
+        return implode("\n", $tags);
+    }
+
+    public function renderScripts(?string $nonce = null): string
+    {
+        $ordered = $this->resolveOrder($this->scripts);
+        $tags = [];
+        foreach ($ordered as $item) {
+            if (!is_array($item) || !$this->matchesCondition($item['condition'] ?? null)) {
+                continue;
+            }
+            $path = is_string($item['path'] ?? null) ? $item['path'] : '';
+            $ver = is_string($item['version'] ?? null) ? $item['version'] : null;
+            $src = htmlspecialchars($this->url($path, $ver), ENT_QUOTES, 'UTF-8');
+            $attrs = ['src="' . $src . '"'];
+            if (($item['defer'] ?? false) === true) {
+                $attrs[] = 'defer';
+            }
+            if (($item['async'] ?? false) === true) {
+                $attrs[] = 'async';
+            }
+            if (is_string($item['integrity'] ?? null) && $item['integrity'] !== '') {
+                $attrs[] = 'integrity="' . htmlspecialchars($item['integrity'], ENT_QUOTES, 'UTF-8') . '"';
+                $attrs[] = 'crossorigin="anonymous"';
+            }
+            if ($nonce !== null && $nonce !== '') {
+                $attrs[] = 'nonce="' . htmlspecialchars($nonce, ENT_QUOTES, 'UTF-8') . '"';
+            }
+            $tags[] = '<script ' . implode(' ', $attrs) . '></script>';
+        }
+
+        return implode("\n", $tags);
+    }
+
+    private function matchesCondition(mixed $condition): bool
+    {
+        if (!is_string($condition) || $condition === '') {
+            return true;
+        }
+
+        return ($this->activeConditions[$condition] ?? false) === true;
+    }
+
+    private function resolveOrder(array $items): array
+    {
+        $resolved = [];
+        $visiting = [];
+
+        foreach (array_keys($items) as $handle) {
+            if (is_string($handle)) {
+                $this->visitNode($handle, $items, $resolved, $visiting);
+            }
+        }
+
+        return array_values($resolved);
+    }
+
+    private function visitNode(string $handle, array $items, array &$resolved, array &$visiting): void
+    {
+        if (isset($resolved[$handle])) {
+            return;
+        }
+        if (isset($visiting[$handle])) {
+            throw new ConfigException(LangKey::ERROR_CONFIG_INVALID, ['asset' => $handle]);
+        }
+        $item = $items[$handle] ?? null;
+        if (!is_array($item)) {
+            return;
+        }
+
+        $visiting[$handle] = true;
+        $deps = is_array($item['dependencies'] ?? null) ? $item['dependencies'] : [];
+        foreach ($deps as $dep) {
+            if (is_string($dep) && isset($items[$dep])) {
+                $this->visitNode($dep, $items, $resolved, $visiting);
+            }
+        }
+        unset($visiting[$handle]);
+        $resolved[$handle] = $item;
+    }
+
+    private function versionHash(string $cleanPath): ?string
+    {
+        $rel = str_starts_with($cleanPath, 'assets/dist/') ? substr($cleanPath, strlen('assets/dist/')) : $cleanPath;
+        $fullPath = $this->fileConfig->path(FileConfig::ASSETS_DIST, $rel);
+        if (!$this->fileLoader->exists($fullPath)) {
+            return null;
+        }
+        $content = $this->fileLoader->readFile($fullPath);
+
+        return substr(hash('sha256', $content), 0, 10);
+    }
+}
