@@ -80,4 +80,21 @@ final class AssetLoaderTest extends TestCase
         $this->expectException(ConfigException::class);
         $circular->renderScripts();
     }
+
+    public function testThemeManagerRegistersAssetsAndTwigRendersAssetFunctions(): void
+    {
+        $app = new \App\Kernel\Application();
+        $app->boot();
+
+        $assets = $app->container()->get(\App\Contracts\AssetLoaderInterface::class);
+        self::assertInstanceOf(\App\Contracts\AssetLoaderInterface::class, $assets);
+
+        $styles = $assets->renderStyles('nonce-test');
+        $scripts = $assets->renderScripts('nonce-test');
+
+        self::assertStringContainsString('/assets/dist/theme.css?v=', $styles);
+        self::assertStringContainsString('nonce="nonce-test"', $styles);
+        self::assertStringContainsString('/assets/dist/theme.js?v=', $scripts);
+        self::assertStringContainsString('nonce="nonce-test"', $scripts);
+    }
 }

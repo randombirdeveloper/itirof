@@ -13,17 +13,23 @@ final readonly class SchemaBuilder
         private ConnectionInterface $connection,
     ) {}
 
-    public function create(BackedEnum|string $table, callable $callback): void
+    public function create(BackedEnum|string $table, ?callable $callback = null): TableBlueprint
     {
         $tableName = $this->sanitize($table instanceof BackedEnum ? (string) $table->value : $table);
-        $blueprint = new TableBlueprint($this->connection->driver());
-        $callback($blueprint);
+        $blueprint = new TableBlueprint(
+            $this->connection->driver(),
+            $tableName,
+            function (TableBlueprint $bp) use ($tableName): void {
+                $this->executeCreate($tableName, $bp);
+            },
+        );
 
-        $engine = $this->connection->driver() === 'sqlite'
-            ? ''
-            : ' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci';
-        $sql = 'CREATE TABLE IF NOT EXISTS ' . $tableName . ' (' . $blueprint->compileColumns() . ')' . $engine;
-        $this->connection->execute($sql);
+        if ($callback !== null) {
+            $callback($blueprint);
+            $blueprint->build();
+        }
+
+        return $blueprint;
     }
 
     public function dropIfExists(BackedEnum|string $table): void
@@ -50,6 +56,21 @@ final readonly class SchemaBuilder
         );
 
         return $rows !== [];
+    }
+
+    private function executeCreate(string $tableName, TableBlueprint $blueprint): void
+    {
+        $engine = $this->connection->driver() === 'sqlite'
+            ? ''
+            : ' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci';
+        $sql = 'CREATE TABLE IF NOT EXISTS ' . $tableName . ' (' . $blueprint->compileColumns() . ')' . $engine;
+        $this->connection->execute($sql);
+
+        foreach ($blueprint->compileIndexStatements($tableName) as $indexSql) {
+            if (is_string($indexSql) && $indexSql !== '') {
+                $this->connection->execute($indexSql);
+            }
+        }
     }
 
     private function sanitize(string $name): string

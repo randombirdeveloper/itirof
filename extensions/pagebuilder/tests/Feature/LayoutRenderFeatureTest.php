@@ -213,6 +213,43 @@ final class LayoutRenderFeatureTest extends TestCase
         self::assertCount(1, $missingWarnings);
     }
 
+    public function test_component_data_filter_receives_slot_context_and_enriches_template_data(): void
+    {
+        $hooks = $this->app->container()->get(HookDispatcherInterface::class);
+        self::assertInstanceOf(HookDispatcherInterface::class, $hooks);
+
+        $receivedContext = null;
+        $hooks->addFilter(HookName::COMPONENT_DATA, static function (mixed $value, \App\Hooks\HookContext $context) use (&$receivedContext): array {
+            $receivedContext = $context->all();
+            $data = is_array($value) ? $value : [];
+            $data['injected'] = 'ok';
+
+            return $data;
+        });
+
+        $service = $this->app->container()->get(LayoutService::class);
+        self::assertInstanceOf(LayoutService::class, $service);
+        $layout = $service->createSlot('detail.main', 1, '127.0.0.1');
+        $layoutId = $layout->id();
+        self::assertNotNull($layoutId);
+
+        $tree = [[
+            'id' => 'n_c00000000001',
+            'type' => 'card',
+            'props' => ['title' => ['en' => 'Detail', 'tr' => 'Detay']],
+            'children' => [],
+        ]];
+        $service->saveDraft($layoutId, $tree, 1, 1, '127.0.0.1');
+        $service->publish($layoutId, 'Publish detail', 1, '127.0.0.1');
+
+        $html = $hooks->render(HookName::LAYOUT_SLOT, ['slot' => 'detail.main', 'slug' => 'itiraf-8492']);
+        self::assertStringContainsString('Detail', $html);
+        self::assertIsArray($receivedContext);
+        self::assertSame('card', $receivedContext['component'] ?? null);
+        self::assertIsArray($receivedContext['slot_context'] ?? null);
+        self::assertSame('itiraf-8492', $receivedContext['slot_context']['slug'] ?? null);
+    }
+
     private function copyDirectory(string $source, string $destination): void
     {
         if (!is_dir($destination)) {

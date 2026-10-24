@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace Extensions\Pagebuilder\Services;
 
 use App\Contracts\CacheStoreInterface;
+use App\Contracts\HookDispatcherInterface;
 use App\Contracts\LoggerFactoryInterface;
 use App\Contracts\ThemeComponentRegistryInterface;
 use App\Contracts\TranslatorInterface;
 use App\Contracts\ViewRendererInterface;
 use App\Enums\CacheKey;
+use App\Enums\HookName;
 use App\Enums\Locale;
 use App\Enums\LogChannel;
 use App\Extensions\ComponentDefinition;
@@ -34,9 +36,10 @@ final class LayoutRenderer
         private readonly TranslatorInterface $translator,
         private readonly CacheStoreInterface $cache,
         private readonly LoggerFactoryInterface $loggerFactory,
+        private readonly ?HookDispatcherInterface $hooks = null,
     ) {}
 
-    public function renderPublishedSlot(string $slot, ?Locale $locale = null): string
+    public function renderPublishedSlot(string $slot, ?Locale $locale = null, array $slotContext = []): string
     {
         $cleanSlot = trim($slot);
         if ($cleanSlot === '' || preg_match(LayoutService::SLOT_REGEX, $cleanSlot) !== 1) {
@@ -59,8 +62,9 @@ final class LayoutRenderer
             return '';
         }
 
+        $contextSuffix = $this->contextHash($slotContext);
         $signature = $this->registrySignature();
-        $htmlCacheKey = self::HTML_CACHE_PREFIX . $cleanSlot . ':v' . $versionId . ':' . $activeLocale->value . ':' . $signature;
+        $htmlCacheKey = self::HTML_CACHE_PREFIX . $cleanSlot . ':v' . $versionId . ':' . $activeLocale->value . ':' . $signature . $contextSuffix;
         $cachedHtml = $this->cache->getScoped(CacheKey::VIEW, $htmlCacheKey);
         if (is_string($cachedHtml)) {
             return $cachedHtml;
@@ -72,13 +76,13 @@ final class LayoutRenderer
         }
 
         $tree = $this->decodeTreeJson($version->tree());
-        $html = $this->renderTree($tree, $activeLocale);
+        $html = $this->renderTree($tree, $activeLocale, $slotContext);
         $this->cache->setScoped(CacheKey::VIEW, $htmlCacheKey, $html);
 
         return $html;
     }
 
-    public function renderDraftLayout(int $layoutId, ?Locale $locale = null): string
+    public function renderDraftLayout(int $layoutId, ?Locale $locale = null, array $slotContext = []): string
     {
         $layout = $this->layouts->findById($layoutId);
         if ($layout === null) {
@@ -87,17 +91,17 @@ final class LayoutRenderer
 
         $tree = $this->decodeTreeJson($layout->draftTree());
 
-        return $this->renderTree($tree, $locale ?? $this->translator->locale());
+        return $this->renderTree($tree, $locale ?? $this->translator->locale(), $slotContext);
     }
 
-    public function renderTree(array $tree, ?Locale $locale = null): string
+    public function renderTree(array $tree, ?Locale $locale = null, array $slotContext = []): string
     {
         $activeLocale = $locale ?? $this->translator->locale();
 
-        return $this->renderNodeList($tree, $activeLocale, 1);
+        return $this->renderNodeList($tree, $activeLocale, 1, $slotContext);
     }
 
-    private function renderNodeList(array $nodes, Locale $locale, int $depth): string
+    private function renderNodeList(array $nodes, Locale $locale, int $depth, array $slotContext): string
     {
         if ($depth > NodeTreeValidator::MAX_DEPTH) {
             return '';
@@ -108,7 +112,7 @@ final class LayoutRenderer
             if (!is_array($node)) {
                 continue;
             }
-            $rendered = $this->renderSingleNode($node, $locale, $depth);
+            $rendered = $this->renderSingleNode($node, $locale, $depth, $slotContext);
             if ($rendered !== '') {
                 $parts[] = $rendered;
             }
@@ -117,7 +121,7 @@ final class LayoutRenderer
         return implode('', $parts);
     }
 
-    private function renderSingleNode(array $node, Locale $locale, int $depth): string
+    private function renderSingleNode(array $node, Locale $locale, int $depth, array $slotContext): string
     {
         $type = $node['type'] ?? null;
         if (!is_string($type) || $type === '') {
@@ -134,15 +138,28 @@ final class LayoutRenderer
         $rawChildren = $node['children'] ?? [];
         $childrenHtml = '';
         if ($definition->accepts !== [] && is_array($rawChildren) && $rawChildren !== []) {
-            $childrenHtml = $this->renderNodeList($rawChildren, $locale, $depth + 1);
+            $childrenHtml = $this->renderNodeList($rawChildren, $locale, $depth + 1, $slotContext);
         }
 
         $rawProps = is_array($node['props'] ?? null) ? $node['props'] : [];
         $resolvedProps = $this->resolvePropsForLocale($definition, $rawProps, $locale);
+        $componentData = [];
+        if ($this->hooks !== null) {
+            $filtered = $this->hooks->filter(HookName::COMPONENT_DATA, [], [
+                'component' => $definition->name,
+                'props' => $resolvedProps,
+                'locale' => $locale->value,
+                'slot_context' => $slotContext,
+            ]);
+            if (is_array($filtered)) {
+                $componentData = $filtered;
+            }
+        }
 
         return $this->view->render($definition->view, [
             'node_id' => is_string($node['id'] ?? null) ? $node['id'] : '',
             'props' => $resolvedProps,
+            'data' => $componentData,
             'children' => new \Twig\Markup($childrenHtml, 'UTF-8'),
         ]);
     }
@@ -196,6 +213,16 @@ final class LayoutRenderer
             'Missing pagebuilder component skipped during render',
             ['component' => $type, 'node_id' => $nodeId],
         );
+    }
+
+    private function contextHash(array $slotContext): string
+    {
+        unset($slotContext['slot']);
+        if ($slotContext === []) {
+            return '';
+        }
+
+        return ':' . substr(hash('sha256', (string) json_encode($slotContext)), 0, 12);
     }
 
     private function registrySignature(): string

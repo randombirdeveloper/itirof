@@ -38,6 +38,8 @@ final class TwigRenderer implements ViewRendererInterface
     private ?Closure $csrfTokenProvider = null;
     private ?Closure $hookRenderer = null;
     private ?Closure $assetResolver = null;
+    private ?Closure $stylesRenderer = null;
+    private ?Closure $scriptsRenderer = null;
 
     public function __construct(
         private readonly ConfigInterface $config = new ConfigRepository(),
@@ -66,6 +68,16 @@ final class TwigRenderer implements ViewRendererInterface
     public function setAssetResolver(Closure $resolver): void
     {
         $this->assetResolver = $resolver;
+    }
+
+    public function setStylesRenderer(Closure $renderer): void
+    {
+        $this->stylesRenderer = $renderer;
+    }
+
+    public function setScriptsRenderer(Closure $renderer): void
+    {
+        $this->scriptsRenderer = $renderer;
     }
 
     public function addPath(string $directory, bool $prepend = false): void
@@ -204,6 +216,34 @@ final class TwigRenderer implements ViewRendererInterface
                 }
 
                 return '/assets/dist/' . ltrim($path, '/');
+            },
+        ));
+
+        $env->addFunction(new TwigFunction(
+            'asset_styles',
+            function (?string $nonce = null): Markup {
+                if ($this->stylesRenderer !== null) {
+                    $output = ($this->stylesRenderer)($nonce);
+                    if (is_string($output)) {
+                        return new Markup($output, 'UTF-8');
+                    }
+                }
+
+                return new Markup('', 'UTF-8');
+            },
+        ));
+
+        $env->addFunction(new TwigFunction(
+            'asset_scripts',
+            function (?string $nonce = null): Markup {
+                if ($this->scriptsRenderer !== null) {
+                    $output = ($this->scriptsRenderer)($nonce);
+                    if (is_string($output)) {
+                        return new Markup($output, 'UTF-8');
+                    }
+                }
+
+                return new Markup('', 'UTF-8');
             },
         ));
 

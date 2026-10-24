@@ -237,10 +237,10 @@ final class OrmAndMigrationsIntegrationTest extends TestCase
         };
 
         $schema = new SchemaBuilder($recorder);
-        $schema->create(TableName::USERS, static function (\App\Database\TableBlueprint $table): void {
-            $table->id();
-            $table->string('email', 190);
-        });
+        $schema->create(TableName::USERS)
+            ->id()
+            ->string('email', 190)
+            ->build();
 
         self::assertStringContainsString('BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY', $recorder->lastExecutedSql);
         self::assertStringContainsString('ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci', $recorder->lastExecutedSql);
@@ -259,5 +259,24 @@ final class OrmAndMigrationsIntegrationTest extends TestCase
         $mysqlBlueprint = new \App\Database\TableBlueprint('mysql');
         $mysqlBlueprint->longText('draft_tree')->longText('notes', nullable: true);
         self::assertSame('draft_tree LONGTEXT NOT NULL, notes LONGTEXT NULL', $mysqlBlueprint->compileColumns());
+    }
+
+    public function test_fluent_chainable_schema_builder_create_and_build_executes_table_and_indexes(): void
+    {
+        $this->schema->dropIfExists('fluent_items');
+
+        $this->schema->create('fluent_items')
+            ->id()
+            ->foreignId('user_id')
+            ->string('title', 120)
+            ->boolean('is_active', true)
+            ->index('user_id', 'is_active')
+            ->foreign('user_id', TableName::USERS)
+            ->timestamps()
+            ->build();
+
+        self::assertTrue($this->schema->hasTable('fluent_items'));
+        $this->schema->dropIfExists('fluent_items');
+        self::assertFalse($this->schema->hasTable('fluent_items'));
     }
 }

@@ -18,6 +18,6 @@ final readonly class LayoutSlotListener implements ActionListenerInterface
     {
         $slot = $context->getString('slot');
 
-        return $this->renderer->renderPublishedSlot($slot);
+        return $this->renderer->renderPublishedSlot($slot, slotContext: $context->all());
     }
 }

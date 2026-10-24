@@ -4,19 +4,19 @@ declare(strict_types=1);
 
 use App\Contracts\MigrationInterface;
 use App\Database\SchemaBuilder;
-use App\Database\TableBlueprint;
 use App\Enums\PivotColumn;
 
 return new class implements MigrationInterface {
     public function up(SchemaBuilder $schema): void
     {
-        $schema->create('example_items', static function (TableBlueprint $table): void {
-            $table->id(PivotColumn::ID);
-            $table->string('code', 64)->unique('code');
-            $table->optimisticLock();
-            $table->timestamps();
-            $table->softDeletes();
-        });
+        $schema->create('example_items')
+            ->id(PivotColumn::ID)
+            ->string('code', 64)
+            ->unique('code')
+            ->optimisticLock()
+            ->timestamps()
+            ->softDeletes()
+            ->build();
     }
 
     public function down(SchemaBuilder $schema): void

@@ -1,267 +1,106 @@
 # Roadmap
 
-Ordered build phases for the framework. Agents work phase by phase and **do not start a phase before the previous one meets its Definition of Done**. Each completed item is checked here, recorded in `MEMORY.md`, and committed.
+Ordered build phases for the framework and modular extensions/themes. Agents work phase by phase and **do not start a phase before the previous one meets its Definition of Done**. Each completed item is checked here, recorded in `MEMORY.md`, and committed.
 
-The core stays domain-agnostic. Example products (blog, forum, and so on) are future extensions and are outside this roadmap's core scope.
-
----
-
-## Phase 0 — Repository and Infrastructure Bootstrap
-
-- [x] Initialize git, `.gitignore`, `.editorconfig`
-- [x] `composer.json` with PSR-4 autoload (`App\`) and scripts: `test`, `analyse`, `style`, `audit`
-- [x] Docker setup: nginx, php-fpm, mariadb, redis, phpMyAdmin (dev profile) — `docs/DOCKER.md`
-- [x] `.env.example` without secrets and without comments
-- [x] PHPStan (max level), PHP-CS-Fixer (PER 2.0), PHPUnit or Pest configured
-- [x] Architecture tests: no comments, no raw SQL, `strict_types`, layer rules, file length
-- [x] CI pipeline running tests, analysis, style, and `composer audit`
-- [x] `FileConfig` with path constants
-
-**Done when:** `docker compose up` works, all quality gates run green on an empty project, `MEMORY.md` is current.
+The core stays domain-agnostic. Domain products are built as separate extensions and themes on top of the core.
 
 ---
 
-## Phase 1 — Kernel
+## Completed Foundation Phases (Phases 0–12 — `v1.0.0`)
 
-- [x] PSR-11 container with autowiring, interface bindings, singletons, tagged services, and circular dependency detection
-- [x] Service providers and provider registry with auto-discovery
-- [x] Environment and typed configuration (`ConfigKey` enum)
-- [x] `FileLoader` with `realpath` and allowed-root checks
-- [x] Error handler with typed exceptions carrying `LangKey`
-- [x] PSR-3 logger with `LogChannel` enum and secret masking
-- [x] Base enums: `HttpStatus`, `LogChannel`, `ConfigKey`, `Environment`
-
-**Done when:** the application boots, resolves services, and logs through the container with full test coverage of the kernel.
-
----
-
-## Phase 2 — HTTP Foundation
-
-- [x] PSR-7 and PSR-17 implementation or vetted library integration
-- [x] Front controller `public/index.php`
-- [x] Router with route compilation and cache
-- [x] PSR-15 pipeline and middleware auto-scan with `#[MiddlewareMeta]`
-- [x] Active/inactive middleware state
-- [x] Request DTO factory with validation attributes
-- [x] Response DTO base, Mappers, and JSON/view responders
-- [x] Localized 404 and error responses
-
-**Done when:** a sample route passes through the pipeline, is validated by a DTO, and returns a Response DTO, covered by feature tests.
+- [x] **Phase 0 — Repository & Infrastructure Bootstrap:** Git, Docker (`nginx`, `php-fpm`, `mariadb`, `redis`, `phpmyadmin`), `composer.json`, PHPStan max, PHP-CS-Fixer PER 2.0, PHPUnit, `CodebaseArchitectureTest`, `FileConfig`.
+- [x] **Phase 1 — Kernel:** PSR-11 `Container`, `ProviderRegistry`, `EnvironmentLoader`, `FileLoader`, `ErrorHandler`, PSR-3 `Logger`, base enums.
+- [x] **Phase 2 — HTTP Foundation:** PSR-7/17 messages, `Router` with cache, PSR-15 `MiddlewarePipeline` with `#[MiddlewareMeta]`, `RequestDtoFactory`, Response DTOs, Mappers.
+- [x] **Phase 3 — Database & ORM:** `ConnectionManager`, `QueryBuilder`, `SchemaBuilder`, `MigrationRunner`, `BaseEntity` active-record chain, relations & eager loading without N+1, soft deletes, optimistic locking, `SeederRunner`.
+- [x] **Phase 4 — i18n & View:** `Translator`, `LocaleResolver`, localized/locked routes, `TwigRenderer` (`t`, `route`, `csrf`, `asset`, `hook`), `LocalizedDate`, `Formatter`.
+- [x] **Phase 5 — Support Services:** `SupportRegistry`, `Sanitizer`, `Uploader`, `Seo`, `Slugger`, `HttpClient` (SSRF guard), `RedirectGuard`.
+- [x] **Phase 6 — Security Core:** `RedisCache` & `FileCache`, `SessionManager`, `CsrfGuard`, `AuthService` (Argon2id), `RateLimiter`, `SecurityHeadersMiddleware` (nonce CSP), `AuditLogger`.
+- [x] **Phase 7 — RBAC:** `roles`/`permissions` tables, `PermissionKey`, default-deny `Authorizer` with cache invalidation and IDOR checks.
+- [x] **Phase 8 — Hook System:** `HookDispatcher` (actions, filters, priorities, failure isolation) and `HookName`.
+- [x] **Phase 9 — Extension & Theme Engine:** `ManifestValidator`, lifecycle (`install`, `uninstall`, `attach`, `detach`), package SHA-256/HMAC check, `ThemeManager`.
+- [x] **Phase 10 — Asset Loader:** `AssetLoader` (dependency sort, versioning, SRI `sha384`, defer/async, conditions) and `loader.js`.
+- [x] **Phase 11 — CLI & Scaffolding:** `bin/console` commands (`migrate`, `db:seed`, `cache:clear`, `route:list`, `assets:publish`, `extension:*`, `make:*`).
+- [x] **Phase 12 — Hardening & `v1.0.0` Release:** Full `docs/SECURITY.md` audit, hosting configs (`deploy/hosting/*`), `CHANGELOG.md`.
 
 ---
 
-## Phase 3 — Database and ORM
+## Completed Pagebuilder & Menu Phases (Phases 13–19 — `v1.1.0`)
 
-- [x] Connection manager (PDO, prepared statements only, strict mode)
-- [x] `QueryBuilder` and `SchemaBuilder`
-- [x] Migration runner with up and down
-- [x] `BaseEntity` with `find`, `findAll`, `findBy`, `where`, `orderBy`, `with`, `save`, `update`, `delete`, `paginate`, `count`
-- [x] Attributes: `#[Table]`, `#[Fillable]`, `#[Hidden]`
-- [x] Relations: has one, has many, belongs to, belongs to many
-- [x] Eager loading without N+1; lazy loading support
-- [x] Soft delete, timestamps, optimistic locking
-- [x] Repository base and `EntityCollection`
-- [x] Seeders
-- [x] `TableName` and column enums
-
-**Done when:** entities persist and load through the chain API, migrations run forward and back, and a query counter test proves no N+1 on eager loads.
+- [x] **Phase 13 — Runtime Bootstrap Foundation:** `ExtensionRegistrar`, `ExtensionRuntime::bootAttached()` with failure isolation (`FAILED`), `ExtensionDependencyGuard`, theme chain activation at boot.
+- [x] **Phase 14 — Theme Component Contract:** `PropType`, `PropDefinition`, `ComponentDefinition`, `ComponentManifestValidator`, `ThemeManager::activeComponents()`, `ThemeComponentRegistry`, `PropOptionsSourceInterface`.
+- [x] **Phase 15 — Menu Extension (`extensions/menu`):** Entities, repositories, `MenuTreeService`, `MenuTargetValidator`, `MenuOptionsSource`, `MenuRenderer`, `components/menu.twig`, 9 admin routes (`menu.view`, `menu.manage`).
+- [x] **Phase 16 — Pagebuilder Backend (`extensions/pagebuilder`):** `pb_layouts`, `pb_layout_versions`, `PagebuilderPrimitives`, `NodeTreeValidator`, `NodeTreeMover`, `LayoutService`, `LayoutRenderer`, `LayoutSlotListener`.
+- [x] **Phase 17 — Pagebuilder Form Builder:** 12 admin routes (`pagebuilder.view`/`edit`/`publish`), dynamic prop forms, locale tabs, draft preview, publish & rollback.
+- [x] **Phase 18 — Drag and Drop (SortableJS):** Vendored SortableJS `1.15.6` with SRI, `LayoutDnd.js` (`data-*`, pointer/touch/keyboard moves, `aria-live`).
+- [x] **Phase 19 — Menu & Pagebuilder Hardening (`v1.1.0`):** Full security pass, query budget verification, `CHANGELOG.md`.
 
 ---
 
-## Phase 4 — i18n and View
+## Phase 20 — Core Fluent Schema, Theme Asset Pipeline & Component Data Hook
 
-- [x] `Translator`, translation file loader, `LangKey` enums
-- [x] `LocaleResolver` with the documented order
-- [x] Localized, lockable routes — `docs/I18N.md`
-- [x] Twig integration with `t()`, `route()`, `csrf()`, `asset()`, `hook()` functions
-- [x] `LocalizedDate` and `Formatter`
-- [x] Missing-key test across all locales
+- [x] Fluent chainable `SchemaBuilder::create($table)->id()->foreignId()->boolean()->index()->foreign()->build()` without raw SQL
+- [x] `ThemeManager` auto-registers active theme chain `assets.css` and `assets.js` into `AssetLoaderInterface`; `TwigRenderer` exposes `asset_styles()` and `asset_scripts()`
+- [x] `HookName::COMPONENT_DATA` filter hook in `LayoutRenderer` and `slotContext` forwarding in `LayoutSlotListener`
+- [x] Split `MEMORY.md` into `docs/memory/*.md` to obey the 300-line ceiling
 
-**Done when:** the same page renders in at least two locales with localized slugs, and a locked route keeps its slug language.
+**Done when:** fluent `->create()->...->build()` migrations, theme asset rendering with SRI/nonce, and `COMPONENT_DATA` hook pass unit/integration/feature tests.
 
 ---
 
-## Phase 5 — Support Services
+## Phase 21 — Confession Domain Extension Schema, Entities, Repositories & Seeders (`extensions/confession`)
 
-- [x] `SupportRegistry` and auto-discovery
-- [x] `Sanitizer`
-- [x] `Uploader` with MIME, extension, size, and storage-outside-web-root rules
-- [x] `Seo` (meta, canonical, hreflang, sitemap hooks)
-- [x] `Slugger`
-- [x] `HttpClient` with host allow-list and SSRF/DNS-rebinding protection
-- [x] `RedirectGuard` for internal-only and allow-listed redirects
+- [ ] `extensions/confession/extension.json` (`vendor/confession`, depends on `vendor/menu` and `vendor/pagebuilder`) and PSR-4 registration
+- [ ] Extension-owned backed enums (`ConfessionTable`, `ConfessionColumn`, `ConfessionStatus`, `CommentStatus`, `AppealReason`, `ApplicantType`, `AppealStatus`, `FaqGroup`, `StoryMood`, `PopularPeriod`, `ReactionTargetType`, `ReactionType`, `ConfessionRoute`, `ConfessionPermission`, `ConfessionLang`)
+- [ ] Fluent migration `2026_10_24_000001_create_confession_tables.php` creating all 16 tables (`cf_settings`, `cf_setting_translations`, `cf_categories`, `cf_category_translations`, `cf_author_roles`, `cf_author_role_translations`, `cf_tags`, `cf_confessions`, `cf_confession_tags`, `cf_comments`, `cf_reactions`, `cf_appeals`, `cf_faqs`, `cf_faq_translations`, `cf_kvkk_matrix_rows`, `cf_kvkk_matrix_translations`)
+- [ ] Entities (`#[Table]`, `#[Fillable]`), Repositories (with eager loading), and `ConfessionDatabaseSeeder` (`tr` and `en`)
 
-**Done when:** every service is reachable through the registry, contract-based, and security-tested.
+**Done when:** all 16 tables migrate up/down via fluent `SchemaBuilder`, seeders populate `tr`/`en` records, and repository eager-loading tests pass.
 
 ---
 
-## Phase 6 — Security Core
+## Phase 22 — Confession Services, DTOs, Option Sources & Component Data Listener
 
-- [x] PSR-16 `CacheInterface` over Redis with `CacheKey` enum and host/locale isolation
-- [x] Redis session handler with secure cookie flags and ID regeneration
-- [x] CSRF guard and middleware
-- [x] Authentication service, Argon2id hashing, rehash on login
-- [x] Rate limiter and middleware
-- [x] Security headers middleware including CSP
-- [x] Password reset and email verification flows as services
-- [x] Audit log of security events
+- [ ] Validated Request/Response DTOs (`CreateConfessionRequest`, `CreateCommentRequest`, `ToggleReactionRequest`, `CreateAppealRequest`, `ConfessionActionResponse`)
+- [ ] Domain services (`ConfessionService`, `StoryService`, `CommentService`, `ReactionService`, `AppealService`, `FaqService`, `SettingService`)
+- [ ] `CategoryOptionsSource` (`confession.categories`) and `FaqGroupOptionsSource` (`confession.faq_groups`)
+- [ ] `ConfessionComponentDataListener` on `HookName::COMPONENT_DATA` hydrating component `data`
 
-**Done when:** all items in `docs/SECURITY.md` that apply to the core are implemented and have tests.
+**Done when:** services, DTO validation, option sources, and `ConfessionComponentDataListener` pass unit and integration tests.
 
 ---
 
-## Phase 7 — RBAC
+## Phase 23 — Default Theme Modular CSS, Self-Hosted Icons & ES Modules (`themes/default`)
 
-- [x] Tables: `roles`, `permissions`, `role_permissions`, `user_roles`
-- [x] `PermissionKey` enum and registry
-- [x] `Authorizer` service and authorization middleware
-- [x] Redis permission cache with invalidation
-- [x] Ownership (object-level) checks helper
+- [ ] 11 modular CSS files (`<= 250` lines each, zero comments, zero external CDNs) in `themes/default/assets/dist/css/`
+- [ ] 6 ES module JS files (`ThemeToggle`, `StoryCarousel`, `WidgetTabs`, `ConfessionActions`, `DialogModal`, `FaqAccordion`) in `themes/default/assets/dist/modules/` (`export function init(element)`, zero `innerHTML`, zero comments)
+- [ ] `bin/console assets:publish` copies theme/extension assets to `public/assets/dist/` with SRI hashes
 
-**Done when:** permission checks are default-deny, cached, and verified by IDOR and privilege-escalation tests.
+**Done when:** all CSS and JS files pass `CodebaseArchitectureTest` and `AssetLoader` renders them with SRI and CSP nonces.
 
 ---
 
-## Phase 8 — Hook System
+## Phase 24 — Default Theme Layout Shell, 18 Pagebuilder Components & `en`/`tr` Localization
 
-- [x] `HookDispatcher` with actions, filters, priorities
-- [x] `HookName` enum registry
-- [x] Twig `hook()` function with escaping rules
-- [x] Failure isolation and logging
+- [ ] `themes/default/views/layout.twig` and partials (`header.twig`, `footer.twig`, `confession-card.twig`, `comment-item.twig`)
+- [ ] 18 modular component Twig templates (`views/components/*.twig`) registered in `themes/default/theme.json`
+- [ ] Complete `en` and `tr` translation parity in `themes/default/resources/lang/{en,tr}/theme.php` and `extensions/confession/resources/lang/{en,tr}/ext.php`
 
-**Done when:** a test listener changes output at a hook point without touching core or theme files.
-
----
-
-## Phase 9 — Extension and Theme Engine
-
-- [x] Manifest schema and validator
-- [x] Lifecycle: install, uninstall, attach, detach, update
-- [x] Dependency and version checks
-- [x] Extension routes, middleware, permissions, migrations, translations, assets registration
-- [x] Theme loader, parent themes, template override order
-- [x] Package integrity and signature verification
-- [x] A neutral sample extension and sample theme (no domain features)
-
-**Done when:** the sample extension attaches and detaches cleanly, adds output at a theme hook point, and leaves no residue after uninstall.
+**Done when:** all 22 theme components validate in `ComponentManifestValidator` and pass `en`/`tr` translation parity tests.
 
 ---
 
-## Phase 10 — Asset Loader
+## Phase 25 — Page Controllers, Localized Routes, Seeded Pagebuilder Layouts & Menus
 
-- [x] PHP `AssetLoader` with dependency order, versioning, SRI, defer/async
-- [x] `loader.js` module loader driven by `data-*` attributes
-- [x] Build pipeline producing `assets/dist`
-- [x] Conditional loading per page and extension
+- [ ] `ConfessionPageController` (`home`, `detail`, `appeal`, `kvkk`) and `ConfessionActionController` (confession, comment, reaction, appeal POST endpoints)
+- [ ] Seeded localized menus (`header-main`, `footer-sections`, `footer-legal`, `footer-contact`) and published Pagebuilder slot trees (`home.*`, `detail.*`, `appeal.*`, `kvkk.*`)
+- [ ] Feature tests for all 4 pages in `en` and `tr` and all POST actions
 
-**Done when:** pages load only needed assets, with no inline literal text in JavaScript.
-
----
-
-## Phase 11 — CLI and Scaffolding
-
-- [x] `bin/console` with command registry
-- [x] Migration, seed, cache, route, and extension commands
-- [x] `make:*` generators that produce compliant files (typed, no comments, with tests)
-
-**Done when:** generated code passes all quality gates untouched.
+**Done when:** all 4 pages render dynamically through Pagebuilder slots in `en` and `tr` and all form/JSON actions pass feature tests.
 
 ---
 
-## Phase 12 — Hardening and First Release
+## Phase 26 — Final Security, Query Budget & Architecture Audit
 
-- [x] Full pass over every class in `docs/SECURITY.md`
-- [x] Dependency audit and image scan
-- [x] Performance review (query counts, cache hit rates)
-- [x] Documentation review against the code
-- [x] Version tag and `CHANGELOG.md` update
+- [ ] Full `composer test`, `composer analyse`, `composer style`, query budget verification, and `CHANGELOG.md` / `MEMORY.md` sync
 
-**Done when:** all gates are green, no open security findings remain, and `MEMORY.md` matches the code.
-
----
-
-## Phase 13 — Runtime Bootstrap Foundation (Core)
-
-Detailed steps: `docs/PAGEBUILDER.md` §6.
-
-- [x] Extract `ExtensionRegistrar` from `ExtensionManager`; lifecycle tests stay untouched and green
-- [x] `ExtensionRuntime` boots `ATTACHED` extensions on every HTTP and console start; failures are isolated and flagged `FAILED`
-- [x] Theme chain activated at boot from `view.active_theme`
-- [x] `ExtensionDependencyGuard`: dependencies must be attached; dependents block detach and uninstall
-- [x] Generic additions: `HookName::LAYOUT_SLOT`, `SecurityEvent::EXTENSION_ACTION`, `CacheKey::COMPONENTS`, `TableBlueprint::longText()`, `LangKey` cases
-- [x] `docs/EXTENSIONS.md` manifests synced with the validators
-
-**Done when:** an extension attached through the CLI works in a separate HTTP request, and all previous tests are green unchanged.
-
----
-
-## Phase 14 — Theme Component Contract (Core)
-
-- [x] `PropType`, `ComponentDefinition`, `PropDefinition`, `ComponentManifestValidator`, `components` in theme manifests
-- [x] `ThemeManager::activeComponents()` merges the parent chain
-- [x] `ThemeComponentRegistry` with extension registration, theme-over-extension precedence, cache under `CacheKey::COMPONENTS`
-- [x] `PropOptionsSourceInterface` for `choice` props
-- [x] `themes/default` components `heading`, `text`, `button`, `card` with views and i18n labels
-- [x] Fixture themes `alpha` and `beta`
-
-**Done when:** switching between two fixture themes changes the registry output, with no pagebuilder code in the core.
-
----
-
-## Phase 15 — Menu Extension
-
-- [x] `extensions/menu`: entities, repositories, `MenuTreeService` (reparent, reorder, cycle and depth limits), target validation
-- [x] `menu` component and options source registered in provider `boot`
-- [x] Admin forms with permissions `menu.view`, `menu.manage`, CSRF, audit
-- [x] `en` and `tr` translations; attach and detach leave no residue
-
-**Done when:** menus render through the `menu` component and detach removes routes, hooks, and the component.
-
----
-
-## Phase 16 — Pagebuilder Backend
-
-- [x] `extensions/pagebuilder`: `pb_layouts`, `pb_layout_versions`, dependency on Menu
-- [x] Primitives `container`, `row`, `column`, `section`
-- [x] `NodeTreeValidator`, `NodeTreeMover`, `LayoutService` (draft, publish, rollback, optimistic lock, audit)
-- [x] `LayoutRenderer` and `LayoutSlotListener` on `layout.slot`; render cache; missing-component handling
-
-**Done when:** a published layout renders on two themes, invalid trees are rejected, and query budgets in `docs/PAGEBUILDER.md` §8 hold.
-
----
-
-## Phase 17 — Pagebuilder Form Builder
-
-- [x] Routes with per-route permissions `pagebuilder.view`, `pagebuilder.edit`, `pagebuilder.publish`
-- [x] Prop forms generated from component schemas; locale tabs for translatable props; preview of the draft
-- [x] Add, edit, move, delete nodes by forms only; publish and rollback
-- [x] `en` and `tr` for every builder string
-
-**Done when:** an administrator manages a layout with forms only; unauthorized, CSRF-less, and stale-version requests are rejected.
-
----
-
-## Phase 18 — Drag and Drop (SortableJS)
-
-- [x] Extension JS module delivery verified; SortableJS vendored, pinned, SRI, version and hash in `MEMORY.md`
-- [x] `LayoutDnd.js` driven by `data-*`; moves use the same server move service as forms
-- [x] Keyboard moves, `aria-live` announcements, touch support
-- [x] Documented architecture-test exclusion limited to the vendor directory
-
-**Done when:** nested moves work by pointer, touch, and keyboard and every move passes the server validator.
-
----
-
-## Phase 19 — Menu and Pagebuilder Hardening
-
-- [x] Full `docs/SECURITY.md` pass over both extensions and the runtime bootstrap
-- [x] Query count and cache invalidation review
-- [x] Uninstall behavior documented; `CHANGELOG.md`, `MEMORY.md`, and docs match the code
-
-**Done when:** all gates are green and no open findings remain.
-
----
-
-## After the Core
-
-Domain products such as blogs, forums, or shops are built as separate extensions and themes on top of the finished core. They never add domain logic to the core.
+**Done when:** all quality gates are 100% green and `MEMORY.md` matches the repository state.

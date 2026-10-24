@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Extensions;
 
+use App\Assets\AssetLoader;
 use App\Config\FileConfig;
 use App\Config\FileLoader;
+use App\Contracts\AssetLoaderInterface;
 use App\Contracts\FileLoaderInterface;
 use App\Contracts\TranslatorInterface;
 use App\Enums\LangKey;
@@ -21,6 +23,7 @@ final class ThemeManager
     private string $activeChainHash = '';
     private array $registeredViewDirs = [];
     private array $registeredTransNamespaces = [];
+    private array $registeredAssetNamespaces = [];
 
     public function __construct(
         private readonly FileConfig $fileConfig = new FileConfig(),
@@ -29,6 +32,7 @@ final class ThemeManager
         private readonly TwigRenderer $twig = new TwigRenderer(),
         private readonly TranslatorInterface $translator = new Translator(),
         private readonly ComponentManifestValidator $componentValidator = new ComponentManifestValidator(),
+        private readonly AssetLoaderInterface $assets = new AssetLoader(),
     ) {}
 
     public function activate(string $themeSlug): array
@@ -64,6 +68,8 @@ final class ThemeManager
                 $this->translator->registerNamespace($ns, $transDir);
                 $this->registeredTransNamespaces[] = $ns;
             }
+
+            $this->registerThemeAssets($slug, $manifest);
         }
 
         foreach ($orderedViews as $viewDir) {
@@ -103,6 +109,33 @@ final class ThemeManager
         return $this->activeTheme . '.' . $hash;
     }
 
+    private function registerThemeAssets(string $slug, array $manifest): void
+    {
+        $assets = is_array($manifest['assets'] ?? null) ? $manifest['assets'] : [];
+        $assetNs = 'theme.' . $slug;
+        $this->registeredAssetNamespaces[] = $assetNs;
+
+        $prevStyle = null;
+        foreach (is_array($assets['css'] ?? null) ? $assets['css'] : [] as $idx => $cssPath) {
+            if (!is_string($cssPath) || $cssPath === '') {
+                continue;
+            }
+            $handle = 'theme-' . $slug . '-css-' . $idx;
+            $this->assets->registerStyle($handle, $cssPath, $prevStyle !== null ? [$prevStyle] : [], extensionNamespace: $assetNs);
+            $prevStyle = $handle;
+        }
+
+        $prevScript = null;
+        foreach (is_array($assets['js'] ?? null) ? $assets['js'] : [] as $idx => $jsPath) {
+            if (!is_string($jsPath) || $jsPath === '') {
+                continue;
+            }
+            $handle = 'theme-' . $slug . '-js-' . $idx;
+            $this->assets->registerScript($handle, $jsPath, $prevScript !== null ? [$prevScript] : [], extensionNamespace: $assetNs);
+            $prevScript = $handle;
+        }
+    }
+
     private function clearRegisteredPathsAndTranslations(): void
     {
         foreach ($this->registeredViewDirs as $dir) {
@@ -115,8 +148,14 @@ final class ThemeManager
                 $this->translator->unregisterNamespace($ns);
             }
         }
+        foreach ($this->registeredAssetNamespaces as $assetNs) {
+            if (is_string($assetNs)) {
+                $this->assets->removeByExtension($assetNs);
+            }
+        }
         $this->registeredViewDirs = [];
         $this->registeredTransNamespaces = [];
+        $this->registeredAssetNamespaces = [];
     }
 
     private function mergeChainComponents(array $chain): array

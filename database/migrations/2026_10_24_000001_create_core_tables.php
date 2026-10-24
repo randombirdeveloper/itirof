@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 use App\Contracts\MigrationInterface;
 use App\Database\SchemaBuilder;
-use App\Database\TableBlueprint;
 use App\Enums\PermissionColumn;
 use App\Enums\PivotColumn;
 use App\Enums\RoleColumn;
@@ -14,80 +13,84 @@ use App\Enums\UserColumn;
 return new class implements MigrationInterface {
     public function up(SchemaBuilder $schema): void
     {
-        $schema->create(TableName::USERS, static function (TableBlueprint $table): void {
-            $table->id(UserColumn::ID);
-            $table->string(UserColumn::NAME, 120);
-            $table->string(UserColumn::EMAIL, 190)->unique(UserColumn::EMAIL);
-            $table->string(UserColumn::PASSWORD_HASH, 255);
-            $table->string(UserColumn::STATUS, 32);
-            $table->string(UserColumn::LOCALE, 10);
-            $table->nullableString(UserColumn::EMAIL_VERIFIED_AT, 40);
-            $table->optimisticLock();
-            $table->timestamps();
-            $table->softDeletes();
-        });
+        $schema->create(TableName::USERS)
+            ->id(UserColumn::ID)
+            ->string(UserColumn::NAME, 120)
+            ->string(UserColumn::EMAIL, 190)
+            ->unique(UserColumn::EMAIL)
+            ->string(UserColumn::PASSWORD_HASH, 255)
+            ->string(UserColumn::STATUS, 32)
+            ->string(UserColumn::LOCALE, 10)
+            ->nullableString(UserColumn::EMAIL_VERIFIED_AT, 40)
+            ->optimisticLock()
+            ->timestamps()
+            ->softDeletes()
+            ->build();
 
-        $schema->create(TableName::ROLES, static function (TableBlueprint $table): void {
-            $table->id(RoleColumn::ID);
-            $table->string(RoleColumn::SLUG, 100)->unique(RoleColumn::SLUG);
-            $table->string(RoleColumn::NAME_KEY, 150);
-            $table->optimisticLock();
-            $table->timestamps();
-            $table->softDeletes();
-        });
+        $schema->create(TableName::ROLES)
+            ->id(RoleColumn::ID)
+            ->string(RoleColumn::SLUG, 100)
+            ->unique(RoleColumn::SLUG)
+            ->string(RoleColumn::NAME_KEY, 150)
+            ->optimisticLock()
+            ->timestamps()
+            ->softDeletes()
+            ->build();
 
-        $schema->create(TableName::PERMISSIONS, static function (TableBlueprint $table): void {
-            $table->id(PermissionColumn::ID);
-            $table->string(PermissionColumn::KEY_NAME, 150)->unique(PermissionColumn::KEY_NAME);
-            $table->nullableString(PermissionColumn::EXTENSION, 100);
-            $table->optimisticLock();
-            $table->timestamps();
-            $table->softDeletes();
-        });
+        $schema->create(TableName::PERMISSIONS)
+            ->id(PermissionColumn::ID)
+            ->string(PermissionColumn::KEY_NAME, 150)
+            ->unique(PermissionColumn::KEY_NAME)
+            ->nullableString(PermissionColumn::EXTENSION, 100)
+            ->optimisticLock()
+            ->timestamps()
+            ->softDeletes()
+            ->build();
 
-        $schema->create(TableName::USER_ROLES, static function (TableBlueprint $table): void {
-            $table->id(PivotColumn::ID);
-            $table->int(PivotColumn::USER_ID);
-            $table->int(PivotColumn::ROLE_ID);
-        });
+        $schema->create(TableName::USER_ROLES)
+            ->id(PivotColumn::ID)
+            ->int(PivotColumn::USER_ID)
+            ->int(PivotColumn::ROLE_ID)
+            ->build();
 
-        $schema->create(TableName::ROLE_PERMISSIONS, static function (TableBlueprint $table): void {
-            $table->id(PivotColumn::ID);
-            $table->int(PivotColumn::ROLE_ID);
-            $table->int(PivotColumn::PERMISSION_ID);
-        });
+        $schema->create(TableName::ROLE_PERMISSIONS)
+            ->id(PivotColumn::ID)
+            ->int(PivotColumn::ROLE_ID)
+            ->int(PivotColumn::PERMISSION_ID)
+            ->build();
 
-        $schema->create(TableName::PASSWORD_RESETS, static function (TableBlueprint $table): void {
-            $table->id(PivotColumn::ID);
-            $table->int(PivotColumn::USER_ID);
-            $table->string('token_hash', 255);
-            $table->string('expires_at', 40);
-            $table->nullableString('used_at', 40);
-            $table->optimisticLock();
-            $table->timestamps();
-            $table->softDeletes();
-        });
+        $schema->create(TableName::PASSWORD_RESETS)
+            ->id(PivotColumn::ID)
+            ->int(PivotColumn::USER_ID)
+            ->string('token_hash', 255)
+            ->string('expires_at', 40)
+            ->nullableString('used_at', 40)
+            ->optimisticLock()
+            ->timestamps()
+            ->softDeletes()
+            ->build();
 
-        $schema->create(TableName::AUDIT_LOGS, static function (TableBlueprint $table): void {
-            $table->id(PivotColumn::ID);
-            $table->nullableInt(PivotColumn::USER_ID);
-            $table->string('event', 120);
-            $table->text('context_json');
-            $table->nullableString('ip_address', 64);
-            $table->optimisticLock();
-            $table->timestamps();
-            $table->softDeletes();
-        });
+        $schema->create(TableName::AUDIT_LOGS)
+            ->id(PivotColumn::ID)
+            ->nullableInt(PivotColumn::USER_ID)
+            ->string('event', 120)
+            ->text('context_json')
+            ->nullableString('ip_address', 64)
+            ->optimisticLock()
+            ->timestamps()
+            ->softDeletes()
+            ->build();
 
-        $schema->create(TableName::EXTENSIONS, static function (TableBlueprint $table): void {
-            $table->id(PivotColumn::ID);
-            $table->string('name', 100)->unique('name');
-            $table->string('extension_version', 40);
-            $table->string('status', 40);
-            $table->optimisticLock();
-            $table->timestamps();
-            $table->softDeletes();
-        });
+        $schema->create(TableName::EXTENSIONS)
+            ->id(PivotColumn::ID)
+            ->string('name', 100)
+            ->unique('name')
+            ->string('extension_version', 40)
+            ->string('status', 40)
+            ->optimisticLock()
+            ->timestamps()
+            ->softDeletes()
+            ->build();
     }
 
     public function down(SchemaBuilder $schema): void

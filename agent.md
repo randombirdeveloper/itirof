@@ -20,6 +20,7 @@ This file is **binding** for every AI agent working on this repository. Rules ar
 This repository is a **domain-agnostic PHP framework**. It has no fixed orientation: it is not a blog, forum, shop, or CMS.
 
 - The core MUST NOT contain domain features (posts, comments, products, topics, etc.).
+- **Strict core isolation:** The core (`app/`) MUST NOT reference, import, or call any extension/plugin or theme directly, and the system's bootability or runtime operation MUST NOT depend on any extension or plugin being installed or active.
 - Every domain feature MUST be built as an **extension**. Visual output MUST be built as a **theme**.
 - The core only provides: kernel, container, config, router, middleware pipeline, ORM, DTO base, validation, i18n, view layer, auth, RBAC, hook system, extension/theme manager, asset loader, support services, CLI.
 - Decisions that would lock the framework into one domain MUST NOT be taken.
@@ -135,7 +136,7 @@ Request → Middleware → Controller → Service → Repository → Entity (Mod
 
 - Every table has an **Entity** extending `BaseEntity`, and a matching Repository.
 - The chainable API MUST exist: `find`, `findAll`, `findBy`, `where`, `orderBy`, `with`, `save`, `update`, `delete`, `paginate`, `count`.
-- **No raw SQL anywhere**: services, repositories, migrations, seeders, tests. Use the ORM, query builder, and schema builder, always with bound parameters.
+- **No raw SQL anywhere**: services, repositories, migrations, seeders, tests, or any other layer. Migrations MUST exclusively use the fluent `SchemaBuilder` and `TableBlueprint` table builder API (e.g., `SchemaBuilder::create($table)->...->build()`, `dropIfExists`), and all database queries MUST use the ORM and `QueryBuilder` with bound parameters.
 - Table and column names come from `TableName` and `*Column` enums.
 - Mass assignment is blocked: each entity declares allowed fields with `#[Fillable(...)]` and sensitive fields with `#[Hidden(...)]`.
 - Soft delete, timestamps, and optimistic locking live in `BaseEntity`.
@@ -255,6 +256,7 @@ Tables: `roles`, `permissions`, `role_permissions` (bridge), `user_roles` (bridg
 ## 21. Extensions, Themes, Hooks
 
 - Every feature is an extension; presentation is a theme.
+- **Core isolation:** No extension or plugin may be called, imported, or referenced inside the core (`app/`), and the core MUST remain fully functional when any or all extensions are detached or uninstalled.
 - Extension lifecycle: `install`, `uninstall`, `attach`, `detach`, `update`. Status values live in `ExtensionStatus`.
 - `attach` MUST integrate the extension into theme hook points **without touching theme or core files**.
 - Hooks are **actions** and **filters**, named by the `HookName` enum, rendered in Twig by `{{ hook(...) }}`.
@@ -324,7 +326,7 @@ Docker is the primary deployment target; `deploy/hosting/` (cPanel/Plesk/VPS) is
 ## 27. Quick Prohibitions
 
 1. Comments in any form
-2. Raw SQL
+2. Raw SQL in migrations, queries, or anywhere else (must use `SchemaBuilder`/`TableBlueprint` and `QueryBuilder`/ORM)
 3. Hardcoded text, numbers, statuses, paths, URLs
 4. Manual `require`/`include`
 5. PHP in templates
@@ -337,7 +339,7 @@ Docker is the primary deployment target; `deploy/hosting/` (cPanel/Plesk/VPS) is
 12. Finishing without a memory update and a commit
 13. Delivering without the security checklist
 14. Secrets in code or images
-15. Domain features in the core
+15. Domain features in the core, calling/importing extensions or plugins in the core, or coupling core runtime to any extension
 16. Silently breaking a rule
 
 ---
@@ -346,11 +348,12 @@ Docker is the primary deployment target; `deploy/hosting/` (cPanel/Plesk/VPS) is
 
 - [ ] `MEMORY.md` read and updated
 - [ ] No comments
+- [ ] Core isolation preserved (no extension/plugin referenced in `app/`; system runs independently of extensions)
 - [ ] Nothing hardcoded; enums and i18n keys added in all locales
 - [ ] Layer responsibilities respected
 - [ ] DTOs on input and output
 - [ ] Full typing and `strict_types`
-- [ ] ORM only, no raw SQL, no N+1
+- [ ] ORM, `QueryBuilder`, and `SchemaBuilder`/`TableBlueprint` only — no raw SQL in migrations or queries, no N+1
 - [ ] Tests written, no duplicates, suite green
 - [ ] PHPStan and code style clean
 - [ ] Security checklist applied

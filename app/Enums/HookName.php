@@ -22,6 +22,7 @@ enum HookName: string
     case ROUTE_REGISTERED = 'route.registered';
     case PAGE_TITLE = 'page.title';
     case LAYOUT_SLOT = 'layout.slot';
+    case COMPONENT_DATA = 'component.data';
 
     public function label(): string
     {

@@ -121,6 +121,12 @@ final class ViewServiceProvider implements ServiceProviderInterface
                         $twig->setAssetResolver(
                             static fn(string $path): string => $assets->url($path),
                         );
+                        $twig->setStylesRenderer(
+                            static fn(?string $nonce = null): string => $assets->renderStyles($nonce),
+                        );
+                        $twig->setScriptsRenderer(
+                            static fn(?string $nonce = null): string => $assets->renderScripts($nonce),
+                        );
                     }
                 }
             }
