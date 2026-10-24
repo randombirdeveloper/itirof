@@ -1,0 +1,200 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Extensions\Pagebuilder\Services;
+
+use App\Contracts\AuditLoggerInterface;
+use App\Contracts\CacheStoreInterface;
+use App\Contracts\ConnectionInterface;
+use App\Enums\CacheKey;
+use App\Enums\HttpStatus;
+use App\Enums\LangKey;
+use App\Enums\SecurityEvent;
+use App\Exceptions\DatabaseException;
+use App\Exceptions\NotFoundException;
+use App\Exceptions\ValidationException;
+use Extensions\Pagebuilder\Entities\Layout;
+use Extensions\Pagebuilder\Entities\LayoutVersion;
+use Extensions\Pagebuilder\Enums\PagebuilderColumn;
+use Extensions\Pagebuilder\Enums\PagebuilderLang;
+use Extensions\Pagebuilder\Repositories\LayoutRepository;
+use Extensions\Pagebuilder\Repositories\LayoutVersionRepository;
+use JsonException;
+
+final readonly class LayoutService
+{
+    public const string SLOT_REGEX = '/^[a-z0-9._-]{1,64}$/';
+    public const string VENDOR_NAMESPACE = 'vendor/pagebuilder';
+    public const string SLOT_VERSION_CACHE_PREFIX = 'pb_slot_version:';
+    private const int MAX_NOTE_LENGTH = 255;
+
+    public function __construct(
+        private ConnectionInterface $connection,
+        private LayoutRepository $layouts,
+        private LayoutVersionRepository $versions,
+        private NodeTreeValidator $validator,
+        private CacheStoreInterface $cache,
+        private AuditLoggerInterface $auditLogger,
+    ) {}
+
+    public function createSlot(string $slot, ?int $userId = null, ?string $ip = null): Layout
+    {
+        $trimmed = trim($slot);
+        if (preg_match(self::SLOT_REGEX, $trimmed) !== 1) {
+            throw new ValidationException(['slot' => PagebuilderLang::ERROR_INVALID_SLOT->value]);
+        }
+
+        if ($this->layouts->existsBySlot($trimmed)) {
+            throw new ValidationException(['slot' => PagebuilderLang::ERROR_SLOT_TAKEN->value]);
+        }
+
+        $layout = $this->layouts->save(new Layout([
+            PagebuilderColumn::SLOT->value => $trimmed,
+            PagebuilderColumn::DRAFT_TREE->value => '[]',
+            PagebuilderColumn::PUBLISHED_VERSION_ID->value => null,
+            PagebuilderColumn::VERSION->value => 1,
+        ]));
+
+        $this->audit('layout.create_slot', [
+            'layout_id' => $layout->id() ?? 0,
+            'slot' => $layout->slot(),
+        ], $userId, $ip);
+
+        return $layout;
+    }
+
+    public function saveDraft(
+        int $layoutId,
+        array $tree,
+        int $expectedVersion,
+        ?int $userId = null,
+        ?string $ip = null,
+    ): Layout {
+        $layout = $this->requireLayout($layoutId);
+        if ($layout->version() !== $expectedVersion) {
+            throw new DatabaseException(LangKey::ERROR_OPTIMISTIC_LOCK, HttpStatus::CONFLICT);
+        }
+
+        $normalized = $this->validator->validateAndNormalizeTree($tree);
+        $encoded = $this->encodeTree($normalized);
+
+        $layout->set(PagebuilderColumn::DRAFT_TREE, $encoded);
+        $saved = $this->layouts->save($layout);
+
+        $this->audit('layout.save_draft', [
+            'layout_id' => $layoutId,
+            'slot' => $saved->slot(),
+            'version' => $saved->version(),
+        ], $userId, $ip);
+
+        return $saved;
+    }
+
+    public function publish(int $layoutId, string $note, int $userId, ?string $ip = null): LayoutVersion
+    {
+        $layout = $this->requireLayout($layoutId);
+        $normalized = $this->validator->validateAndNormalizeJson($layout->draftTree());
+        $encodedTree = $this->encodeTree($normalized);
+        $cleanNote = mb_substr(trim($note), 0, self::MAX_NOTE_LENGTH);
+
+        $version = $this->connection->transaction(function () use ($layout, $layoutId, $encodedTree, $cleanNote, $userId): LayoutVersion {
+            $versionNo = $this->versions->nextVersionNumber($layoutId);
+            $created = $this->versions->save(new LayoutVersion([
+                PagebuilderColumn::LAYOUT_ID->value => $layoutId,
+                PagebuilderColumn::VERSION_NO->value => $versionNo,
+                PagebuilderColumn::TREE->value => $encodedTree,
+                PagebuilderColumn::CREATED_BY->value => $userId,
+                PagebuilderColumn::NOTE->value => $cleanNote,
+            ]));
+
+            $layout->set(PagebuilderColumn::PUBLISHED_VERSION_ID, $created->id());
+            $this->layouts->save($layout);
+
+            return $created;
+        });
+
+        if (!$version instanceof LayoutVersion) {
+            throw new DatabaseException(LangKey::ERROR_DATABASE_QUERY);
+        }
+
+        $this->cache->deleteScoped(CacheKey::VIEW, self::SLOT_VERSION_CACHE_PREFIX . $layout->slot());
+
+        $this->audit('layout.publish', [
+            'layout_id' => $layoutId,
+            'slot' => $layout->slot(),
+            'version_id' => $version->id() ?? 0,
+            'version_no' => $version->versionNo(),
+        ], $userId, $ip);
+
+        return $version;
+    }
+
+    public function rollback(int $layoutId, int $versionId, ?int $userId = null, ?string $ip = null): Layout
+    {
+        $layout = $this->requireLayout($layoutId);
+        $version = $this->versions->findForLayout($layoutId, $versionId);
+        if ($version === null) {
+            throw new NotFoundException(LangKey::ERROR_NOT_FOUND, ['version' => PagebuilderLang::ERROR_VERSION_NOT_FOUND->value]);
+        }
+
+        $saved = $this->connection->transaction(function () use ($layout, $version): Layout {
+            $layout->set(PagebuilderColumn::DRAFT_TREE, $version->tree());
+
+            return $this->layouts->save($layout);
+        });
+
+        if (!$saved instanceof Layout) {
+            throw new DatabaseException(LangKey::ERROR_DATABASE_QUERY);
+        }
+
+        $this->audit('layout.rollback', [
+            'layout_id' => $layoutId,
+            'slot' => $saved->slot(),
+            'version_id' => $versionId,
+            'version_no' => $version->versionNo(),
+        ], $userId, $ip);
+
+        return $saved;
+    }
+
+    public function requireLayout(int $layoutId): Layout
+    {
+        $layout = $this->layouts->findById($layoutId);
+        if ($layout === null || $layout->id() === null) {
+            throw new NotFoundException(LangKey::ERROR_NOT_FOUND, ['layout' => PagebuilderLang::ERROR_NOT_FOUND->value]);
+        }
+
+        return $layout;
+    }
+
+    public function decodeDraftTree(Layout $layout): array
+    {
+        try {
+            $decoded = json_decode($layout->draftTree(), true, 32, JSON_THROW_ON_ERROR);
+        } catch (JsonException) {
+            return [];
+        }
+
+        return is_array($decoded) && array_is_list($decoded) ? $decoded : [];
+    }
+
+    private function encodeTree(array $tree): string
+    {
+        try {
+            return json_encode($tree, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        } catch (JsonException) {
+            throw new ValidationException(['tree' => PagebuilderLang::ERROR_INVALID_NODE->value]);
+        }
+    }
+
+    private function audit(string $action, array $details, ?int $userId, ?string $ip): void
+    {
+        $this->auditLogger->record(
+            SecurityEvent::EXTENSION_ACTION,
+            $userId,
+            array_merge(['extension' => self::VENDOR_NAMESPACE, 'action' => $action], $details),
+            $ip,
+        );
+    }
+}
