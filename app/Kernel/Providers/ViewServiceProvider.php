@@ -28,6 +28,7 @@ use App\Enums\MiddlewareGroup;
 use App\Enums\RouteName;
 use App\Extensions\ExtensionManager;
 use App\Extensions\ExtensionRegistrar;
+use App\Extensions\ExtensionRuntime;
 use App\Extensions\ManifestValidator;
 use App\Extensions\ThemeManager;
 use App\Hooks\HookDispatcher;
@@ -88,6 +89,7 @@ final class ViewServiceProvider implements ServiceProviderInterface
         $container->singleton(ManifestValidator::class);
         $container->singleton(ThemeManager::class);
         $container->singleton(ExtensionRegistrar::class);
+        $container->singleton(ExtensionRuntime::class);
         $container->singleton(ExtensionManager::class);
     }
 

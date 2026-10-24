@@ -25,6 +25,7 @@ final class ExtensionRegistrar
 {
     private array $registeredAutoloaders = [];
     private array $activeProviders = [];
+    private array $attached = [];
 
     public function __construct(
         private readonly ContainerInterface $container = new Container(),
@@ -49,8 +50,78 @@ final class ExtensionRegistrar
         return $manifest;
     }
 
+    public function isAttached(string $slug): bool
+    {
+        return isset($this->attached[$slug]);
+    }
+
+    public function resolveSlug(string $nameOrSlug): string
+    {
+        if (preg_match('/^[a-z0-9_-]+$/', $nameOrSlug) === 1) {
+            $direct = $this->fileConfig->path(FileConfig::EXTENSIONS, $nameOrSlug . '/extension.json');
+            if (is_file($direct)) {
+                return $nameOrSlug;
+            }
+        }
+
+        if (str_contains($nameOrSlug, '/')) {
+            $parts = explode('/', $nameOrSlug);
+            $candidate = (string) end($parts);
+            if (preg_match('/^[a-z0-9_-]+$/', $candidate) === 1) {
+                $path = $this->fileConfig->path(FileConfig::EXTENSIONS, $candidate . '/extension.json');
+                if (is_file($path)) {
+                    return $candidate;
+                }
+            }
+        }
+
+        foreach ($this->discoverManifests() as $slug => $manifest) {
+            if (is_string($slug) && is_array($manifest) && ($manifest['name'] ?? null) === $nameOrSlug) {
+                return $slug;
+            }
+        }
+
+        return $nameOrSlug;
+    }
+
+    public function discoverManifests(): array
+    {
+        $extRoot = $this->fileConfig->path(FileConfig::EXTENSIONS);
+        if (!is_dir($extRoot)) {
+            return [];
+        }
+
+        $entries = scandir($extRoot);
+        if (!is_array($entries)) {
+            return [];
+        }
+        sort($entries);
+
+        $manifests = [];
+        foreach ($entries as $entry) {
+            if ($entry === '.' || $entry === '..' || preg_match('/^[a-z0-9_-]+$/', $entry) !== 1) {
+                continue;
+            }
+            $file = $extRoot . '/' . $entry . '/extension.json';
+            if (!is_file($file)) {
+                continue;
+            }
+            try {
+                $manifests[$entry] = $this->loadManifest($entry);
+            } catch (\Throwable) {
+                continue;
+            }
+        }
+
+        return $manifests;
+    }
+
     public function attach(string $slug, array $manifest): void
     {
+        if (isset($this->attached[$slug])) {
+            return;
+        }
+
         $name = $this->strField($manifest, 'name', $slug);
         $namespace = $this->strField($manifest, 'namespace');
         $providerClass = $this->strField($manifest, 'provider');
@@ -83,6 +154,8 @@ final class ExtensionRegistrar
                 $this->activeProviders[$slug] = $provider;
             }
         }
+
+        $this->attached[$slug] = true;
     }
 
     public function detach(string $slug, array $manifest): void
@@ -103,6 +176,7 @@ final class ExtensionRegistrar
         $viewsDir = $this->fileConfig->path(FileConfig::EXTENSIONS, $slug . '/' . $this->strField($manifest, 'views', 'resources/views'));
         $this->twig->removePath($viewsDir);
         $this->translator->unregisterNamespace($name);
+        unset($this->attached[$slug]);
     }
 
     private function strField(array $manifest, string $key, string $default = ''): string

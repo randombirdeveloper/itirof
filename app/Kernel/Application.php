@@ -6,6 +6,7 @@ namespace App\Kernel;
 
 use App\Contracts\ContainerInterface;
 use App\Contracts\HttpKernelInterface;
+use App\Extensions\ExtensionRuntime;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 
@@ -29,6 +30,14 @@ final class Application
 
         $this->providers->registerAll($this->container);
         $this->providers->bootAll($this->container);
+
+        if ($this->container->has(ExtensionRuntime::class)) {
+            $runtime = $this->container->get(ExtensionRuntime::class);
+            if ($runtime instanceof ExtensionRuntime) {
+                $runtime->bootAttached();
+            }
+        }
+
         $this->booted = true;
     }
 
