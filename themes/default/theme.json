@@ -5,8 +5,29 @@
   "parent": null,
   "views": "views",
   "assets": {
-    "css": ["assets/dist/theme.css"],
-    "js": ["assets/dist/theme.js"]
+    "css": [
+      "assets/dist/css/tokens.css",
+      "assets/dist/css/base.css",
+      "assets/dist/css/icons.css",
+      "assets/dist/css/layout.css",
+      "assets/dist/css/hero-stories.css",
+      "assets/dist/css/cards-feed.css",
+      "assets/dist/css/widgets-sidebar.css",
+      "assets/dist/css/forms-composer.css",
+      "assets/dist/css/detail-comments.css",
+      "assets/dist/css/legal-appeal.css",
+      "assets/dist/css/utilities-responsive.css",
+      "assets/dist/theme.css"
+    ],
+    "js": [
+      "assets/dist/modules/ThemeToggle.js",
+      "assets/dist/modules/StoryCarousel.js",
+      "assets/dist/modules/WidgetTabs.js",
+      "assets/dist/modules/ConfessionActions.js",
+      "assets/dist/modules/DialogModal.js",
+      "assets/dist/modules/FaqAccordion.js",
+      "assets/dist/theme.js"
+    ]
   },
   "translations": "resources/lang",
   "hooks_provided": [

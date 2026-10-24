@@ -71,9 +71,9 @@ The core stays domain-agnostic. Domain products are built as separate extensions
 
 ## Phase 23 — Default Theme Modular CSS, Self-Hosted Icons & ES Modules (`themes/default`)
 
-- [ ] 11 modular CSS files (`<= 250` lines each, zero comments, zero external CDNs) in `themes/default/assets/dist/css/`
-- [ ] 6 ES module JS files (`ThemeToggle`, `StoryCarousel`, `WidgetTabs`, `ConfessionActions`, `DialogModal`, `FaqAccordion`) in `themes/default/assets/dist/modules/` (`export function init(element)`, zero `innerHTML`, zero comments)
-- [ ] `bin/console assets:publish` copies theme/extension assets to `public/assets/dist/` with SRI hashes
+- [x] 11 modular CSS files (`<= 250` lines each, zero comments, zero external CDNs) in `themes/default/assets/dist/css/`
+- [x] 6 ES module JS files (`ThemeToggle`, `StoryCarousel`, `WidgetTabs`, `ConfessionActions`, `DialogModal`, `FaqAccordion`) in `themes/default/assets/dist/modules/` (`export function init(element)`, zero `innerHTML`, zero comments)
+- [x] `bin/console assets:publish` copies theme/extension assets to `public/assets/dist/` with SRI hashes
 
 **Done when:** all CSS and JS files pass `CodebaseArchitectureTest` and `AssetLoader` renders them with SRI and CSP nonces.
 

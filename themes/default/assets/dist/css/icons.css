@@ -1,0 +1,173 @@
+[class*="icon-"],
+.fa-solid,
+.fa-regular,
+.fa-brands {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.icon-pen-nib::before,
+.fa-pen-nib::before,
+.fa-feather-pointed::before {
+  content: "✒";
+}
+
+.icon-fire::before,
+.fa-fire::before,
+.fa-fire-flame-curved::before {
+  content: "🔥";
+}
+
+.icon-search::before,
+.fa-magnifying-glass::before {
+  content: "⌕";
+}
+
+.icon-palette::before,
+.fa-palette::before,
+.fa-Sliders::before {
+  content: "◐";
+}
+
+.icon-plus::before,
+.fa-plus::before {
+  content: "+";
+}
+
+.icon-close::before,
+.fa-xmark::before {
+  content: "✕";
+}
+
+.icon-check::before,
+.fa-check::before,
+.fa-circle-check::before {
+  content: "✓";
+}
+
+.icon-heart::before,
+.fa-heart::before {
+  content: "♥";
+}
+
+.icon-comment::before,
+.fa-comment::before,
+.fa-comments::before,
+.fa-comment-dots::before {
+  content: "💬";
+}
+
+.icon-bookmark::before,
+.fa-bookmark::before {
+  content: "⚑";
+}
+
+.icon-share::before,
+.fa-share-nodes::before,
+.fa-arrow-up-right-from-square::before {
+  content: "↗";
+}
+
+.icon-flag::before,
+.fa-flag::before,
+.fa-triangle-exclamation::before {
+  content: "⚑";
+}
+
+.icon-shield::before,
+.fa-shield-halved::before,
+.fa-user-shield::before,
+.fa-scale-balanced::before {
+  content: "🛡";
+}
+
+.icon-lock::before,
+.fa-lock::before,
+.fa-user-secret::before {
+  content: "🔒";
+}
+
+.icon-chevron-down::before,
+.fa-chevron-down::before {
+  content: "▾";
+}
+
+.icon-chevron-right::before,
+.fa-chevron-right::before,
+.fa-arrow-right::before {
+  content: "→";
+}
+
+.icon-chevron-left::before,
+.fa-chevron-left::before,
+.fa-arrow-left::before {
+  content: "←";
+}
+
+.icon-pause::before,
+.fa-pause::before {
+  content: "❚❚";
+}
+
+.icon-play::before,
+.fa-play::before {
+  content: "▶";
+}
+
+.icon-expand::before,
+.fa-expand::before {
+  content: "⤢";
+}
+
+.icon-truck::before,
+.fa-truck-fast::before,
+.fa-box-open::before {
+  content: "📦";
+}
+
+.icon-rotate-left::before,
+.fa-rotate-left::before {
+  content: "↺";
+}
+
+.icon-tags::before,
+.fa-tags::before,
+.fa-hashtag::before {
+  content: "#";
+}
+
+.icon-headset::before,
+.fa-headset::before {
+  content: "🎧";
+}
+
+.icon-store::before,
+.fa-store::before,
+.fa-warehouse::before {
+  content: "🏪";
+}
+
+.icon-bag::before,
+.fa-bag-shopping::before {
+  content: "🛍";
+}
+
+.icon-bars::before,
+.fa-bars::before {
+  content: "☰";
+}
+
+.icon-home::before,
+.fa-house::before {
+  content: "⌂";
+}
+
+.icon-paper-plane::before,
+.fa-paper-plane::before {
+  content: "➤";
+}

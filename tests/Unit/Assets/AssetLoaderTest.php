@@ -92,9 +92,15 @@ final class AssetLoaderTest extends TestCase
         $styles = $assets->renderStyles('nonce-test');
         $scripts = $assets->renderScripts('nonce-test');
 
+        self::assertStringContainsString('/assets/dist/css/tokens.css?v=', $styles);
+        self::assertStringContainsString('/assets/dist/css/icons.css?v=', $styles);
         self::assertStringContainsString('/assets/dist/theme.css?v=', $styles);
+        self::assertStringContainsString('integrity="sha384-', $styles);
         self::assertStringContainsString('nonce="nonce-test"', $styles);
+        self::assertStringContainsString('/assets/dist/modules/ThemeToggle.js?v=', $scripts);
+        self::assertStringContainsString('/assets/dist/modules/StoryCarousel.js?v=', $scripts);
         self::assertStringContainsString('/assets/dist/theme.js?v=', $scripts);
+        self::assertStringContainsString('integrity="sha384-', $scripts);
         self::assertStringContainsString('nonce="nonce-test"', $scripts);
     }
 }

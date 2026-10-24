@@ -1,0 +1,186 @@
+.feed-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--color-border);
+  margin-bottom: 4px;
+}
+
+.feed-filter-bar .filter-group {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  max-width: 100%;
+  padding-bottom: 2px;
+}
+
+.feed-stream {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.feed-empty-state {
+  padding: 28px 20px;
+  text-align: center;
+  font-size: 0.88rem;
+  color: var(--color-text-dim);
+}
+
+.feed-empty-state[hidden],
+.confession-entry[hidden] {
+  display: none;
+}
+
+.confession-entry {
+  padding: clamp(16px, 3vw, 22px);
+  border-bottom: 1px solid var(--color-border);
+  transition: background-color 0.15s ease;
+}
+
+.confession-entry:last-child {
+  border-bottom: none;
+}
+
+.confession-entry:hover {
+  background: var(--color-surface-elevated);
+}
+
+.confession-entry .entry-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 8px;
+  font-size: 0.77rem;
+  color: var(--color-text-dim);
+}
+
+.confession-entry .entry-author {
+  font-weight: 600;
+  color: var(--color-text-secondary);
+}
+
+.confession-entry .entry-id,
+.entry-id-link {
+  margin-left: auto;
+  font-family: var(--font-family-mono);
+  font-size: 0.74rem;
+  color: var(--color-text-dim);
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--color-bg-sunken);
+}
+
+.entry-id-link:hover {
+  color: var(--color-primary-text);
+  background: var(--color-primary-soft);
+}
+
+.entry-title {
+  font-family: var(--font-family-serif);
+  font-size: clamp(1.04rem, 1.8vw, 1.18rem);
+  font-weight: 600;
+  color: var(--color-text);
+  margin-bottom: 6px;
+}
+
+.confession-entry .entry-body {
+  font-size: clamp(0.94rem, 1.4vw, 0.99rem);
+  line-height: 1.65;
+  color: var(--color-text);
+  margin-bottom: 12px;
+}
+
+.entry-body-link {
+  display: block;
+  color: inherit;
+}
+
+.confession-entry .entry-inline-comment {
+  margin-bottom: 12px;
+  padding: 8px 12px;
+  border-left: 2.5px solid var(--color-primary);
+  background: var(--color-primary-soft);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  font-size: 0.8rem;
+  color: var(--color-text-secondary);
+}
+
+.confession-entry .entry-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.78rem;
+  color: var(--color-text-dim);
+}
+
+.confession-entry .entry-actions .action-bookmark {
+  margin-left: auto;
+}
+
+.ig-action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: transparent;
+  border: none;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  padding: 4px 6px;
+  border-radius: 6px;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.ig-action-btn:hover {
+  color: var(--color-text);
+  background: var(--color-surface-hover);
+}
+
+.ig-action-btn.is-liked,
+.ig-action-btn.is-bookmarked,
+.ig-action-btn.is-active {
+  color: var(--color-primary);
+}
+
+.entry-cat-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+  background: var(--color-bg-sunken);
+  border: 1px solid var(--color-border);
+  color: var(--color-text-secondary);
+}
+
+.meta-tag {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--color-primary-text);
+}
+
+.meta-faculty {
+  font-size: 0.74rem;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: var(--color-bg-sunken);
+  color: var(--color-text-secondary);
+}
+
+.surface-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
