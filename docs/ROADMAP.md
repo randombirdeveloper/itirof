@@ -9,13 +9,13 @@ The core stays domain-agnostic. Example products (blog, forum, and so on) are fu
 ## Phase 0 — Repository and Infrastructure Bootstrap
 
 - [x] Initialize git, `.gitignore`, `.editorconfig`
-- [ ] `composer.json` with PSR-4 autoload (`App\`) and scripts: `test`, `analyse`, `style`, `audit`
-- [ ] Docker setup: nginx, php-fpm, mariadb, redis, phpMyAdmin (dev profile) — `docs/DOCKER.md`
-- [ ] `.env.example` without secrets and without comments
-- [ ] PHPStan (max level), PHP-CS-Fixer (PER 2.0), PHPUnit or Pest configured
-- [ ] Architecture tests: no comments, no raw SQL, `strict_types`, layer rules, file length
-- [ ] CI pipeline running tests, analysis, style, and `composer audit`
-- [ ] `FileConfig` with path constants
+- [x] `composer.json` with PSR-4 autoload (`App\`) and scripts: `test`, `analyse`, `style`, `audit`
+- [x] Docker setup: nginx, php-fpm, mariadb, redis, phpMyAdmin (dev profile) — `docs/DOCKER.md`
+- [x] `.env.example` without secrets and without comments
+- [x] PHPStan (max level), PHP-CS-Fixer (PER 2.0), PHPUnit or Pest configured
+- [x] Architecture tests: no comments, no raw SQL, `strict_types`, layer rules, file length
+- [x] CI pipeline running tests, analysis, style, and `composer audit`
+- [x] `FileConfig` with path constants
 
 **Done when:** `docker compose up` works, all quality gates run green on an empty project, `MEMORY.md` is current.
 

@@ -1,0 +1,10 @@
+parameters:
+  level: max
+  paths:
+    - app
+    - tests
+  tmpDir: storage/cache/phpstan
+  reportUnmatchedIgnoredErrors: false
+  ignoreErrors:
+    - identifier: missingType.iterableValue
+    - identifier: missingType.generics

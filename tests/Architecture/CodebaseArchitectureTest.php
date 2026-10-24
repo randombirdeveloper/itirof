@@ -1,0 +1,274 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Architecture;
+
+use App\Config\FileConfig;
+use PHPUnit\Framework\TestCase;
+use RecursiveDirectoryIterator;
+use RecursiveIteratorIterator;
+use ReflectionClass;
+use ReflectionEnum;
+use SplFileInfo;
+
+final class CodebaseArchitectureTest extends TestCase
+{
+    public function test_every_php_file_declares_strict_types_and_has_no_comments(): void
+    {
+        foreach ($this->phpFiles() as $file) {
+            if (!is_string($file)) {
+                continue;
+            }
+            $code = (string) file_get_contents($file);
+            self::assertStringContainsString('declare(strict_types=1);', $code, $file);
+
+            $tokens = token_get_all($code);
+            foreach ($tokens as $token) {
+                if (!is_array($token)) {
+                    self::assertNotSame('@', $token, 'Error suppression operator forbidden in ' . $file);
+                    continue;
+                }
+
+                self::assertNotContains(
+                    $token[0],
+                    [T_COMMENT, T_DOC_COMMENT],
+                    'Comment or docblock found in ' . $file . ' at line ' . $token[2],
+                );
+            }
+        }
+    }
+
+    public function test_every_project_file_is_at_most_300_lines(): void
+    {
+        foreach ($this->allCheckedFiles() as $file) {
+            if (!is_string($file)) {
+                continue;
+            }
+            $lines = file($file);
+            $count = is_array($lines) ? count($lines) : 0;
+            self::assertLessThanOrEqual(300, $count, 'File exceeds 300 lines (' . $count . '): ' . $file);
+        }
+    }
+
+    public function test_config_and_docker_files_contain_no_comments(): void
+    {
+        $root = FileConfig::rootPath();
+        $targets = array_merge(
+            $this->filesInDirectory($root . '/docker'),
+            [
+                $root . '/.gitignore',
+                $root . '/.editorconfig',
+                $root . '/.env.example',
+                $root . '/docker-compose.yml',
+                $root . '/docker-compose.override.yml',
+                $root . '/docker-compose.prod.yml',
+                $root . '/phpstan.neon',
+                $root . '/phpunit.xml',
+                $root . '/.github/workflows/ci.yml',
+            ],
+        );
+
+        foreach ($targets as $file) {
+            if (!is_string($file) || !is_file($file)) {
+                continue;
+            }
+            $lines = file($file, FILE_IGNORE_NEW_LINES) ?: [];
+            foreach ($lines as $index => $line) {
+                $trimmed = ltrim($line);
+                self::assertFalse(
+                    str_starts_with($trimmed, '#') || str_starts_with($trimmed, '//') || str_contains($trimmed, '<!--'),
+                    'Comment found in ' . $file . ' at line ' . ($index + 1),
+                );
+            }
+        }
+    }
+
+    public function test_no_forbidden_functions_or_manual_includes_in_app(): void
+    {
+        $forbidden = ['eval', 'exec', 'shell_exec', 'system', 'passthru', 'proc_open', 'popen', 'unserialize', 'extract'];
+        $includeTokens = [T_INCLUDE, T_INCLUDE_ONCE, T_REQUIRE, T_REQUIRE_ONCE];
+
+        foreach ($this->filesInDirectory(FileConfig::resolve(FileConfig::APP), '.php') as $file) {
+            if (!is_string($file)) {
+                continue;
+            }
+            $tokens = token_get_all((string) file_get_contents($file));
+            $isFileLoader = str_ends_with($file, 'FileLoader.php');
+            $prevTokenId = null;
+
+            foreach ($tokens as $token) {
+                if (!is_array($token)) {
+                    continue;
+                }
+                if (!$isFileLoader) {
+                    self::assertNotContains($token[0], $includeTokens, 'Manual include/require in ' . $file);
+                }
+                if ($token[0] === T_STRING && $prevTokenId !== T_OBJECT_OPERATOR && $prevTokenId !== T_DOUBLE_COLON && $prevTokenId !== T_FUNCTION) {
+                    self::assertNotContains(strtolower($token[1]), $forbidden, 'Forbidden function ' . $token[1] . ' in ' . $file);
+                }
+                if ($token[0] !== T_WHITESPACE) {
+                    $prevTokenId = $token[0];
+                }
+            }
+        }
+    }
+
+    public function test_no_raw_sql_or_direct_pdo_outside_database_layer(): void
+    {
+        $sqlPatterns = ['/SELECT\s+.+\s+FROM\s+/i', '/INSERT\s+INTO\s+/i', '/UPDATE\s+\w+\s+SET\s+/i', '/DELETE\s+FROM\s+/i', '/CREATE\s+TABLE\s+/i'];
+        $dbLayerDir = FileConfig::resolve(FileConfig::APP, 'Database');
+
+        foreach ($this->phpFiles() as $file) {
+            if (!is_string($file) || str_starts_with($file, $dbLayerDir) || str_ends_with($file, 'CodebaseArchitectureTest.php')) {
+                continue;
+            }
+            $code = (string) file_get_contents($file);
+            self::assertDoesNotMatchRegularExpression('/\buse\s+PDO\b|\bnew\s+\\\\?PDO\b/', $code, 'Direct PDO usage in ' . $file);
+            foreach ($sqlPatterns as $pattern) {
+                self::assertDoesNotMatchRegularExpression($pattern, $code, 'Raw SQL pattern in ' . $file);
+            }
+        }
+    }
+
+    public function test_layer_dependencies_and_backed_enums_and_middleware_attributes(): void
+    {
+        $files = $this->filesInDirectory(FileConfig::resolve(FileConfig::APP), '.php');
+        self::assertNotEmpty($files);
+
+        foreach ($files as $file) {
+            if (!is_string($file)) {
+                continue;
+            }
+            $code = (string) file_get_contents($file);
+
+            if (str_contains($file, '/Controllers/')) {
+                self::assertDoesNotMatchRegularExpression('/use\s+App\\\\(Repositories|Entities)\\\\/', $code, $file);
+            }
+            if (str_contains($file, '/Services/')) {
+                self::assertDoesNotMatchRegularExpression('/use\s+(App\\\\Controllers|Twig)\\\\/', $code, $file);
+            }
+            if (str_contains($file, '/Repositories/') || str_contains($file, '/Entities/')) {
+                self::assertDoesNotMatchRegularExpression('/use\s+App\\\\(Controllers|Services)\\\\/', $code, $file);
+            }
+            if (str_contains($file, '/Enums/')) {
+                $className = $this->classNameFromFile($file);
+                if ($className !== null && enum_exists($className)) {
+                    $reflection = new ReflectionEnum($className);
+                    self::assertTrue($reflection->isBacked(), 'Enum must be backed: ' . $className);
+                }
+            }
+            if (str_contains($file, '/Middleware/')) {
+                $className = $this->classNameFromFile($file);
+                if ($className !== null && class_exists($className)) {
+                    $reflection = new ReflectionClass($className);
+                    if ($reflection->implementsInterface('Psr\\Http\\Server\\MiddlewareInterface')) {
+                        self::assertNotEmpty($reflection->getAttributes('App\\Attributes\\MiddlewareMeta'), 'Missing MiddlewareMeta on ' . $className);
+                    }
+                }
+            }
+        }
+    }
+
+    public function test_twig_and_js_files_obey_template_and_asset_rules(): void
+    {
+        $root = FileConfig::rootPath();
+        self::assertNotSame('', $root);
+        foreach (['resources', 'themes', 'extensions', 'assets'] as $dir) {
+            foreach ($this->filesInDirectory($root . '/' . $dir) as $file) {
+                if (!is_string($file)) {
+                    continue;
+                }
+                $content = (string) file_get_contents($file);
+                if (str_ends_with($file, '.twig')) {
+                    self::assertStringNotContainsString('<?', $content, $file);
+                    self::assertStringNotContainsString('{#', $content, $file);
+                    self::assertStringNotContainsString('<!--', $content, $file);
+                }
+                if (str_ends_with($file, '.js')) {
+                    self::assertStringNotContainsString('innerHTML', $content, $file);
+                    self::assertStringNotContainsString('//', $content, $file);
+                    self::assertStringNotContainsString('/*', $content, $file);
+                }
+            }
+        }
+    }
+
+    private function classNameFromFile(string $file): ?string
+    {
+        $code = (string) file_get_contents($file);
+        if (!preg_match('/namespace\s+([^;]+);/', $code, $nsMatch)) {
+            return null;
+        }
+        if (!preg_match('/\b(?:class|enum)\s+(\w+)/', $code, $classMatch)) {
+            return null;
+        }
+
+        return trim($nsMatch[1]) . '\\' . trim($classMatch[1]);
+    }
+
+    private function phpFiles(): array
+    {
+        $root = FileConfig::rootPath();
+        $files = [];
+        foreach (['app', 'tests', 'config', 'database', 'bin', 'public', 'resources', 'extensions', 'themes'] as $dir) {
+            foreach ($this->filesInDirectory($root . '/' . $dir, '.php') as $file) {
+                if (is_string($file)) {
+                    $files[] = $file;
+                }
+            }
+        }
+
+        return $files;
+    }
+
+    private function allCheckedFiles(): array
+    {
+        $root = FileConfig::rootPath();
+        $candidates = [
+            $root . '/MEMORY.md',
+            $root . '/README.md',
+            $root . '/CHANGELOG.md',
+            $root . '/docker-compose.yml',
+            $root . '/docker-compose.override.yml',
+            $root . '/docker-compose.prod.yml',
+        ];
+        foreach (['app', 'tests', 'config', 'database', 'bin', 'public', 'resources', 'extensions', 'themes', 'assets', 'docker'] as $dir) {
+            foreach ($this->filesInDirectory($root . '/' . $dir) as $file) {
+                if (is_string($file)) {
+                    $candidates[] = $file;
+                }
+            }
+        }
+
+        $files = [];
+        foreach ($candidates as $candidate) {
+            if (is_file($candidate)) {
+                $files[] = $candidate;
+            }
+        }
+
+        return $files;
+    }
+
+    private function filesInDirectory(string $directory, string $extension = ''): array
+    {
+        if (!is_dir($directory)) {
+            return [];
+        }
+        $result = [];
+        $iterator = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($directory));
+        foreach ($iterator as $item) {
+            if (!$item instanceof SplFileInfo || !$item->isFile()) {
+                continue;
+            }
+            $path = $item->getPathname();
+            if ($extension === '' || str_ends_with($path, $extension)) {
+                $result[] = $path;
+            }
+        }
+        sort($result);
+
+        return $result;
+    }
+}

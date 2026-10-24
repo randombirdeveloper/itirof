@@ -1,0 +1,14 @@
+services:
+  php:
+    build:
+      target: dev
+    environment:
+      APP_ENV: local
+    volumes:
+      - ./:/var/www/html
+      - storage:/var/www/html/storage
+
+  nginx:
+    volumes:
+      - ./public:/var/www/html/public:ro
+      - ./assets/dist:/var/www/html/public/assets/dist:ro
