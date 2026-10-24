@@ -160,9 +160,9 @@ The core stays domain-agnostic. Example products (blog, forum, and so on) are fu
 
 ## Phase 11 — CLI and Scaffolding
 
-- [ ] `bin/console` with command registry
-- [ ] Migration, seed, cache, route, and extension commands
-- [ ] `make:*` generators that produce compliant files (typed, no comments, with tests)
+- [x] `bin/console` with command registry
+- [x] Migration, seed, cache, route, and extension commands
+- [x] `make:*` generators that produce compliant files (typed, no comments, with tests)
 
 **Done when:** generated code passes all quality gates untouched.
 

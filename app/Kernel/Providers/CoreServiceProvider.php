@@ -8,6 +8,7 @@ use App\Config\ConfigRepository;
 use App\Config\EnvironmentLoader;
 use App\Config\FileConfig;
 use App\Config\FileLoader;
+use App\Console\ConsoleKernel;
 use App\Contracts\ConfigInterface;
 use App\Contracts\ContainerInterface;
 use App\Contracts\ErrorHandlerInterface;
@@ -80,6 +81,7 @@ final class CoreServiceProvider implements ServiceProviderInterface
 
         $container->singleton(ErrorHandler::class);
         $container->singleton(ErrorHandlerInterface::class, ErrorHandler::class);
+        $container->singleton(ConsoleKernel::class);
     }
 
     public function boot(ContainerInterface $container): void {}

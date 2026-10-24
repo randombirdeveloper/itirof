@@ -1,0 +1,129 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Console;
+
+use App\Config\FileConfig;
+use App\Config\FileLoader;
+use App\Console\Commands\CacheClearCommand;
+use App\Console\Commands\ExtensionLifecycleCommand;
+use App\Console\Commands\MakeScaffoldCommand;
+use App\Console\Commands\MigrateCommand;
+use App\Console\Commands\MigrateRollbackCommand;
+use App\Console\Commands\RouteListCommand;
+use App\Console\Commands\SeedCommand;
+use App\Contracts\CacheStoreInterface;
+use App\Contracts\CommandInterface;
+use App\Contracts\ContainerInterface;
+use App\Contracts\FileLoaderInterface;
+use App\Contracts\RouterInterface;
+use App\Contracts\TranslatorInterface;
+use App\Database\MigrationRunner;
+use App\Database\SeederRunner;
+use App\Enums\CommandName;
+use App\Enums\LangKey;
+use App\Enums\TranslationParam;
+use App\Extensions\ExtensionManager;
+use App\I18n\Translator;
+use App\Kernel\Container;
+use Throwable;
+
+final class ConsoleKernel
+{
+    private array $commands = [];
+
+    public function __construct(
+        private readonly ContainerInterface $container = new Container(),
+        private readonly TranslatorInterface $translator = new Translator(),
+    ) {
+        $this->registerDefaultCommands();
+    }
+
+    public function register(CommandInterface $command): void
+    {
+        $this->commands[$command->name()->value] = $command;
+    }
+
+    public function handle(array $argv): array
+    {
+        $name = is_string($argv[1] ?? null) ? trim($argv[1]) : '';
+        $args = array_slice($argv, 2);
+
+        $command = $this->commands[$name] ?? null;
+        if (!$command instanceof CommandInterface) {
+            return [
+                'exitCode' => 1,
+                'output' => $this->translator->get(LangKey::CLI_UNKNOWN_COMMAND, [
+                    TranslationParam::COMMAND->value => $name !== '' ? $name : 'none',
+                ]),
+            ];
+        }
+
+        try {
+            $output = $command->execute(array_values($args));
+
+            return [
+                'exitCode' => 0,
+                'output' => $output,
+            ];
+        } catch (Throwable $exception) {
+            return [
+                'exitCode' => 1,
+                'output' => $exception->getMessage(),
+            ];
+        }
+    }
+
+    private function registerDefaultCommands(): void
+    {
+        $fc = $this->getService(FileConfig::class);
+        $fileConfig = $fc instanceof FileConfig ? $fc : new FileConfig();
+
+        $fl = $this->getService(FileLoaderInterface::class);
+        $fileLoader = $fl instanceof FileLoaderInterface ? $fl : new FileLoader($fileConfig);
+
+        $mr = $this->getService(MigrationRunner::class);
+        $migRunner = $mr instanceof MigrationRunner ? $mr : null;
+
+        $sr = $this->getService(SeederRunner::class);
+        $seederRunner = $sr instanceof SeederRunner ? $sr : new SeederRunner($this->container, $fileConfig, $fileLoader);
+
+        $cs = $this->getService(CacheStoreInterface::class);
+        $cache = $cs instanceof CacheStoreInterface ? $cs : new \App\Cache\RedisCache();
+
+        $rt = $this->getService(RouterInterface::class);
+        $router = $rt instanceof RouterInterface ? $rt : new \App\Http\Routing\Router();
+
+        $em = $this->getService(ExtensionManager::class);
+        $extensions = $em instanceof ExtensionManager ? $em : new ExtensionManager();
+
+        $this->register(new MigrateCommand($migRunner, $fileConfig, $this->translator));
+        $this->register(new MigrateRollbackCommand($migRunner, $fileConfig, $this->translator));
+        $this->register(new SeedCommand($seederRunner, $fileConfig, $this->translator));
+        $this->register(new CacheClearCommand($cache, $this->translator));
+        $this->register(new RouteListCommand($router, $this->translator));
+
+        foreach ([
+            CommandName::EXTENSION_INSTALL,
+            CommandName::EXTENSION_ATTACH,
+            CommandName::EXTENSION_DETACH,
+            CommandName::EXTENSION_UNINSTALL,
+        ] as $extCmd) {
+            $this->register(new ExtensionLifecycleCommand($extCmd, $extensions, $this->translator));
+        }
+
+        foreach ([
+            CommandName::MAKE_ENTITY,
+            CommandName::MAKE_SERVICE,
+            CommandName::MAKE_EXTENSION,
+        ] as $makeCmd) {
+            $this->register(new MakeScaffoldCommand($makeCmd, $fileConfig, $fileLoader, $this->translator));
+        }
+    }
+
+    private function getService(string $id): mixed
+    {
+        return $this->container->has($id) ? $this->container->get($id) : null;
+    }
+}

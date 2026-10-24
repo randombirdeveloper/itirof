@@ -1,0 +1,26 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Console\ConsoleKernel;
+use App\Kernel\Application;
+
+require dirname(__DIR__) . '/vendor/autoload.php';
+
+$app = new Application();
+$app->boot();
+
+$kernel = $app->container()->get(ConsoleKernel::class);
+if (!$kernel instanceof ConsoleKernel) {
+    $kernel = new ConsoleKernel($app->container());
+}
+
+$result = $kernel->handle($_SERVER['argv'] ?? []);
+$output = is_string($result['output'] ?? null) ? $result['output'] : '';
+$exitCode = is_int($result['exitCode'] ?? null) ? $result['exitCode'] : 1;
+
+if ($output !== '') {
+    fwrite(STDOUT, $output . PHP_EOL);
+}
+
+exit($exitCode);

@@ -9,11 +9,12 @@ use App\Config\FileLoader;
 use App\Contracts\ContainerInterface;
 use App\Contracts\FileLoaderInterface;
 use App\Contracts\SeederInterface;
+use App\Kernel\Container;
 
 final readonly class SeederRunner
 {
     public function __construct(
-        private ContainerInterface $container,
+        private ContainerInterface $container = new Container(),
         private FileConfig $fileConfig = new FileConfig(),
         private FileLoaderInterface $fileLoader = new FileLoader(),
     ) {}

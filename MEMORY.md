@@ -3,8 +3,8 @@
 > Read this file first on every command. Update it after every command. Split into `docs/memory/*.md` once it exceeds 300 lines.
 
 - **Last updated:** 2026-10-24
-- **Current roadmap phase:** Phase 11 — CLI and Scaffolding (Phases 0–10 complete)
-- **Last commit:** `aa625af`
+- **Current roadmap phase:** Phase 12 — Hardening and First Release (Phases 0–11 complete)
+- **Last commit:** `af5a050`
 
 ---
 
@@ -37,6 +37,7 @@ Root namespace: `App\` (PSR-4).
 | Path | Responsibility | Status |
 |---|---|---|
 | `app/Kernel` | `Application`, `Container`, `ProviderRegistry`, `ErrorHandler`, `HttpKernel`, `Providers/*` | active |
+| `app/Console` | `ConsoleKernel`, `Commands/*` (`MigrateCommand`, `MigrateRollbackCommand`, `SeedCommand`, `CacheClearCommand`, `RouteListCommand`, `ExtensionLifecycleCommand`, `MakeScaffoldCommand`), `bin/console` | active |
 | `app/Config` | `FileConfig`, `FileLoader`, `EnvironmentLoader`, `ConfigRepository` | active |
 | `app/Contracts` | Layer and service interfaces | active |
 | `app/Attributes` | `MiddlewareMeta`, `Rule`, `Table`, `Fillable`, `Hidden` | active |
@@ -72,7 +73,7 @@ Root namespace: `App\` (PSR-4).
 
 | Layer | Classes |
 |---|---|
-| Kernel | `Application`, `Container`, `ProviderRegistry`, `ErrorHandler`, `HttpKernel`, `CoreServiceProvider`, `HttpServiceProvider`, `DatabaseServiceProvider`, `ViewServiceProvider`, `SupportServiceProvider`, `SecurityServiceProvider` |
+| Kernel & Console | `Application`, `Container`, `ProviderRegistry`, `ErrorHandler`, `HttpKernel`, `ConsoleKernel`, `Commands/*`, `CoreServiceProvider`, `HttpServiceProvider`, `DatabaseServiceProvider`, `ViewServiceProvider`, `SupportServiceProvider`, `SecurityServiceProvider` |
 | Config & Cache | `FileConfig`, `FileLoader`, `EnvironmentLoader`, `ConfigRepository`, `RedisCache` |
 | Http, View, Assets, Hooks & Extensions | `Stream`, `Uri`, `UploadedFile`, `MessageTrait`, `Response`, `ServerRequest`, `HttpFactory`, `RouteDefinition`, `RouteMatch`, `Router`, `MiddlewarePipeline`, `MiddlewareRegistry`, `JsonResponder`, `Translator`, `LocaleResolver`, `TwigRenderer`, `AssetLoader`, `HookDispatcher`, `HookContext`, `ManifestValidator`, `ThemeManager`, `ExtensionManager` |
 | Database | `ConnectionManager`, `QueryBuilder`, `TableBlueprint`, `SchemaBuilder`, `MigrationRunner`, `SeederRunner` |
@@ -89,7 +90,7 @@ Root namespace: `App\` (PSR-4).
 
 | Enum | Cases | Used in |
 |---|---|---|
-| `LangKey`, `TranslationParam` | Translation keys and placeholder parameter names | `Translator`, Exceptions, Enums, Views |
+| `LangKey`, `TranslationParam`, `CommandName` | Translation keys, placeholder parameter names, CLI command names | `Translator`, `ConsoleKernel`, Exceptions, Enums, Views |
 | `ViewName`, `ViewKey`, `HookName`, `AllowedFileType` | View templates, context keys, hook points, upload MIME types | `TwigRenderer`, `HookDispatcher`, `Uploader` |
 | `CacheKey`, `SessionKey`, `SecurityEvent`, `PermissionKey` | Cache scopes, session keys, security audit events, RBAC permission keys | `RedisCache`, `SessionManager`, `CsrfGuard`, `AuditLogger`, `AuthService`, `Authorizer` |
 | `HttpStatus`, `HttpMethod`, `RouteName`, `RouteParam`, `MiddlewareName`, `MiddlewareGroup`, `RuleName` | HTTP and routing enums | `app/Http/*`, `app/Middleware/*`, `app/DTO/*` |
@@ -183,6 +184,7 @@ Supported locales: `en` (default, `Locale::EN`), `tr` (`Locale::TR`).
 | `Tests\Unit\Assets\AssetLoaderTest` | Unit | Topological dependency sorting, SRI `sha384`, versioning, conditional loading, circular dependency detection |
 | `Tests\Integration\Database\OrmAndMigrationsIntegrationTest` | Integration | Migrations up/down, seeders, chainable Entity API, soft deletes, optimistic lock, mass assignment, relations + N+1 query counter |
 | `Tests\Integration\Extensions\ExtensionAndThemeLifecycleTest` | Integration | `ManifestValidator`, package SHA-256/HMAC verification, `ThemeManager` activation, `ExtensionManager` install/attach/detach/uninstall |
+| `Tests\Integration\Console\ConsoleCommandsIntegrationTest` | Integration | CLI commands (`migrate`, `migrate:rollback`, `db:seed`, `cache:clear`, `route:list`, `extension:*`, `make:*` compliant scaffolding) |
 | `Tests\Feature\Http\HttpPipelineFeatureTest` | Feature | Full HTTP pipeline (`/health`, 422 validation error, 404 localized error, middleware toggle) |
 | `Tests\Feature\I18n\LocalizedViewFeatureTest` | Feature | Same page rendered in `en` and `tr` with localized slugs, locked route enforcement, Twig autoescape |
 | `Tests\Feature\Security\SecurityPipelineFeatureTest` | Feature | Nonce-based CSP & security headers, session cookie, CSRF POST rejection, rate limit 429 enforcement |
@@ -206,7 +208,7 @@ Supported locales: `en` (default, `Locale::EN`), `tr` (`Locale::TR`).
 
 ## 14. Open Tasks
 
-- [ ] Implement Phase 11 — CLI and Scaffolding from `docs/ROADMAP.md`
+- [ ] Complete Phase 12 — Hardening and First Release from `docs/ROADMAP.md`
 
 ---
 
@@ -237,4 +239,5 @@ None.
 | 2026-10-24 | Complete Phase 7 RBAC | `app/Services/*`, `app/Controllers/*`, `app/DTO/*`, `app/Mappers/*`, `app/Middleware/*`, `tests/Feature/Security/*` | `6028e27` |
 | 2026-10-24 | Complete Phase 8 Hook System | `app/Hooks/*`, `app/Enums/HookName.php`, `app/Contracts/*`, `app/Kernel/Providers/ViewServiceProvider.php`, `tests/Unit/Hooks/*` | `5c5e97b` |
 | 2026-10-24 | Complete Phase 9 Extension and Theme Engine | `app/Extensions/*`, `app/Entities/ExtensionRecord.php`, `app/Repositories/ExtensionRepository.php`, `themes/default/*`, `extensions/example/*`, `tests/Integration/Extensions/*` | `aa625af` |
-| 2026-10-24 | Complete Phase 10 Asset Loader: `AssetLoader`, `loader.js`, `ConfirmDelete.js`, `app.css`, SRI & versioning, unit tests | `app/Assets/*`, `assets/src/*`, `assets/dist/*`, `tests/Unit/Assets/*` | pending |
+| 2026-10-24 | Complete Phase 10 Asset Loader | `app/Assets/*`, `assets/src/*`, `assets/dist/*`, `tests/Unit/Assets/*` | `af5a050` |
+| 2026-10-24 | Complete Phase 11 CLI and Scaffolding | `app/Console/*`, `bin/console`, `tests/Integration/Console/*` | pending |
