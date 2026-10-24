@@ -3,8 +3,8 @@
 > Read this file first on every command. Update it after every command. Split into `docs/memory/*.md` once it exceeds 300 lines.
 
 - **Last updated:** 2026-10-24
-- **Current roadmap phase:** Phase 15 in progress (Steps 15.1–15.5 complete; Step 15.6 and Phases 16–19 pending per `docs/PAGEBUILDER.md`)
-- **Last commit:** `17ef3d5`
+- **Current roadmap phase:** Phase 15 complete; Phases 16–19 pending per `docs/PAGEBUILDER.md`
+- **Last commit:** `c5bd21b`
 
 ---
 
@@ -61,7 +61,7 @@ Root namespace: `App\` (PSR-4).
 | `app/Mappers` | `SystemStatusMapper`, `UserMapper` | active |
 | `app/Enums` | All backed enums | active |
 | `app/Middleware` | `ErrorHandlingMiddleware`, `SecurityHeadersMiddleware`, `LocaleMiddleware`, `SessionMiddleware`, `RateLimitMiddleware`, `CsrfMiddleware`, `AuthenticationMiddleware`, `AuthorizationMiddleware`, `LoggingMiddleware` | active |
-| `extensions/`, `themes/` | `extensions/example`, `themes/default` | active |
+| `extensions/`, `themes/` | `extensions/example`, `extensions/menu`, `themes/default` | active |
 | `resources/lang`, `resources/views` | `en`/`tr` translations, core Twig views | active |
 | `assets/src`, `assets/dist` | `loader.js`, `modules/ConfirmDelete.js`, `app.css` | active |
 | `database/migrations`, `database/seeders` | Schema and seed data | active |
@@ -78,11 +78,11 @@ Root namespace: `App\` (PSR-4).
 | Http, View, Assets, Hooks & Extensions | `Stream`, `Uri`, `UploadedFile`, `MessageTrait`, `Response`, `ServerRequest`, `HttpFactory`, `RouteDefinition`, `RouteMatch`, `Router`, `MiddlewarePipeline`, `MiddlewareRegistry`, `JsonResponder`, `Translator`, `LocaleResolver`, `TwigRenderer`, `AssetLoader`, `HookDispatcher`, `HookContext`, `ManifestValidator`, `ComponentManifestValidator`, `ComponentDefinition`, `PropDefinition`, `ThemeManager`, `ThemeComponentRegistry`, `ExtensionRegistrar`, `ExtensionDependencyGuard`, `ExtensionRuntime`, `ExtensionManager` |
 | Database | `ConnectionManager`, `QueryBuilder`, `TableBlueprint`, `SchemaBuilder`, `MigrationRunner`, `SeederRunner` |
 | Support & Security | `SupportRegistry`, `Sanitizer`, `LocalizedDate`, `Uploader`, `Seo`, `Slugger`, `Formatter`, `HttpClient`, `RedirectGuard`, `SessionManager`, `CsrfGuard`, `RateLimiter` |
-| Controllers | `SystemController`, `UserController`, `AuthController` |
-| Services | `SystemStatusService`, `UserService`, `Authorizer`, `AuthService`, `PasswordResetService`, `EmailVerificationService`, `AuditLogger` |
-| Repositories | `BaseRepository`, `UserRepository`, `RoleRepository`, `PermissionRepository`, `ExtensionRepository` |
-| Entities | `BaseEntity`, `EntityRelationTrait`, `EntityQuery`, `EntityCollection`, `Relation`, `User`, `Role`, `Permission`, `AuditLog`, `PasswordResetToken`, `ExtensionRecord` |
-| DTOs & Mappers | `RequestDtoFactory`, `HealthCheckRequest`, `LoginRequest`, `RegisterUserRequest`, `ShowUserRequest`, `AuthStatusResponse`, `ErrorResponse`, `SystemStatusResponse`, `UserResponse`, `SystemStatusMapper`, `UserMapper` |
+| Controllers | `SystemController`, `UserController`, `AuthController`, `Extensions\Menu\Controllers\MenuAdminController` |
+| Services | `SystemStatusService`, `UserService`, `Authorizer`, `AuthService`, `PasswordResetService`, `EmailVerificationService`, `AuditLogger`, `Extensions\Menu\Services\{MenuTreeService,MenuTreeState,MenuTargetValidator,MenuOptionsSource,MenuRenderer,MenuAdminService}` |
+| Repositories | `BaseRepository`, `UserRepository`, `RoleRepository`, `PermissionRepository`, `ExtensionRepository`, `Extensions\Menu\Repositories\{MenuRepository,MenuItemRepository,MenuItemTranslationRepository}` |
+| Entities | `BaseEntity`, `EntityRelationTrait`, `EntityQuery`, `EntityCollection`, `Relation`, `User`, `Role`, `Permission`, `AuditLog`, `PasswordResetToken`, `ExtensionRecord`, `Extensions\Menu\Entities\{Menu,MenuItem,MenuItemTranslation}` |
+| DTOs & Mappers | `RequestDtoFactory`, `HealthCheckRequest`, `LoginRequest`, `RegisterUserRequest`, `ShowUserRequest`, `AuthStatusResponse`, `ErrorResponse`, `SystemStatusResponse`, `UserResponse`, `SystemStatusMapper`, `UserMapper`, `Extensions\Menu\DTO\Request\*`, `Extensions\Menu\DTO\Response\MenuAdminActionResponse` |
 
 ---
 
@@ -96,6 +96,7 @@ Root namespace: `App\` (PSR-4).
 | `HttpStatus`, `HttpMethod`, `RouteName`, `RouteParam`, `MiddlewareName`, `MiddlewareGroup`, `RuleName` | HTTP and routing enums | `app/Http/*`, `app/Middleware/*`, `app/DTO/*` |
 | `LogChannel`, `ConfigKey`, `Environment`, `Locale` | Kernel and config enums | `app/Logging/*`, `app/Config/*`, `app/Kernel/*` |
 | `TableName`, `UserColumn`, `RoleColumn`, `PermissionColumn`, `PivotColumn`, `ExtensionColumn`, `ExtensionStatus`, `UserStatus`, `UserRelation`, `RoleRelation`, `RelationType`, `SortDirection`, `SqlOperator` | ORM, Extension, and Database enums | `app/Database/*`, `app/Entities/*`, `app/Repositories/*`, `app/Extensions/*` |
+| `MenuTable`, `MenuColumn`, `MenuRelation`, `MenuTargetType`, `MenuOrientation`, `MenuMoveDirection`, `MenuPermission`, `MenuRoute`, `MenuLang`, `MenuHook` | Extension-owned enums for `extensions/menu` | `extensions/menu/src/*` |
 
 ---
 
@@ -109,6 +110,7 @@ Root namespace: `App\` (PSR-4).
 | `AuditLog` | `TableName::AUDIT_LOGS` | `user` (`belongsTo`) | Lazy or eager |
 | `PasswordResetToken` | `TableName::PASSWORD_RESETS` | `user` (`belongsTo`) | Lazy or eager |
 | `ExtensionRecord` | `TableName::EXTENSIONS` | — | — |
+| `Menu`, `MenuItem`, `MenuItemTranslation` | `MenuTable::{MENUS,MENU_ITEMS,MENU_ITEM_TRANSLATIONS}` | `items` (`hasMany`), `translations` (`hasMany`), `menu`/`parent`/`children` | Eager in 3 queries via `MenuRepository::loadTreeBySlug` |
 
 ---
 
@@ -123,6 +125,7 @@ Root namespace: `App\` (PSR-4).
 | `RouteName::AUTH_REGISTER` | `/en/register`, `/tr/kayit` (`POST`) | `null` | `MiddlewareGroup::WEB` | `AuthController::register` |
 | `RouteName::AUTH_LOGIN` | `/en/login`, `/tr/giris` (`POST`) | `null` | `MiddlewareGroup::WEB` | `AuthController::login` |
 | `RouteName::AUTH_LOGOUT` | `/en/logout`, `/tr/cikis` (`POST`) | `null` | `MiddlewareGroup::WEB` | `AuthController::logout` |
+| `MenuRoute::ADMIN_*` (9 routes) | `/en/admin/menus*`, `/tr/yonetim/menuler*` | `null` | `MiddlewareGroup::WEB` (`menu.view` / `menu.manage`) | `MenuAdminController` |
 
 ---
 
@@ -147,12 +150,11 @@ Root namespace: `App\` (PSR-4).
 | Item | Type | Status | Hook points or hooks used |
 |---|---|---|---|
 | `HookDispatcher` | Core Hook System | active | All `HookName` cases |
-| `themes/default` | Sample Theme (`vendor/default-theme`) | active | Provides all standard layout hook points |
+| `themes/default` | Sample Theme (`vendor/default-theme`) | active | Provides standard layout hook points and `heading`, `text`, `button`, `card` components |
 | `extensions/example` | Sample Extension (`vendor/example`) | available | Hooks `header.after` via `HeaderBadge` |
 | `ExtensionRegistrar`, `ExtensionRuntime`, `ExtensionDependencyGuard` | Core (Phase 13) | active | Shared extension registration, runtime boot of `ATTACHED` extensions with failure isolation (`FAILED`), dependency enforcement on lifecycle actions |
-| `PropType`, `PropDefinition`, `ComponentDefinition`, `ComponentManifestValidator`, `ThemeManager::activeComponents()` | Core (Phase 14.1–14.2) | active | Typed component schema, manifest validation, and parent-to-child theme component merging |
-| `ThemeComponentRegistry` | Core contract (Phase 14.3–14.4) | planned | Reads `theme.json` `components`; see `docs/EXTENSIONS.md` §11 |
-| `extensions/menu` | Extension (Phase 15) | planned | Registers `menu` component; permissions `menu.view`, `menu.manage` |
+| `PropType`, `PropDefinition`, `ComponentDefinition`, `ComponentManifestValidator`, `ThemeManager::activeComponents()`, `ThemeComponentRegistry` | Core (Phase 14) | active | Typed component schema, manifest validation, parent-to-child theme merging, extension component & option source registration |
+| `extensions/menu` | Extension (`vendor/menu`, Phase 15) | active | Registers `menu` component, `menu.slugs` option source, `menu.render` hook, and 9 admin routes (`menu.view`, `menu.manage`) |
 | `extensions/pagebuilder` | Extension (Phases 16–18) | planned | `dependencies` includes `vendor/menu`; action `layout.slot` via Twig `hook()`; permissions `pagebuilder.view`, `pagebuilder.edit`, `pagebuilder.publish`; primitives `container`, `row`, `column`, `section` |
 
 ---
@@ -162,7 +164,7 @@ Root namespace: `App\` (PSR-4).
 | Key group | File | Locales complete |
 |---|---|---|
 | `errors`, `enums`, `auth`, `validation`, `routes`, `common`, `cli` | `resources/lang/{en,tr}/*.php` | `en`, `tr` (100% parity) |
-| `vendor/example` | `extensions/example/resources/lang/{en,tr}/ext.php` | `en`, `tr` (100% parity) |
+| `vendor/example`, `vendor/menu`, `vendor/default-theme` | `extensions/*/resources/lang/{en,tr}/ext.php`, `themes/default/lang/{en,tr}/theme.php` | `en`, `tr` (100% parity) |
 
 Supported locales: `en` (default, `Locale::EN`), `tr` (`Locale::TR`).
 
@@ -207,6 +209,7 @@ Supported locales: `en` (default, `Locale::EN`), `tr` (`Locale::TR`).
 | `Extensions\Menu\Tests\Unit\MenuTreeServiceTest` | Unit | `MenuTreeService` slug format/uniqueness, cycle detection, max depth 5 enforcement on create and subtree move, directional moves (`up`/`down`/`in`/`out`), and subtree deletion |
 | `Extensions\Menu\Tests\Unit\MenuTargetValidatorTest` | Unit | `MenuTargetValidator` enforces existing route names, internal paths via `RedirectGuard`, and `https`-only external URLs with `rel="noopener noreferrer"` while rejecting `javascript:`, `data:`, `http://`, and `//` |
 | `Extensions\Menu\Tests\Feature\MenuRenderFeatureTest` | Feature | `MenuRenderer`, `MenuOptionsSource`, and `components/menu.twig` render localized labels with `en` fallback, escape XSS payloads, emit `rel="noopener noreferrer"`, register `menu` component, and stay within the 3-query budget |
+| `Extensions\Menu\Tests\Feature\MenuAdminFeatureTest` | Feature | Menu admin RBAC (`menu.view`/`menu.manage` 403 matrix), CSRF rejection, unknown-field 422 rejection, full form-based create/add/move/render workflow, audit logging, and clean detach |
 | `Tests\Architecture\CodebaseArchitectureTest` | Architecture | `strict_types`, no comments, 300-line limit, no raw SQL/PDO, layer rules, `new RedisCache` restricted to provider, backed enums, middleware attributes, template/JS rules, `docs/EXTENSIONS.md` manifest schema parity |
 
 ---
@@ -236,7 +239,7 @@ Supported locales: `en` (default, `Locale::EN`), `tr` (`Locale::TR`).
 
 ## 14. Open Tasks
 
-- Phase 15 Step 15.6 and Phases 16–19 of `docs/ROADMAP.md` per `docs/PAGEBUILDER.md`.
+- Phases 16–19 of `docs/ROADMAP.md` per `docs/PAGEBUILDER.md`.
 
 ---
 
@@ -264,4 +267,4 @@ Supported locales: `en` (default, `Locale::EN`), `tr` (`Locale::TR`).
 | 2026-10-24 | Plan Menu and Pagebuilder (`agent.md` §21.1, `docs/EXTENSIONS.md` §11, `docs/PAGEBUILDER.md`, `docs/ROADMAP.md` Phases 13–19) | `agent.md`, `docs/PAGEBUILDER.md`, `docs/EXTENSIONS.md`, `docs/ROADMAP.md`, `MEMORY.md` | `95ebb70`..`7357384` |
 | 2026-10-24 | Phase 13 (Steps 13.1–13.6): Runtime bootstrap (`ExtensionRegistrar`, `ExtensionRuntime::bootAttached()`), theme chain activation at boot, `ExtensionDependencyGuard`, generic core enum/schema/i18n additions, and `docs/EXTENSIONS.md` sync | `app/*`, `config/app.php`, `resources/lang/*`, `docs/*`, `tests/*`, `MEMORY.md` | `14b53b2`..`c87690e` |
 | 2026-10-24 | Phase 14 (Steps 14.1–14.6): Theme component contract (`PropType`, `PropDefinition`, `ComponentDefinition`, `ComponentManifestValidator`, `ThemeManager::activeComponents()`, `ThemeComponentRegistry`, `PropOptionsSourceInterface`, `themes/default` components, fixture themes `alpha`/`beta`) | `app/Enums/PropType.php`, `app/Contracts/{ThemeComponentRegistryInterface,PropOptionsSourceInterface}.php`, `app/Extensions/*`, `themes/default/*`, `tests/Fixtures/themes/{alpha,beta}/*`, `tests/*`, `docs/ROADMAP.md`, `MEMORY.md` | `a542f73`..`a14ea8c` |
-| 2026-10-24 | Phase 15.1–15.5: Add `extensions/menu` skeleton, enums, migration, `en`/`tr` lang, entities, repositories, `MenuTreeService`/`MenuTreeState`, `MenuTargetValidator`, `MenuOptionsSource`, `MenuRenderer`, `components/menu.twig`, and unit/integration/feature tests | `extensions/menu/*`, `app/Attributes/Table.php`, `app/Database/{SchemaBuilder,QueryBuilder,TableBlueprint}.php`, `app/Extensions/{ExtensionManager,ExtensionRegistrar}.php`, `app/Http/Routing/Router.php`, `app/Kernel/Providers/ViewServiceProvider.php`, `composer.json`, `phpstan.neon`, `.php-cs-fixer.dist.php`, `phpunit.xml`, `MEMORY.md` | `0d1404e`..`HEAD` |
+| 2026-10-24 | Phase 15 (Steps 15.1–15.6): Complete `extensions/menu` (enums, migration, `en`/`tr` lang, entities, repositories, `MenuTreeService`/`MenuTreeState`, `MenuTargetValidator`, `MenuOptionsSource`, `MenuRenderer`, `components/menu.twig`, Admin DTOs/Service/Controller/Views/Routes, unit/integration/feature tests) | `extensions/menu/*`, `app/Attributes/Table.php`, `app/DTO/Request/RequestDtoFactory.php`, `app/Database/{SchemaBuilder,QueryBuilder,TableBlueprint}.php`, `app/Extensions/{ExtensionManager,ExtensionRegistrar}.php`, `app/Http/Routing/Router.php`, `app/Kernel/{HttpKernel,Providers/ViewServiceProvider}.php`, `composer.json`, `phpstan.neon`, `.php-cs-fixer.dist.php`, `phpunit.xml`, `docs/ROADMAP.md`, `MEMORY.md` | `0d1404e`..`HEAD` |

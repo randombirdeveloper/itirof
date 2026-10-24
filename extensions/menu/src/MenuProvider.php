@@ -8,17 +8,25 @@ use App\Contracts\ContainerInterface;
 use App\Contracts\ExtensionProviderInterface;
 use App\Contracts\HookDispatcherInterface;
 use App\Contracts\PropOptionsSourceInterface;
+use App\Contracts\RouterInterface;
 use App\Contracts\ThemeComponentRegistryInterface;
+use App\Enums\HttpMethod;
+use App\Enums\MiddlewareGroup;
 use App\Enums\PropType;
 use App\Extensions\ComponentDefinition;
 use App\Extensions\PropDefinition;
 use App\Hooks\HookContext;
+use App\Http\Routing\RouteDefinition;
+use Extensions\Menu\Controllers\MenuAdminController;
 use Extensions\Menu\Enums\MenuHook;
 use Extensions\Menu\Enums\MenuLang;
 use Extensions\Menu\Enums\MenuOrientation;
+use Extensions\Menu\Enums\MenuPermission;
+use Extensions\Menu\Enums\MenuRoute;
 use Extensions\Menu\Repositories\MenuItemRepository;
 use Extensions\Menu\Repositories\MenuItemTranslationRepository;
 use Extensions\Menu\Repositories\MenuRepository;
+use Extensions\Menu\Services\MenuAdminService;
 use Extensions\Menu\Services\MenuOptionsSource;
 use Extensions\Menu\Services\MenuRenderer;
 use Extensions\Menu\Services\MenuTargetValidator;
@@ -38,6 +46,8 @@ final class MenuProvider implements ExtensionProviderInterface
         $container->singleton(MenuTreeService::class);
         $container->singleton(MenuOptionsSource::class);
         $container->singleton(MenuRenderer::class);
+        $container->singleton(MenuAdminService::class);
+        $container->singleton(MenuAdminController::class);
         $container->tag(PropOptionsSourceInterface::class, [MenuOptionsSource::class]);
     }
 
@@ -68,9 +78,53 @@ final class MenuProvider implements ExtensionProviderInterface
             10,
             self::EXTENSION_NAMESPACE,
         );
+
+        $router = $container->get(RouterInterface::class);
+        if ($router instanceof RouterInterface) {
+            $this->registerRoutes($router);
+        }
     }
 
     public function detach(ContainerInterface $container, HookDispatcherInterface $hooks): void {}
+
+    private function registerRoutes(RouterInterface $router): void
+    {
+        $idConstraint = ['id' => '[0-9]+'];
+        $itemConstraints = ['id' => '[0-9]+', 'item_id' => '[0-9]+'];
+
+        $this->addAdminRoute($router, MenuRoute::ADMIN_INDEX, HttpMethod::GET, MenuLang::ROUTE_ADMIN_INDEX, 'index', MenuPermission::VIEW);
+        $this->addAdminRoute($router, MenuRoute::ADMIN_STORE, HttpMethod::POST, MenuLang::ROUTE_ADMIN_STORE, 'store', MenuPermission::MANAGE);
+        $this->addAdminRoute($router, MenuRoute::ADMIN_EDIT, HttpMethod::GET, MenuLang::ROUTE_ADMIN_EDIT, 'edit', MenuPermission::VIEW, $idConstraint);
+        $this->addAdminRoute($router, MenuRoute::ADMIN_RENAME, HttpMethod::POST, MenuLang::ROUTE_ADMIN_RENAME, 'rename', MenuPermission::MANAGE, $idConstraint);
+        $this->addAdminRoute($router, MenuRoute::ADMIN_DELETE, HttpMethod::POST, MenuLang::ROUTE_ADMIN_DELETE, 'delete', MenuPermission::MANAGE, $idConstraint);
+        $this->addAdminRoute($router, MenuRoute::ADMIN_ITEM_STORE, HttpMethod::POST, MenuLang::ROUTE_ADMIN_ITEM_STORE, 'storeItem', MenuPermission::MANAGE, $idConstraint);
+        $this->addAdminRoute($router, MenuRoute::ADMIN_ITEM_UPDATE, HttpMethod::POST, MenuLang::ROUTE_ADMIN_ITEM_UPDATE, 'updateItem', MenuPermission::MANAGE, $itemConstraints);
+        $this->addAdminRoute($router, MenuRoute::ADMIN_ITEM_MOVE, HttpMethod::POST, MenuLang::ROUTE_ADMIN_ITEM_MOVE, 'moveItem', MenuPermission::MANAGE, $itemConstraints);
+        $this->addAdminRoute($router, MenuRoute::ADMIN_ITEM_DELETE, HttpMethod::POST, MenuLang::ROUTE_ADMIN_ITEM_DELETE, 'deleteItem', MenuPermission::MANAGE, $itemConstraints);
+    }
+
+    private function addAdminRoute(
+        RouterInterface $router,
+        MenuRoute $name,
+        HttpMethod $method,
+        MenuLang $slugKey,
+        string $action,
+        MenuPermission $permission,
+        array $constraints = [],
+    ): void {
+        $router->add(new RouteDefinition(
+            name: $name->value,
+            method: $method,
+            slugKey: $slugKey->value,
+            controller: MenuAdminController::class,
+            action: $action,
+            group: MiddlewareGroup::WEB,
+            constraints: $constraints,
+            localized: true,
+            permission: $permission->value,
+            extensionNamespace: self::EXTENSION_NAMESPACE,
+        ));
+    }
 
     private function menuComponentDefinition(): ComponentDefinition
     {

@@ -1,0 +1,22 @@
+<section class="menu-admin-index">
+    <h1>{{ t('ext.menu.ui.heading', {}, 'vendor/menu') }}</h1>
+    <form method="post" action="{{ route('ext.menu.admin.store') }}" class="menu-create-form">
+        {{ csrf() }}
+        <label>
+            <span>{{ t('ext.menu.ui.slug_label', {}, 'vendor/menu') }}</span>
+            <input type="text" name="slug" required maxlength="64">
+        </label>
+        <button type="submit">{{ t('ext.menu.ui.create_button', {}, 'vendor/menu') }}</button>
+    </form>
+    {% if menus is iterable and menus|length > 0 %}
+        <ul class="menu-admin-list">
+            {% for menu in menus %}
+                <li data-menu-id="{{ menu.id }}">
+                    <a href="{{ route('ext.menu.admin.edit', {id: menu.id}) }}">{{ menu.slug }}</a>
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>{{ t('ext.menu.ui.empty', {}, 'vendor/menu') }}</p>
+    {% endif %}
+</section>

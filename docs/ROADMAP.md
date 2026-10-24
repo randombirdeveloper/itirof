@@ -210,10 +210,10 @@ Detailed steps: `docs/PAGEBUILDER.md` §6.
 
 ## Phase 15 — Menu Extension
 
-- [ ] `extensions/menu`: entities, repositories, `MenuTreeService` (reparent, reorder, cycle and depth limits), target validation
-- [ ] `menu` component and options source registered in provider `boot`
-- [ ] Admin forms with permissions `menu.view`, `menu.manage`, CSRF, audit
-- [ ] `en` and `tr` translations; attach and detach leave no residue
+- [x] `extensions/menu`: entities, repositories, `MenuTreeService` (reparent, reorder, cycle and depth limits), target validation
+- [x] `menu` component and options source registered in provider `boot`
+- [x] Admin forms with permissions `menu.view`, `menu.manage`, CSRF, audit
+- [x] `en` and `tr` translations; attach and detach leave no residue
 
 **Done when:** menus render through the `menu` component and detach removes routes, hooks, and the component.
 

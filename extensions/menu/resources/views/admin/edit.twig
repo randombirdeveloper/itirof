@@ -1,0 +1,64 @@
+{% macro render_editor_items(items, menu_id, locales, target_types, level) %}
+    {% if items is iterable and items|length > 0 and level <= 5 %}
+        <ul class="menu-editor-list" data-level="{{ level }}">
+            {% for item in items %}
+                <li class="menu-editor-item" data-item-id="{{ item.id }}">
+                    <form method="post" action="{{ route('ext.menu.admin.item.update', {id: menu_id, item_id: item.id}) }}" class="menu-item-update-form">
+                        {{ csrf() }}
+                        <select name="target_type">
+                            {% for t_type in target_types %}
+                                <option value="{{ t_type }}"{% if item.target_type == t_type %} selected{% endif %}>{{ t_type }}</option>
+                            {% endfor %}
+                        </select>
+                        <input type="text" name="target_value" value="{{ item.url }}" required maxlength="512">
+                        {% for loc in locales %}
+                            <input type="text" name="labels[{{ loc }}]" value="{{ item.labels[loc]|default('') }}" maxlength="255">
+                        {% endfor %}
+                        <button type="submit">{{ t('ext.menu.ui.save_item_button', {}, 'vendor/menu') }}</button>
+                    </form>
+                    <div class="menu-item-actions">
+                        {% for dir in ['up', 'down', 'in', 'out'] %}
+                            <form method="post" action="{{ route('ext.menu.admin.item.move', {id: menu_id, item_id: item.id}) }}">
+                                {{ csrf() }}
+                                <input type="hidden" name="direction" value="{{ dir }}">
+                                <button type="submit">{{ t('ext.menu.ui.move_' ~ dir, {}, 'vendor/menu') }}</button>
+                            </form>
+                        {% endfor %}
+                        <form method="post" action="{{ route('ext.menu.admin.item.delete', {id: menu_id, item_id: item.id}) }}">
+                            {{ csrf() }}
+                            <button type="submit">{{ t('ext.menu.ui.delete_button', {}, 'vendor/menu') }}</button>
+                        </form>
+                    </div>
+                    {{ _self.render_editor_items(item.children, menu_id, locales, target_types, level + 1) }}
+                </li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+{% endmacro %}
+<section class="menu-admin-edit" data-menu-id="{{ menu.id }}">
+    <h1>{{ t('ext.menu.ui.title', {}, 'vendor/menu') }}: {{ menu.slug }}</h1>
+    <form method="post" action="{{ route('ext.menu.admin.rename', {id: menu.id}) }}" class="menu-rename-form">
+        {{ csrf() }}
+        <input type="text" name="slug" value="{{ menu.slug }}" required maxlength="64">
+        <button type="submit">{{ t('ext.menu.ui.rename_button', {}, 'vendor/menu') }}</button>
+    </form>
+    <form method="post" action="{{ route('ext.menu.admin.delete', {id: menu.id}) }}" class="menu-delete-form">
+        {{ csrf() }}
+        <button type="submit">{{ t('ext.menu.ui.delete_button', {}, 'vendor/menu') }}</button>
+    </form>
+    <form method="post" action="{{ route('ext.menu.admin.item.store', {id: menu.id}) }}" class="menu-item-add-form">
+        {{ csrf() }}
+        <input type="hidden" name="parent_id" value="">
+        <select name="target_type">
+            {% for t_type in target_types %}
+                <option value="{{ t_type }}">{{ t_type }}</option>
+            {% endfor %}
+        </select>
+        <input type="text" name="target_value" required maxlength="512">
+        {% for loc in locales %}
+            <input type="text" name="labels[{{ loc }}]" maxlength="255">
+        {% endfor %}
+        <button type="submit">{{ t('ext.menu.ui.add_item_button', {}, 'vendor/menu') }}</button>
+    </form>
+    {{ _self.render_editor_items(items, menu.id, locales, target_types, 1) }}
+</section>

@@ -168,7 +168,7 @@ final readonly class RequestDtoFactory
 
     private function castValue(ReflectionParameter $parameter, mixed $value): mixed
     {
-        if ($value === null) {
+        if ($value === null || ($value === '' && $parameter->allowsNull())) {
             return null;
         }
 
@@ -184,6 +184,7 @@ final readonly class RequestDtoFactory
                 'float' => is_numeric($value) ? (float) $value : throw new ValidationException(),
                 'bool' => is_bool($value) ? $value : in_array(strtolower((string) (is_scalar($value) ? $value : '')), ['1', 'true'], true),
                 'string' => is_scalar($value) ? (string) $value : throw new ValidationException(),
+                'array' => is_array($value) ? $value : throw new ValidationException(),
                 default => $value,
             };
         }
