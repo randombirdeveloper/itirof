@@ -208,10 +208,9 @@ Supported locales: `en` (default, `Locale::EN`), `tr` (`Locale::TR`).
 
 ## 14. Open Tasks
 
-1. Replace per-request `AuthService` constructor Argon2id hashing with constant dummy hash.
-2. Pin resolved IP via `CURLOPT_RESOLVE` and enforce streaming byte limit in `HttpClient`.
-3. Fix production compose asset serving, PHP-FPM `pm.max_children`, and dev/prod OPcache split.
-4. Lazy anonymous session creation, trusted proxy + auth rate limiting + `Retry-After`, `AuthController` routes, host allow-list, production-only HSTS, MariaDB CI & hardening, nginx hardening, `Uploader` return shape, license & Dependabot.
+1. Pin resolved IP via `CURLOPT_RESOLVE` and enforce streaming byte limit in `HttpClient`.
+2. Fix production compose asset serving, PHP-FPM `pm.max_children`, and dev/prod OPcache split.
+3. Lazy anonymous session creation, trusted proxy + auth rate limiting + `Retry-After`, `AuthController` routes, host allow-list, production-only HSTS, MariaDB CI & hardening, nginx hardening, `Uploader` return shape, license & Dependabot.
 
 ---
 
@@ -235,4 +234,5 @@ Supported locales: `en` (default, `Locale::EN`), `tr` (`Locale::TR`).
 | 2026-10-24 | Remove duplicate `docs/{MEMORY,README,CHANGELOG}.md` and record audit open tasks | `MEMORY.md`, `docs/*` | `8f73145` |
 | 2026-10-24 | Wire real `ext-redis` (`SETEX`, `INCR`+`EXPIRE`) and multi-instance persistence into `RedisCache` | `app/Cache/RedisCache.php`, `app/Enums/ConfigKey.php`, `config/app.php`, `app/Kernel/Providers/SecurityServiceProvider.php`, `app/Middleware/LocaleMiddleware.php`, `composer.json`, `tests/Unit/Security/SecurityCoreUnitTest.php` | `5415ef1` |
 | 2026-10-24 | Add `.dockerignore` and multi-stage `composer install --no-dev` in `docker/php/Dockerfile` | `.dockerignore`, `docker/php/Dockerfile`, `tests/Architecture/CodebaseArchitectureTest.php` | `01d05e6` |
-| 2026-10-24 | Reject missing or default secrets (`app_key`, `db_password`, `redis_password`) in production boot | `app/Config/EnvironmentLoader.php`, `app/Config/ConfigRepository.php`, `app/Kernel/Providers/CoreServiceProvider.php`, `config/app.php`, `tests/Unit/Config/FileLoaderAndConfigTest.php` | `HEAD` |
+| 2026-10-24 | Reject missing or default secrets (`app_key`, `db_password`, `redis_password`) in production boot | `app/Config/EnvironmentLoader.php`, `app/Config/ConfigRepository.php`, `app/Kernel/Providers/CoreServiceProvider.php`, `config/app.php`, `tests/Unit/Config/FileLoaderAndConfigTest.php` | `9f314da` |
+| 2026-10-24 | Replace per-request `AuthService` constructor Argon2id hashing with precomputed constant dummy hash | `app/Services/AuthService.php` | `HEAD` |

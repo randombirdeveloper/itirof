@@ -28,16 +28,14 @@ final readonly class AuthService implements AuthServiceInterface
         'threads' => 1,
     ];
 
-    private string $dummyHash;
+    private const string DUMMY_HASH = '$argon2id$v=19$m=19456,t=2,p=1$NE16eXU3SzVkQlJpYVU2Ng$ZyO20n7w5vpzb0UclRDcpli7d6oLiKJmGCJjuE55/4o';
 
     public function __construct(
         private UserRepositoryInterface $users = new UserRepository(),
         private SessionInterface $session = new SessionManager(),
         private CsrfGuardInterface $csrf = new CsrfGuard(),
         private AuditLoggerInterface $audit = new AuditLogger(),
-    ) {
-        $this->dummyHash = password_hash('dummy-timing-guard-password', PASSWORD_ARGON2ID, self::ARGON_OPTIONS);
-    }
+    ) {}
 
     public function hashPassword(string $plainPassword): string
     {
@@ -50,7 +48,7 @@ final readonly class AuthService implements AuthServiceInterface
         $user = $this->users->findByEmail($normalizedEmail);
 
         if ($user === null) {
-            password_verify($plainPassword, $this->dummyHash);
+            password_verify($plainPassword, self::DUMMY_HASH);
             $this->audit->record(SecurityEvent::LOGIN_FAILED, null, ['email' => $normalizedEmail], $ipAddress);
 
             throw new AuthenticationException(LangKey::AUTH_LOGIN_FAILED);
