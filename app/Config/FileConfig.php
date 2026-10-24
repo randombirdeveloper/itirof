@@ -21,29 +21,39 @@ final readonly class FileConfig
     public const string ASSETS_SRC = 'assets/src';
     public const string ASSETS_DIST = 'assets/dist';
     public const string PUBLIC_DIR = 'public';
+    public const string PUBLIC_ASSETS_DIST = 'public/assets/dist';
     public const string STORAGE = 'storage';
     public const string STORAGE_LOGS = 'storage/logs';
     public const string STORAGE_CACHE = 'storage/cache';
+    public const string STORAGE_CACHE_STORE = 'storage/cache/store';
+    public const string STORAGE_CACHE_TOOLS = 'storage/cache/tools';
     public const string STORAGE_UPLOADS = 'storage/uploads';
     public const string TESTS = 'tests';
     public const string DOCKER = 'docker';
+    public const string DEPLOY = 'deploy';
+    public const string DEPLOY_HOSTING = 'deploy/hosting';
     public const string DOCS = 'docs';
     public const string SECRETS = 'secrets';
+    public const string ENV_FILE = '.env';
 
     private string $resolvedRoot;
 
     public function __construct(string $rootPath = '')
     {
-        $base = $rootPath !== '' ? $rootPath : dirname(__DIR__, 2);
+        $base = $rootPath !== '' ? $rootPath : self::rootPath();
         $real = realpath($base);
         $this->resolvedRoot = $real !== false ? $real : rtrim($base, '/\\');
     }
 
     public static function rootPath(): string
     {
-        $real = realpath(dirname(__DIR__, 2));
+        $envBase = $_ENV['APP_BASE_PATH'] ?? $_SERVER['APP_BASE_PATH'] ?? getenv('APP_BASE_PATH');
+        $candidate = is_string($envBase) && trim($envBase) !== ''
+            ? rtrim(trim($envBase), '/\\')
+            : dirname(__DIR__, 2);
+        $real = realpath($candidate);
 
-        return $real !== false ? $real : dirname(__DIR__, 2);
+        return $real !== false ? $real : $candidate;
     }
 
     public static function resolve(string $directory, string $relativePath = ''): string
@@ -82,8 +92,10 @@ final readonly class FileConfig
             $this->path(self::THEMES),
             $this->path(self::EXTENSIONS),
             $this->path(self::ASSETS),
+            $this->path(self::PUBLIC_ASSETS_DIST),
             $this->path(self::STORAGE),
             $this->path(self::SECRETS),
+            $this->path(self::ENV_FILE),
         ];
     }
 }

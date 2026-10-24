@@ -26,7 +26,17 @@ final class FileConfigTest extends TestCase
 
         self::assertContains($config->path(FileConfig::CONFIG), $roots);
         self::assertContains($config->path(FileConfig::STORAGE), $roots);
+        self::assertContains($config->path(FileConfig::ENV_FILE), $roots);
+        self::assertContains($config->path(FileConfig::PUBLIC_ASSETS_DIST), $roots);
         self::assertSame($config->path(FileConfig::VIEWS, 'home.twig'), FileConfig::resolve(FileConfig::VIEWS, 'home.twig'));
         self::assertSame($config->root(), FileConfig::rootPath());
+
+        $_ENV['APP_BASE_PATH'] = '/tmp';
+        try {
+            $customConfig = new FileConfig();
+            self::assertSame(realpath('/tmp') ?: '/tmp', $customConfig->root());
+        } finally {
+            unset($_ENV['APP_BASE_PATH']);
+        }
     }
 }

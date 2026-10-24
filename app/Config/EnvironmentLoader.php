@@ -13,11 +13,17 @@ final readonly class EnvironmentLoader
 {
     public const string DEFAULT_APP_KEY = 'test-signing-key-32-bytes-minimum';
 
+    private FileLoaderInterface $fileLoader;
+    private array $dotEnv;
+
     public function __construct(
         private FileConfig $fileConfig = new FileConfig(),
-        private FileLoaderInterface $fileLoader = new FileLoader(),
+        ?FileLoaderInterface $fileLoader = null,
         private array $overrides = [],
-    ) {}
+    ) {
+        $this->fileLoader = $fileLoader ?? new FileLoader($this->fileConfig);
+        $this->dotEnv = $this->parseDotEnv();
+    }
 
     public function get(string $name, string $default = ''): string
     {
@@ -32,6 +38,10 @@ final readonly class EnvironmentLoader
         $envValue = getenv($name);
         if (is_string($envValue) && $envValue !== '') {
             return $envValue;
+        }
+
+        if (array_key_exists($name, $this->dotEnv) && is_string($this->dotEnv[$name]) && $this->dotEnv[$name] !== '') {
+            return $this->dotEnv[$name];
         }
 
         return $default;
@@ -66,5 +76,45 @@ final readonly class EnvironmentLoader
         }
 
         return $resolved !== '' ? $resolved : $default;
+    }
+
+    private function parseDotEnv(): array
+    {
+        $envPath = $this->fileConfig->path(FileConfig::ENV_FILE);
+        if (!$this->fileLoader->exists($envPath)) {
+            return [];
+        }
+
+        $raw = $this->fileLoader->readFile($envPath);
+        $lines = preg_split('/\r\n|\r|\n/', $raw) ?: [];
+        $parsed = [];
+
+        foreach ($lines as $line) {
+            $trimmed = trim($line);
+            if ($trimmed === '' || str_starts_with($trimmed, '#') || !str_contains($trimmed, '=')) {
+                continue;
+            }
+
+            [$rawKey, $rawValue] = explode('=', $trimmed, 2);
+            $key = trim($rawKey);
+            if (str_starts_with($key, 'export ')) {
+                $key = trim(substr($key, 7));
+            }
+            if (preg_match('/^[a-zA-Z_][a-zA-Z0-9_]*$/', $key) !== 1) {
+                continue;
+            }
+
+            $value = trim($rawValue);
+            $len = strlen($value);
+            if ($len >= 2 && $value[0] === '"' && $value[$len - 1] === '"') {
+                $value = str_replace(['\"', '\\\\'], ['"', '\\'], substr($value, 1, -1));
+            } elseif ($len >= 2 && $value[0] === "'" && $value[$len - 1] === "'") {
+                $value = substr($value, 1, -1);
+            }
+
+            $parsed[$key] = $value;
+        }
+
+        return $parsed;
     }
 }

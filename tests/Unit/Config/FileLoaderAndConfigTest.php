@@ -91,4 +91,60 @@ final class FileLoaderAndConfigTest extends TestCase
             self::assertSame(LangKey::ERROR_CONFIG_INVALID, $exception->langKey);
         }
     }
+
+    public function test_environment_loader_parses_dotenv_quotes_equals_and_precedence(): void
+    {
+        $tempRoot = sys_get_temp_dir() . '/itrf_dotenv_' . bin2hex(random_bytes(4));
+        mkdir($tempRoot, 0775, true);
+        $envFile = $tempRoot . '/.env';
+
+        $dotEnvContent = implode("\n", [
+            '',
+            'PLAIN_VAL=from_dotenv',
+            'DOUBLE_QUOTED="hello=world=1"',
+            "SINGLE_QUOTED='single=val=='",
+            'export EXPORTED_KEY="exported_value"',
+            'OVERRIDE_ME=dotenv_level',
+            'ENV_SUPER_ME=dotenv_level',
+            'GETENV_ME=dotenv_level',
+            'APP_KEY="dotenv-secret-signing-key-32-bytes-long"',
+            '',
+        ]);
+        file_put_contents($envFile, $dotEnvContent);
+
+        $_ENV['ENV_SUPER_ME'] = 'env_super_level';
+        putenv('GETENV_ME=getenv_level');
+
+        try {
+            $fileConfig = new FileConfig($tempRoot);
+            $loader = new EnvironmentLoader(
+                $fileConfig,
+                new FileLoader($fileConfig),
+                ['OVERRIDE_ME' => 'override_level'],
+            );
+
+            self::assertSame('from_dotenv', $loader->get('PLAIN_VAL'));
+            self::assertSame('hello=world=1', $loader->get('DOUBLE_QUOTED'));
+            self::assertSame('single=val==', $loader->get('SINGLE_QUOTED'));
+            self::assertSame('exported_value', $loader->get('EXPORTED_KEY'));
+            self::assertSame('override_level', $loader->get('OVERRIDE_ME'));
+            self::assertSame('env_super_level', $loader->get('ENV_SUPER_ME'));
+            self::assertSame('getenv_level', $loader->get('GETENV_ME'));
+            self::assertSame('fallback_val', $loader->get('MISSING_KEY', 'fallback_val'));
+            self::assertSame('dotenv-secret-signing-key-32-bytes-long', $loader->secret('app_key', '', true));
+
+            unlink($envFile);
+            $missingLoader = new EnvironmentLoader($fileConfig, new FileLoader($fileConfig));
+            self::assertSame('default_after_delete', $missingLoader->get('PLAIN_VAL', 'default_after_delete'));
+        } finally {
+            unset($_ENV['ENV_SUPER_ME']);
+            putenv('GETENV_ME');
+            if (is_file($envFile)) {
+                unlink($envFile);
+            }
+            if (is_dir($tempRoot)) {
+                rmdir($tempRoot);
+            }
+        }
+    }
 }

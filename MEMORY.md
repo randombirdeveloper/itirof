@@ -167,7 +167,7 @@ Supported locales: `en` (default, `Locale::EN`), `tr` (`Locale::TR`).
 
 | Constant | Resolves to |
 |---|---|
-| `APP`, `BIN`, `CONFIG`, `DATABASE`, `MIGRATIONS`, `SEEDERS`, `RESOURCES`, `LANG`, `VIEWS`, `THEMES`, `EXTENSIONS`, `ASSETS`, `ASSETS_SRC`, `ASSETS_DIST`, `PUBLIC_DIR`, `STORAGE`, `STORAGE_LOGS`, `STORAGE_CACHE`, `STORAGE_UPLOADS`, `TESTS`, `DOCKER`, `DOCS`, `SECRETS` | Project-relative paths under `FileConfig::rootPath()` |
+| `APP`, `BIN`, `CONFIG`, `DATABASE`, `MIGRATIONS`, `SEEDERS`, `RESOURCES`, `LANG`, `VIEWS`, `THEMES`, `EXTENSIONS`, `ASSETS`, `ASSETS_SRC`, `ASSETS_DIST`, `PUBLIC_DIR`, `PUBLIC_ASSETS_DIST`, `STORAGE`, `STORAGE_LOGS`, `STORAGE_CACHE`, `STORAGE_CACHE_STORE`, `STORAGE_CACHE_TOOLS`, `STORAGE_UPLOADS`, `TESTS`, `DOCKER`, `DEPLOY`, `DEPLOY_HOSTING`, `DOCS`, `SECRETS`, `ENV_FILE` | Project-relative paths under `FileConfig::rootPath()` (supports `APP_BASE_PATH` override) |
 
 ---
 
@@ -175,8 +175,8 @@ Supported locales: `en` (default, `Locale::EN`), `tr` (`Locale::TR`).
 
 | Test | Type | Behavior covered |
 |---|---|---|
-| `Tests\Unit\Config\FileConfigTest` | Unit | Root and relative path resolution, allowed roots |
-| `Tests\Unit\Config\FileLoaderAndConfigTest` | Unit | `FileLoader` path traversal blocking, `ConfigRepository` typed access |
+| `Tests\Unit\Config\FileConfigTest` | Unit | Root and relative path resolution, `APP_BASE_PATH` override, allowed roots |
+| `Tests\Unit\Config\FileLoaderAndConfigTest` | Unit | `FileLoader` path traversal blocking, `EnvironmentLoader` `.env` parsing/precedence, `ConfigRepository` typed access |
 | `Tests\Unit\Kernel\ContainerTest` | Unit | PSR-11 autowiring, bindings, singletons, factories, tags, `call()`, circular detection |
 | `Tests\Unit\Kernel\ApplicationAndErrorHandlerTest` | Unit | `Application::boot()`, `Logger` secret masking, `ErrorHandler` exception mapping |
 | `Tests\Unit\Http\Psr7MessageAndRouterTest` | Unit | PSR-7/17 immutability, `Router` compilation/locking, `RequestDtoFactory` validation |
@@ -212,7 +212,7 @@ Supported locales: `en` (default, `Locale::EN`), `tr` (`Locale::TR`).
 
 ## 14. Open Tasks
 
-- Non-Docker hosting implementation (Phases 1–6: `.env` loader + `APP_BASE_PATH`, `FileCache` + `CacheDriver`, Apache/VPS configs, `assets:publish`, `build.sh` + `docs/HOSTING.md`, full verification).
+- Non-Docker hosting implementation (Phases 2–6: `FileCache` + `CacheDriver`, Apache/VPS configs, `assets:publish`, `build.sh` + `docs/HOSTING.md`, full verification).
 
 ---
 
@@ -246,7 +246,8 @@ Supported locales: `en` (default, `Locale::EN`), `tr` (`Locale::TR`).
 | 2026-10-24 | Omit absolute filesystem path from `Uploader::store` return value | `app/Support/Uploader.php`, `tests/Unit/Support/SupportServicesAndSecurityTest.php` | `efe2ff5` |
 | 2026-10-24 | Scope MariaDB `hasTable` to `DATABASE()`, append `InnoDB`/`utf8mb4` on table creation, support extension routes & prod cache in `TwigRenderer`, and add MariaDB/Redis services to CI | `app/Database/SchemaBuilder.php`, `app/View/TwigRenderer.php`, `.github/workflows/ci.yml`, `tests/*` | `af000b7` |
 | 2026-10-24 | Remove unused `psr/cache` and `psr/event-dispatcher`, add MIT `LICENSE`, and configure `.github/dependabot.yml` | `composer.json`, `composer.lock`, `LICENSE`, `README.md`, `.github/dependabot.yml`, `tests/Architecture/CodebaseArchitectureTest.php` | `dd29c0a` |
-| 2026-10-24 | Align governance rules (`agent.md`, `docs/SECURITY.md`, `docs/DOCKER.md`) for secondary non-Docker hosting target | `agent.md`, `docs/SECURITY.md`, `docs/DOCKER.md`, `MEMORY.md` | `HEAD` |
+| 2026-10-24 | Align governance rules (`agent.md`, `docs/SECURITY.md`, `docs/DOCKER.md`) for secondary non-Docker hosting target | `agent.md`, `docs/SECURITY.md`, `docs/DOCKER.md`, `MEMORY.md` | `144ba7c` |
+| 2026-10-24 | Phase 1: Add `.env` parsing to `EnvironmentLoader`, `APP_BASE_PATH` support in `FileConfig`/`index.php`, and redirect tool caches to `storage/cache/tools` | `app/Config/{FileConfig,EnvironmentLoader}.php`, `public/index.php`, `bin/console`, `.php-cs-fixer.dist.php`, `phpunit.xml`, `tests/Unit/Config/*`, `MEMORY.md` | `HEAD` |
 
 
 

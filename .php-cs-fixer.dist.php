@@ -13,8 +13,14 @@ $finder = Finder::create()
     ])
     ->name('*.php');
 
+$cacheDir = __DIR__ . '/storage/cache/tools';
+if (!is_dir($cacheDir)) {
+    mkdir($cacheDir, 0775, true);
+}
+
 return (new Config())
     ->setParallelConfig(ParallelConfigFactory::detect())
+    ->setCacheFile($cacheDir . '/.php-cs-fixer.cache')
     ->setRiskyAllowed(true)
     ->setRules([
         '@PER-CS2.0' => true,

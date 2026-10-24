@@ -5,7 +5,9 @@ declare(strict_types=1);
 use App\Console\ConsoleKernel;
 use App\Kernel\Application;
 
-require dirname(__DIR__) . '/vendor/autoload.php';
+$envBase = $_ENV['APP_BASE_PATH'] ?? $_SERVER['APP_BASE_PATH'] ?? getenv('APP_BASE_PATH');
+$basePath = is_string($envBase) && trim($envBase) !== '' ? rtrim(trim($envBase), '/\\') : dirname(__DIR__);
+require $basePath . '/vendor/autoload.php';
 
 $app = new Application();
 $app->boot();
