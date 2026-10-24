@@ -51,6 +51,9 @@ final class OrmAndMigrationsIntegrationTest extends TestCase
         $this->migrations = $migrations;
         $this->schema = $schema;
 
+        if ($this->connection->driver() !== 'sqlite') {
+            $this->migrations->rollback();
+        }
         $this->migrations->migrate();
     }
 
@@ -181,5 +184,69 @@ final class OrmAndMigrationsIntegrationTest extends TestCase
         }
 
         self::assertSame($queriesDuringEagerLoad, $this->connection->queryCount());
+    }
+
+    public function test_mariadb_schema_builder_uses_innodb_utf8mb4_and_scopes_has_table_to_database(): void
+    {
+        $recorder = new class implements ConnectionInterface {
+            public string $lastExecutedSql = '';
+            public string $lastSelectedSql = '';
+            public array $selectedBindings = [];
+
+            public function driver(): string
+            {
+                return 'mysql';
+            }
+
+            public function select(string $statement, array $bindings = []): array
+            {
+                $this->lastSelectedSql = $statement;
+                $this->selectedBindings[] = $bindings;
+
+                return [['TABLE_NAME' => 'users']];
+            }
+
+            public function execute(string $statement, array $bindings = []): int
+            {
+                $this->lastExecutedSql = $statement;
+
+                return 1;
+            }
+
+            public function lastInsertId(): int
+            {
+                return 1;
+            }
+
+            public function transaction(callable $callback): mixed
+            {
+                return $callback($this);
+            }
+
+            public function queryCount(): int
+            {
+                return 0;
+            }
+
+            public function resetQueryCount(): void {}
+
+            public function table(TableName|string $table): \App\Database\QueryBuilder
+            {
+                return new \App\Database\QueryBuilder($this, $table);
+            }
+        };
+
+        $schema = new SchemaBuilder($recorder);
+        $schema->create(TableName::USERS, static function (\App\Database\TableBlueprint $table): void {
+            $table->id();
+            $table->string('email', 190);
+        });
+
+        self::assertStringContainsString('BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY', $recorder->lastExecutedSql);
+        self::assertStringContainsString('ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci', $recorder->lastExecutedSql);
+
+        self::assertTrue($schema->hasTable(TableName::USERS));
+        self::assertStringContainsString('TABLE_SCHEMA = DATABASE()', $recorder->lastSelectedSql);
+        self::assertSame([['users']], $recorder->selectedBindings);
     }
 }

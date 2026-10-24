@@ -38,6 +38,9 @@ final class ExtensionAndThemeLifecycleTest extends TestCase
 
         $runner = $this->app->container()->get(MigrationRunner::class);
         self::assertInstanceOf(MigrationRunner::class, $runner);
+        if ($this->connection->driver() !== 'sqlite') {
+            $runner->rollback(dirname(__DIR__, 3) . '/database/migrations');
+        }
         $runner->migrate(dirname(__DIR__, 3) . '/database/migrations');
     }
 

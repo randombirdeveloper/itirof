@@ -124,6 +124,9 @@ final class SecurityPipelineFeatureTest extends TestCase
 
         $runner = $app->container()->get(MigrationRunner::class);
         self::assertInstanceOf(MigrationRunner::class, $runner);
+        if ($conn->driver() !== 'sqlite') {
+            $runner->rollback();
+        }
         $runner->migrate();
 
         $session = $app->container()->get(SessionInterface::class);

@@ -141,9 +141,11 @@ final class TwigRenderer implements ViewRendererInterface
             static fn(mixed $p): bool => is_string($p) && is_dir($p),
         ));
         $loader = new FilesystemLoader($validPaths);
+        $isProd = $this->config->environment() === \App\Enums\Environment::PRODUCTION;
+        $cacheDir = $this->fileConfig->path(FileConfig::STORAGE_CACHE, 'twig');
         $env = new Environment($loader, [
             'autoescape' => 'html',
-            'cache' => false,
+            'cache' => $isProd ? $cacheDir : false,
             'strict_variables' => false,
         ]);
 
@@ -164,10 +166,10 @@ final class TwigRenderer implements ViewRendererInterface
         $env->addFunction(new TwigFunction(
             'route',
             function (RouteName|string $name, array $params = [], ?string $locale = null): string {
-                $routeEnum = $name instanceof RouteName ? $name : RouteName::from($name);
+                $routeTarget = $name instanceof RouteName ? $name : (RouteName::tryFrom($name) ?? $name);
                 $localeEnum = $locale !== null ? Locale::tryFrom($locale) : $this->translator->locale();
 
-                return $this->router->url($routeEnum, $params, $localeEnum);
+                return $this->router->url($routeTarget, $params, $localeEnum);
             },
         ));
 

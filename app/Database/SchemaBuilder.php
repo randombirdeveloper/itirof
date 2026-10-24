@@ -19,7 +19,10 @@ final readonly class SchemaBuilder
         $blueprint = new TableBlueprint($this->connection->driver());
         $callback($blueprint);
 
-        $sql = 'CREATE TABLE IF NOT EXISTS ' . $tableName . ' (' . $blueprint->compileColumns() . ')';
+        $engine = $this->connection->driver() === 'sqlite'
+            ? ''
+            : ' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci';
+        $sql = 'CREATE TABLE IF NOT EXISTS ' . $tableName . ' (' . $blueprint->compileColumns() . ')' . $engine;
         $this->connection->execute($sql);
     }
 
@@ -42,7 +45,7 @@ final readonly class SchemaBuilder
         }
 
         $rows = $this->connection->select(
-            'SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_NAME = ?',
+            'SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ?',
             [$tableName],
         );
 
