@@ -21,5 +21,46 @@
     "footer.before",
     "footer.after",
     "body.end"
+  ],
+  "components": [
+    {
+      "name": "heading",
+      "label": "theme.component.heading",
+      "view": "components/heading.twig",
+      "accepts": [],
+      "props": [
+        {"name": "text", "type": "string", "label": "theme.prop.text", "required": true, "translatable": true, "max": 200},
+        {"name": "level", "type": "enum", "label": "theme.prop.level", "options": ["h1", "h2", "h3", "h4"], "default": "h2"}
+      ]
+    },
+    {
+      "name": "text",
+      "label": "theme.component.text",
+      "view": "components/text.twig",
+      "accepts": [],
+      "props": [
+        {"name": "body", "type": "text", "label": "theme.prop.body", "required": true, "translatable": true, "max": 5000}
+      ]
+    },
+    {
+      "name": "button",
+      "label": "theme.component.button",
+      "view": "components/button.twig",
+      "accepts": [],
+      "props": [
+        {"name": "label", "type": "string", "label": "theme.prop.label", "required": true, "translatable": true, "max": 120},
+        {"name": "href", "type": "url", "label": "theme.prop.href", "required": true, "default": "/"},
+        {"name": "variant", "type": "enum", "label": "theme.prop.variant", "options": ["primary", "secondary"], "default": "primary"}
+      ]
+    },
+    {
+      "name": "card",
+      "label": "theme.component.card",
+      "view": "components/card.twig",
+      "accepts": ["heading", "text", "button"],
+      "props": [
+        {"name": "title", "type": "string", "label": "theme.prop.title", "required": true, "translatable": true, "max": 200}
+      ]
+    }
   ]
 }

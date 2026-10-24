@@ -1,0 +1,2 @@
+{% set variant = props.variant in ['primary', 'secondary'] ? props.variant : 'primary' %}
+<a class="theme-button theme-button--{{ variant }}" href="{{ props.href ?? '#' }}">{{ props.label ?? '' }}</a>

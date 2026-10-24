@@ -1,0 +1,2 @@
+{% set tag = props.level in ['h1', 'h2', 'h3', 'h4'] ? props.level : 'h2' %}
+<{{ tag }} class="theme-heading">{{ props.text ?? '' }}</{{ tag }}>

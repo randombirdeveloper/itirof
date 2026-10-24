@@ -1,0 +1,6 @@
+<article class="theme-card">
+    {% if props.title is defined and props.title != '' %}
+        <h3 class="theme-card__title">{{ props.title }}</h3>
+    {% endif %}
+    <div class="theme-card__body">{{ children ?? '' }}</div>
+</article>

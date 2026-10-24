@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace Tests\Integration\Extensions;
 
 use App\Config\FileConfig;
+use App\Contracts\ThemeComponentRegistryInterface;
+use App\Contracts\TranslatorInterface;
+use App\Enums\Locale;
 use App\Extensions\ComponentDefinition;
 use App\Extensions\ThemeManager;
 use App\Kernel\Application;
@@ -29,6 +32,28 @@ final class ThemeComponentChainIntegrationTest extends TestCase
     {
         $this->removeDirectory($this->childDir);
         $this->removeDirectory($this->parentDir);
+    }
+
+    public function test_default_theme_components_are_listed_in_registry_with_localized_labels(): void
+    {
+        $app = new Application();
+        $app->boot();
+
+        $registry = $app->container()->get(ThemeComponentRegistryInterface::class);
+        self::assertInstanceOf(ThemeComponentRegistryInterface::class, $registry);
+
+        $all = $registry->all();
+        self::assertSame(['heading', 'text', 'button', 'card'], array_keys($all));
+
+        $card = $registry->find('card');
+        self::assertInstanceOf(ComponentDefinition::class, $card);
+        self::assertSame('theme.default', $card->origin);
+        self::assertSame(['heading', 'text', 'button'], $card->accepts);
+
+        $translator = $app->container()->get(TranslatorInterface::class);
+        self::assertInstanceOf(TranslatorInterface::class, $translator);
+        self::assertSame('Heading', $translator->get('theme.component.heading', locale: Locale::EN));
+        self::assertSame('Başlık', $translator->get('theme.component.heading', locale: Locale::TR));
     }
 
     public function test_theme_manager_active_components_merges_parent_chain_with_child_precedence(): void
@@ -111,7 +136,7 @@ PHP;
             'name' => 'vendor/parent-comp-theme',
             'version' => '1.0.0',
             'type' => 'theme',
-            'parent' => 'default',
+            'parent' => null,
             'views' => 'views',
             'translations' => 'resources/lang',
             'hooks_provided' => [
