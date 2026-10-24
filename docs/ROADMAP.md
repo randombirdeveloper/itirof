@@ -170,11 +170,11 @@ The core stays domain-agnostic. Example products (blog, forum, and so on) are fu
 
 ## Phase 12 — Hardening and First Release
 
-- [ ] Full pass over every class in `docs/SECURITY.md`
-- [ ] Dependency audit and image scan
-- [ ] Performance review (query counts, cache hit rates)
-- [ ] Documentation review against the code
-- [ ] Version tag and `CHANGELOG.md` update
+- [x] Full pass over every class in `docs/SECURITY.md`
+- [x] Dependency audit and image scan
+- [x] Performance review (query counts, cache hit rates)
+- [x] Documentation review against the code
+- [x] Version tag and `CHANGELOG.md` update
 
 **Done when:** all gates are green, no open security findings remain, and `MEMORY.md` matches the code.
 

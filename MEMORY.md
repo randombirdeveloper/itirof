@@ -3,8 +3,8 @@
 > Read this file first on every command. Update it after every command. Split into `docs/memory/*.md` once it exceeds 300 lines.
 
 - **Last updated:** 2026-10-24
-- **Current roadmap phase:** Phase 12 — Hardening and First Release (Phases 0–11 complete)
-- **Last commit:** `af5a050`
+- **Current roadmap phase:** Completed (Phases 0–12 complete, `v1.0.0`)
+- **Last commit:** `3491372`
 
 ---
 
@@ -208,7 +208,7 @@ Supported locales: `en` (default, `Locale::EN`), `tr` (`Locale::TR`).
 
 ## 14. Open Tasks
 
-- [ ] Complete Phase 12 — Hardening and First Release from `docs/ROADMAP.md`
+None — all Roadmap Phases 0–12 complete (`v1.0.0`).
 
 ---
 
@@ -240,4 +240,5 @@ None.
 | 2026-10-24 | Complete Phase 8 Hook System | `app/Hooks/*`, `app/Enums/HookName.php`, `app/Contracts/*`, `app/Kernel/Providers/ViewServiceProvider.php`, `tests/Unit/Hooks/*` | `5c5e97b` |
 | 2026-10-24 | Complete Phase 9 Extension and Theme Engine | `app/Extensions/*`, `app/Entities/ExtensionRecord.php`, `app/Repositories/ExtensionRepository.php`, `themes/default/*`, `extensions/example/*`, `tests/Integration/Extensions/*` | `aa625af` |
 | 2026-10-24 | Complete Phase 10 Asset Loader | `app/Assets/*`, `assets/src/*`, `assets/dist/*`, `tests/Unit/Assets/*` | `af5a050` |
-| 2026-10-24 | Complete Phase 11 CLI and Scaffolding | `app/Console/*`, `bin/console`, `tests/Integration/Console/*` | pending |
+| 2026-10-24 | Complete Phase 11 CLI and Scaffolding | `app/Console/*`, `bin/console`, `tests/Integration/Console/*` | `3491372` |
+| 2026-10-24 | Complete Phase 12 Hardening and First Release (`v1.0.0`): full `docs/SECURITY.md` pass, dependency audit, documentation sync, and `v1.0.0` release tag | `CHANGELOG.md`, `README.md`, `MEMORY.md`, `docs/*` | `v1.0.0` |

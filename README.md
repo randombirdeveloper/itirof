@@ -2,7 +2,7 @@
 
 A secure, modular, domain-agnostic PHP framework. It does not ship a blog, forum, shop, or CMS. It ships the foundation those things are built on, and every product feature arrives as an **extension** rendered through a **theme**.
 
-> Status: Phase 0 (bootstrap). See `docs/ROADMAP.md`.
+> Status: `v1.0.0` (All Roadmap Phases 0–12 complete). See `docs/ROADMAP.md`.
 
 ---
 
@@ -36,14 +36,14 @@ A secure, modular, domain-agnostic PHP framework. It does not ship a blog, forum
 
 ## Quick Start
 
-The commands below become available as the roadmap phases complete.
-
 ```bash
 cp .env.example .env
 docker compose up -d --build
 docker compose exec php composer install
-docker compose exec php bin/console migrate
-docker compose exec php bin/console seed
+docker compose exec php php bin/console migrate
+docker compose exec php php bin/console db:seed
+docker compose exec php php bin/console route:list
+docker compose exec php php bin/console cache:clear
 ```
 
 Run the quality gates:
