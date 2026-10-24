@@ -16,6 +16,13 @@ use App\Enums\UserColumn;
 #[Hidden('token_hash')]
 final class PasswordResetToken extends BaseEntity
 {
+    public function isUsed(): bool
+    {
+        $usedAt = $this->get('used_at');
+
+        return is_string($usedAt) && $usedAt !== '';
+    }
+
     public function user(): Relation
     {
         return $this->belongsTo(User::class, PivotColumn::USER_ID, UserColumn::ID);

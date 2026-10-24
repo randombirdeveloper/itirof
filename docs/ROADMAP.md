@@ -97,14 +97,14 @@ The core stays domain-agnostic. Example products (blog, forum, and so on) are fu
 
 ## Phase 6 — Security Core
 
-- [ ] PSR-16 `CacheInterface` over Redis with `CacheKey` enum and host/locale isolation
-- [ ] Redis session handler with secure cookie flags and ID regeneration
-- [ ] CSRF guard and middleware
-- [ ] Authentication service, Argon2id hashing, rehash on login
-- [ ] Rate limiter and middleware
-- [ ] Security headers middleware including CSP
-- [ ] Password reset and email verification flows as services
-- [ ] Audit log of security events
+- [x] PSR-16 `CacheInterface` over Redis with `CacheKey` enum and host/locale isolation
+- [x] Redis session handler with secure cookie flags and ID regeneration
+- [x] CSRF guard and middleware
+- [x] Authentication service, Argon2id hashing, rehash on login
+- [x] Rate limiter and middleware
+- [x] Security headers middleware including CSP
+- [x] Password reset and email verification flows as services
+- [x] Audit log of security events
 
 **Done when:** all items in `docs/SECURITY.md` that apply to the core are implemented and have tests.
 

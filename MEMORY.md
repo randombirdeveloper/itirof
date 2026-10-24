@@ -3,8 +3,8 @@
 > Read this file first on every command. Update it after every command. Split into `docs/memory/*.md` once it exceeds 300 lines.
 
 - **Last updated:** 2026-10-24
-- **Current roadmap phase:** Phase 6 — Security Core (Phases 0–5 complete)
-- **Last commit:** `6bc9eea`
+- **Current roadmap phase:** Phase 7 — RBAC (Phases 0–6 complete)
+- **Last commit:** `a6702d7`
 
 ---
 
@@ -46,26 +46,23 @@ Root namespace: `App\` (PSR-4).
 | `app/Database` | `ConnectionManager`, `QueryBuilder`, `TableBlueprint`, `SchemaBuilder`, `MigrationRunner`, `SeederRunner` | active |
 | `app/I18n` | `Translator`, `LocaleResolver` | active |
 | `app/View` | `TwigRenderer` | active |
+| `app/Cache` | `RedisCache` (PSR-16 with host/locale isolation) | active |
 | `app/Support` | `SupportRegistry`, `Sanitizer`, `LocalizedDate`, `Uploader`, `Seo`, `Slugger`, `Formatter`, `HttpClient` | active |
-| `app/Security` | `RedirectGuard` (sessions, CSRF, rate limit in progress) | in progress |
+| `app/Security` | `SessionManager`, `CsrfGuard`, `RateLimiter`, `RedirectGuard` | active |
 | `app/Controllers` | `SystemController` | active |
-| `app/Services` | `SystemStatusService` | active |
+| `app/Services` | `SystemStatusService`, `AuthService`, `PasswordResetService`, `EmailVerificationService`, `AuditLogger` | active |
 | `app/Repositories` | `BaseRepository`, `UserRepository`, `RoleRepository`, `PermissionRepository` | active |
 | `app/Entities` | `BaseEntity`, `EntityRelationTrait`, `EntityQuery`, `EntityCollection`, `Relation`, `User`, `Role`, `Permission`, `AuditLog`, `PasswordResetToken` | active |
 | `app/DTO` | `RequestDtoFactory`, Request and Response DTOs | active |
 | `app/Mappers` | `SystemStatusMapper` | active |
 | `app/Enums` | All backed enums | active |
-| `app/Middleware` | `ErrorHandlingMiddleware`, `LocaleMiddleware`, `LoggingMiddleware` | active |
+| `app/Middleware` | `ErrorHandlingMiddleware`, `SecurityHeadersMiddleware`, `LocaleMiddleware`, `SessionMiddleware`, `RateLimitMiddleware`, `CsrfMiddleware`, `AuthenticationMiddleware`, `LoggingMiddleware` | active |
 | `app/Extensions` | Extension and theme manager | planned |
-| `extensions/` | Installed extensions | planned |
-| `themes/` | Installed themes | planned |
+| `extensions/`, `themes/` | Installed extensions and themes | planned |
 | `resources/lang`, `resources/views` | `en`/`tr` translations, core Twig views | active |
 | `assets/src`, `assets/dist` | Front-end sources and builds | planned |
 | `database/migrations`, `database/seeders` | Schema and seed data | active |
-| `storage/` | Logs, cache, uploads outside web root | active |
-| `tests/` | Unit, Integration, Feature, Architecture | active |
-| `docker/` | Container configuration | active |
-| `public/` | `public/index.php` front controller | active |
+| `storage/`, `tests/`, `docker/`, `public/` | Storage, tests, containers, front controller | active |
 
 ---
 
@@ -73,19 +70,16 @@ Root namespace: `App\` (PSR-4).
 
 | Layer | Classes |
 |---|---|
-| Kernel | `Application`, `Container`, `ProviderRegistry`, `ErrorHandler`, `HttpKernel`, `CoreServiceProvider`, `HttpServiceProvider`, `DatabaseServiceProvider`, `ViewServiceProvider`, `SupportServiceProvider` |
-| Config | `FileConfig`, `FileLoader`, `EnvironmentLoader`, `ConfigRepository` |
-| Http | `Stream`, `Uri`, `UploadedFile`, `MessageTrait`, `Response`, `ServerRequest`, `HttpFactory`, `RouteDefinition`, `RouteMatch`, `Router`, `MiddlewarePipeline`, `MiddlewareRegistry`, `JsonResponder` |
+| Kernel | `Application`, `Container`, `ProviderRegistry`, `ErrorHandler`, `HttpKernel`, `CoreServiceProvider`, `HttpServiceProvider`, `DatabaseServiceProvider`, `ViewServiceProvider`, `SupportServiceProvider`, `SecurityServiceProvider` |
+| Config & Cache | `FileConfig`, `FileLoader`, `EnvironmentLoader`, `ConfigRepository`, `RedisCache` |
+| Http & View | `Stream`, `Uri`, `UploadedFile`, `MessageTrait`, `Response`, `ServerRequest`, `HttpFactory`, `RouteDefinition`, `RouteMatch`, `Router`, `MiddlewarePipeline`, `MiddlewareRegistry`, `JsonResponder`, `Translator`, `LocaleResolver`, `TwigRenderer` |
 | Database | `ConnectionManager`, `QueryBuilder`, `TableBlueprint`, `SchemaBuilder`, `MigrationRunner`, `SeederRunner` |
-| I18n & View | `Translator`, `LocaleResolver`, `TwigRenderer`, `LocalizedDate`, `Formatter` |
-| Support & Security | `SupportRegistry`, `Sanitizer`, `Uploader`, `Seo`, `Slugger`, `HttpClient`, `RedirectGuard` |
+| Support & Security | `SupportRegistry`, `Sanitizer`, `LocalizedDate`, `Uploader`, `Seo`, `Slugger`, `Formatter`, `HttpClient`, `RedirectGuard`, `SessionManager`, `CsrfGuard`, `RateLimiter` |
 | Controllers | `SystemController` |
-| Services | `SystemStatusService` |
+| Services | `SystemStatusService`, `AuthService`, `PasswordResetService`, `EmailVerificationService`, `AuditLogger` |
 | Repositories | `BaseRepository`, `UserRepository`, `RoleRepository`, `PermissionRepository` |
 | Entities | `BaseEntity`, `EntityRelationTrait`, `EntityQuery`, `EntityCollection`, `Relation`, `User`, `Role`, `Permission`, `AuditLog`, `PasswordResetToken` |
-| Request DTOs | `RequestDtoFactory`, `HealthCheckRequest`, `RegisterUserRequest` |
-| Response DTOs | `ErrorResponse`, `SystemStatusResponse` |
-| Mappers | `SystemStatusMapper` |
+| DTOs & Mappers | `RequestDtoFactory`, `HealthCheckRequest`, `RegisterUserRequest`, `ErrorResponse`, `SystemStatusResponse`, `SystemStatusMapper` |
 
 ---
 
@@ -94,8 +88,8 @@ Root namespace: `App\` (PSR-4).
 | Enum | Cases | Used in |
 |---|---|---|
 | `LangKey`, `TranslationParam` | Translation keys and placeholder parameter names | `Translator`, Exceptions, Enums, Views |
-| `ViewName`, `ViewKey` | Template filenames and view context keys | `TwigRenderer`, Controllers |
-| `AllowedFileType` | `PNG`, `JPEG`, `WEBP`, `PDF`, `TXT` | `Uploader` |
+| `ViewName`, `ViewKey`, `AllowedFileType` | View templates, context keys, upload MIME types | `TwigRenderer`, `Uploader` |
+| `CacheKey`, `SessionKey`, `SecurityEvent` | Cache scopes, session keys, security audit events | `RedisCache`, `SessionManager`, `CsrfGuard`, `AuditLogger`, `AuthService` |
 | `HttpStatus`, `HttpMethod`, `RouteName`, `RouteParam`, `MiddlewareName`, `MiddlewareGroup`, `RuleName` | HTTP and routing enums | `app/Http/*`, `app/Middleware/*`, `app/DTO/*` |
 | `LogChannel`, `ConfigKey`, `Environment`, `Locale` | Kernel and config enums | `app/Logging/*`, `app/Config/*`, `app/Kernel/*` |
 | `TableName`, `UserColumn`, `RoleColumn`, `PermissionColumn`, `PivotColumn`, `UserStatus`, `UserRelation`, `RoleRelation`, `RelationType`, `SortDirection`, `SqlOperator` | ORM and Database enums | `app/Database/*`, `app/Entities/*`, `app/Repositories/*` |
@@ -129,7 +123,12 @@ Root namespace: `App\` (PSR-4).
 | Name | Priority | Group | Active |
 |---|---|---|---|
 | `MiddlewareName::ERROR_HANDLING` | 10 | `GLOBAL` | active |
+| `MiddlewareName::SECURITY_HEADERS` | 20 | `GLOBAL` | active |
 | `MiddlewareName::LOCALE` | 30 | `GLOBAL` | active |
+| `MiddlewareName::SESSION` | 40 | `GLOBAL` | active |
+| `MiddlewareName::RATE_LIMIT` | 50 | `GLOBAL` | active |
+| `MiddlewareName::CSRF` | 60 | `WEB` | active |
+| `MiddlewareName::AUTHENTICATION` | 70 | `WEB` | active |
 | `MiddlewareName::LOGGING` | 90 | `GLOBAL` | active |
 
 ---
@@ -171,9 +170,11 @@ Supported locales: `en` (default, `Locale::EN`), `tr` (`Locale::TR`).
 | `Tests\Unit\Http\Psr7MessageAndRouterTest` | Unit | PSR-7/17 immutability, `Router` compilation/locking, `RequestDtoFactory` validation |
 | `Tests\Unit\I18n\TranslatorAndLocaleTest` | Unit | Missing-key parity across locales, placeholders, unique route slugs, `LocaleResolver`, `LocalizedDate`, `Formatter` |
 | `Tests\Unit\Support\SupportServicesAndSecurityTest` | Unit | `SupportRegistry`, `Sanitizer`, `Slugger`, `Seo`, `Uploader` security, `HttpClient` SSRF/DNS rebinding, `RedirectGuard` |
+| `Tests\Unit\Security\SecurityCoreUnitTest` | Unit | `RedisCache` isolation, `SessionManager` strict mode/regeneration/timeouts, `CsrfGuard`, `AuthService` Argon2id/uniform errors, `PasswordResetService`, `EmailVerificationService`, `AuditLogger`, `RateLimiter` |
 | `Tests\Integration\Database\OrmAndMigrationsIntegrationTest` | Integration | Migrations up/down, seeders, chainable Entity API, soft deletes, optimistic lock, mass assignment, relations + N+1 query counter |
 | `Tests\Feature\Http\HttpPipelineFeatureTest` | Feature | Full HTTP pipeline (`/health`, 422 validation error, 404 localized error, middleware toggle) |
 | `Tests\Feature\I18n\LocalizedViewFeatureTest` | Feature | Same page rendered in `en` and `tr` with localized slugs, locked route enforcement, Twig autoescape |
+| `Tests\Feature\Security\SecurityPipelineFeatureTest` | Feature | Nonce-based CSP & security headers, session cookie, CSRF POST rejection, rate limit 429 enforcement |
 | `Tests\Architecture\CodebaseArchitectureTest` | Architecture | `strict_types`, no comments, 300-line limit, no raw SQL/PDO, layer rules, backed enums, middleware attributes, template/JS rules |
 
 ---
@@ -193,7 +194,7 @@ Supported locales: `en` (default, `Locale::EN`), `tr` (`Locale::TR`).
 
 ## 14. Open Tasks
 
-- [ ] Implement Phase 6 — Security Core from `docs/ROADMAP.md`
+- [ ] Implement Phase 7 — RBAC from `docs/ROADMAP.md`
 
 ---
 
@@ -219,4 +220,5 @@ None.
 | 2026-10-24 | Complete Phase 2 HTTP Foundation | `app/Http/*`, `app/Middleware/*`, `app/DTO/*`, `app/Mappers/*`, `app/Controllers/*`, `app/Services/*`, `public/index.php`, `tests/*` | `5a94d03` |
 | 2026-10-24 | Complete Phase 3 Database and ORM | `app/Database/*`, `app/Entities/*`, `app/Repositories/*`, `database/*`, `tests/Integration/Database/*` | `0feb202` |
 | 2026-10-24 | Complete Phase 4 i18n and View | `app/I18n/*`, `app/View/*`, `app/Support/*`, `resources/lang/*`, `resources/views/*`, `tests/*` | `6bc9eea` |
-| 2026-10-24 | Complete Phase 5 Support Services: `SupportRegistry`, `Sanitizer`, `Uploader`, `Seo`, `Slugger`, `HttpClient`, `RedirectGuard` | `app/Support/*`, `app/Security/RedirectGuard.php`, `app/Contracts/*`, `tests/Unit/Support/*` | pending |
+| 2026-10-24 | Complete Phase 5 Support Services | `app/Support/*`, `app/Security/RedirectGuard.php`, `app/Contracts/*`, `tests/Unit/Support/*` | `a6702d7` |
+| 2026-10-24 | Complete Phase 6 Security Core: `RedisCache`, `SessionManager`, `CsrfGuard`, `RateLimiter`, `AuthService`, `PasswordResetService`, `EmailVerificationService`, `AuditLogger`, security middlewares | `app/Cache/*`, `app/Security/*`, `app/Services/*`, `app/Middleware/*`, `tests/*` | pending |
