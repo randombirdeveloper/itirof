@@ -48,7 +48,11 @@ jobs:
         run: composer style
       - name: Run static analysis
         run: composer analyse
-      - name: Run test suite on SQLite
+      - name: Run test suite on SQLite with RedisCache
+        run: composer test
+      - name: Run test suite on SQLite with FileCache
+        env:
+          CACHE_DRIVER: file
         run: composer test
       - name: Run test suite on MariaDB and Redis
         env:
@@ -63,3 +67,21 @@ jobs:
         run: composer test
       - name: Audit dependencies
         run: composer audit
+
+  package-hosting:
+    needs: quality
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"
+          extensions: mbstring, intl, pdo, pdo_mysql, pdo_sqlite, zip
+          coverage: none
+      - name: Build hosting release archive
+        run: sh deploy/hosting/build.sh
+      - name: Upload hosting release artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: hosting-release
+          path: storage/cache/hosting-release.zip

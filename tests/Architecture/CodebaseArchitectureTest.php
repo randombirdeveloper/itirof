@@ -99,6 +99,8 @@ final class CodebaseArchitectureTest extends TestCase
         self::assertFileEquals($root . '/deploy/hosting/htaccess.apache', $root . '/public/.htaccess');
         self::assertFileEquals($root . '/deploy/hosting/user.ini', $root . '/public/.user.ini');
         self::assertStringContainsString('unix:/run/php/php-fpm.sock', (string) file_get_contents($root . '/deploy/hosting/nginx.vps.conf'));
+        self::assertFileExists($root . '/deploy/hosting/build.sh');
+        self::assertFileExists($root . '/docs/HOSTING.md');
     }
 
     public function test_no_forbidden_functions_or_manual_includes_in_app(): void
@@ -249,6 +251,7 @@ final class CodebaseArchitectureTest extends TestCase
             $root . '/MEMORY.md',
             $root . '/README.md',
             $root . '/CHANGELOG.md',
+            $root . '/docs/HOSTING.md',
             $root . '/docker-compose.yml',
             $root . '/docker-compose.override.yml',
             $root . '/docker-compose.prod.yml',

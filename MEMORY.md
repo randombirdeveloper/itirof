@@ -65,7 +65,7 @@ Root namespace: `App\` (PSR-4).
 | `resources/lang`, `resources/views` | `en`/`tr` translations, core Twig views | active |
 | `assets/src`, `assets/dist` | `loader.js`, `modules/ConfirmDelete.js`, `app.css` | active |
 | `database/migrations`, `database/seeders` | Schema and seed data | active |
-| `storage/`, `tests/`, `docker/`, `deploy/hosting/`, `public/` | Storage, tests, Docker configs, non-Docker hosting configs (`htaccess.apache`, `user.ini`, `nginx.vps.conf`), front controller (`index.php`, `.htaccess`, `.user.ini`) | active |
+| `storage/`, `tests/`, `docker/`, `deploy/hosting/`, `docs/`, `public/` | Storage, tests, Docker configs, non-Docker hosting (`htaccess.apache`, `user.ini`, `nginx.vps.conf`, `build.sh`, `docs/HOSTING.md`), front controller (`index.php`, `.htaccess`, `.user.ini`) | active |
 
 ---
 
@@ -212,7 +212,7 @@ Supported locales: `en` (default, `Locale::EN`), `tr` (`Locale::TR`).
 
 ## 14. Open Tasks
 
-- Non-Docker hosting implementation (Phases 5–6: `build.sh`, `.env.example`, CI artifact job, `docs/HOSTING.md`, full verification).
+- Non-Docker hosting implementation (Phase 6: full verification with `CACHE_DRIVER=redis`, `CACHE_DRIVER=file`, `build.sh` release archive inspection, and HTTP smoke test).
 
 ---
 
@@ -250,4 +250,5 @@ Supported locales: `en` (default, `Locale::EN`), `tr` (`Locale::TR`).
 | 2026-10-24 | Phase 1: Add `.env` parsing to `EnvironmentLoader`, `APP_BASE_PATH` support in `FileConfig`/`index.php`, and redirect tool caches to `storage/cache/tools` | `app/Config/{FileConfig,EnvironmentLoader}.php`, `public/index.php`, `bin/console`, `.php-cs-fixer.dist.php`, `phpunit.xml`, `tests/Unit/Config/*`, `MEMORY.md` | `0483fd9` |
 | 2026-10-24 | Phase 2: Add `FileCache` (`flock`), `CacheDriver` enum, dynamic `SecurityServiceProvider` binding, remove 6 `new RedisCache()` defaults, and add architecture/unit tests | `app/Cache/FileCache.php`, `app/Enums/{CacheDriver,ConfigKey,LangKey}.php`, `app/Kernel/Providers/SecurityServiceProvider.php`, `app/{Security,Middleware,Services,Controllers,Console}/*`, `tests/*`, `MEMORY.md` | `7bd9e74` |
 | 2026-10-24 | Phase 3: Add Apache/LiteSpeed `.htaccess`, PHP `.user.ini`, and VPS unix-socket Nginx configuration | `deploy/hosting/{htaccess.apache,user.ini,nginx.vps.conf}`, `public/{.htaccess,.user.ini}`, `tests/Architecture/CodebaseArchitectureTest.php`, `MEMORY.md` | `bcc6a33` |
-| 2026-10-24 | Phase 4: Add `assets:publish` CLI command (`AssetsPublishCommand`), resolve published/theme/extension dist assets in `AssetLoader`, and ignore `/public/assets/dist` | `app/Console/Commands/AssetsPublishCommand.php`, `app/Console/ConsoleKernel.php`, `app/Assets/AssetLoader.php`, `app/Enums/{CommandName,LangKey}.php`, `resources/lang/{en,tr}/cli.php`, `.gitignore`, `tests/*`, `MEMORY.md` | `HEAD` |
+| 2026-10-24 | Phase 4: Add `assets:publish` CLI command (`AssetsPublishCommand`), resolve published/theme/extension dist assets in `AssetLoader`, and ignore `/public/assets/dist` | `app/Console/Commands/AssetsPublishCommand.php`, `app/Console/ConsoleKernel.php`, `app/Assets/AssetLoader.php`, `app/Enums/{CommandName,LangKey}.php`, `resources/lang/{en,tr}/cli.php`, `.gitignore`, `tests/*`, `MEMORY.md` | `003588d` |
+| 2026-10-24 | Phase 5: Add `deploy/hosting/build.sh` packager, update `.env.example` and `.github/workflows/ci.yml`, and write `docs/HOSTING.md` | `deploy/hosting/build.sh`, `.env.example`, `.github/workflows/ci.yml`, `docs/HOSTING.md`, `tests/Architecture/CodebaseArchitectureTest.php`, `MEMORY.md` | `HEAD` |
