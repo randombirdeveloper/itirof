@@ -1,6 +1,6 @@
 # Docker and Infrastructure
 
-The whole project runs in Docker. Configuration files contain **no comments** (see `agent.md`). Image versions are pinned, containers run as non-root, and secrets never enter images.
+Docker is the primary deployment target. For classic non-Docker hosting (cPanel, Plesk, shared hosting, or bare VPS), see `deploy/hosting/` and `docs/HOSTING.md`. Configuration files contain **no comments** (see `agent.md`). Image versions are pinned, containers run as non-root, and secrets never enter images.
 
 ---
 

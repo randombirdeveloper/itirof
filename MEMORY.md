@@ -204,14 +204,15 @@ Supported locales: `en` (default, `Locale::EN`), `tr` (`Locale::TR`).
 | 2026-10-24 | Layers: Controller, Service, Repository, Entity, View | Enforces separation of concerns |
 | 2026-10-24 | Active-record style entities delegating to repositories | Required `->save()`, `->find()` chain with testable persistence |
 | 2026-10-24 | Argon2id for password hashing | Current best practice |
-| 2026-10-24 | PHP-FPM only, hardened `php.ini` | Closes PHP-CGI and web shell attack surface |
+| 2026-10-24 | PHP-FPM primary, managed SAPI + `.user.ini` on shared hosting | Closes PHP-CGI attack surface while supporting cPanel/Plesk/VPS |
 | 2026-10-24 | Entity metadata through PHP attributes | Avoids docblocks under the no-comments rule |
+| 2026-10-24 | Docker primary, `deploy/hosting/` secondary target with `.env` and `FileCache` | Enables identical codebase on Docker and shared/VPS hosting |
 
 ---
 
 ## 14. Open Tasks
 
-- None. All roadmap phases (0–12) and all post-release audit hardening tasks are complete.
+- Non-Docker hosting implementation (Phases 1–6: `.env` loader + `APP_BASE_PATH`, `FileCache` + `CacheDriver`, Apache/VPS configs, `assets:publish`, `build.sh` + `docs/HOSTING.md`, full verification).
 
 ---
 
@@ -238,13 +239,14 @@ Supported locales: `en` (default, `Locale::EN`), `tr` (`Locale::TR`).
 | 2026-10-24 | Reject missing or default secrets (`app_key`, `db_password`, `redis_password`) in production boot | `app/Config/EnvironmentLoader.php`, `app/Config/ConfigRepository.php`, `app/Kernel/Providers/CoreServiceProvider.php`, `config/app.php`, `tests/Unit/Config/FileLoaderAndConfigTest.php` | `9f314da` |
 | 2026-10-24 | Replace per-request `AuthService` constructor Argon2id hashing with precomputed constant dummy hash | `app/Services/AuthService.php` | `fdff1d1` |
 | 2026-10-24 | Pin resolved IP via `CURLOPT_RESOLVE` and enforce 1 MB streaming response cap via `CURLOPT_WRITEFUNCTION` in `HttpClient` | `app/Support/HttpClient.php`, `tests/Unit/Support/SupportServicesAndSecurityTest.php` | `5a80d6c` |
-| 2026-10-24 | Harden Docker stack: prod assets in nginx, `pm.max_children=6`, dev/prod OPcache split, nginx `limit_req`/`gzip`/timeouts, Redis `volatile-lru`, MariaDB `cap_drop`/`read_only` | `docker/*`, `docker-compose.yml`, `docker-compose.prod.yml` | `6cc49a1` |
+| 2026-10-24 | Harden Docker stack: prod assets in nginx, `pm.max_children=6`, dev/prod OPcache split, nginx `limit_req`/`gzip`/`timeouts`, Redis `volatile-lru`, MariaDB `cap_drop`/`read_only` | `docker/*`, `docker-compose.yml`, `docker-compose.prod.yml` | `6cc49a1` |
 | 2026-10-24 | Lazily persist sessions in `SessionManager` and emit `Set-Cookie` only when session is active | `app/Contracts/SessionInterface.php`, `app/Security/SessionManager.php`, `app/Middleware/SessionMiddleware.php`, `tests/Unit/Security/SecurityCoreUnitTest.php` | `32436ac` |
 | 2026-10-24 | Enforce Host allow-list, conditional HSTS, trusted proxy `X-Forwarded-For`, auth rate limit bucket, and `Retry-After` on 429 | `app/Enums/ConfigKey.php`, `config/app.php`, `app/Exceptions/RateLimitException.php`, `app/Security/RateLimiter.php`, `app/Middleware/{RateLimit,ErrorHandling,SecurityHeaders}Middleware.php`, `tests/Feature/Security/SecurityPipelineFeatureTest.php` | `2e97f36` |
 | 2026-10-24 | Add `AuthController`, `LoginRequest`/`AuthStatusResponse` DTOs, and localized `auth.register`, `auth.login`, `auth.logout` routes | `app/Controllers/AuthController.php`, `app/DTO/Request/{LoginRequest,RequestDtoFactory}.php`, `app/DTO/Response/{AuthStatusResponse,UserResponse}.php`, `app/Services/UserService.php`, `app/Enums/{RouteName,LangKey}.php`, `resources/lang/{en,tr}/routes.php`, `app/Kernel/Providers/HttpServiceProvider.php`, `tests/Feature/Security/SecurityPipelineFeatureTest.php` | `9db822d` |
 | 2026-10-24 | Omit absolute filesystem path from `Uploader::store` return value | `app/Support/Uploader.php`, `tests/Unit/Support/SupportServicesAndSecurityTest.php` | `efe2ff5` |
 | 2026-10-24 | Scope MariaDB `hasTable` to `DATABASE()`, append `InnoDB`/`utf8mb4` on table creation, support extension routes & prod cache in `TwigRenderer`, and add MariaDB/Redis services to CI | `app/Database/SchemaBuilder.php`, `app/View/TwigRenderer.php`, `.github/workflows/ci.yml`, `tests/*` | `af000b7` |
-| 2026-10-24 | Remove unused `psr/cache` and `psr/event-dispatcher`, add MIT `LICENSE`, and configure `.github/dependabot.yml` | `composer.json`, `composer.lock`, `LICENSE`, `README.md`, `.github/dependabot.yml`, `tests/Architecture/CodebaseArchitectureTest.php` | `HEAD` |
+| 2026-10-24 | Remove unused `psr/cache` and `psr/event-dispatcher`, add MIT `LICENSE`, and configure `.github/dependabot.yml` | `composer.json`, `composer.lock`, `LICENSE`, `README.md`, `.github/dependabot.yml`, `tests/Architecture/CodebaseArchitectureTest.php` | `dd29c0a` |
+| 2026-10-24 | Align governance rules (`agent.md`, `docs/SECURITY.md`, `docs/DOCKER.md`) for secondary non-Docker hosting target | `agent.md`, `docs/SECURITY.md`, `docs/DOCKER.md`, `MEMORY.md` | `HEAD` |
 
 
 

@@ -40,7 +40,8 @@ Read only what the task needs. `MEMORY.md` is always read first.
 | `docs/TESTING.md` | Test strategy and de-duplication process |
 | `docs/EXTENSIONS.md` | Extension, theme, and hook specification |
 | `docs/I18N.md` | Translation, locale, and route localization rules |
-| `docs/DOCKER.md` | Infrastructure specification |
+| `docs/DOCKER.md` | Primary Docker infrastructure specification |
+| `docs/HOSTING.md` | Secondary non-Docker hosting (cPanel/Plesk/VPS) specification |
 
 ---
 
@@ -96,8 +97,8 @@ The agent MUST NOT claim that tests pass or that something works unless it actua
 
 ## 7. Stack and Standards
 
-- PHP 8.4 or newer (latest patched stable), **PHP-FPM only**.
-- MariaDB (current LTS), Redis, phpMyAdmin (dev profile only), Twig, Composer.
+- PHP 8.4 or newer (8.4/8.5/8.6+ compatible, latest patched stable), **PHP-FPM** primary (managed hosting SAPIs such as LiteSpeed/LSAPI allowed on shared hosting; legacy CGI forbidden).
+- MariaDB (current LTS), Redis (or `FileCache` when `CACHE_DRIVER=file` on non-Docker hosting), phpMyAdmin (dev profile only), Twig, Composer.
 - PHPUnit or Pest, PHPStan at maximum level, PHP-CS-Fixer with PER Coding Style 2.0.
 - PSR-1, PSR-3, PSR-4, PSR-6/16, PSR-7, PSR-11, PSR-15, PSR-17.
 - Every PHP file starts with `declare(strict_types=1);`.
@@ -232,9 +233,9 @@ No known vulnerability class may remain in any code. Before delivery, the agent 
 Non-negotiable highlights:
 
 - ORM with bound parameters only; Twig autoescape; CSRF on every state-changing request.
-- Argon2id for passwords; secrets only from environment or Docker secrets.
+- Argon2id for passwords; secrets only from environment, Docker secrets, or a `.env` file outside the web root (`chmod 600`).
 - Default deny for authorization; ownership checks on every record access.
-- PHP-FPM only, patched PHP, hardened `php.ini`, no code execution in upload directories (guards against PHP-CGI and web shell exploits).
+- PHP-FPM (or managed hosting SAPI, never CGI), patched PHP, hardened `php.ini`/`.user.ini`, no code execution in upload directories (guards against PHP-CGI and web shell exploits).
 - Security events are logged; secrets never are.
 
 ---
@@ -244,7 +245,7 @@ Non-negotiable highlights:
 Tables: `roles`, `permissions`, `role_permissions` (bridge), `user_roles` (bridge).
 
 - Authorization checks **permissions**, not role names: `can(PermissionKey::USER_UPDATE)`.
-- Default is deny. Permission cache lives in Redis and is invalidated when roles change.
+- Default is deny. Permission cache lives in `CacheStoreInterface` (`RedisCache` or `FileCache`) and is invalidated when roles change.
 - Object-level ownership checks happen in Services.
 - Extensions register their permissions via manifest and lose them on uninstall.
 
@@ -289,9 +290,9 @@ Tables: `roles`, `permissions`, `role_permissions` (bridge), `user_roles` (bridg
 
 ---
 
-## 25. Docker
+## 25. Docker and Hosting Targets
 
-The project runs entirely in Docker. Services: `nginx`, `php-fpm`, `mariadb`, `redis`, `phpmyadmin` (dev only). Images pinned, non-root, read-only filesystems, secrets outside images, health checks everywhere. No comments in Docker/compose/config files. Details: `docs/DOCKER.md`.
+Docker is the primary deployment target; `deploy/hosting/` (cPanel/Plesk/VPS) is the supported secondary deployment target. Docker services: `nginx`, `php-fpm`, `mariadb`, `redis`, `phpmyadmin` (dev only). Images pinned, non-root, read-only filesystems, secrets outside images, health checks everywhere. No comments in Docker/compose/config/hosting files. Details: `docs/DOCKER.md` and `docs/HOSTING.md`.
 
 ---
 

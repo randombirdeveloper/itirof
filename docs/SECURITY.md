@@ -10,7 +10,7 @@ Security outranks every other rule in this repository. Every piece of code is ch
 - Least privilege for users, services, containers, and database accounts.
 - Defense in depth: no single control is trusted alone.
 - Fail closed: errors never grant access or reveal internals.
-- Secrets live only in environment variables or Docker secrets.
+- Secrets live only in environment variables, Docker secrets, or a `.env` file outside the web root (`chmod 600`).
 - Never trust input, extension output, or data from external services.
 
 ---
@@ -35,7 +35,7 @@ For each class the agent verifies that the listed control exists and is tested.
 | Session Fixation | New session ID on login and privilege change |
 | Insufficient Session Expiration | Idle and absolute timeouts, logout invalidates server-side |
 | CSRF | Per-session token on state-changing requests, `SameSite` cookies |
-| Missing Rate Limiting | Redis limiter on login, registration, reset, search, API |
+| Missing Rate Limiting | `CacheStoreInterface` (`RedisCache` or `FileCache`) limiter on login, registration, reset, search, API |
 | SSRF, DNS Rebinding | Outbound allow list, block private ranges, validate the resolved IP at connect time |
 | RCE, OS Command Injection | No shell functions; if unavoidable, fixed binary plus allow-listed arguments |
 | Directory and Path Traversal | `FileLoader` with `realpath` and allowed roots, user input never forms a path |
@@ -44,8 +44,8 @@ For each class the agent verifies that the listed control exists and is tested.
 | Insecure Deserialization | No `unserialize` on untrusted data; JSON plus DTO validation |
 | Software and Data Integrity Failures | Lock files, signed extension packages, verified updates |
 | Vulnerable and Outdated Components | `composer audit`, pinned images, regular updates |
-| Hardcoded Credentials | Environment or Docker secrets only, secret scanning in CI |
-| Security Misconfiguration | Hardened `php.ini`, nginx, MariaDB, Redis; no default accounts |
+| Hardcoded Credentials | Environment, Docker secrets, or `.env` outside web root only; secret scanning in CI |
+| Security Misconfiguration | Hardened `php.ini`/`.user.ini`, nginx/Apache, MariaDB, Redis; no default accounts |
 | Information Disclosure | `display_errors` off, generic errors, `expose_php` off, no version banners |
 | Security Logging and Monitoring Failures | PSR-3 security events with context, alerts on repeated failures |
 | Clickjacking | `frame-ancestors` and `X-Frame-Options` |
@@ -53,7 +53,7 @@ For each class the agent verifies that the listed control exists and is tested.
 | Cache Poisoning | Cache keys include host and locale; ignore untrusted headers |
 | HTTP Request Smuggling | Single proxy layer, strict parsing, reject ambiguous length headers |
 | Improper Certificate Validation, Insecure Transit | TLS verification always on, HSTS, no plain HTTP outside local dev |
-| Race Condition | Transactions, row locks, atomic Redis operations, unique constraints |
+| Race Condition | Transactions, row locks, atomic Redis or `flock` cache operations, unique constraints |
 | Business Logic Vulnerability, Insecure Design | Enum-based state machines, limit checks, negative and overflow values rejected |
 | Improper Input Validation | Allow-list validation in Request DTOs |
 | Integer Overflow | Range checks, bounded pagination, safe arithmetic helpers |
@@ -65,7 +65,7 @@ For each class the agent verifies that the listed control exists and is tested.
 
 ## 3. PHP Hardening
 
-PHP runs **only** under PHP-FPM, never CGI, on the latest patched stable release. This closes the PHP-CGI argument injection family (for example CVE-2024-4577) and removes common web shell footholds.
+PHP runs under **PHP-FPM** in Docker/VPS (or managed hosting SAPI such as LiteSpeed/LSAPI on shared hosting, never legacy CGI), on the latest patched stable release (PHP 8.4/8.5/8.6+). This closes the PHP-CGI argument injection family (for example CVE-2024-4577) and removes common web shell footholds.
 
 ```ini
 expose_php = Off
@@ -120,7 +120,7 @@ Headers are produced by `SecurityHeadersMiddleware`, configured through enums, n
 - Passwords: Argon2id with tuned cost, minimum length enforced, breached-password check as an optional hook.
 - Login errors never reveal whether the account exists.
 - Account status uses `UserStatus` enums; banned and pending users cannot authenticate.
-- Sessions: Redis, strict mode, HttpOnly, Secure, SameSite, rotated on login and privilege change, absolute and idle expiry.
+- Sessions: `CacheStoreInterface` (`RedisCache` or `FileCache`), strict mode, HttpOnly, Secure, SameSite, rotated on login and privilege change, absolute and idle expiry.
 - Password reset tokens: random, single use, short lived, stored hashed.
 - Sensitive actions require recent authentication.
 
