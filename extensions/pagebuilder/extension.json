@@ -1,0 +1,32 @@
+{
+  "name": "vendor/pagebuilder",
+  "version": "1.0.0",
+  "description_key": "ext.pagebuilder.ui.title",
+  "type": "extension",
+  "namespace": "Extensions\\Pagebuilder",
+  "provider": "Extensions\\Pagebuilder\\PagebuilderProvider",
+  "requires": {
+    "php": "^8.4",
+    "core": "^1.0"
+  },
+  "dependencies": {
+    "vendor/menu": "^1.0"
+  },
+  "permissions": [
+    "pagebuilder.view",
+    "pagebuilder.edit",
+    "pagebuilder.publish"
+  ],
+  "hooks": {
+    "actions": {},
+    "filters": {}
+  },
+  "migrations": "database/migrations",
+  "middleware": [],
+  "assets": {
+    "css": [],
+    "js": []
+  },
+  "translations": "resources/lang",
+  "views": "resources/views"
+}
