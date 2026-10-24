@@ -16,6 +16,7 @@ WORKDIR /var/www/html
 
 FROM base AS dev
 
+COPY docker/php/php.dev.ini /usr/local/etc/php/conf.d/zz-env.ini
 COPY --from=composer:2.8.3 /usr/bin/composer /usr/bin/composer
 
 USER app
@@ -31,6 +32,7 @@ RUN composer install --no-dev --no-interaction --no-progress --optimize-autoload
 
 FROM base AS prod
 
+COPY docker/php/php.prod.ini /usr/local/etc/php/conf.d/zz-env.ini
 COPY --chown=app:app . /var/www/html
 COPY --from=build --chown=app:app /var/www/html/vendor /var/www/html/vendor
 

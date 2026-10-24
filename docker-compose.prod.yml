@@ -1,5 +1,8 @@
 services:
   nginx:
+    volumes:
+      - ./public:/var/www/html/public:ro
+      - ./assets/dist:/var/www/html/public/assets/dist:ro
     deploy:
       resources:
         limits:
