@@ -70,7 +70,10 @@ final readonly class EnvironmentLoader
             $resolved = trim($this->get(strtoupper($secretName), ''));
         }
 
-        $isProd = $requireSecret || $this->get('APP_ENV') === Environment::PRODUCTION->value;
+        $isProd = $requireSecret || (
+            $this->get('APP_ENV') === Environment::PRODUCTION->value
+            && ($secretName !== 'redis_password' || $this->get('CACHE_DRIVER', 'redis') === 'redis')
+        );
         if ($isProd && ($resolved === '' || $resolved === self::DEFAULT_APP_KEY || ($default !== '' && $resolved === $default))) {
             throw new ConfigException(LangKey::ERROR_CONFIG_INVALID, ['secret' => $secretName]);
         }

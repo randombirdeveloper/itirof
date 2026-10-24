@@ -133,6 +133,13 @@ final class FileLoaderAndConfigTest extends TestCase
             self::assertSame('fallback_val', $loader->get('MISSING_KEY', 'fallback_val'));
             self::assertSame('dotenv-secret-signing-key-32-bytes-long', $loader->secret('app_key', '', true));
 
+            $prodFileLoader = new EnvironmentLoader(
+                $fileConfig,
+                new FileLoader($fileConfig),
+                ['APP_ENV' => 'production', 'CACHE_DRIVER' => 'file'],
+            );
+            self::assertSame('', $prodFileLoader->secret('redis_password', '', false));
+
             unlink($envFile);
             $missingLoader = new EnvironmentLoader($fileConfig, new FileLoader($fileConfig));
             self::assertSame('default_after_delete', $missingLoader->get('PLAIN_VAL', 'default_after_delete'));
