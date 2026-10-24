@@ -287,9 +287,9 @@ Rules:
 
 - Component names are unique per theme; `view` resolves through the template lookup order of §6 and must not escape the theme directory.
 - `accepts` lists child component names; omitted means a leaf; `"*"` accepts any component.
-- Prop `type` values come from a `PropType` enum (`text`, `int`, `bool`, `enum`, `url`, `image`, `menu`). Labels are i18n keys present in every locale.
+- Prop `type` values come from a `PropType` enum: `string`, `text`, `int`, `bool`, `enum`, `url`, `choice`. `choice` takes its options from a `PropOptionsSourceInterface` named by the prop `source`. A prop may set `translatable` to hold per-locale values. Labels are i18n keys present in every locale.
 - `ManifestValidator` rejects unknown component keys, duplicate names, unknown prop types, and unresolved views.
 - `ThemeComponentRegistry` is a core contract exposing the active theme's components plus those registered by attached extensions. It is rebuilt on theme switch and cached under a `CacheKey`.
-- An extension registers components only through the registry and removes them on detach. The Menu extension registers `menu`.
+- An extension registers components only through the registry in provider `boot` and removes them on detach. Theme components win over extension components of the same name. The Menu extension registers `menu`.
 - Pagebuilder provides only `container`, `row`, `column`, `section`. Every other component comes from a theme or a registering extension.
 - A layout node whose component is absent from the registry is kept, flagged missing, skipped at render, and logged.

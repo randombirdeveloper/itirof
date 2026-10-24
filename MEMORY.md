@@ -3,7 +3,7 @@
 > Read this file first on every command. Update it after every command. Split into `docs/memory/*.md` once it exceeds 300 lines.
 
 - **Last updated:** 2026-10-24
-- **Current roadmap phase:** Phases 0–12 + Non-Docker Hosting Phases 1–6 complete; Phases 13–18 (Menu and Pagebuilder) planned, docs only so far
+- **Current roadmap phase:** Phases 0–12 + Non-Docker Hosting Phases 1–6 complete; Phases 13–19 (runtime bootstrap, theme components, Menu, Pagebuilder) planned in `docs/PAGEBUILDER.md`, docs only so far
 - **Last commit:** `bb6ff63`
 
 ---
@@ -149,9 +149,10 @@ Root namespace: `App\` (PSR-4).
 | `HookDispatcher` | Core Hook System | active | All `HookName` cases |
 | `themes/default` | Sample Theme (`vendor/default-theme`) | active | Provides all standard layout hook points |
 | `extensions/example` | Sample Extension (`vendor/example`) | available | Hooks `header.after` via `HeaderBadge` |
-| `ThemeComponentRegistry` | Core contract (Phase 13) | planned | Reads `theme.json` `components`; see `docs/EXTENSIONS.md` §11 |
-| `extensions/menu` | Extension (Phase 14) | planned | Registers `menu` component; permissions `menu.view`, `menu.manage` |
-| `extensions/pagebuilder` | Extension (Phases 15–17) | planned | Requires `menu`; filter `page.layout`; Twig `pagebuilder`; permissions `pagebuilder.view`, `pagebuilder.edit`, `pagebuilder.publish`; primitives `container`, `row`, `column`, `section` |
+| `ExtensionRegistrar`, `ExtensionRuntime`, `ExtensionDependencyGuard` | Core (Phase 13) | planned | Runtime boot of `ATTACHED` extensions; dependency guard |
+| `ThemeComponentRegistry` | Core contract (Phase 14) | planned | Reads `theme.json` `components`; see `docs/EXTENSIONS.md` §11 |
+| `extensions/menu` | Extension (Phase 15) | planned | Registers `menu` component; permissions `menu.view`, `menu.manage` |
+| `extensions/pagebuilder` | Extension (Phases 16–18) | planned | `dependencies` includes `vendor/menu`; action `layout.slot` via Twig `hook()`; permissions `pagebuilder.view`, `pagebuilder.edit`, `pagebuilder.publish`; primitives `container`, `row`, `column`, `section` |
 
 ---
 
@@ -214,13 +215,17 @@ Supported locales: `en` (default, `Locale::EN`), `tr` (`Locale::TR`).
 | 2026-10-24 | Components come from `theme.json` `components` via core `ThemeComponentRegistry` | Dynamic palette per theme with no theme names hardcoded |
 | 2026-10-24 | Layout is a JSON node tree, one site-wide layout per page and locale, draft/published with versions | Admin-managed shared layout; rollback; no per-user layouts |
 | 2026-10-24 | Missing components are flagged, kept, skipped at render | Theme switches never destroy content |
-| 2026-10-24 | Form builder first, drag and drop later (native first, SortableJS only if needed) | Smallest dependency surface; rules in `agent.md` §21.1 |
+| 2026-10-24 | Form builder first, then drag and drop with vendored, pinned SortableJS (no hand-written native drag) | Nested, touch, and cross-list moves are what native HTML5 drag handles poorly; rules in `agent.md` §21.1 |
+| 2026-10-24 | Slots render through `hook('layout.slot', {slot})`; no Twig function or `page.layout` filter | Core has no Twig function API for extensions; hook output is raw markup so listeners return Twig-rendered output only |
+| 2026-10-24 | One shared tree per slot; `translatable` props hold per-locale values | Admin edits structure once; text is localized with default fallback |
+| 2026-10-24 | Runtime bootstrap precedes the component contract (Phase 13) | `attach` only ran in the CLI; extensions never loaded on HTTP requests |
+| 2026-10-24 | Extension tables, columns, permissions, routes, lang keys use extension-owned enums; trees stored as JSON in `longText` | Core enums stay domain-free; `TableBlueprint` lacked a long column |
 
 ---
 
 ## 14. Open Tasks
 
-- Phases 13–18 of `docs/ROADMAP.md` (theme component contract, Menu, Pagebuilder backend, form builder, drag and drop, hardening). Implementation awaits user approval.
+- Phases 13–19 of `docs/ROADMAP.md` per `docs/PAGEBUILDER.md`. Implementation awaits user approval; start with Phase 13.1.
 
 ---
 
@@ -235,6 +240,8 @@ Supported locales: `en` (default, `Locale::EN`), `tr` (`Locale::TR`).
 - Supported locales set to `en` (default) and `tr` as shown in `docs/I18N.md`.
 - Menu extension registers the `menu` component through `ThemeComponentRegistry`, so extensions may supply components besides themes; Pagebuilder supplies only structural primitives.
 - Per-user layouts are excluded; the requested page ownership check is replaced by permission gating plus audit logging because layouts are shared site-wide.
+- `PropType` drops `menu` and `image` for generic `choice` with option sources and `url`; the earlier §11 list was replaced.
+- The vendored SortableJS needs an architecture-test exclusion limited to one directory (Phase 18).
 
 ---
 
@@ -263,4 +270,5 @@ Supported locales: `en` (default, `Locale::EN`), `tr` (`Locale::TR`).
 | 2026-10-24 | Phase 4: Add `assets:publish` CLI command (`AssetsPublishCommand`), resolve published/theme/extension dist assets in `AssetLoader`, and ignore `/public/assets/dist` | `app/Console/Commands/AssetsPublishCommand.php`, `app/Console/ConsoleKernel.php`, `app/Assets/AssetLoader.php`, `app/Enums/{CommandName,LangKey}.php`, `resources/lang/{en,tr}/cli.php`, `.gitignore`, `tests/*`, `MEMORY.md` | `003588d` |
 | 2026-10-24 | Phase 5: Add `deploy/hosting/build.sh` packager, update `.env.example` and `.github/workflows/ci.yml`, and write `docs/HOSTING.md` | `deploy/hosting/build.sh`, `.env.example`, `.github/workflows/ci.yml`, `docs/HOSTING.md`, `tests/Architecture/CodebaseArchitectureTest.php`, `MEMORY.md` | `aa82057` |
 | 2026-10-24 | Phase 6: Skip `redis_password` secret enforcement when `CACHE_DRIVER=file` in production `EnvironmentLoader::secret` and complete full hosting verification | `app/Config/EnvironmentLoader.php`, `tests/Unit/Config/FileLoaderAndConfigTest.php`, `MEMORY.md` | `bb6ff63` |
-| 2026-10-24 | Plan Menu and Pagebuilder: binding rules in `agent.md` §21.1, theme component contract in `docs/EXTENSIONS.md` §11, Phases 13–18 in `docs/ROADMAP.md` (docs only, no code) | `agent.md`, `docs/EXTENSIONS.md`, `docs/ROADMAP.md`, `MEMORY.md` | `HEAD` |
+| 2026-10-24 | Plan Menu and Pagebuilder: binding rules in `agent.md` §21.1, theme component contract in `docs/EXTENSIONS.md` §11, Phases 13–18 in `docs/ROADMAP.md` (docs only, no code) | `agent.md`, `docs/EXTENSIONS.md`, `docs/ROADMAP.md`, `MEMORY.md` | `95ebb70` |
+| 2026-10-24 | Resolve plan contradictions against the code, finalize SortableJS rule, add detailed implementation plan `docs/PAGEBUILDER.md`, restructure roadmap into Phases 13–19 | `agent.md`, `docs/PAGEBUILDER.md`, `docs/EXTENSIONS.md`, `docs/ROADMAP.md`, `MEMORY.md` | `HEAD` |

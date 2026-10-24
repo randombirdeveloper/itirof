@@ -180,64 +180,83 @@ The core stays domain-agnostic. Example products (blog, forum, and so on) are fu
 
 ---
 
-## Phase 13 — Theme Component Contract (Core)
+## Phase 13 — Runtime Bootstrap Foundation (Core)
 
-- [ ] `PropType` enum, `components` section in `ManifestValidator` and `ThemeManager`
-- [ ] `ThemeComponentRegistry` contract and implementation with `CacheKey` caching, rebuilt on theme switch
-- [ ] `components` added to `themes/default/theme.json` with views and i18n keys in all locales
-- [ ] Tests: validator rejections, registry rebuild across two fake themes
+Detailed steps: `docs/PAGEBUILDER.md` §6.
 
-**Done when:** the registry returns different components after switching between two fake themes, with no pagebuilder code in the core.
+- [ ] Extract `ExtensionRegistrar` from `ExtensionManager`; lifecycle tests stay untouched and green
+- [ ] `ExtensionRuntime` boots `ATTACHED` extensions on every HTTP and console start; failures are isolated and flagged `FAILED`
+- [ ] Theme chain activated at boot from `view.active_theme`
+- [ ] `ExtensionDependencyGuard`: dependencies must be attached; dependents block detach and uninstall
+- [ ] Generic additions: `HookName::LAYOUT_SLOT`, `SecurityEvent::EXTENSION_ACTION`, `CacheKey::COMPONENTS`, `TableBlueprint::longText()`, `LangKey` cases
+- [ ] `docs/EXTENSIONS.md` manifests synced with the validators
 
----
-
-## Phase 14 — Menu Extension
-
-- [ ] `extensions/menu`: menu and item entities, repositories, services, DTOs, ordered and nested items
-- [ ] Permissions `menu.view`, `menu.manage`; audit logging; i18n `en` and `tr`
-- [ ] Registers the `menu` component through `ThemeComponentRegistry`
-- [ ] Tests: reorder and reparent, IDOR, attach and detach without residue
-
-**Done when:** menus render through the `menu` component and detach leaves no residue.
+**Done when:** an extension attached through the CLI works in a separate HTTP request, and all previous tests are green unchanged.
 
 ---
 
-## Phase 15 — Pagebuilder Backend
+## Phase 14 — Theme Component Contract (Core)
 
-- [ ] `extensions/pagebuilder`: layout, version entities with migrations; node tree validator (schema, depth, node count)
-- [ ] Structural primitives `container`, `row`, `column`, `section`
-- [ ] Services: save draft, publish, rollback, move node; missing-component flagging
-- [ ] Permissions `pagebuilder.view`, `pagebuilder.edit`, `pagebuilder.publish`; audit log on save and publish
-- [ ] `page.layout` filter hook, `pagebuilder` Twig function, safe recursive render
+- [ ] `PropType`, `ComponentDefinition`, `PropDefinition`, `ComponentManifestValidator`, `components` in theme manifests
+- [ ] `ThemeManager::activeComponents()` merges the parent chain
+- [ ] `ThemeComponentRegistry` with extension registration, theme-over-extension precedence, cache under `CacheKey::COMPONENTS`
+- [ ] `PropOptionsSourceInterface` for `choice` props
+- [ ] `themes/default` components `heading`, `text`, `button`, `card` with views and i18n labels
+- [ ] Fixture themes `alpha` and `beta`
 
-**Done when:** a published layout renders on the active theme, unknown components or props are rejected on save, and XSS payloads are escaped.
-
----
-
-## Phase 16 — Pagebuilder Form Builder
-
-- [ ] Admin screens generated from component props schemas; move up, down, and into controls
-- [ ] ES module JS driven by `data-*` attributes; i18n for all builder text
-- [ ] Per-locale content values
-
-**Done when:** an administrator assembles, reorders, saves, and publishes a layout using forms only.
+**Done when:** switching between two fixture themes changes the registry output, with no pagebuilder code in the core.
 
 ---
 
-## Phase 17 — Drag and Drop
+## Phase 15 — Menu Extension
 
-- [ ] Native HTML5 drag and drop with keyboard moves; SortableJS only under the `agent.md` §21.1 condition
-- [ ] Same server-side validation path as form moves
+- [ ] `extensions/menu`: entities, repositories, `MenuTreeService` (reparent, reorder, cycle and depth limits), target validation
+- [ ] `menu` component and options source registered in provider `boot`
+- [ ] Admin forms with permissions `menu.view`, `menu.manage`, CSRF, audit
+- [ ] `en` and `tr` translations; attach and detach leave no residue
 
-**Done when:** nested tree moves work by pointer and keyboard and are covered by feature tests.
+**Done when:** menus render through the `menu` component and detach removes routes, hooks, and the component.
 
 ---
 
-## Phase 18 — Pagebuilder Hardening
+## Phase 16 — Pagebuilder Backend
 
-- [ ] Full `docs/SECURITY.md` pass over Menu and Pagebuilder
-- [ ] Query count review on render and builder screens
-- [ ] Documentation review against the code and `MEMORY.md` sync
+- [ ] `extensions/pagebuilder`: `pb_layouts`, `pb_layout_versions`, dependency on Menu
+- [ ] Primitives `container`, `row`, `column`, `section`
+- [ ] `NodeTreeValidator`, `NodeTreeMover`, `LayoutService` (draft, publish, rollback, optimistic lock, audit)
+- [ ] `LayoutRenderer` and `LayoutSlotListener` on `layout.slot`; render cache; missing-component handling
+
+**Done when:** a published layout renders on two themes, invalid trees are rejected, and query budgets in `docs/PAGEBUILDER.md` §8 hold.
+
+---
+
+## Phase 17 — Pagebuilder Form Builder
+
+- [ ] Routes with per-route permissions `pagebuilder.view`, `pagebuilder.edit`, `pagebuilder.publish`
+- [ ] Prop forms generated from component schemas; locale tabs for translatable props; preview of the draft
+- [ ] Add, edit, move, delete nodes by forms only; publish and rollback
+- [ ] `en` and `tr` for every builder string
+
+**Done when:** an administrator manages a layout with forms only; unauthorized, CSRF-less, and stale-version requests are rejected.
+
+---
+
+## Phase 18 — Drag and Drop (SortableJS)
+
+- [ ] Extension JS module delivery verified; SortableJS vendored, pinned, SRI, version and hash in `MEMORY.md`
+- [ ] `LayoutDnd.js` driven by `data-*`; moves use the same server move service as forms
+- [ ] Keyboard moves, `aria-live` announcements, touch support
+- [ ] Documented architecture-test exclusion limited to the vendor directory
+
+**Done when:** nested moves work by pointer, touch, and keyboard and every move passes the server validator.
+
+---
+
+## Phase 19 — Menu and Pagebuilder Hardening
+
+- [ ] Full `docs/SECURITY.md` pass over both extensions and the runtime bootstrap
+- [ ] Query count and cache invalidation review
+- [ ] Uninstall behavior documented; `CHANGELOG.md`, `MEMORY.md`, and docs match the code
 
 **Done when:** all gates are green and no open findings remain.
 

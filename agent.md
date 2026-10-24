@@ -42,6 +42,7 @@ Read only what the task needs. `MEMORY.md` is always read first.
 | `docs/I18N.md` | Translation, locale, and route localization rules |
 | `docs/DOCKER.md` | Primary Docker infrastructure specification |
 | `docs/HOSTING.md` | Secondary non-Docker hosting (cPanel/Plesk/VPS) specification |
+| `docs/PAGEBUILDER.md` | Binding implementation plan for the Menu and Pagebuilder extensions |
 
 ---
 
@@ -262,17 +263,19 @@ Tables: `roles`, `permissions`, `role_permissions` (bridge), `user_roles` (bridg
 
 ### 21.1 Pagebuilder and Menu (binding)
 
-- Pagebuilder and Menu MUST be extensions (`extensions/pagebuilder`, `extensions/menu`). Pagebuilder `requires` Menu. The core MUST NOT contain page, layout, or menu features.
-- The only core addition allowed is the generic `ThemeComponentRegistry` contract and `components` support in `ThemeManager`/`ManifestValidator`. Nothing pagebuilder-specific enters the core.
+- Pagebuilder and Menu MUST be extensions (`extensions/pagebuilder`, `extensions/menu`). Pagebuilder lists Menu in manifest `dependencies`; Menu cannot be detached or uninstalled while Pagebuilder is attached. The core MUST NOT contain page, layout, or menu features.
+- The only core additions allowed are generic and domain-free: `ThemeComponentRegistry` with `components` support in `ThemeManager`/`ManifestValidator`, the extension runtime bootstrap, and the small enum/schema additions listed in `docs/PAGEBUILDER.md`. Nothing pagebuilder-specific enters the core.
+- `docs/PAGEBUILDER.md` is the binding implementation plan. Work follows its phase order; deviations are recorded in `MEMORY.md` first.
+- Extension tables, columns, permissions, routes, and lang keys are backed enums owned by the extension (`Extensions\Pagebuilder\Enums\*`); core enums are never extended with extension values.
 - Components are discovered from the active theme's `theme.json` `components` section (see `docs/EXTENSIONS.md` §11). Extensions may register components only through `ThemeComponentRegistry`. Pagebuilder itself ships only structural primitives (`container`, `row`, `column`, `section`).
 - Pagebuilder MUST NOT hardcode any theme's component names. The palette is rebuilt from the registry whenever the active theme changes.
 - Every component declares a typed props schema (type enum, i18n label key, default, rules). Builder forms are generated from the schema and the server validates saves against the same schema. Unknown components, unknown props, excess depth, and excess node count are rejected.
-- Layouts are one site-wide layout per page and locale, stored as a node tree (`id`, `type`, `props`, `children`) through Entity, Repository, DTO. Per-user layouts are forbidden. Access is gated by `PermissionKey` (`pagebuilder.view`, `pagebuilder.edit`, `pagebuilder.publish`); default deny.
+- Layouts are one site-wide layout per slot, stored as a node tree (`id`, `type`, `props`, `children`) through Entity, Repository, DTO. The structure is shared by all locales; props flagged `translatable` hold per-locale values with default-locale fallback. Per-user layouts are forbidden. Access is gated by permission strings declared in the manifest (`pagebuilder.view`, `pagebuilder.edit`, `pagebuilder.publish`); default deny.
 - Layouts have draft and published states and version history with rollback. Every save and publish is audit-logged.
 - Nodes whose component is missing from the active theme are flagged missing, never deleted, skipped safely at render, and reported.
-- Render goes through the `page.layout` filter hook and the `pagebuilder` Twig function using prepared view data; prop values are autoescaped, `|raw` is forbidden.
-- Builder JavaScript follows §22. Form-based editing ships first; drag and drop comes later. SortableJS is allowed only if native HTML5 drag and drop is demonstrably insufficient for nested trees; it MUST then be vendored, version-pinned, loaded through `AssetLoader` with SRI, and recorded in `MEMORY.md`.
-- Builder UI text is i18n in all locales; page content values are stored per locale.
+- Render happens through the existing Twig `hook()` function: themes place `{{ hook('layout.slot', { slot: 'key' }) }}`, and Pagebuilder listens on that action hook. Node trees are rendered recursively through Twig component templates (autoescape on); prop values are never output raw and `|raw` is forbidden. Hook output is trusted markup, so listeners MUST return only Twig-rendered output.
+- Drag and drop uses SortableJS, vendored (never CDN), version-pinned, loaded through `AssetLoader` with SRI, and recorded in `MEMORY.md` with version and hash. Native pointer drag is not hand-written. Keyboard moves and every move go through the same server-validated move service as the form controls; the server is authoritative and the UI reverts on rejection. Form-based editing ships first, drag and drop after.
+- Builder UI text is i18n in all locales. Builder JavaScript follows §22.
 
 ---
 
