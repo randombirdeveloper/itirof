@@ -15,10 +15,18 @@ use App\Enums\ExtensionStatus;
 use App\Enums\Locale;
 use App\Extensions\ExtensionManager;
 use App\Kernel\Application;
+use Extensions\Menu\Entities\Menu;
+use Extensions\Menu\Entities\MenuItem;
+use Extensions\Menu\Entities\MenuItemTranslation;
 use Extensions\Menu\Enums\MenuColumn;
 use Extensions\Menu\Enums\MenuLang;
 use Extensions\Menu\Enums\MenuPermission;
+use Extensions\Menu\Enums\MenuRelation;
 use Extensions\Menu\Enums\MenuTable;
+use Extensions\Menu\Enums\MenuTargetType;
+use Extensions\Menu\Repositories\MenuItemRepository;
+use Extensions\Menu\Repositories\MenuItemTranslationRepository;
+use Extensions\Menu\Repositories\MenuRepository;
 use PHPUnit\Framework\TestCase;
 
 final class MenuLifecycleIntegrationTest extends TestCase
@@ -100,5 +108,75 @@ final class MenuLifecycleIntegrationTest extends TestCase
         $manager->uninstall('menu');
         self::assertNull($permRepo->findByKey(MenuPermission::VIEW->value));
         self::assertNull($permRepo->findByKey(MenuPermission::MANAGE->value));
+    }
+
+    public function test_menu_repositories_crud_and_eager_load_executes_in_three_queries(): void
+    {
+        $manager = $this->app->container()->get(ExtensionManager::class);
+        self::assertInstanceOf(ExtensionManager::class, $manager);
+        $manager->install('menu');
+        $manager->attach('menu');
+
+        $menuRepo = $this->app->container()->get(MenuRepository::class);
+        self::assertInstanceOf(MenuRepository::class, $menuRepo);
+        $itemRepo = $this->app->container()->get(MenuItemRepository::class);
+        self::assertInstanceOf(MenuItemRepository::class, $itemRepo);
+        $transRepo = $this->app->container()->get(MenuItemTranslationRepository::class);
+        self::assertInstanceOf(MenuItemTranslationRepository::class, $transRepo);
+
+        $menu = $menuRepo->save(new Menu([MenuColumn::SLUG->value => 'main-nav']));
+        $menuId = $menu->id();
+        self::assertNotNull($menuId);
+
+        $firstItem = $itemRepo->save(new MenuItem([
+            MenuColumn::MENU_ID->value => $menuId,
+            MenuColumn::PARENT_ID->value => null,
+            MenuColumn::POSITION->value => 0,
+            MenuColumn::TARGET_TYPE->value => MenuTargetType::PATH,
+            MenuColumn::TARGET_VALUE->value => '/home',
+        ]));
+        $secondItem = $itemRepo->save(new MenuItem([
+            MenuColumn::MENU_ID->value => $menuId,
+            MenuColumn::PARENT_ID->value => $firstItem->id(),
+            MenuColumn::POSITION->value => 0,
+            MenuColumn::TARGET_TYPE->value => MenuTargetType::EXTERNAL,
+            MenuColumn::TARGET_VALUE->value => 'https://example.com',
+        ]));
+
+        self::assertNotNull($firstItem->id());
+        self::assertNotNull($secondItem->id());
+
+        $transRepo->upsert($firstItem->id(), Locale::EN, 'Home');
+        $transRepo->upsert($firstItem->id(), Locale::TR, 'Anasayfa');
+        $transRepo->upsert($secondItem->id(), Locale::EN, 'External');
+        $transRepo->upsert($secondItem->id(), Locale::TR, 'Harici');
+
+        $this->connection->resetQueryCount();
+
+        $loadedMenu = $menuRepo->findBySlug('main-nav');
+        self::assertNotNull($loadedMenu);
+        $loadedMenuId = $loadedMenu->id();
+        self::assertNotNull($loadedMenuId);
+
+        $items = $itemRepo->findByMenuIdWithTranslations($loadedMenuId);
+        self::assertSame(2, $items->count());
+
+        $labels = [];
+        foreach ($items as $item) {
+            self::assertInstanceOf(MenuItem::class, $item);
+            $translations = $item->relation(MenuRelation::TRANSLATIONS);
+            self::assertIsIterable($translations);
+            foreach ($translations as $tr) {
+                self::assertInstanceOf(MenuItemTranslation::class, $tr);
+                $labels[$tr->localeCode()][] = $tr->label();
+            }
+        }
+
+        self::assertSame(3, $this->connection->queryCount());
+        self::assertSame(['Home', 'External'], $labels[Locale::EN->value]);
+        self::assertSame(['Anasayfa', 'Harici'], $labels[Locale::TR->value]);
+
+        $manager->detach('menu');
+        $manager->uninstall('menu');
     }
 }
