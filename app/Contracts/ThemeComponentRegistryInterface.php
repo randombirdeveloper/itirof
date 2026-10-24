@@ -14,6 +14,12 @@ interface ThemeComponentRegistryInterface
 
     public function registerExtension(string $extensionNamespace, ComponentDefinition $definition, array $viewDirectories = []): void;
 
+    public function registerOptionsSource(string $extensionNamespace, PropOptionsSourceInterface $source): void;
+
+    public function findOptionsSource(string $sourceKey): ?PropOptionsSourceInterface;
+
+    public function optionsFor(string $sourceKey): array;
+
     public function removeByExtension(string $extensionNamespace): void;
 
     public function rebuild(): void;

@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Extensions;
 
 use App\Contracts\CacheStoreInterface;
+use App\Contracts\ContainerInterface;
 use App\Contracts\LoggerFactoryInterface;
+use App\Contracts\PropOptionsSourceInterface;
 use App\Contracts\ThemeComponentRegistryInterface;
 use App\Contracts\TranslatorInterface;
 use App\Enums\CacheKey;
@@ -15,6 +17,8 @@ use App\Logging\LoggerFactory;
 final class ThemeComponentRegistry implements ThemeComponentRegistryInterface
 {
     private array $extensionComponents = [];
+    private array $optionsSources = [];
+    private array $detachedNamespaces = [];
     private ?array $resolved = null;
     private string $resolvedSignature = '';
 
@@ -24,6 +28,7 @@ final class ThemeComponentRegistry implements ThemeComponentRegistryInterface
         private readonly ComponentManifestValidator $validator = new ComponentManifestValidator(),
         private readonly ?TranslatorInterface $translator = null,
         private readonly LoggerFactoryInterface $loggerFactory = new LoggerFactory(persistToFile: false),
+        private readonly ?ContainerInterface $container = null,
     ) {}
 
     public function all(): array
@@ -43,6 +48,8 @@ final class ThemeComponentRegistry implements ThemeComponentRegistryInterface
 
     public function registerExtension(string $extensionNamespace, ComponentDefinition $definition, array $viewDirectories = []): void
     {
+        unset($this->detachedNamespaces[$this->normalizeNamespace($extensionNamespace)]);
+
         $origin = $extensionNamespace !== '' ? $extensionNamespace : $definition->origin;
         $candidate = new ComponentDefinition(
             name: $definition->name,
@@ -67,8 +74,59 @@ final class ThemeComponentRegistry implements ThemeComponentRegistryInterface
         $this->rebuild();
     }
 
+    public function registerOptionsSource(string $extensionNamespace, PropOptionsSourceInterface $source): void
+    {
+        unset($this->detachedNamespaces[$this->normalizeNamespace($extensionNamespace)]);
+
+        if (!isset($this->optionsSources[$extensionNamespace]) || !is_array($this->optionsSources[$extensionNamespace])) {
+            $this->optionsSources[$extensionNamespace] = [];
+        }
+        $this->optionsSources[$extensionNamespace][$source->key()] = $source;
+    }
+
+    public function findOptionsSource(string $sourceKey): ?PropOptionsSourceInterface
+    {
+        foreach ($this->optionsSources as $sources) {
+            if (is_array($sources) && ($sources[$sourceKey] ?? null) instanceof PropOptionsSourceInterface) {
+                return $sources[$sourceKey];
+            }
+        }
+
+        if ($this->container === null) {
+            return null;
+        }
+
+        foreach ($this->container->tagged(PropOptionsSourceInterface::class) as $service) {
+            if ($service instanceof PropOptionsSourceInterface && $service->key() === $sourceKey && !$this->isClassInDetachedNamespace($service::class)) {
+                return $service;
+            }
+        }
+
+        return null;
+    }
+
+    public function optionsFor(string $sourceKey): array
+    {
+        $source = $this->findOptionsSource($sourceKey);
+        if ($source === null) {
+            return [];
+        }
+
+        $normalized = [];
+        foreach ($source->options() as $value => $label) {
+            if (is_string($label) || is_int($label)) {
+                $normalized[(string) $value] = (string) $label;
+            }
+        }
+
+        return $normalized;
+    }
+
     public function removeByExtension(string $extensionNamespace): void
     {
+        $this->detachedNamespaces[$this->normalizeNamespace($extensionNamespace)] = true;
+        unset($this->optionsSources[$extensionNamespace]);
+
         if (!isset($this->extensionComponents[$extensionNamespace])) {
             return;
         }
@@ -186,5 +244,21 @@ final class ThemeComponentRegistry implements ThemeComponentRegistryInterface
         }
 
         return $names;
+    }
+
+    private function normalizeNamespace(string $namespace): string
+    {
+        return rtrim($namespace, '\\') . '\\';
+    }
+
+    private function isClassInDetachedNamespace(string $className): bool
+    {
+        foreach (array_keys($this->detachedNamespaces) as $ns) {
+            if (is_string($ns) && $ns !== '\\' && str_starts_with($className, $ns)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

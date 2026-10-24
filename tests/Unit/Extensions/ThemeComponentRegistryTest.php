@@ -156,6 +156,50 @@ final class ThemeComponentRegistryTest extends TestCase
         self::assertNull($registry->find('widget'));
     }
 
+    public function testPropOptionsSourceDirectAndContainerTaggedLookupAndDetachCleanup(): void
+    {
+        $container = new \App\Kernel\Container();
+        $taggedSource = new class implements \App\Contracts\PropOptionsSourceInterface {
+            public function key(): string
+            {
+                return 'menu.slugs';
+            }
+
+            public function options(): array
+            {
+                return ['main' => 'Main Menu', 'footer' => 'Footer Menu'];
+            }
+        };
+
+        $container->instance('ext.menu.options', $taggedSource);
+        $container->tag(\App\Contracts\PropOptionsSourceInterface::class, ['ext.menu.options']);
+
+        $registry = new ThemeComponentRegistry(container: $container);
+        self::assertSame($taggedSource, $registry->findOptionsSource('menu.slugs'));
+        self::assertSame(['main' => 'Main Menu', 'footer' => 'Footer Menu'], $registry->optionsFor('menu.slugs'));
+        self::assertNull($registry->findOptionsSource('unknown.source'));
+        self::assertSame([], $registry->optionsFor('unknown.source'));
+
+        $directSource = new class implements \App\Contracts\PropOptionsSourceInterface {
+            public function key(): string
+            {
+                return 'custom.items';
+            }
+
+            public function options(): array
+            {
+                return ['alpha' => 'Alpha', 'beta' => 'Beta'];
+            }
+        };
+
+        $registry->registerOptionsSource('Extensions\\Custom\\', $directSource);
+        self::assertSame(['alpha' => 'Alpha', 'beta' => 'Beta'], $registry->optionsFor('custom.items'));
+
+        $registry->removeByExtension('Extensions\\Custom\\');
+        self::assertNull($registry->findOptionsSource('custom.items'));
+        self::assertSame([], $registry->optionsFor('custom.items'));
+    }
+
     private function createTheme(string $slug, array $components, array $views): void
     {
         $root = $this->tempBase . '/themes/' . $slug;
