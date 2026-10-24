@@ -29,7 +29,7 @@ A secure, modular, domain-agnostic PHP framework. It does not ship a blog, forum
 | Cache, sessions, rate limits | Redis |
 | Templates | Twig |
 | Autoloading | Composer, PSR-4, root namespace `App\` |
-| Standards | PSR-1, 3, 4, 6, 7, 11, 15, 16, 17 and PER Coding Style 2.0 |
+| Standards | PSR-1, 3, 4, 7, 11, 15, 16, 17, 18 and PER Coding Style 2.0 |
 | Runtime | Docker (nginx, php-fpm, mariadb, redis, phpMyAdmin in dev) |
 
 ---
@@ -122,4 +122,5 @@ Every agent reads `agent.md` and `MEMORY.md` before acting, follows the work loo
 
 ## License
 
-Not decided yet. Add a `LICENSE` file before the first public release.
+MIT License. See `LICENSE`.
+

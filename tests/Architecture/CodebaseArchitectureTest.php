@@ -67,6 +67,7 @@ final class CodebaseArchitectureTest extends TestCase
                 $root . '/phpstan.neon',
                 $root . '/phpunit.xml',
                 $root . '/.github/workflows/ci.yml',
+                $root . '/.github/dependabot.yml',
             ],
         );
 
@@ -90,6 +91,8 @@ final class CodebaseArchitectureTest extends TestCase
         }
         $phpDockerfile = (string) file_get_contents($root . '/docker/php/Dockerfile');
         self::assertStringContainsString('composer install --no-dev', $phpDockerfile);
+        self::assertFileExists($root . '/LICENSE');
+        self::assertFileExists($root . '/.github/dependabot.yml');
     }
 
     public function test_no_forbidden_functions_or_manual_includes_in_app(): void
