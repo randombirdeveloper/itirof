@@ -114,6 +114,22 @@ final class SupportServicesAndSecurityTest extends TestCase
 
         $res = $client->get('https://api.example.com/v1/ping');
         self::assertSame(200, $res['status']);
+        self::assertSame('api.example.com:443:93.184.216.34', $client->lastResolveEntry());
+
+        $client->setTransport(static function (string $url, array $headers, string $resolve, \Closure $write): array {
+            $chunk = str_repeat('A', 600_000);
+            $write(null, $chunk);
+            $write(null, $chunk);
+
+            return ['status' => 200, 'body' => ''];
+        });
+        try {
+            $client->get('https://api.example.com/v1/huge-stream');
+            self::fail('Expected streaming response exceeding 1MB to be aborted');
+        } catch (SecurityException $exception) {
+            self::assertSame(LangKey::ERROR_SSRF_BLOCKED, $exception->langKey);
+        }
+        $client->setTransport(static fn(string $url): array => ['status' => 200, 'body' => 'ok:' . $url]);
 
         $ssrfUrls = [
             'https://unlisted.example.com/data',
