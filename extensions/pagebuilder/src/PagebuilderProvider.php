@@ -11,6 +11,7 @@ use App\Contracts\ThemeComponentRegistryInterface;
 use App\Extensions\ComponentDefinition;
 use Extensions\Pagebuilder\Repositories\LayoutRepository;
 use Extensions\Pagebuilder\Repositories\LayoutVersionRepository;
+use Extensions\Pagebuilder\Services\NodeTreeMover;
 use Extensions\Pagebuilder\Services\NodeTreeValidator;
 use Extensions\Pagebuilder\Services\PagebuilderPrimitives;
 
@@ -24,6 +25,7 @@ final class PagebuilderProvider implements ExtensionProviderInterface
         $container->singleton(LayoutVersionRepository::class);
         $container->singleton(PagebuilderPrimitives::class);
         $container->singleton(NodeTreeValidator::class);
+        $container->singleton(NodeTreeMover::class);
     }
 
     public function boot(ContainerInterface $container, HookDispatcherInterface $hooks): void
