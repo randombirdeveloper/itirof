@@ -11,3 +11,4 @@
 /.phpunit.result.cache
 /.php-cs-fixer.cache
 /phpstan.resultCache.php
+/public/assets/dist

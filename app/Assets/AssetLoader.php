@@ -96,12 +96,8 @@ final class AssetLoader implements AssetLoaderInterface
 
     public function computeSri(string $relativeDistPath): ?string
     {
-        $clean = ltrim($relativeDistPath, '/');
-        if (str_starts_with($clean, 'assets/dist/')) {
-            $clean = substr($clean, strlen('assets/dist/'));
-        }
-        $fullPath = $this->fileConfig->path(FileConfig::ASSETS_DIST, $clean);
-        if (!$this->fileLoader->exists($fullPath)) {
+        $fullPath = $this->resolveAssetFile($relativeDistPath);
+        if ($fullPath === null) {
             return null;
         }
         $content = $this->fileLoader->readFile($fullPath);
@@ -215,13 +211,34 @@ final class AssetLoader implements AssetLoaderInterface
 
     private function versionHash(string $cleanPath): ?string
     {
-        $rel = str_starts_with($cleanPath, 'assets/dist/') ? substr($cleanPath, strlen('assets/dist/')) : $cleanPath;
-        $fullPath = $this->fileConfig->path(FileConfig::ASSETS_DIST, $rel);
-        if (!$this->fileLoader->exists($fullPath)) {
+        $fullPath = $this->resolveAssetFile($cleanPath);
+        if ($fullPath === null) {
             return null;
         }
         $content = $this->fileLoader->readFile($fullPath);
 
         return substr(hash('sha256', $content), 0, 10);
+    }
+
+    private function resolveAssetFile(string $relativeDistPath): ?string
+    {
+        $clean = ltrim($relativeDistPath, '/');
+        if (str_starts_with($clean, 'assets/dist/')) {
+            $clean = substr($clean, strlen('assets/dist/'));
+        }
+        foreach ([FileConfig::ASSETS_DIST, FileConfig::PUBLIC_ASSETS_DIST] as $base) {
+            $candidate = $this->fileConfig->path($base, $clean);
+            if ($this->fileLoader->exists($candidate)) {
+                return $candidate;
+            }
+        }
+        foreach ([FileConfig::THEMES, FileConfig::EXTENSIONS] as $group) {
+            $dirs = glob($this->fileConfig->path($group) . '/*/assets/dist/' . $clean);
+            if (is_array($dirs) && isset($dirs[0]) && $this->fileLoader->exists($dirs[0])) {
+                return $dirs[0];
+            }
+        }
+
+        return null;
     }
 }

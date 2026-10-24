@@ -117,6 +117,7 @@ enum LangKey: string
     case CLI_ROUTE_LIST = 'cli.route.list';
     case CLI_EXTENSION_DONE = 'cli.extension.done';
     case CLI_MAKE_DONE = 'cli.make.done';
+    case CLI_ASSETS_PUBLISHED = 'cli.assets.published';
     case CLI_UNKNOWN_COMMAND = 'cli.unknown_command';
 
     case EXT_EXAMPLE_BADGE = 'ext.example.badge';

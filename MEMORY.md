@@ -37,7 +37,7 @@ Root namespace: `App\` (PSR-4).
 | Path | Responsibility | Status |
 |---|---|---|
 | `app/Kernel` | `Application`, `Container`, `ProviderRegistry`, `ErrorHandler`, `HttpKernel`, `Providers/*` | active |
-| `app/Console` | `ConsoleKernel`, `Commands/*` (`MigrateCommand`, `MigrateRollbackCommand`, `SeedCommand`, `CacheClearCommand`, `RouteListCommand`, `ExtensionLifecycleCommand`, `MakeScaffoldCommand`), `bin/console` | active |
+| `app/Console` | `ConsoleKernel`, `Commands/*` (`MigrateCommand`, `MigrateRollbackCommand`, `SeedCommand`, `CacheClearCommand`, `RouteListCommand`, `AssetsPublishCommand`, `ExtensionLifecycleCommand`, `MakeScaffoldCommand`), `bin/console` | active |
 | `app/Config` | `FileConfig`, `FileLoader`, `EnvironmentLoader`, `ConfigRepository` | active |
 | `app/Contracts` | Layer and service interfaces | active |
 | `app/Attributes` | `MiddlewareMeta`, `Rule`, `Table`, `Fillable`, `Hidden` | active |
@@ -187,7 +187,7 @@ Supported locales: `en` (default, `Locale::EN`), `tr` (`Locale::TR`).
 | `Tests\Unit\Assets\AssetLoaderTest` | Unit | Topological dependency sorting, SRI `sha384`, versioning, conditional loading, circular dependency detection |
 | `Tests\Integration\Database\OrmAndMigrationsIntegrationTest` | Integration | Migrations up/down, seeders, chainable Entity API, soft deletes, optimistic lock, mass assignment, relations + N+1 query counter |
 | `Tests\Integration\Extensions\ExtensionAndThemeLifecycleTest` | Integration | `ManifestValidator`, package SHA-256/HMAC verification, `ThemeManager` activation, `ExtensionManager` install/attach/detach/uninstall |
-| `Tests\Integration\Console\ConsoleCommandsIntegrationTest` | Integration | CLI commands (`migrate`, `migrate:rollback`, `db:seed`, `cache:clear`, `route:list`, `extension:*`, `make:*` compliant scaffolding) |
+| `Tests\Integration\Console\ConsoleCommandsIntegrationTest` | Integration | CLI commands (`migrate`, `migrate:rollback`, `db:seed`, `cache:clear`, `route:list`, `assets:publish`, `extension:*`, `make:*` compliant scaffolding) |
 | `Tests\Feature\Http\HttpPipelineFeatureTest` | Feature | Full HTTP pipeline (`/health`, 422 validation error, 404 localized error, middleware toggle) |
 | `Tests\Feature\I18n\LocalizedViewFeatureTest` | Feature | Same page rendered in `en` and `tr` with localized slugs, locked route enforcement, Twig autoescape |
 | `Tests\Feature\Security\SecurityPipelineFeatureTest` | Feature | Nonce-based CSP & security headers, session cookie, CSRF POST rejection, rate limit 429, `AuthController` routes |
@@ -212,7 +212,7 @@ Supported locales: `en` (default, `Locale::EN`), `tr` (`Locale::TR`).
 
 ## 14. Open Tasks
 
-- Non-Docker hosting implementation (Phases 4–6: `assets:publish`, `build.sh` + `docs/HOSTING.md`, full verification).
+- Non-Docker hosting implementation (Phases 5–6: `build.sh`, `.env.example`, CI artifact job, `docs/HOSTING.md`, full verification).
 
 ---
 
@@ -249,5 +249,5 @@ Supported locales: `en` (default, `Locale::EN`), `tr` (`Locale::TR`).
 | 2026-10-24 | Align governance rules (`agent.md`, `docs/SECURITY.md`, `docs/DOCKER.md`) for secondary non-Docker hosting target | `agent.md`, `docs/SECURITY.md`, `docs/DOCKER.md`, `MEMORY.md` | `144ba7c` |
 | 2026-10-24 | Phase 1: Add `.env` parsing to `EnvironmentLoader`, `APP_BASE_PATH` support in `FileConfig`/`index.php`, and redirect tool caches to `storage/cache/tools` | `app/Config/{FileConfig,EnvironmentLoader}.php`, `public/index.php`, `bin/console`, `.php-cs-fixer.dist.php`, `phpunit.xml`, `tests/Unit/Config/*`, `MEMORY.md` | `0483fd9` |
 | 2026-10-24 | Phase 2: Add `FileCache` (`flock`), `CacheDriver` enum, dynamic `SecurityServiceProvider` binding, remove 6 `new RedisCache()` defaults, and add architecture/unit tests | `app/Cache/FileCache.php`, `app/Enums/{CacheDriver,ConfigKey,LangKey}.php`, `app/Kernel/Providers/SecurityServiceProvider.php`, `app/{Security,Middleware,Services,Controllers,Console}/*`, `tests/*`, `MEMORY.md` | `7bd9e74` |
-| 2026-10-24 | Phase 3: Add Apache/LiteSpeed `.htaccess`, PHP `.user.ini`, and VPS unix-socket Nginx configuration | `deploy/hosting/{htaccess.apache,user.ini,nginx.vps.conf}`, `public/{.htaccess,.user.ini}`, `tests/Architecture/CodebaseArchitectureTest.php`, `MEMORY.md` | `HEAD` |
-
+| 2026-10-24 | Phase 3: Add Apache/LiteSpeed `.htaccess`, PHP `.user.ini`, and VPS unix-socket Nginx configuration | `deploy/hosting/{htaccess.apache,user.ini,nginx.vps.conf}`, `public/{.htaccess,.user.ini}`, `tests/Architecture/CodebaseArchitectureTest.php`, `MEMORY.md` | `bcc6a33` |
+| 2026-10-24 | Phase 4: Add `assets:publish` CLI command (`AssetsPublishCommand`), resolve published/theme/extension dist assets in `AssetLoader`, and ignore `/public/assets/dist` | `app/Console/Commands/AssetsPublishCommand.php`, `app/Console/ConsoleKernel.php`, `app/Assets/AssetLoader.php`, `app/Enums/{CommandName,LangKey}.php`, `resources/lang/{en,tr}/cli.php`, `.gitignore`, `tests/*`, `MEMORY.md` | `HEAD` |

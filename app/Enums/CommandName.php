@@ -18,6 +18,7 @@ enum CommandName: string
     case MAKE_ENTITY = 'make:entity';
     case MAKE_SERVICE = 'make:service';
     case MAKE_EXTENSION = 'make:extension';
+    case ASSETS_PUBLISH = 'assets:publish';
 
     public function label(): string
     {

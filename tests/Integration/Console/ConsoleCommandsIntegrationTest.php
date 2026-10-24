@@ -50,6 +50,17 @@ final class ConsoleCommandsIntegrationTest extends TestCase
         self::assertSame(0, $routes['exitCode']);
         self::assertNotEmpty($routes['output']);
 
+        $fc = new FileConfig();
+        $pubDistDir = $fc->path(FileConfig::PUBLIC_ASSETS_DIST);
+        $this->cleanupDirs[] = $pubDistDir;
+        $publish = $kernel->handle(['bin/console', 'assets:publish']);
+        self::assertSame(0, $publish['exitCode']);
+        self::assertFileExists($pubDistDir . '/app.css');
+        self::assertFileExists($pubDistDir . '/loader.js');
+        self::assertFileExists($pubDistDir . '/modules/ConfirmDelete.js');
+        self::assertFileExists($pubDistDir . '/theme.css');
+        self::assertFileExists($pubDistDir . '/example.css');
+
         self::assertSame(0, $kernel->handle(['bin/console', 'extension:install', 'example'])['exitCode']);
         self::assertSame(0, $kernel->handle(['bin/console', 'extension:attach', 'example'])['exitCode']);
         self::assertSame(0, $kernel->handle(['bin/console', 'extension:detach', 'example'])['exitCode']);

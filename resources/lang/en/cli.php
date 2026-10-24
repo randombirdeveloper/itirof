@@ -10,5 +10,6 @@ return [
     'cli.route.list' => 'Registered routes listed.',
     'cli.extension.done' => 'Extension operation completed for :name.',
     'cli.make.done' => 'Generated :name successfully.',
+    'cli.assets.published' => 'Static assets published to public/assets/dist.',
     'cli.unknown_command' => 'Unknown CLI command :command.',
 ];

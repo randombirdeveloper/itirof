@@ -7,6 +7,7 @@ namespace App\Console;
 use App\Cache\FileCache;
 use App\Config\FileConfig;
 use App\Config\FileLoader;
+use App\Console\Commands\AssetsPublishCommand;
 use App\Console\Commands\CacheClearCommand;
 use App\Console\Commands\ExtensionLifecycleCommand;
 use App\Console\Commands\MakeScaffoldCommand;
@@ -104,6 +105,7 @@ final class ConsoleKernel
         $this->register(new SeedCommand($seederRunner, $fileConfig, $this->translator));
         $this->register(new CacheClearCommand($cache, $this->translator));
         $this->register(new RouteListCommand($router, $this->translator));
+        $this->register(new AssetsPublishCommand($fileConfig, $fileLoader, $this->translator));
 
         foreach ([
             CommandName::EXTENSION_INSTALL,

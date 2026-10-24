@@ -10,5 +10,6 @@ return [
     'cli.route.list' => 'Kayıtlı rotalar listelendi.',
     'cli.extension.done' => ':name eklentisi için işlem tamamlandı.',
     'cli.make.done' => ':name başarıyla oluşturuldu.',
+    'cli.assets.published' => 'Statik varlıklar public/assets/dist dizinine yayımlandı.',
     'cli.unknown_command' => 'Bilinmeyen CLI komutu: :command.',
 ];
