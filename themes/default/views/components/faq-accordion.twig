@@ -1,0 +1,25 @@
+{% set items = data.items|default([]) %}
+<section class="faq-section" data-module="FaqAccordion" data-accordion-single="true">
+    <div class="section-header">
+        <h2 class="section-title">{{ props.title|default(t('theme.component.faq_accordion')) }}</h2>
+        {% if props.subtitle is defined and props.subtitle %}
+            <span class="section-subtitle">{{ props.subtitle }}</span>
+        {% endif %}
+    </div>
+    <div class="accordion-stack">
+        {% for faq in items %}
+            <details class="accordion-item"{% if loop.first %} open{% endif %}>
+                <summary class="accordion-trigger">
+                    <span class="acc-title-left">
+                        <span class="acc-num">{{ '%02d'|format(loop.index) }}</span>
+                        <span>{{ faq.question }}</span>
+                    </span>
+                    <i class="icon-chevron-down accordion-chevron" aria-hidden="true"></i>
+                </summary>
+                <div class="accordion-body">
+                    <p>{{ faq.answer }}</p>
+                </div>
+            </details>
+        {% endfor %}
+    </div>
+</section>

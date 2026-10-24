@@ -1,0 +1,17 @@
+{% set comments = data.comments|default([]) %}
+<aside class="surface-card sidebar-box">
+    <div class="sidebar-box-header">
+        <h3 class="section-title">{{ props.title|default(t('theme.component.sidebar_recent_comments')) }}</h3>
+    </div>
+    <div class="sidebar-comments-list">
+        {% for item in comments %}
+            <div class="sidebar-comment-item">
+                <div class="comment-item-top">
+                    <span class="comment-author">{{ item.author_alias }}</span>
+                    <a href="{{ item.confession_url|default('#') }}" class="comment-target-link">{{ item.confession_serial }}</a>
+                </div>
+                <p class="comment-text">{{ item.excerpt }}</p>
+            </div>
+        {% endfor %}
+    </div>
+</aside>

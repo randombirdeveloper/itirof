@@ -1,0 +1,111 @@
+<header class="site-header">
+    <div class="container header-inner">
+        <div class="header-left">
+            <a href="{{ home_url|default(route('home')) }}" class="brand-link">
+                <span class="anim-icon-brand"><i class="icon-pen-nib" aria-hidden="true"></i></span>
+                <span class="brand-name">{{ settings['site.brand_name']|default(t('theme.shell.brand_name')) }}</span>
+            </a>
+            <nav class="desktop-nav site-nav" aria-label="{{ t('theme.shell.main_nav_aria') }}">
+                {{ hook('menu.render', {'slug': 'header-main'}) }}
+                <a href="{{ route('home') }}" class="nav-link">{{ t('common.welcome') }}</a>
+                <a href="{{ route('about') }}" class="nav-link">{{ t('common.about.title') }}</a>
+            </nav>
+        </div>
+        <div class="header-actions">
+            <button type="button" class="btn btn-ghost" data-dialog-open="searchWidget" aria-expanded="false">
+                <i class="icon-search" aria-hidden="true"></i>
+                <span class="search-trigger-label">{{ t('theme.shell.search_placeholder') }}</span>
+            </button>
+            <button type="button" class="btn btn-ghost" data-dialog-open="themeWidget" aria-expanded="false">
+                <span class="theme-dot" aria-hidden="true"></span>
+                <span class="hide-mobile">{{ t('theme.shell.appearance') }}</span>
+            </button>
+            <a href="#confession-composer" class="btn btn-primary hide-mobile">
+                <i class="icon-plus" aria-hidden="true"></i>
+                <span>{{ t('theme.shell.share_confession') }}</span>
+            </a>
+            <button type="button" class="btn btn-ghost btn-icon only-mobile" data-dialog-open="mobileDrawer" aria-label="{{ t('theme.shell.menu_toggle') }}" aria-expanded="false">
+                <i class="icon-bars" aria-hidden="true"></i>
+            </button>
+        </div>
+    </div>
+</header>
+
+<div class="widget-backdrop" data-dialog-backdrop></div>
+
+<aside class="floating-widget theme-widget-box" data-dialog-panel="themeWidget" data-module="ThemeToggle" aria-hidden="true">
+    <div class="widget-header">
+        <h3>{{ t('theme.shell.customize_theme') }}</h3>
+        <button type="button" class="widget-close-btn" data-dialog-close aria-label="{{ t('theme.shell.close') }}">
+            <i class="icon-close" aria-hidden="true"></i>
+        </button>
+    </div>
+    <div data-module="WidgetTabs">
+        <div class="widget-tabs" role="tablist">
+            <button type="button" class="widget-tab-btn is-active" data-tab-target="surface" role="tab" aria-selected="true">{{ t('theme.shell.surface_mode') }}</button>
+            <button type="button" class="widget-tab-btn" data-tab-target="accent" role="tab" aria-selected="false">{{ t('theme.shell.accent_palette') }}</button>
+        </div>
+        <div class="tab-panel grid-2x2" data-tab-panel="surface" role="tabpanel">
+            <button type="button" class="theme-option-btn is-active" data-set-theme="light">
+                <span>{{ t('theme.shell.mode_light') }}</span>
+                <i class="icon-check" aria-hidden="true"></i>
+            </button>
+            <button type="button" class="theme-option-btn" data-set-theme="dark">
+                <span>{{ t('theme.shell.mode_dark') }}</span>
+                <i class="icon-check" aria-hidden="true"></i>
+            </button>
+            <button type="button" class="theme-option-btn" data-set-theme="midnight">
+                <span>{{ t('theme.shell.mode_midnight') }}</span>
+                <i class="icon-check" aria-hidden="true"></i>
+            </button>
+            <button type="button" class="theme-option-btn" data-set-theme="ocean">
+                <span>{{ t('theme.shell.mode_ocean') }}</span>
+                <i class="icon-check" aria-hidden="true"></i>
+            </button>
+        </div>
+        <div class="tab-panel is-hidden" data-tab-panel="accent" role="tabpanel" hidden>
+            <button type="button" class="accent-option-btn is-active" data-set-accent="crimson">
+                <span class="accent-swatch swatch-crimson" aria-hidden="true"></span>
+                <span>{{ t('theme.shell.accent_crimson') }}</span>
+            </button>
+            <button type="button" class="accent-option-btn" data-set-accent="blue">
+                <span class="accent-swatch swatch-blue" aria-hidden="true"></span>
+                <span>{{ t('theme.shell.accent_blue') }}</span>
+            </button>
+            <button type="button" class="accent-option-btn" data-set-accent="emerald">
+                <span class="accent-swatch swatch-emerald" aria-hidden="true"></span>
+                <span>{{ t('theme.shell.accent_emerald') }}</span>
+            </button>
+            <button type="button" class="accent-option-btn" data-set-accent="cyan">
+                <span class="accent-swatch swatch-cyan" aria-hidden="true"></span>
+                <span>{{ t('theme.shell.accent_cyan') }}</span>
+            </button>
+            <button type="button" class="accent-option-btn" data-set-accent="amber">
+                <span class="accent-swatch swatch-amber" aria-hidden="true"></span>
+                <span>{{ t('theme.shell.accent_amber') }}</span>
+            </button>
+        </div>
+    </div>
+</aside>
+
+<aside class="floating-widget search-widget-box" data-dialog-panel="searchWidget" aria-hidden="true">
+    <div class="widget-header">
+        <h3>{{ t('theme.shell.quick_search') }}</h3>
+        <button type="button" class="widget-close-btn" data-dialog-close aria-label="{{ t('theme.shell.close') }}">
+            <i class="icon-close" aria-hidden="true"></i>
+        </button>
+    </div>
+    <p class="section-subtitle">{{ t('theme.shell.search_hint') }}</p>
+</aside>
+
+<aside class="mobile-drawer" data-dialog-panel="mobileDrawer" aria-hidden="true">
+    <div class="drawer-header">
+        <strong>{{ settings['site.brand_name']|default(t('theme.shell.brand_name')) }}</strong>
+        <button type="button" class="widget-close-btn" data-dialog-close aria-label="{{ t('theme.shell.close') }}">
+            <i class="icon-close" aria-hidden="true"></i>
+        </button>
+    </div>
+    <nav class="drawer-nav" aria-label="{{ t('theme.shell.mobile_nav_aria') }}">
+        {{ hook('menu.render', {'slug': 'header-main'}) }}
+    </nav>
+</aside>

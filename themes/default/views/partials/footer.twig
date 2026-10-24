@@ -1,0 +1,34 @@
+<footer class="site-footer">
+    <div class="container footer-inner">
+        <div class="footer-grid">
+            <div>
+                <a href="{{ home_url|default(route('home')) }}" class="brand-link">
+                    <span class="anim-icon-brand"><i class="icon-pen-nib" aria-hidden="true"></i></span>
+                    <span class="brand-name">{{ settings['site.brand_name']|default(t('theme.shell.brand_name')) }}</span>
+                </a>
+                <p class="footer-brand-Desc">{{ settings['site.footer_summary']|default(t('theme.shell.footer_summary')) }}</p>
+            </div>
+            <div class="footer-links-grid">
+                <div class="footer-col">
+                    <h4>{{ t('theme.shell.footer_sections') }}</h4>
+                    {{ hook('menu.render', {'slug': 'footer-sections'}) }}
+                </div>
+                <div class="footer-col">
+                    <h4>{{ t('theme.shell.footer_legal') }}</h4>
+                    {{ hook('menu.render', {'slug': 'footer-legal'}) }}
+                </div>
+                <div class="footer-col">
+                    <h4>{{ t('theme.shell.footer_contact') }}</h4>
+                    {{ hook('menu.render', {'slug': 'footer-contact'}) }}
+                </div>
+            </div>
+        </div>
+        <div class="footer-legal-box">
+            <p><strong>{{ t('theme.shell.legal_notice_title') }}</strong> {{ settings['site.legal_disclaimer']|default(t('theme.shell.legal_notice_body')) }}</p>
+        </div>
+        <div class="footer-bottom">
+            <span>{{ t('common.status.ok') }} · {{ settings['site.brand_name']|default(t('theme.shell.brand_name')) }}</span>
+            <span>{{ t('theme.shell.privacy_badge') }}</span>
+        </div>
+    </div>
+</footer>

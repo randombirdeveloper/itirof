@@ -1,0 +1,20 @@
+{% set items = data.items|default([]) %}
+<aside class="surface-card sidebar-box">
+    <div class="sidebar-box-header">
+        <h3 class="section-title">{{ props.title|default(t('theme.component.related_confessions')) }}</h3>
+    </div>
+    <div class="sidebar-popular-list">
+        {% for item in items %}
+            <a href="{{ item.detail_url|default('#') }}" class="sidebar-popular-item">
+                <span class="pop-num">{{ item.serial_code }}</span>
+                <div class="pop-body">
+                    <p class="pop-item-excerpt">{{ item.title }}</p>
+                    <div class="pop-item-foot">
+                        <span>{{ item.category_name }}</span>
+                        <span>♥ {{ item.upvote_count }}</span>
+                    </div>
+                </div>
+            </a>
+        {% endfor %}
+    </div>
+</aside>

@@ -1,0 +1,11 @@
+<aside class="surface-card sidebar-box sticky-sidebar-card">
+    <div class="sidebar-box-header">
+        <h3 class="section-title">{{ props.title|default(t('theme.component.sidebar_info_card')) }}</h3>
+    </div>
+    <p class="section-subtitle">{{ props.body|default('') }}</p>
+    {% if props.cta_label is defined and props.cta_label %}
+        <div class="trust-meter">
+            <a href="{{ props.cta_href|default('#') }}" class="btn btn-primary btn-sm">{{ props.cta_label }}</a>
+        </div>
+    {% endif %}
+</aside>

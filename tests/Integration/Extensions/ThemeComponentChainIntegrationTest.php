@@ -43,7 +43,10 @@ final class ThemeComponentChainIntegrationTest extends TestCase
         self::assertInstanceOf(ThemeComponentRegistryInterface::class, $registry);
 
         $all = $registry->all();
-        self::assertSame(['heading', 'text', 'button', 'card'], array_keys($all));
+        self::assertCount(22, $all);
+        foreach (['heading', 'text', 'button', 'card', 'editorial-hero', 'story-stage', 'confession-feed', 'confession-composer', 'faq-accordion', 'sidebar-categories', 'sidebar-tags', 'sidebar-popular', 'sidebar-recent-comments', 'confession-detail-card', 'comment-thread', 'reputation-summary', 'related-confessions', 'process-steps', 'callout-banner', 'appeal-form', 'kvkk-data-matrix', 'sidebar-info-card'] as $expectedName) {
+            self::assertArrayHasKey($expectedName, $all);
+        }
 
         $card = $registry->find('card');
         self::assertInstanceOf(ComponentDefinition::class, $card);
@@ -54,6 +57,8 @@ final class ThemeComponentChainIntegrationTest extends TestCase
         self::assertInstanceOf(TranslatorInterface::class, $translator);
         self::assertSame('Heading', $translator->get('theme.component.heading', locale: Locale::EN));
         self::assertSame('Başlık', $translator->get('theme.component.heading', locale: Locale::TR));
+        self::assertSame('Editorial Hero Banner', $translator->get('theme.component.editorial_hero', locale: Locale::EN));
+        self::assertSame('Editoryal Kahraman Alanı', $translator->get('theme.component.editorial_hero', locale: Locale::TR));
     }
 
     public function test_theme_manager_active_components_merges_parent_chain_with_child_precedence(): void

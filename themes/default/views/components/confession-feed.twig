@@ -1,0 +1,31 @@
+{% set feed = data.feed|default({'items': [], 'total': 0}) %}
+{% set categories = data.categories|default([]) %}
+<section id="confession-feed" class="confession-feed-section" data-module="WidgetTabs">
+    <div class="section-header">
+        <h2 class="section-title">{{ props.title|default(t('theme.component.confession_feed')) }}</h2>
+        {% if props.subtitle is defined and props.subtitle %}
+            <span class="section-subtitle">{{ props.subtitle }}</span>
+        {% endif %}
+    </div>
+    <div class="feed-filter-bar">
+        <div class="filter-group" role="toolbar" aria-label="{{ t('theme.confession.filter_aria') }}">
+            <button type="button" class="btn btn-ghost btn-sm is-active" data-filter-category="all" aria-pressed="true">
+                {{ t('theme.confession.all_categories') }}
+            </button>
+            {% for cat in categories %}
+                <button type="button" class="btn btn-ghost btn-sm" data-filter-category="{{ cat.slug }}" aria-pressed="false">
+                    <i class="{{ cat.icon_class|default('icon-tags') }}" aria-hidden="true"></i>
+                    <span>{{ cat.name }}</span>
+                </button>
+            {% endfor %}
+        </div>
+    </div>
+    <div class="feed-stream">
+        {% for item in feed.items|default([]) %}
+            {% include 'partials/confession-card.twig' with {'item': item} %}
+        {% else %}
+            <div class="feed-empty-state">{{ t('theme.confession.empty_feed') }}</div>
+        {% endfor %}
+        <div class="feed-empty-state" data-feed-empty hidden>{{ t('theme.confession.empty_feed') }}</div>
+    </div>
+</section>

@@ -1,0 +1,52 @@
+{% set reasons = data.reasons|default([]) %}
+{% set applicant_types = data.applicant_types|default([]) %}
+<section id="appeal-form" class="appeal-form-card">
+    <div class="section-header">
+        <h2 class="section-title">{{ props.title|default(t('theme.component.appeal_form')) }}</h2>
+        {% if props.subtitle is defined and props.subtitle %}
+            <span class="section-subtitle">{{ props.subtitle }}</span>
+        {% endif %}
+    </div>
+    <form method="post" action="{{ appeal_store_url|default('#') }}" class="composer-form-side">
+        {{ csrf_field() }}
+        <div class="form-grid-2">
+            <div class="form-field">
+                <label for="appeal-ref">{{ t('theme.appeal.confession_ref') }}</label>
+                <input id="appeal-ref" type="text" name="confession_ref" required minlength="2" maxlength="64" placeholder="#8492">
+            </div>
+            <div class="form-field">
+                <label for="appeal-email">{{ t('theme.appeal.contact_email') }}</label>
+                <input id="appeal-email" type="email" name="contact_email" required maxlength="191" placeholder="ornek@domain.com">
+            </div>
+        </div>
+        <div class="form-grid-2">
+            <div class="form-field">
+                <label for="appeal-reason">{{ t('theme.appeal.reason') }}</label>
+                <select id="appeal-reason" name="reason" required>
+                    {% for r in reasons %}
+                        <option value="{{ r.value }}">{{ r.label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-field">
+                <label for="appeal-applicant">{{ t('theme.appeal.applicant_type') }}</label>
+                <select id="appeal-applicant" name="applicant_type" required>
+                    {% for a in applicant_types %}
+                        <option value="{{ a.value }}">{{ a.label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+        <div class="form-field">
+            <label for="appeal-details">{{ t('theme.appeal.details') }}</label>
+            <textarea id="appeal-details" name="details" required minlength="15" maxlength="3000" placeholder="{{ t('theme.appeal.details_placeholder') }}"></textarea>
+        </div>
+        <label class="checkbox-row">
+            <input type="checkbox" name="consent_given" value="1" required>
+            <span>{{ t('theme.appeal.consent_label') }}</span>
+        </label>
+        <div>
+            <button type="submit" class="btn btn-primary">{{ props.submit_label|default(t('theme.appeal.submit_button')) }}</button>
+        </div>
+    </form>
+</section>

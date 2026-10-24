@@ -31,17 +31,9 @@
   },
   "translations": "resources/lang",
   "hooks_provided": [
-    "head.end",
-    "body.start",
-    "header.before",
-    "header.after",
-    "main.before",
-    "main.after",
-    "sidebar.before",
-    "sidebar.after",
-    "footer.before",
-    "footer.after",
-    "body.end"
+    "head.end", "body.start", "header.before", "header.after",
+    "main.before", "main.after", "sidebar.before", "sidebar.after",
+    "footer.before", "footer.after", "body.end"
   ],
   "components": [
     {
@@ -81,6 +73,208 @@
       "accepts": ["heading", "text", "button"],
       "props": [
         {"name": "title", "type": "string", "label": "theme.prop.title", "required": true, "translatable": true, "max": 200}
+      ]
+    },
+    {
+      "name": "editorial-hero",
+      "label": "theme.component.editorial_hero",
+      "view": "components/editorial-hero.twig",
+      "accepts": [],
+      "props": [
+        {"name": "eyebrow", "type": "string", "label": "theme.prop.eyebrow", "translatable": true, "max": 120},
+        {"name": "title", "type": "string", "label": "theme.prop.title", "required": true, "translatable": true, "max": 240},
+        {"name": "description", "type": "text", "label": "theme.prop.description", "translatable": true, "max": 600},
+        {"name": "primary_label", "type": "string", "label": "theme.prop.primary_label", "translatable": true, "max": 80},
+        {"name": "primary_href", "type": "string", "label": "theme.prop.primary_href", "default": "#confession-composer", "max": 200},
+        {"name": "secondary_label", "type": "string", "label": "theme.prop.secondary_label", "translatable": true, "max": 80},
+        {"name": "secondary_href", "type": "string", "label": "theme.prop.secondary_href", "default": "#confession-feed", "max": 200}
+      ]
+    },
+    {
+      "name": "story-stage",
+      "label": "theme.component.story_stage",
+      "view": "components/story-stage.twig",
+      "accepts": [],
+      "props": [
+        {"name": "title", "type": "string", "label": "theme.prop.title", "translatable": true, "max": 160},
+        {"name": "subtitle", "type": "string", "label": "theme.prop.subtitle", "translatable": true, "max": 200},
+        {"name": "playlist_title", "type": "string", "label": "theme.prop.playlist_title", "translatable": true, "max": 120},
+        {"name": "limit", "type": "int", "label": "theme.prop.limit", "default": 5, "max": 12},
+        {"name": "duration_ms", "type": "int", "label": "theme.prop.duration_ms", "default": 6500, "max": 30000}
+      ]
+    },
+    {
+      "name": "confession-feed",
+      "label": "theme.component.confession_feed",
+      "view": "components/confession-feed.twig",
+      "accepts": [],
+      "props": [
+        {"name": "title", "type": "string", "label": "theme.prop.title", "translatable": true, "max": 160},
+        {"name": "subtitle", "type": "string", "label": "theme.prop.subtitle", "translatable": true, "max": 200},
+        {"name": "category_slug", "type": "choice", "label": "theme.prop.category_slug", "source": "confession.categories", "default": "all"},
+        {"name": "per_page", "type": "int", "label": "theme.prop.per_page", "default": 10, "max": 50}
+      ]
+    },
+    {
+      "name": "confession-composer",
+      "label": "theme.component.confession_composer",
+      "view": "components/confession-composer.twig",
+      "accepts": [],
+      "props": [
+        {"name": "title", "type": "string", "label": "theme.prop.title", "translatable": true, "max": 160},
+        {"name": "description", "type": "text", "label": "theme.prop.description", "translatable": true, "max": 400},
+        {"name": "placeholder", "type": "string", "label": "theme.prop.placeholder", "translatable": true, "max": 200},
+        {"name": "submit_label", "type": "string", "label": "theme.prop.submit_label", "translatable": true, "max": 80}
+      ]
+    },
+    {
+      "name": "faq-accordion",
+      "label": "theme.component.faq_accordion",
+      "view": "components/faq-accordion.twig",
+      "accepts": [],
+      "props": [
+        {"name": "title", "type": "string", "label": "theme.prop.title", "translatable": true, "max": 160},
+        {"name": "subtitle", "type": "string", "label": "theme.prop.subtitle", "translatable": true, "max": 200},
+        {"name": "group_key", "type": "choice", "label": "theme.prop.group_key", "source": "confession.faq_groups", "default": "home"},
+        {"name": "limit", "type": "int", "label": "theme.prop.limit", "default": 10, "max": 30}
+      ]
+    },
+    {
+      "name": "sidebar-categories",
+      "label": "theme.component.sidebar_categories",
+      "view": "components/sidebar-categories.twig",
+      "accepts": [],
+      "props": [
+        {"name": "title", "type": "string", "label": "theme.prop.title", "translatable": true, "max": 120}
+      ]
+    },
+    {
+      "name": "sidebar-tags",
+      "label": "theme.component.sidebar_tags",
+      "view": "components/sidebar-tags.twig",
+      "accepts": [],
+      "props": [
+        {"name": "title", "type": "string", "label": "theme.prop.title", "translatable": true, "max": 120},
+        {"name": "limit", "type": "int", "label": "theme.prop.limit", "default": 8, "max": 20}
+      ]
+    },
+    {
+      "name": "sidebar-popular",
+      "label": "theme.component.sidebar_popular",
+      "view": "components/sidebar-popular.twig",
+      "accepts": [],
+      "props": [
+        {"name": "title", "type": "string", "label": "theme.prop.title", "translatable": true, "max": 120},
+        {"name": "limit", "type": "int", "label": "theme.prop.limit", "default": 4, "max": 10}
+      ]
+    },
+    {
+      "name": "sidebar-recent-comments",
+      "label": "theme.component.sidebar_recent_comments",
+      "view": "components/sidebar-recent-comments.twig",
+      "accepts": [],
+      "props": [
+        {"name": "title", "type": "string", "label": "theme.prop.title", "translatable": true, "max": 120},
+        {"name": "limit", "type": "int", "label": "theme.prop.limit", "default": 4, "max": 10}
+      ]
+    },
+    {
+      "name": "confession-detail-card",
+      "label": "theme.component.confession_detail_card",
+      "view": "components/confession-detail-card.twig",
+      "accepts": [],
+      "props": [
+        {"name": "title", "type": "string", "label": "theme.prop.title", "translatable": true, "max": 160}
+      ]
+    },
+    {
+      "name": "comment-thread",
+      "label": "theme.component.comment_thread",
+      "view": "components/comment-thread.twig",
+      "accepts": [],
+      "props": [
+        {"name": "title", "type": "string", "label": "theme.prop.title", "translatable": true, "max": 160},
+        {"name": "placeholder", "type": "string", "label": "theme.prop.placeholder", "translatable": true, "max": 200},
+        {"name": "submit_label", "type": "string", "label": "theme.prop.submit_label", "translatable": true, "max": 80}
+      ]
+    },
+    {
+      "name": "reputation-summary",
+      "label": "theme.component.reputation_summary",
+      "view": "components/reputation-summary.twig",
+      "accepts": [],
+      "props": [
+        {"name": "title", "type": "string", "label": "theme.prop.title", "translatable": true, "max": 120},
+        {"name": "trust_note", "type": "string", "label": "theme.prop.trust_note", "translatable": true, "max": 240}
+      ]
+    },
+    {
+      "name": "related-confessions",
+      "label": "theme.component.related_confessions",
+      "view": "components/related-confessions.twig",
+      "accepts": [],
+      "props": [
+        {"name": "title", "type": "string", "label": "theme.prop.title", "translatable": true, "max": 120},
+        {"name": "limit", "type": "int", "label": "theme.prop.limit", "default": 3, "max": 8}
+      ]
+    },
+    {
+      "name": "process-steps",
+      "label": "theme.component.process_steps",
+      "view": "components/process-steps.twig",
+      "accepts": [],
+      "props": [
+        {"name": "title", "type": "string", "label": "theme.prop.title", "translatable": true, "max": 160},
+        {"name": "step1_title", "type": "string", "label": "theme.prop.step1_title", "translatable": true, "max": 120},
+        {"name": "step1_desc", "type": "text", "label": "theme.prop.step1_desc", "translatable": true, "max": 300},
+        {"name": "step2_title", "type": "string", "label": "theme.prop.step2_title", "translatable": true, "max": 120},
+        {"name": "step2_desc", "type": "text", "label": "theme.prop.step2_desc", "translatable": true, "max": 300},
+        {"name": "step3_title", "type": "string", "label": "theme.prop.step3_title", "translatable": true, "max": 120},
+        {"name": "step3_desc", "type": "text", "label": "theme.prop.step3_desc", "translatable": true, "max": 300}
+      ]
+    },
+    {
+      "name": "callout-banner",
+      "label": "theme.component.callout_banner",
+      "view": "components/callout-banner.twig",
+      "accepts": [],
+      "props": [
+        {"name": "title", "type": "string", "label": "theme.prop.title", "translatable": true, "max": 160},
+        {"name": "body", "type": "text", "label": "theme.prop.body", "translatable": true, "max": 600},
+        {"name": "variant", "type": "enum", "label": "theme.prop.variant", "options": ["crimson", "navy"], "default": "crimson"},
+        {"name": "icon", "type": "string", "label": "theme.prop.icon", "default": "icon-shield", "max": 64}
+      ]
+    },
+    {
+      "name": "appeal-form",
+      "label": "theme.component.appeal_form",
+      "view": "components/appeal-form.twig",
+      "accepts": [],
+      "props": [
+        {"name": "title", "type": "string", "label": "theme.prop.title", "translatable": true, "max": 160},
+        {"name": "subtitle", "type": "string", "label": "theme.prop.subtitle", "translatable": true, "max": 200},
+        {"name": "submit_label", "type": "string", "label": "theme.prop.submit_label", "translatable": true, "max": 80}
+      ]
+    },
+    {
+      "name": "kvkk-data-matrix",
+      "label": "theme.component.kvkk_data_matrix",
+      "view": "components/kvkk-data-matrix.twig",
+      "accepts": [],
+      "props": [
+        {"name": "title", "type": "string", "label": "theme.prop.title", "translatable": true, "max": 160}
+      ]
+    },
+    {
+      "name": "sidebar-info-card",
+      "label": "theme.component.sidebar_info_card",
+      "view": "components/sidebar-info-card.twig",
+      "accepts": [],
+      "props": [
+        {"name": "title", "type": "string", "label": "theme.prop.title", "translatable": true, "max": 160},
+        {"name": "body", "type": "text", "label": "theme.prop.body", "translatable": true, "max": 500},
+        {"name": "cta_label", "type": "string", "label": "theme.prop.cta_label", "translatable": true, "max": 80},
+        {"name": "cta_href", "type": "string", "label": "theme.prop.cta_href", "default": "/", "max": 200}
       ]
     }
   ]

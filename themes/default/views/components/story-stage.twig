@@ -1,0 +1,73 @@
+{% set stories = data.stories|default([]) %}
+<section class="story-stage-section" data-module="StoryCarousel" data-story-duration="{{ props.duration_ms|default(6500) }}">
+    <div class="section-header">
+        <h2 class="section-title">
+            <span class="anim-icon-flame"><i class="icon-fire" aria-hidden="true"></i></span>
+            <span>{{ props.title|default(t('theme.component.story_stage')) }}</span>
+        </h2>
+        {% if props.subtitle is defined and props.subtitle %}
+            <span class="section-subtitle">{{ props.subtitle }}</span>
+        {% endif %}
+    </div>
+    {% if stories|length > 0 %}
+        <div class="story-stage-wrap">
+            <div class="story-viewer-card">
+                <div class="story-bars">
+                    {% for story in stories %}
+                        <button type="button" class="story-bar-segment{% if loop.first %} is-active{% endif %}" data-story-bar aria-label="{{ story.serial_code }}">
+                            <span class="story-bar-fill"></span>
+                        </button>
+                    {% endfor %}
+                </div>
+                <div class="story-header">
+                    <div class="story-author">
+                        <div class="story-avatar"><i class="icon-fire" aria-hidden="true"></i></div>
+                        <div class="story-meta">
+                            <div class="story-meta-top">{{ props.title|default(t('theme.component.story_stage')) }}</div>
+                        </div>
+                    </div>
+                    <div class="story-controls">
+                        <span class="story-step-text" data-story-counter>1/{{ stories|length }}</span>
+                        <button type="button" class="btn btn-ghost btn-sm" data-story-prev aria-label="{{ t('theme.story.prev') }}">
+                            <i class="icon-chevron-left" aria-hidden="true"></i>
+                        </button>
+                        <button type="button" class="btn btn-ghost btn-sm" data-story-pause aria-label="{{ t('theme.story.pause') }}">
+                            <i class="icon-pause" aria-hidden="true"></i>
+                        </button>
+                        <button type="button" class="btn btn-ghost btn-sm" data-story-next aria-label="{{ t('theme.story.next') }}">
+                            <i class="icon-chevron-right" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="story-body mood-{{ stories[0].story_mood|default('warm') }}" data-story-body>
+                    {% for story in stories %}
+                        <div class="story-content-inner{% if loop.first %} is-active{% endif %}" data-story-slide data-story-mood="{{ story.story_mood|default('warm') }}"{% if not loop.first %} hidden{% endif %}>
+                            <div class="story-kicker-row">
+                                <span class="meta-tag">{{ story.serial_code }}</span>
+                                <span class="story-loc-text">{{ story.category_name }} · {{ story.author_alias }}</span>
+                            </div>
+                            <p class="story-quote">{{ story.excerpt|default(story.body) }}</p>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+            <aside class="surface-card story-day-playlist">
+                <div class="playlist-header">
+                    <h3>{{ props.playlist_title|default(t('theme.story.playlist_title')) }}</h3>
+                    <span>{{ stories|length }}</span>
+                </div>
+                <div class="playlist-items">
+                    {% for story in stories %}
+                        <button type="button" class="playlist-item-btn{% if loop.first %} is-active{% endif %}" data-story-select="{{ loop.index0 }}">
+                            <span class="playlist-idx">{{ story.serial_code }}</span>
+                            <span class="playlist-info">
+                                <span class="playlist-title">{{ story.title }}</span>
+                                <span class="playlist-sub">{{ story.category_name }} · {{ story.upvote_count }} ♥</span>
+                            </span>
+                        </button>
+                    {% endfor %}
+                </div>
+            </aside>
+        </div>
+    {% endif %}
+</section>

@@ -1,0 +1,59 @@
+{% set item = data.confession|default({}) %}
+{% if item.id is defined %}
+<article class="detail-confession-card">
+    <header class="detail-card-top">
+        <div class="detail-author-group">
+            <div class="detail-avatar">
+                <i class="{{ item.author_role_icon|default('icon-lock') }}" aria-hidden="true"></i>
+            </div>
+            <div class="detail-author-meta">
+                <div class="detail-author-name">
+                    <span>{{ item.author_alias }}</span>
+                    {% if item.author_role_name is defined and item.author_role_name %}
+                        <span class="meta-faculty">{{ item.author_role_name }}</span>
+                    {% endif %}
+                </div>
+                <div class="detail-sub-time">{{ item.published_at }}</div>
+            </div>
+        </div>
+        <span class="detail-id-badge">{{ item.serial_code }}</span>
+    </header>
+    <div class="detail-card-body">
+        <div class="detail-kicker">
+            {% if item.category_name is defined and item.category_name %}
+                <span class="entry-cat-badge">
+                    <i class="{{ item.category_icon|default('icon-tags') }}" aria-hidden="true"></i>
+                    {{ item.category_name }}
+                </span>
+            {% endif %}
+            {% if item.tags is defined and item.tags is iterable %}
+                {% for tag in item.tags %}
+                    <span class="meta-tag">{{ tag.name }}</span>
+                {% endfor %}
+            {% endif %}
+        </div>
+        {% if item.title is defined and item.title %}
+            <h1 class="section-title">{{ item.title }}</h1>
+        {% endif %}
+        <p class="detail-quote-text">{{ item.body }}</p>
+    </div>
+    <footer class="detail-card-footer">
+        <div class="detail-actions-left">
+            <button type="button" class="ig-action-btn" data-reaction-btn data-target-type="confession" data-target-id="{{ item.id }}" data-reaction-type="upvote">
+                <i class="icon-heart" aria-hidden="true"></i>
+                <span data-reaction-count>{{ item.upvote_count|default(0) }}</span>
+            </button>
+            <span class="ig-action-btn">
+                <i class="icon-comment" aria-hidden="true"></i>
+                <span>{{ item.comment_count|default(0) }}</span>
+            </span>
+        </div>
+        <div class="detail-actions-right">
+            <a href="{{ appeal_url|default('#') }}" class="ig-action-btn action-report">
+                <i class="icon-flag" aria-hidden="true"></i>
+                <span>{{ t('theme.confession.report_action') }}</span>
+            </a>
+        </div>
+    </footer>
+</article>
+{% endif %}

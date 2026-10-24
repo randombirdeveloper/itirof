@@ -1,0 +1,36 @@
+{% set categories = data.categories|default([]) %}
+{% set roles = data.roles|default([]) %}
+<section id="confession-composer" class="composer-card">
+    <div class="composer-intro">
+        <h2>{{ props.title|default(t('theme.component.confession_composer')) }}</h2>
+        <p>{{ props.description|default(t('theme.confession.composer_desc')) }}</p>
+    </div>
+    <form method="post" action="{{ confession_store_url|default('#') }}" class="composer-form-side">
+        {{ csrf_field() }}
+        <div class="composer-meta-row">
+            <select name="category_id" required aria-label="{{ t('theme.confession.select_category') }}">
+                {% for cat in categories %}
+                    <option value="{{ cat.id }}">{{ cat.name }}</option>
+                {% endfor %}
+            </select>
+            <select name="author_role_id" required aria-label="{{ t('theme.confession.select_role') }}">
+                {% for role in roles %}
+                    <option value="{{ role.id }}">{{ role.name }}</option>
+                {% endfor %}
+            </select>
+            <input type="text" name="author_alias" required minlength="2" maxlength="128" value="{{ t('theme.confession.default_alias') }}" placeholder="{{ t('theme.confession.alias_placeholder') }}">
+        </div>
+        <div class="composer-meta-row">
+            <input type="text" name="title" required minlength="5" maxlength="255" placeholder="{{ t('theme.confession.title_placeholder') }}">
+            <input type="text" name="tags" maxlength="255" placeholder="{{ t('theme.confession.tags_placeholder') }}">
+        </div>
+        <textarea name="body" required minlength="15" maxlength="5000" data-char-input data-char-counter="composer" placeholder="{{ props.placeholder|default(t('theme.confession.body_placeholder')) }}"></textarea>
+        <div class="composer-bottom-row">
+            <span class="char-counter" data-counter-id="composer">0 / 5000</span>
+            <button type="submit" class="btn btn-primary">
+                <i class="icon-paper-plane" aria-hidden="true"></i>
+                <span>{{ props.submit_label|default(t('theme.confession.submit_button')) }}</span>
+            </button>
+        </div>
+    </form>
+</section>

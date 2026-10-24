@@ -1,34 +1,29 @@
 <!DOCTYPE html>
-<html lang="{{ locale }}">
+<html lang="{{ locale }}" data-theme="light" data-theme-accent="crimson">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>{% block title %}{{ t('common.welcome') }}{% endblock %}</title>
+    <title>{% block title %}{{ page_title|default(settings['site.brand_name']|default(t('common.welcome'))) }}{% endblock %}</title>
     <link rel="stylesheet" href="{{ asset('app.css') }}">
+    {{ asset_styles(csp_nonce|default(null)) }}
     {{ hook('head.end') }}
 </head>
-<body class="theme-default">
+<body class="theme-default" data-module="DialogModal" data-open-class="is-open">
     {{ hook('body.start') }}
     {{ hook('header.before') }}
-    <header class="site-header">
-        <nav class="site-nav">
-            <a href="{{ route('home') }}">{{ t('common.welcome') }}</a>
-            <a href="{{ route('about') }}">{{ t('common.about.title') }}</a>
-        </nav>
-    </header>
+    {% include 'partials/header.twig' %}
     {{ hook('header.after') }}
     {{ hook('main.before') }}
-    <main class="site-main">
+    <main class="main-content site-main container" data-module="ConfessionActions" data-csrf-token="{{ csrf_token() }}" data-reaction-endpoint="{{ reaction_url|default('') }}">
         {% block content %}{% endblock %}
     </main>
     {{ hook('main.after') }}
     {{ hook('footer.before') }}
-    <footer class="site-footer">
-        <span>{{ t('common.status.ok') }}</span>
-    </footer>
+    {% include 'partials/footer.twig' %}
     {{ hook('footer.after') }}
-    <script src="{{ asset('loader.js') }}" defer></script>
+    <script src="{{ asset('loader.js') }}" defer{% if csp_nonce is defined and csp_nonce %} nonce="{{ csp_nonce }}"{% endif %}></script>
+    {{ asset_scripts(csp_nonce|default(null)) }}
     {{ hook('body.end') }}
 </body>
 </html>

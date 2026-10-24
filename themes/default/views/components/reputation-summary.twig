@@ -1,0 +1,24 @@
+{% set item = data.confession|default({}) %}
+<aside class="surface-card sidebar-box">
+    <div class="sidebar-box-header">
+        <h3 class="section-title">{{ props.title|default(t('theme.component.reputation_summary')) }}</h3>
+    </div>
+    <div class="reputation-score-box">
+        <div class="rep-stat-cell">
+            <span class="rep-val">{{ item.upvote_count|default(0) }}</span>
+            <span class="rep-lbl">{{ t('theme.reputation.upvotes') }}</span>
+        </div>
+        <div class="rep-stat-cell">
+            <span class="rep-val">{{ item.comment_count|default(0) }}</span>
+            <span class="rep-lbl">{{ t('theme.reputation.comments') }}</span>
+        </div>
+        <div class="rep-stat-cell">
+            <span class="rep-val">{{ item.view_count|default(0) }}</span>
+            <span class="rep-lbl">{{ t('theme.reputation.views') }}</span>
+        </div>
+    </div>
+    <div class="trust-meter">
+        <i class="icon-shield" aria-hidden="true"></i>
+        <span>{{ props.trust_note|default(t('theme.reputation.verified_note')) }}</span>
+    </div>
+</aside>

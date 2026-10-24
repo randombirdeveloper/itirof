@@ -1,0 +1,28 @@
+{% set periods = data.periods|default({'today': [], 'week': [], 'all_time': []}) %}
+<aside class="surface-card sidebar-box" data-module="WidgetTabs">
+    <div class="sidebar-box-header">
+        <h3 class="section-title">{{ props.title|default(t('theme.component.sidebar_popular')) }}</h3>
+    </div>
+    <div class="sidebar-period-tabs" role="tablist">
+        <button type="button" class="period-tab-btn is-active" data-tab-target="today" role="tab" aria-selected="true">{{ t('theme.popular.today') }}</button>
+        <button type="button" class="period-tab-btn" data-tab-target="week" role="tab" aria-selected="false">{{ t('theme.popular.week') }}</button>
+        <button type="button" class="period-tab-btn" data-tab-target="all_time" role="tab" aria-selected="false">{{ t('theme.popular.all_time') }}</button>
+    </div>
+    {% for period_key, list in periods %}
+        <div class="sidebar-popular-list{% if not loop.first %} is-hidden{% endif %}" data-tab-panel="{{ period_key }}" role="tabpanel"{% if not loop.first %} hidden{% endif %}>
+            {% for item in list %}
+                <a href="{{ item.detail_url|default('#') }}" class="sidebar-popular-item">
+                    <span class="pop-num">{{ '%02d'|format(loop.index) }}</span>
+                    <div class="pop-body">
+                        <p class="pop-item-excerpt">{{ item.title }}</p>
+                        <div class="pop-item-foot">
+                            <span>{{ item.serial_code }}</span>
+                            <span>♥ {{ item.upvote_count }}</span>
+                            <span>💬 {{ item.comment_count }}</span>
+                        </div>
+                    </div>
+                </a>
+            {% endfor %}
+        </div>
+    {% endfor %}
+</aside>

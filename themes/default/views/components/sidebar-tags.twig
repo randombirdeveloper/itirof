@@ -1,0 +1,14 @@
+{% set tags = data.tags|default([]) %}
+<aside class="surface-card sidebar-box">
+    <div class="sidebar-box-header">
+        <h3 class="section-title">{{ props.title|default(t('theme.component.sidebar_tags')) }}</h3>
+    </div>
+    <div class="sidebar-tags-cloud">
+        {% for tag in tags %}
+            <a href="#confession-feed" class="sidebar-tag-chip">
+                <span>{{ tag.name }}</span>
+                <small>{{ tag.usage_count|default(0) }}</small>
+            </a>
+        {% endfor %}
+    </div>
+</aside>

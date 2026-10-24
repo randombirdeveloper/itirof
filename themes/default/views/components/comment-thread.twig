@@ -1,0 +1,31 @@
+{% set item = data.confession|default({}) %}
+{% set comments = data.comments|default([]) %}
+{% set action_url = comment_store_url|default('') %}
+<section id="comments" class="comments-panel">
+    <div class="comments-panel-header">
+        <h2 class="section-title">{{ props.title|default(t('theme.component.comment_thread')) }}</h2>
+        <span class="section-subtitle">{{ comments|length }}</span>
+    </div>
+    {% if item.id is defined and action_url %}
+        <form method="post" action="{{ action_url }}" class="comment-composer-inline">
+            {{ csrf_field() }}
+            <input type="hidden" name="parent_id" value="0">
+            <input type="hidden" name="is_op_reply" value="0">
+            <div class="composer-meta-row">
+                <input type="text" name="author_alias" required minlength="2" maxlength="128" value="{{ t('theme.confession.default_alias') }}" placeholder="{{ t('theme.confession.alias_placeholder') }}">
+            </div>
+            <textarea name="body" required minlength="3" maxlength="2000" placeholder="{{ props.placeholder|default(t('theme.confession.comment_placeholder')) }}"></textarea>
+            <div class="composer-bottom-row">
+                <span class="section-subtitle">{{ t('theme.confession.anonymous_notice') }}</span>
+                <button type="submit" class="btn btn-primary btn-sm">{{ props.submit_label|default(t('theme.confession.submit_comment')) }}</button>
+            </div>
+        </form>
+    {% endif %}
+    <div class="comment-thread-list">
+        {% for comment in comments %}
+            {% include 'partials/comment-item.twig' with {'comment': comment, 'allow_reply': true, 'comment_action_url': action_url} %}
+        {% else %}
+            <div class="feed-empty-state">{{ t('theme.confession.empty_comments') }}</div>
+        {% endfor %}
+    </div>
+</section>

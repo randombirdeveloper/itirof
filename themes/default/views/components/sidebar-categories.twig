@@ -1,0 +1,17 @@
+{% set categories = data.categories|default([]) %}
+<aside class="surface-card sidebar-box">
+    <div class="sidebar-box-header">
+        <h3 class="section-title">{{ props.title|default(t('theme.component.sidebar_categories')) }}</h3>
+    </div>
+    <div class="sidebar-categories-list">
+        {% for cat in categories %}
+            <a href="#confession-feed" class="sidebar-cat-btn" data-filter-category="{{ cat.slug }}">
+                <span class="cat-left">
+                    <i class="{{ cat.icon_class|default('icon-tags') }}" aria-hidden="true"></i>
+                    <span>{{ cat.name }}</span>
+                </span>
+                <span class="cat-count">{{ cat.count|default(0) }}</span>
+            </a>
+        {% endfor %}
+    </div>
+</aside>

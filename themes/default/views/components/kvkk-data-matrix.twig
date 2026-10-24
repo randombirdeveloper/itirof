@@ -1,0 +1,34 @@
+{% set rows = data.rows|default([]) %}
+<section class="kvkk-matrix-section">
+    {% if props.title is defined and props.title %}
+        <div class="section-header">
+            <h2 class="section-title">{{ props.title }}</h2>
+        </div>
+    {% endif %}
+    <div class="kvkk-table-wrap">
+        <table class="kvkk-table">
+            <thead>
+                <tr>
+                    <th>{{ t('theme.kvkk.col_category') }}</th>
+                    <th>{{ t('theme.kvkk.col_purpose') }}</th>
+                    <th>{{ t('theme.kvkk.col_retention') }}</th>
+                    <th>{{ t('theme.kvkk.col_status') }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in rows %}
+                    <tr>
+                        <td><strong>{{ row.data_category }}</strong></td>
+                        <td>{{ row.processing_purpose }}</td>
+                        <td>{{ row.retention_period }}</td>
+                        <td>
+                            <span class="status-pill{% if row.is_safe_badge %} pill-safe{% endif %}">
+                                {{ row.status_badge }}
+                            </span>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>

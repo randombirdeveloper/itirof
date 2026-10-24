@@ -81,9 +81,9 @@ The core stays domain-agnostic. Domain products are built as separate extensions
 
 ## Phase 24 — Default Theme Layout Shell, 18 Pagebuilder Components & `en`/`tr` Localization
 
-- [ ] `themes/default/views/layout.twig` and partials (`header.twig`, `footer.twig`, `confession-card.twig`, `comment-item.twig`)
-- [ ] 18 modular component Twig templates (`views/components/*.twig`) registered in `themes/default/theme.json`
-- [ ] Complete `en` and `tr` translation parity in `themes/default/resources/lang/{en,tr}/theme.php` and `extensions/confession/resources/lang/{en,tr}/ext.php`
+- [x] `themes/default/views/layout.twig` and partials (`header.twig`, `footer.twig`, `confession-card.twig`, `comment-item.twig`)
+- [x] 18 modular component Twig templates (`views/components/*.twig`) registered in `themes/default/theme.json`
+- [x] Complete `en` and `tr` translation parity in `themes/default/resources/lang/{en,tr}/theme.php` and `extensions/confession/resources/lang/{en,tr}/ext.php`
 
 **Done when:** all 22 theme components validate in `ComponentManifestValidator` and pass `en`/`tr` translation parity tests.
 

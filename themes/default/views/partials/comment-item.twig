@@ -1,0 +1,41 @@
+<div class="comment-thread-item">
+    <div class="comment-head">
+        <span class="comment-user-badge">
+            <span>{{ comment.author_alias }}</span>
+            {% if comment.is_op_reply or comment.author_badge %}
+                <span class="op-pill">{{ comment.author_badge|default('OP') }}</span>
+            {% endif %}
+        </span>
+        <span class="section-subtitle">{{ comment.created_at }}</span>
+    </div>
+    <p class="comment-body-text">{{ comment.body }}</p>
+    <div class="comment-foot-actions">
+        <button type="button" class="ig-action-btn" data-reaction-btn data-target-type="comment" data-target-id="{{ comment.id }}" data-reaction-type="upvote">
+            <i class="icon-heart" aria-hidden="true"></i>
+            <span data-reaction-count>{{ comment.upvote_count|default(0) }}</span>
+        </button>
+        {% if allow_reply|default(false) and comment_action_url is defined and comment_action_url %}
+            <button type="button" class="ig-action-btn" data-reply-toggle="reply-{{ comment.id }}">
+                <i class="icon-comment" aria-hidden="true"></i>
+                <span>{{ t('theme.confession.reply_action') }}</span>
+            </button>
+        {% endif %}
+    </div>
+    {% if allow_reply|default(false) and comment_action_url is defined and comment_action_url %}
+        <form method="post" action="{{ comment_action_url }}" class="reply-box-inline" data-reply-box="reply-{{ comment.id }}" hidden>
+            {{ csrf_field() }}
+            <input type="hidden" name="parent_id" value="{{ comment.id }}">
+            <input type="hidden" name="author_alias" value="{{ t('theme.confession.default_alias') }}">
+            <input type="hidden" name="is_op_reply" value="0">
+            <input type="text" name="body" required minlength="3" maxlength="2000" placeholder="{{ t('theme.confession.reply_placeholder') }}">
+            <button type="submit" class="btn btn-primary btn-sm">{{ t('theme.confession.send_reply') }}</button>
+        </form>
+    {% endif %}
+    {% if comment.replies is defined and comment.replies is iterable and comment.replies|length > 0 %}
+        <div class="comment-Nested-replies">
+            {% for reply in comment.replies %}
+                {% include 'partials/comment-item.twig' with {'comment': reply, 'allow_reply': false} %}
+            {% endfor %}
+        </div>
+    {% endif %}
+</div>
