@@ -1,0 +1,149 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Extensions\Confession\Services;
+
+use App\Contracts\AuditLoggerInterface;
+use App\Contracts\RouterInterface;
+use App\Contracts\SanitizerInterface;
+use App\Contracts\TranslatorInterface;
+use App\Enums\Locale;
+use App\Enums\SecurityEvent;
+use App\Exceptions\NotFoundException;
+use Extensions\Confession\ConfessionProvider;
+use Extensions\Confession\DTO\Request\CreateCommentRequest;
+use Extensions\Confession\Entities\Comment;
+use Extensions\Confession\Entities\Confession;
+use Extensions\Confession\Enums\CommentStatus;
+use Extensions\Confession\Enums\ConfessionColumn;
+use Extensions\Confession\Enums\ConfessionRoute;
+use Extensions\Confession\Repositories\CommentRepository;
+use Extensions\Confession\Repositories\ConfessionRepository;
+
+final readonly class CommentService
+{
+    public function __construct(
+        private CommentRepository $comments,
+        private ConfessionRepository $confessions,
+        private SanitizerInterface $sanitizer,
+        private RouterInterface $router,
+        private TranslatorInterface $translator,
+        private AuditLoggerInterface $audit,
+    ) {}
+
+    public function getThreadForConfession(int $confessionId): array
+    {
+        $all = $this->comments->findPublishedForConfession($confessionId);
+        $roots = [];
+        $repliesByParent = [];
+
+        foreach ($all as $comment) {
+            if (!$comment instanceof Comment) {
+                continue;
+            }
+            $createdAt = $comment->get(ConfessionColumn::CREATED_AT);
+            $data = [
+                'id' => $comment->id() ?? 0,
+                'parent_id' => $comment->parentId(),
+                'author_alias' => $comment->authorAlias(),
+                'author_badge' => $comment->authorBadge() ?? '',
+                'is_op_reply' => $comment->isOpReply(),
+                'body' => $comment->body(),
+                'upvote_count' => $comment->upvoteCount(),
+                'created_at' => is_string($createdAt) ? $createdAt : '',
+                'replies' => [],
+            ];
+
+            $parentId = $comment->parentId();
+            if ($parentId !== null && $parentId > 0) {
+                $repliesByParent[$parentId][] = $data;
+            } else {
+                $roots[] = $data;
+            }
+        }
+
+        foreach ($roots as $idx => $root) {
+            $rid = $root['id'];
+            $roots[$idx]['replies'] = $repliesByParent[$rid] ?? [];
+        }
+
+        return $roots;
+    }
+
+    public function getRecentForSidebar(int $limit = 4, ?Locale $locale = null): array
+    {
+        $activeLocale = $locale ?? $this->translator->locale();
+        $items = [];
+        foreach ($this->comments->findRecentPublishedWithConfession($limit) as $comment) {
+            if (!$comment instanceof Comment) {
+                continue;
+            }
+            $confession = $comment->relation('confession');
+            $slug = $confession instanceof Confession ? $confession->slug() : '';
+            $serial = $confession instanceof Confession ? $confession->serialCode() : '';
+            $detailUrl = '#';
+            if ($slug !== '') {
+                try {
+                    $detailUrl = $this->router->url(ConfessionRoute::DETAIL->value, ['slug' => $slug], $activeLocale);
+                } catch (\Throwable) {
+                }
+            }
+
+            $items[] = [
+                'id' => $comment->id() ?? 0,
+                'author_alias' => $comment->authorAlias(),
+                'excerpt' => mb_substr($comment->body(), 0, 95),
+                'confession_serial' => $serial,
+                'confession_url' => $detailUrl,
+            ];
+        }
+
+        return $items;
+    }
+
+    public function create(int $confessionId, CreateCommentRequest $dto, ?int $userId = null, ?string $ip = null): Comment
+    {
+        $confession = $this->confessions->findById($confessionId);
+        if ($confession === null) {
+            throw new NotFoundException(\App\Enums\LangKey::ERROR_NOT_FOUND);
+        }
+
+        $parentId = $dto->parent_id > 0 ? $dto->parent_id : null;
+        if ($parentId !== null) {
+            $parent = $this->comments->findById($parentId);
+            if ($parent === null || $parent->confessionId() !== $confessionId) {
+                $parentId = null;
+            }
+        }
+
+        $comment = $this->comments->save(new Comment([
+            ConfessionColumn::CONFESSION_ID->value => $confessionId,
+            ConfessionColumn::PARENT_ID->value => $parentId,
+            ConfessionColumn::AUTHOR_ALIAS->value => $this->sanitizer->cleanText($dto->author_alias),
+            ConfessionColumn::AUTHOR_BADGE->value => $dto->is_op_reply > 0 ? 'OP' : null,
+            ConfessionColumn::IS_OP_REPLY->value => $dto->is_op_reply > 0 ? 1 : 0,
+            ConfessionColumn::BODY->value => $this->sanitizer->cleanText($dto->body),
+            ConfessionColumn::UPVOTE_COUNT->value => 1,
+            ConfessionColumn::STATUS->value => CommentStatus::PUBLISHED->value,
+            ConfessionColumn::VERSION->value => 1,
+        ]));
+
+        $confession->set(ConfessionColumn::COMMENT_COUNT, $confession->commentCount() + 1);
+        $this->confessions->save($confession);
+
+        $this->audit->record(
+            SecurityEvent::EXTENSION_ACTION,
+            $userId,
+            [
+                'extension' => ConfessionProvider::VENDOR_NAMESPACE,
+                'action' => 'comment.create',
+                'confession_id' => $confessionId,
+                'comment_id' => $comment->id() ?? 0,
+            ],
+            $ip,
+        );
+
+        return $comment;
+    }
+}

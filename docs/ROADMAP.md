@@ -60,10 +60,10 @@ The core stays domain-agnostic. Domain products are built as separate extensions
 
 ## Phase 22 — Confession Services, DTOs, Option Sources & Component Data Listener
 
-- [ ] Validated Request/Response DTOs (`CreateConfessionRequest`, `CreateCommentRequest`, `ToggleReactionRequest`, `CreateAppealRequest`, `ConfessionActionResponse`)
-- [ ] Domain services (`ConfessionService`, `StoryService`, `CommentService`, `ReactionService`, `AppealService`, `FaqService`, `SettingService`)
-- [ ] `CategoryOptionsSource` (`confession.categories`) and `FaqGroupOptionsSource` (`confession.faq_groups`)
-- [ ] `ConfessionComponentDataListener` on `HookName::COMPONENT_DATA` hydrating component `data`
+- [x] Validated Request/Response DTOs (`CreateConfessionRequest`, `CreateCommentRequest`, `ToggleReactionRequest`, `CreateAppealRequest`, `ConfessionActionResponse`)
+- [x] Domain services (`ConfessionService`, `StoryService`, `CommentService`, `ReactionService`, `AppealService`, `FaqService`, `SettingService`)
+- [x] `CategoryOptionsSource` (`confession.categories`) and `FaqGroupOptionsSource` (`confession.faq_groups`)
+- [x] `ConfessionComponentDataListener` on `HookName::COMPONENT_DATA` hydrating component `data`
 
 **Done when:** services, DTO validation, option sources, and `ConfessionComponentDataListener` pass unit and integration tests.
 
