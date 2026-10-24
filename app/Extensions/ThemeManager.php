@@ -17,6 +17,8 @@ final class ThemeManager
 {
     private string $activeTheme = 'default';
     private array $activeManifest = [];
+    private array $registeredViewDirs = [];
+    private array $registeredTransNamespaces = [];
 
     public function __construct(
         private readonly FileConfig $fileConfig = new FileConfig(),
@@ -33,6 +35,20 @@ final class ThemeManager
         }
 
         $chain = $this->resolveThemeChain($themeSlug);
+
+        foreach ($this->registeredViewDirs as $dir) {
+            if (is_string($dir)) {
+                $this->twig->removePath($dir);
+            }
+        }
+        foreach ($this->registeredTransNamespaces as $ns) {
+            if (is_string($ns)) {
+                $this->translator->unregisterNamespace($ns);
+            }
+        }
+        $this->registeredViewDirs = [];
+        $this->registeredTransNamespaces = [];
+
         $orderedViews = [];
 
         foreach (array_reverse($chain) as $item) {
@@ -50,12 +66,15 @@ final class ThemeManager
             $transRel = is_string($manifest['translations'] ?? null) ? $manifest['translations'] : 'resources/lang';
             $transDir = $this->fileConfig->path(FileConfig::THEMES, $slug . '/' . $transRel);
             if (is_dir($transDir)) {
-                $this->translator->registerNamespace('theme.' . $slug, $transDir);
+                $ns = 'theme.' . $slug;
+                $this->translator->registerNamespace($ns, $transDir);
+                $this->registeredTransNamespaces[] = $ns;
             }
         }
 
         foreach ($orderedViews as $viewDir) {
             $this->twig->addPath($viewDir, prepend: true);
+            $this->registeredViewDirs[] = $viewDir;
         }
 
         $primary = is_array($chain[0] ?? null) ? $chain[0] : [];

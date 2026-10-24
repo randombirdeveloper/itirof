@@ -22,6 +22,7 @@ use App\Contracts\ServiceProviderInterface;
 use App\Contracts\TranslatorInterface;
 use App\Contracts\ViewRendererInterface;
 use App\Controllers\SystemController;
+use App\Enums\ConfigKey;
 use App\Enums\HttpMethod;
 use App\Enums\LangKey;
 use App\Enums\MiddlewareGroup;
@@ -114,6 +115,17 @@ final class ViewServiceProvider implements ServiceProviderInterface
                         );
                     }
                 }
+            }
+        }
+
+        if ($container->has(ThemeManager::class)) {
+            $themes = $container->get(ThemeManager::class);
+            if ($themes instanceof ThemeManager) {
+                $config = $container->has(ConfigInterface::class) ? $container->get(ConfigInterface::class) : null;
+                $activeTheme = $config instanceof ConfigInterface
+                    ? $config->getString(ConfigKey::VIEW_ACTIVE_THEME, 'default')
+                    : 'default';
+                $themes->activate($activeTheme);
             }
         }
 

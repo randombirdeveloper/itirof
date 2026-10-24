@@ -38,23 +38,16 @@ final class Translator implements TranslatorInterface
         $rawKey = $key instanceof LangKey ? $key->value : $key;
         $targetLocale = $locale ?? $this->currentLocale;
 
-        $catalog = $this->loadCatalog($targetLocale, $namespace);
-        $template = $catalog[$rawKey] ?? null;
+        $template = $this->resolveKey($rawKey, $targetLocale, $namespace);
 
-        if (!is_string($template)) {
+        if ($template === null) {
             $fallbackLocale = $this->config->fallbackLocale();
             if ($fallbackLocale !== $targetLocale) {
-                $fallbackCatalog = $this->loadCatalog($fallbackLocale, $namespace);
-                $template = $fallbackCatalog[$rawKey] ?? null;
+                $template = $this->resolveKey($rawKey, $fallbackLocale, $namespace);
             }
         }
 
-        if (!is_string($template) && $namespace !== 'core') {
-            $coreCatalog = $this->loadCatalog($targetLocale, 'core');
-            $template = $coreCatalog[$rawKey] ?? null;
-        }
-
-        if (!is_string($template)) {
+        if ($template === null) {
             $this->loggerFactory->channel(LogChannel::APP)->warning('Missing translation key', [
                 'key' => $rawKey,
                 'locale' => $targetLocale->value,
@@ -71,9 +64,8 @@ final class Translator implements TranslatorInterface
     {
         $rawKey = $key instanceof LangKey ? $key->value : $key;
         $targetLocale = $locale ?? $this->currentLocale;
-        $catalog = $this->loadCatalog($targetLocale, $namespace);
 
-        return isset($catalog[$rawKey]) && is_string($catalog[$rawKey]);
+        return $this->resolveKey($rawKey, $targetLocale, $namespace) !== null;
     }
 
     public function locale(): Locale
@@ -88,6 +80,7 @@ final class Translator implements TranslatorInterface
 
     public function registerNamespace(string $namespace, string $langDirectory): void
     {
+        unset($this->namespaces[$namespace]);
         $this->namespaces[$namespace] = rtrim($langDirectory, '/\\');
         $this->catalogCache = [];
     }
@@ -104,6 +97,33 @@ final class Translator implements TranslatorInterface
     public function allKeys(Locale $locale, string $namespace = 'core'): array
     {
         return $this->loadCatalog($locale, $namespace);
+    }
+
+    private function resolveKey(string $rawKey, Locale $locale, string $namespace): ?string
+    {
+        $primary = $this->loadCatalog($locale, $namespace)[$rawKey] ?? null;
+        if (is_string($primary)) {
+            return $primary;
+        }
+
+        foreach (array_reverse(array_keys($this->namespaces)) as $registeredNs) {
+            if (!is_string($registeredNs) || $registeredNs === 'core' || $registeredNs === $namespace) {
+                continue;
+            }
+            $candidate = $this->loadCatalog($locale, $registeredNs)[$rawKey] ?? null;
+            if (is_string($candidate)) {
+                return $candidate;
+            }
+        }
+
+        if ($namespace !== 'core') {
+            $coreVal = $this->loadCatalog($locale, 'core')[$rawKey] ?? null;
+            if (is_string($coreVal)) {
+                return $coreVal;
+            }
+        }
+
+        return null;
     }
 
     private function loadCatalog(Locale $locale, string $namespace): array
@@ -131,15 +151,30 @@ final class Translator implements TranslatorInterface
 
         $merged = [];
         foreach ($files as $file) {
+            $fileGroup = basename($file, '.php');
             $entries = $this->fileLoader->loadPhpArray($file);
-            foreach ($entries as $entryKey => $entryVal) {
-                if (is_string($entryKey) && is_string($entryVal)) {
-                    $merged[$entryKey] = $entryVal;
-                }
-            }
+            $this->flattenEntries($entries, '', $fileGroup, $merged);
         }
 
         return $this->catalogCache[$cacheKey] = $merged;
+    }
+
+    private function flattenEntries(array $entries, string $prefix, string $fileGroup, array &$merged): void
+    {
+        foreach ($entries as $entryKey => $entryVal) {
+            if (!is_string($entryKey)) {
+                continue;
+            }
+            $fullKey = $prefix === '' ? $entryKey : $prefix . '.' . $entryKey;
+            if (is_string($entryVal)) {
+                $merged[$fullKey] = $entryVal;
+                if (!str_starts_with($fullKey, $fileGroup . '.')) {
+                    $merged[$fileGroup . '.' . $fullKey] ??= $entryVal;
+                }
+            } elseif (is_array($entryVal)) {
+                $this->flattenEntries($entryVal, $fullKey, $fileGroup, $merged);
+            }
+        }
     }
 
     private function interpolate(string $template, array $params): string

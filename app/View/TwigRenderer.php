@@ -11,7 +11,6 @@ use App\Contracts\FormatterInterface;
 use App\Contracts\LocalizedDateInterface;
 use App\Contracts\TranslatorInterface;
 use App\Contracts\ViewRendererInterface;
-use App\Enums\ConfigKey;
 use App\Enums\LangKey;
 use App\Enums\Locale;
 use App\Enums\RouteName;
@@ -48,12 +47,6 @@ final class TwigRenderer implements ViewRendererInterface
         private readonly LocalizedDateInterface $localizedDate = new LocalizedDate(),
         private readonly FormatterInterface $formatter = new Formatter(),
     ) {
-        $activeTheme = $this->config->getString(ConfigKey::VIEW_ACTIVE_THEME, 'default');
-        $themeViewDir = $this->fileConfig->path(FileConfig::THEMES, $activeTheme . '/views');
-        if (is_dir($themeViewDir)) {
-            $this->paths[] = $themeViewDir;
-        }
-
         $coreViewDir = $this->fileConfig->path(FileConfig::VIEWS);
         if (is_dir($coreViewDir)) {
             $this->paths[] = $coreViewDir;

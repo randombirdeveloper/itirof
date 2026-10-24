@@ -23,17 +23,23 @@ use PHPUnit\Framework\TestCase;
 final class ExtensionRuntimeBootFeatureTest extends TestCase
 {
     private ?string $previousDbName = null;
+    private ?string $previousActiveTheme = null;
     private string $sqlitePath = '';
     private string $tempExtDir = '';
+    private string $tempThemeDir = '';
 
     protected function setUp(): void
     {
         $fc = new FileConfig();
         $this->sqlitePath = $fc->path(FileConfig::STORAGE_CACHE, 'runtime_boot_test_' . bin2hex(random_bytes(4)) . '.sqlite');
         $this->tempExtDir = $fc->path(FileConfig::EXTENSIONS, 'failing_runtime_ext');
+        $this->tempThemeDir = $fc->path(FileConfig::THEMES, 'child_runtime_theme');
 
         $current = $_ENV['DB_NAME'] ?? null;
         $this->previousDbName = is_string($current) ? $current : null;
+
+        $currentTheme = $_ENV['VIEW_ACTIVE_THEME'] ?? null;
+        $this->previousActiveTheme = is_string($currentTheme) ? $currentTheme : null;
 
         $driver = $_ENV['DB_DRIVER'] ?? $_SERVER['DB_DRIVER'] ?? getenv('DB_DRIVER');
         if (!is_string($driver) || $driver === '' || $driver === 'sqlite') {
@@ -58,6 +64,15 @@ final class ExtensionRuntimeBootFeatureTest extends TestCase
 
     protected function tearDown(): void
     {
+        if ($this->previousActiveTheme !== null) {
+            $_ENV['VIEW_ACTIVE_THEME'] = $this->previousActiveTheme;
+            $_SERVER['VIEW_ACTIVE_THEME'] = $this->previousActiveTheme;
+            putenv('VIEW_ACTIVE_THEME=' . $this->previousActiveTheme);
+        } else {
+            unset($_ENV['VIEW_ACTIVE_THEME'], $_SERVER['VIEW_ACTIVE_THEME']);
+            putenv('VIEW_ACTIVE_THEME');
+        }
+
         try {
             $cleanupApp = new Application();
             $cleanupApp->boot();
@@ -83,6 +98,7 @@ final class ExtensionRuntimeBootFeatureTest extends TestCase
         }
 
         $this->removeDirectory($this->tempExtDir);
+        $this->removeDirectory($this->tempThemeDir);
     }
 
     public function test_attached_extension_boots_in_fresh_container_and_failing_provider_is_isolated(): void
@@ -129,6 +145,84 @@ final class ExtensionRuntimeBootFeatureTest extends TestCase
         self::assertSame(ExtensionStatus::ATTACHED, $persistedFailing->status());
 
         $manager->uninstall('example');
+    }
+
+    public function test_child_theme_activates_at_boot_overrides_parent_view_and_resolves_theme_translations(): void
+    {
+        $this->createChildThemeFixture();
+
+        $_ENV['VIEW_ACTIVE_THEME'] = 'child_runtime_theme';
+        $_SERVER['VIEW_ACTIVE_THEME'] = 'child_runtime_theme';
+        putenv('VIEW_ACTIVE_THEME=child_runtime_theme');
+
+        $app = new Application(new Container());
+        $enResponse = $app->handle(new ServerRequest('GET', new Uri('http://localhost/en/home')));
+
+        self::assertSame(HttpStatus::OK->value, $enResponse->getStatusCode());
+        $enHtml = (string) $enResponse->getBody();
+        self::assertStringContainsString('class="theme-default"', $enHtml);
+        self::assertStringContainsString('child-theme-override-marker', $enHtml);
+        self::assertStringContainsString('Child Theme Hero Banner', $enHtml);
+
+        $trResponse = $app->handle(new ServerRequest('GET', new Uri('http://localhost/tr/anasayfa')));
+        self::assertSame(HttpStatus::OK->value, $trResponse->getStatusCode());
+        $trHtml = (string) $trResponse->getBody();
+        self::assertStringContainsString('Alt Tema Kahraman Başlığı', $trHtml);
+    }
+
+    private function createChildThemeFixture(): void
+    {
+        $viewsDir = $this->tempThemeDir . '/views';
+        $enDir = $this->tempThemeDir . '/resources/lang/en';
+        $trDir = $this->tempThemeDir . '/resources/lang/tr';
+
+        foreach ([$viewsDir, $enDir, $trDir] as $dir) {
+            if (!is_dir($dir)) {
+                mkdir($dir, 0o755, true);
+            }
+        }
+
+        $manifest = [
+            'name' => 'vendor/child-runtime-theme',
+            'version' => '1.0.0',
+            'type' => 'theme',
+            'parent' => 'default',
+            'views' => 'views',
+            'translations' => 'resources/lang',
+            'hooks_provided' => [
+                'head.end',
+                'body.start',
+                'header.before',
+                'header.after',
+                'main.before',
+                'main.after',
+                'sidebar.before',
+                'sidebar.after',
+                'footer.before',
+                'footer.after',
+                'body.end',
+            ],
+        ];
+        file_put_contents(
+            $this->tempThemeDir . '/theme.json',
+            (string) json_encode($manifest, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES),
+        );
+
+        $homeTwig = <<<'TWIG'
+{% extends 'layout.twig' %}
+
+{% block content %}
+<section class="child-theme-override-marker">
+    <h1>{{ t('theme.child.banner') }}</h1>
+</section>
+{% endblock %}
+TWIG;
+        file_put_contents($viewsDir . '/home.twig', $homeTwig . "\n");
+
+        $enLang = "<?php\n\ndeclare(strict_types=1);\n\nreturn [\n    'theme.child.banner' => 'Child Theme Hero Banner',\n];\n";
+        $trLang = "<?php\n\ndeclare(strict_types=1);\n\nreturn [\n    'theme.child.banner' => 'Alt Tema Kahraman Başlığı',\n];\n";
+        file_put_contents($enDir . '/theme.php', $enLang);
+        file_put_contents($trDir . '/theme.php', $trLang);
     }
 
     private function createFailingExtensionFixture(): void
