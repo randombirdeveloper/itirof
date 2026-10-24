@@ -24,6 +24,7 @@ enum ConfigKey: string
     case REDIS_HOST = 'redis.host';
     case REDIS_PORT = 'redis.port';
     case REDIS_PASSWORD = 'redis.password';
+    case REDIS_DATABASE = 'redis.database';
     case SECURITY_ALLOWED_HOSTS = 'security.allowed_hosts';
     case SECURITY_OUTBOUND_HOSTS = 'security.outbound_hosts';
     case SECURITY_RATE_LIMIT = 'security.rate_limit';

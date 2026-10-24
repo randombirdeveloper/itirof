@@ -5,15 +5,18 @@ declare(strict_types=1);
 namespace App\Kernel\Providers;
 
 use App\Cache\RedisCache;
+use App\Config\ConfigRepository;
 use App\Contracts\AuditLoggerInterface;
 use App\Contracts\AuthorizerInterface;
 use App\Contracts\AuthServiceInterface;
 use App\Contracts\CacheStoreInterface;
+use App\Contracts\ConfigInterface;
 use App\Contracts\ContainerInterface;
 use App\Contracts\CsrfGuardInterface;
 use App\Contracts\RateLimiterInterface;
 use App\Contracts\ServiceProviderInterface;
 use App\Contracts\SessionInterface;
+use App\Enums\Environment;
 use App\Security\CsrfGuard;
 use App\Security\RateLimiter;
 use App\Security\SessionManager;
@@ -30,7 +33,11 @@ final class SecurityServiceProvider implements ServiceProviderInterface
 {
     public function register(ContainerInterface $container): void
     {
-        $container->singleton(RedisCache::class);
+        $container->singleton(RedisCache::class, static function (ContainerInterface $c): RedisCache {
+            $config = $c->get(ConfigInterface::class);
+
+            return new RedisCache($config instanceof ConfigInterface ? $config : new ConfigRepository());
+        });
         $container->singleton(CacheStoreInterface::class, RedisCache::class);
         $container->singleton(CacheInterface::class, RedisCache::class);
 
@@ -59,6 +66,13 @@ final class SecurityServiceProvider implements ServiceProviderInterface
 
     public function boot(ContainerInterface $container): void
     {
+        $config = $container->get(ConfigInterface::class);
+        if ($config instanceof ConfigInterface && $config->environment() === Environment::TESTING && $container->has(CacheStoreInterface::class)) {
+            $cache = $container->get(CacheStoreInterface::class);
+            if ($cache instanceof CacheStoreInterface) {
+                $cache->clear();
+            }
+        }
         if ($container->has(TwigRenderer::class) && $container->has(CsrfGuardInterface::class)) {
             $twig = $container->get(TwigRenderer::class);
             $csrf = $container->get(CsrfGuardInterface::class);

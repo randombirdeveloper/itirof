@@ -50,7 +50,7 @@ Root namespace: `App\` (PSR-4).
 | `app/Assets` | `AssetLoader` | active |
 | `app/Hooks` | `HookDispatcher`, `HookContext` | active |
 | `app/Extensions` | `ManifestValidator`, `ThemeManager`, `ExtensionManager` | active |
-| `app/Cache` | `RedisCache` (in-memory fallback until Redis backend wired) | active |
+| `app/Cache` | `RedisCache` (PSR-16 with `ext-redis` `SETEX`/`INCR`+`EXPIRE`, host/locale isolation, shared fallback) | active |
 | `app/Support` | `SupportRegistry`, `Sanitizer`, `LocalizedDate`, `Uploader`, `Seo`, `Slugger`, `Formatter`, `HttpClient` | active |
 | `app/Security` | `SessionManager`, `CsrfGuard`, `RateLimiter`, `RedirectGuard` | active |
 | `app/Controllers` | `SystemController`, `UserController` | active |
@@ -208,19 +208,18 @@ Supported locales: `en` (default, `Locale::EN`), `tr` (`Locale::TR`).
 
 ## 14. Open Tasks
 
-1. Wire real Redis driver into `RedisCache` with atomic `INCR`/`EXPIRE` and multi-instance persistence test.
-2. Add `.dockerignore` and multi-stage `composer install --no-dev` in `docker/php/Dockerfile`.
-3. Fail closed on missing or default secrets in production boot.
-4. Replace per-request `AuthService` constructor Argon2id hashing with constant dummy hash.
-5. Pin resolved IP via `CURLOPT_RESOLVE` and enforce streaming byte limit in `HttpClient`.
-6. Fix production compose asset serving, PHP-FPM `pm.max_children`, and dev/prod OPcache split.
-7. Lazy anonymous session creation, trusted proxy + auth rate limiting + `Retry-After`, `AuthController` routes, host allow-list, production-only HSTS, MariaDB CI & hardening, nginx hardening, `Uploader` return shape, license & Dependabot.
+1. Add `.dockerignore` and multi-stage `composer install --no-dev` in `docker/php/Dockerfile`.
+2. Fail closed on missing or default secrets in production boot.
+3. Replace per-request `AuthService` constructor Argon2id hashing with constant dummy hash.
+4. Pin resolved IP via `CURLOPT_RESOLVE` and enforce streaming byte limit in `HttpClient`.
+5. Fix production compose asset serving, PHP-FPM `pm.max_children`, and dev/prod OPcache split.
+6. Lazy anonymous session creation, trusted proxy + auth rate limiting + `Retry-After`, `AuthController` routes, host allow-list, production-only HSTS, MariaDB CI & hardening, nginx hardening, `Uploader` return shape, license & Dependabot.
 
 ---
 
 ## 15. Known Issues
 
-- Items 1–7 in Open Tasks above are being resolved in sequence.
+- Items in Open Tasks above are being resolved in sequence.
 
 ---
 
@@ -235,4 +234,5 @@ Supported locales: `en` (default, `Locale::EN`), `tr` (`Locale::TR`).
 | Date | Summary | Files | Commit |
 |---|---|---|---|
 | 2026-10-24 | Complete Phases 0–12 (`v1.0.0`) bootstrap through release | `app/*`, `config/*`, `database/*`, `docker/*`, `resources/*`, `tests/*` | `3491372` |
-| 2026-10-24 | Remove duplicate `docs/{MEMORY,README,CHANGELOG}.md` and record audit open tasks | `MEMORY.md`, `docs/*` | `HEAD` |
+| 2026-10-24 | Remove duplicate `docs/{MEMORY,README,CHANGELOG}.md` and record audit open tasks | `MEMORY.md`, `docs/*` | `8f73145` |
+| 2026-10-24 | Wire real `ext-redis` (`SETEX`, `INCR`+`EXPIRE`) and multi-instance persistence into `RedisCache` | `app/Cache/RedisCache.php`, `app/Enums/ConfigKey.php`, `config/app.php`, `app/Kernel/Providers/SecurityServiceProvider.php`, `app/Middleware/LocaleMiddleware.php`, `composer.json`, `tests/Unit/Security/SecurityCoreUnitTest.php` | `HEAD` |

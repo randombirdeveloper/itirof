@@ -4,23 +4,40 @@ declare(strict_types=1);
 
 namespace App\Cache;
 
+use App\Config\ConfigRepository;
 use App\Contracts\CacheStoreInterface;
+use App\Contracts\ConfigInterface;
 use App\Enums\CacheKey;
+use App\Enums\ConfigKey;
+use App\Enums\Environment;
+use App\Enums\LangKey;
 use App\Enums\Locale;
 use DateInterval;
 use DateTimeImmutable;
 use Psr\SimpleCache\InvalidArgumentException;
+use Redis;
+use RuntimeException;
+use Throwable;
 
 final class RedisCache implements CacheStoreInterface
 {
-    private array $store = [];
-    private array $expiresAt = [];
+    private static array $sharedValues = [];
+    private static array $sharedExpires = [];
+    private ?object $connection = null;
     private string $host = 'localhost';
     private Locale $locale = Locale::EN;
 
+    public function __construct(
+        private readonly ConfigInterface $config = new ConfigRepository(),
+        ?object $client = null,
+    ) {
+        $this->connection = $client;
+    }
+
     public function setContext(string $host, Locale $locale): void
     {
-        $this->host = strtolower(trim($host)) !== '' ? strtolower(trim($host)) : 'localhost';
+        $trimmed = strtolower(trim($host));
+        $this->host = $trimmed !== '' ? $trimmed : 'localhost';
         $this->locale = $locale;
     }
 
@@ -42,9 +59,31 @@ final class RedisCache implements CacheStoreInterface
     public function incrementScoped(CacheKey $prefix, string $identifier, int $ttlSeconds = 60): int
     {
         $key = $prefix->build($identifier, $this->host, $this->locale);
-        $current = $this->get($key, 0);
-        $next = (is_numeric($current) ? (int) $current : 0) + 1;
-        $this->set($key, $next, $ttlSeconds);
+        $this->assertValidKey($key);
+
+        $client = $this->resolveClient();
+        if ($client !== null && method_exists($client, 'incr')) {
+            $incrResult = $client->incr($key);
+            $next = is_numeric($incrResult) ? (int) $incrResult : 1;
+            if ($ttlSeconds > 0 && method_exists($client, 'expire')) {
+                $ttlRes = method_exists($client, 'ttl') ? $client->ttl($key) : -1;
+                $ttl = is_numeric($ttlRes) ? (int) $ttlRes : -1;
+                if ($next === 1 || $ttl < 0) {
+                    $client->expire($key, $ttlSeconds);
+                }
+            }
+
+            return $next;
+        }
+
+        $slot = $this->slotKey($key);
+        $this->evictIfExpired($slot);
+        $raw = self::$sharedValues[$slot] ?? null;
+        $next = (is_string($raw) && preg_match('/^-?\d+$/', $raw) === 1 ? (int) $raw : 0) + 1;
+        self::$sharedValues[$slot] = (string) $next;
+        if ($ttlSeconds > 0 && ($next === 1 || !isset(self::$sharedExpires[$slot]))) {
+            self::$sharedExpires[$slot] = time() + $ttlSeconds;
+        }
 
         return $next;
     }
@@ -52,13 +91,21 @@ final class RedisCache implements CacheStoreInterface
     public function get(string $key, mixed $default = null): mixed
     {
         $this->assertValidKey($key);
-        if (isset($this->expiresAt[$key]) && is_int($this->expiresAt[$key]) && time() >= $this->expiresAt[$key]) {
-            unset($this->store[$key], $this->expiresAt[$key]);
+        $client = $this->resolveClient();
+        if ($client !== null && method_exists($client, 'get')) {
+            $raw = $client->get($key);
 
+            return is_string($raw) ? $this->decode($raw, $default) : (is_int($raw) ? $raw : $default);
+        }
+
+        $slot = $this->slotKey($key);
+        if ($this->evictIfExpired($slot) || !isset(self::$sharedValues[$slot])) {
             return $default;
         }
 
-        return array_key_exists($key, $this->store) ? $this->store[$key] : $default;
+        $raw = self::$sharedValues[$slot];
+
+        return is_string($raw) ? $this->decode($raw, $default) : $default;
     }
 
     public function set(string $key, mixed $value, null|int|DateInterval $ttl = null): bool
@@ -69,11 +116,23 @@ final class RedisCache implements CacheStoreInterface
             return $this->delete($key);
         }
 
-        $this->store[$key] = $value;
+        $payload = json_encode(['v' => $value], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);
+        $client = $this->resolveClient();
+        if ($client !== null) {
+            if ($seconds !== null && method_exists($client, 'setex')) {
+                return (bool) $client->setex($key, $seconds, $payload);
+            }
+            if (method_exists($client, 'set')) {
+                return (bool) $client->set($key, $payload);
+            }
+        }
+
+        $slot = $this->slotKey($key);
+        self::$sharedValues[$slot] = $payload;
         if ($seconds !== null) {
-            $this->expiresAt[$key] = time() + $seconds;
+            self::$sharedExpires[$slot] = time() + $seconds;
         } else {
-            unset($this->expiresAt[$key]);
+            unset(self::$sharedExpires[$slot]);
         }
 
         return true;
@@ -82,15 +141,32 @@ final class RedisCache implements CacheStoreInterface
     public function delete(string $key): bool
     {
         $this->assertValidKey($key);
-        unset($this->store[$key], $this->expiresAt[$key]);
+        $client = $this->resolveClient();
+        if ($client !== null && method_exists($client, 'del')) {
+            $client->del($key);
+
+            return true;
+        }
+
+        $slot = $this->slotKey($key);
+        unset(self::$sharedValues[$slot], self::$sharedExpires[$slot]);
 
         return true;
     }
 
     public function clear(): bool
     {
-        $this->store = [];
-        $this->expiresAt = [];
+        $client = $this->resolveClient();
+        if ($client !== null && method_exists($client, 'flushDB')) {
+            return (bool) $client->flushDB();
+        }
+
+        $prefix = $this->namespacePrefix();
+        foreach (array_keys(self::$sharedValues) as $slot) {
+            if (is_string($slot) && str_starts_with($slot, $prefix)) {
+                unset(self::$sharedValues[$slot], self::$sharedExpires[$slot]);
+            }
+        }
 
         return true;
     }
@@ -108,9 +184,7 @@ final class RedisCache implements CacheStoreInterface
     public function setMultiple(iterable $values, null|int|DateInterval $ttl = null): bool
     {
         foreach ($values as $key => $value) {
-            if (is_string($key)) {
-                $this->set($key, $value, $ttl);
-            }
+            is_string($key) && $this->set($key, $value, $ttl);
         }
 
         return true;
@@ -128,13 +202,81 @@ final class RedisCache implements CacheStoreInterface
     public function has(string $key): bool
     {
         $this->assertValidKey($key);
-        if (isset($this->expiresAt[$key]) && is_int($this->expiresAt[$key]) && time() >= $this->expiresAt[$key]) {
-            unset($this->store[$key], $this->expiresAt[$key]);
+        $client = $this->resolveClient();
+        if ($client !== null && method_exists($client, 'exists')) {
+            $exists = $client->exists($key);
 
-            return false;
+            return is_bool($exists) ? $exists : (is_numeric($exists) && (int) $exists > 0);
         }
 
-        return array_key_exists($key, $this->store);
+        $slot = $this->slotKey($key);
+
+        return !$this->evictIfExpired($slot) && isset(self::$sharedValues[$slot]);
+    }
+
+    private function resolveClient(): ?object
+    {
+        if ($this->connection !== null) {
+            return $this->connection;
+        }
+        $env = $this->config->environment();
+        if ($env === Environment::TESTING || !class_exists(Redis::class)) {
+            return $env === Environment::PRODUCTION ? throw new RuntimeException(LangKey::ERROR_INTERNAL->value) : null;
+        }
+
+        try {
+            $redis = new Redis();
+            $host = $this->config->getString(ConfigKey::REDIS_HOST, 'redis');
+            $port = $this->config->getInt(ConfigKey::REDIS_PORT, 6379);
+            $password = $this->config->getString(ConfigKey::REDIS_PASSWORD, '');
+            $db = $this->config->getInt(ConfigKey::REDIS_DATABASE, 0);
+            $ok = $redis->connect($host, $port, 1.5) === true
+                && ($password === '' || $redis->auth($password) === true)
+                && ($db <= 0 || $redis->select($db) === true);
+
+            return $ok ? ($this->connection = $redis) : throw new RuntimeException(LangKey::ERROR_INTERNAL->value);
+        } catch (Throwable $exception) {
+            return $env === Environment::PRODUCTION
+                ? throw new RuntimeException(LangKey::ERROR_INTERNAL->value, 0, $exception)
+                : null;
+        }
+    }
+
+    private function namespacePrefix(): string
+    {
+        return $this->config->getString(ConfigKey::REDIS_HOST, 'redis') . ':' . $this->config->getInt(ConfigKey::REDIS_PORT, 6379) . ':' . $this->config->getInt(ConfigKey::REDIS_DATABASE, 0) . '|';
+    }
+
+    private function slotKey(string $key): string
+    {
+        return $this->namespacePrefix() . $key;
+    }
+
+    private function evictIfExpired(string $slot): bool
+    {
+        $expires = self::$sharedExpires[$slot] ?? null;
+        if (is_int($expires) && time() >= $expires) {
+            unset(self::$sharedValues[$slot], self::$sharedExpires[$slot]);
+
+            return true;
+        }
+
+        return false;
+    }
+
+    private function decode(string $raw, mixed $default): mixed
+    {
+        if (preg_match('/^-?\d+$/', $raw) === 1) {
+            return (int) $raw;
+        }
+
+        try {
+            $decoded = json_decode($raw, true, 512, JSON_THROW_ON_ERROR);
+
+            return is_array($decoded) && array_key_exists('v', $decoded) ? $decoded['v'] : $default;
+        } catch (Throwable) {
+            return $default;
+        }
     }
 
     private function assertValidKey(string $key): void
@@ -146,12 +288,6 @@ final class RedisCache implements CacheStoreInterface
 
     private function normalizeTtl(null|int|DateInterval $ttl): ?int
     {
-        if ($ttl === null || is_int($ttl)) {
-            return $ttl;
-        }
-
-        $now = new DateTimeImmutable();
-
-        return $now->add($ttl)->getTimestamp() - $now->getTimestamp();
+        return ($ttl === null || is_int($ttl)) ? $ttl : (new DateTimeImmutable())->add($ttl)->getTimestamp() - (new DateTimeImmutable())->getTimestamp();
     }
 }

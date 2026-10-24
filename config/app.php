@@ -29,6 +29,7 @@ return [
     ConfigKey::REDIS_HOST->value => $env->get('REDIS_HOST', 'redis'),
     ConfigKey::REDIS_PORT->value => (int) $env->get('REDIS_PORT', '6379'),
     ConfigKey::REDIS_PASSWORD->value => $env->secret('redis_password', ''),
+    ConfigKey::REDIS_DATABASE->value => (int) $env->get('REDIS_DATABASE', '0'),
     ConfigKey::SECURITY_ALLOWED_HOSTS->value => ['localhost', '127.0.0.1'],
     ConfigKey::SECURITY_OUTBOUND_HOSTS->value => ['api.example.com'],
     ConfigKey::SECURITY_RATE_LIMIT->value => 60,

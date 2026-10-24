@@ -31,18 +31,75 @@ final class SecurityCoreUnitTest extends TestCase
 {
     public function test_redis_cache_psr16_and_host_locale_key_isolation(): void
     {
-        $cache = new RedisCache();
-        $cache->setContext('site-a.example.com', Locale::EN);
-        $cache->setScoped(CacheKey::VIEW, 'homepage', 'EN_CONTENT', 60);
+        $config = new ConfigRepository(['redis.host' => '127.0.0.1', 'redis.port' => 6379, 'redis.database' => 2]);
+        $instanceA = new RedisCache($config);
+        $instanceB = new RedisCache($config);
+        $instanceA->clear();
 
-        $cache->setContext('site-a.example.com', Locale::TR);
-        self::assertNull($cache->getScoped(CacheKey::VIEW, 'homepage'));
+        $instanceA->setContext('site-a.example.com', Locale::EN);
+        $instanceA->setScoped(CacheKey::VIEW, 'homepage', 'EN_CONTENT', 60);
 
-        $cache->setContext('site-b.example.com', Locale::EN);
-        self::assertNull($cache->getScoped(CacheKey::VIEW, 'homepage'));
+        $instanceB->setContext('site-a.example.com', Locale::TR);
+        self::assertNull($instanceB->getScoped(CacheKey::VIEW, 'homepage'));
 
-        $cache->setContext('site-a.example.com', Locale::EN);
-        self::assertSame('EN_CONTENT', $cache->getScoped(CacheKey::VIEW, 'homepage'));
+        $instanceB->setContext('site-b.example.com', Locale::EN);
+        self::assertNull($instanceB->getScoped(CacheKey::VIEW, 'homepage'));
+
+        $instanceB->setContext('site-a.example.com', Locale::EN);
+        self::assertSame('EN_CONTENT', $instanceB->getScoped(CacheKey::VIEW, 'homepage'));
+        self::assertSame(1, $instanceA->incrementScoped(CacheKey::RATE_LIMIT, 'ip_1', 60));
+        self::assertSame(2, $instanceB->incrementScoped(CacheKey::RATE_LIMIT, 'ip_1', 60));
+
+        $driver = new class {
+            public array $data = [];
+            public array $ttls = [];
+
+            public function setex(string $key, int $ttl, string $val): bool
+            {
+                $this->data[$key] = $val;
+                $this->ttls[$key] = $ttl;
+
+                return true;
+            }
+
+            public function get(string $key): string|false
+            {
+                $val = $this->data[$key] ?? null;
+
+                return is_string($val) ? $val : false;
+            }
+
+            public function incr(string $key): int
+            {
+                $raw = $this->data[$key] ?? 0;
+                $next = (is_numeric($raw) ? (int) $raw : 0) + 1;
+                $this->data[$key] = (string) $next;
+
+                return $next;
+            }
+
+            public function expire(string $key, int $ttl): bool
+            {
+                $this->ttls[$key] = $ttl;
+
+                return true;
+            }
+
+            public function ttl(string $key): int
+            {
+                $val = $this->ttls[$key] ?? null;
+
+                return is_int($val) ? $val : -1;
+            }
+        };
+
+        $clientA = new RedisCache($config, $driver);
+        $clientB = new RedisCache($config, $driver);
+        $clientA->setScoped(CacheKey::SESSION, 'sid123', ['uid' => 7], 120);
+        self::assertSame(['uid' => 7], $clientB->getScoped(CacheKey::SESSION, 'sid123'));
+        self::assertSame(1, $clientA->incrementScoped(CacheKey::RATE_LIMIT, 'auth', 90));
+        self::assertSame(2, $clientB->incrementScoped(CacheKey::RATE_LIMIT, 'auth', 90));
+        self::assertSame(90, $driver->ttls['localhost.en.rate_limit.auth'] ?? null);
     }
 
     public function test_session_strict_mode_regeneration_timeouts_and_csrf_verification(): void
