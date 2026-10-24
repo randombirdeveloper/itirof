@@ -2,8 +2,8 @@
 
 > Read this file first on every command. Update it after every command. Detailed split sections live in `docs/memory/inventory.md` and `docs/memory/testing.md`.
 
-- **Last updated:** 2026-10-24
-- **Current roadmap phase:** Phase 20 complete (`v1.1.0` + Phase 20 Core Infrastructure for Default Theme & Confession Extension)
+- **Last updated:** 2026-10-25
+- **Current roadmap phase:** Phase 26 complete (`v1.2.0` — Default Theme & Modular Confession Extension with Pagebuilder Integration)
 - **Last commit:** `HEAD`
 
 ---
@@ -24,7 +24,7 @@ Domain-agnostic PHP framework (`app/framework`, root namespace `App\`). No fixed
 | Twig | `v3.30.0` | autoescape on |
 | phpMyAdmin | `5.2.1` | `dev` profile only |
 | Composer | `2.10.3` | `composer audit` in CI |
-| PHPUnit | `12.5.40` | Unit, Integration, Feature, Architecture |
+| PHPUnit | `12.5.40` | Unit, Integration, Feature, Architecture (`105` tests) |
 | PHPStan | `2.3.1` | `level: max` |
 | PHP-CS-Fixer | `v3.75.0` | `@PER-CS2.0` |
 
@@ -54,7 +54,7 @@ Root namespace: `App\` (PSR-4).
 | `app/Support` | `SupportRegistry`, `Sanitizer`, `LocalizedDate`, `Uploader`, `Seo`, `Slugger`, `Formatter`, `HttpClient` | active |
 | `app/Security` | `SessionManager`, `CsrfGuard`, `RateLimiter`, `RedirectGuard` | active |
 | `app/Controllers`, `app/Services`, `app/Repositories`, `app/Entities`, `app/DTO`, `app/Mappers`, `app/Enums`, `app/Middleware` | Core HTTP/ORM/Security pipeline | active |
-| `extensions/`, `themes/` | `extensions/example`, `extensions/menu`, `extensions/pagebuilder`, `extensions/confession` (in progress), `themes/default` | active |
+| `extensions/`, `themes/` | `extensions/example`, `extensions/menu`, `extensions/pagebuilder`, `extensions/confession`, `themes/default` | active |
 | `docs/memory/` | Split memory tables (`docs/memory/inventory.md`, `docs/memory/testing.md`) | active |
 
 ---
@@ -76,10 +76,11 @@ See [`docs/memory/inventory.md`](docs/memory/inventory.md) for the full Layer Ma
 | Item | Type | Status | Hook points or hooks used |
 |---|---|---|---|
 | `HookDispatcher` | Core Hook System | active | All `HookName` cases (incl. `HookName::LAYOUT_SLOT`, `HookName::COMPONENT_DATA`) |
-| `themes/default` | Default Theme (`vendor/default-theme`) | active | Layout hook points, theme CSS/JS registered via `ThemeManager` + `AssetLoader`, Pagebuilder components |
+| `themes/default` | Default Theme (`vendor/default-theme`) | active | Layout hook points, 11 modular CSS + 6 ES module JS via `ThemeManager` + `AssetLoader`, 22 Pagebuilder components |
 | `extensions/example` | Sample Extension (`vendor/example`) | available | Hooks `header.after` via `HeaderBadge` |
 | `extensions/menu` | Extension (`vendor/menu`, Phase 15) | active | Registers `menu` component, `menu.slugs` option source, `menu.render` hook, and 9 admin routes |
 | `extensions/pagebuilder` | Extension (`vendor/pagebuilder`, Phases 16–20) | active | `dependencies: {"vendor/menu": "^1.0"}`; primitives `container`, `row`, `column`, `section`; hooks `layout.slot` via `LayoutSlotListener` and filters component context via `HookName::COMPONENT_DATA` |
+| `extensions/confession` | Extension (`vendor/confession`, Phases 21–26) | active | `dependencies: {"vendor/menu": "^1.0", "vendor/pagebuilder": "^1.0"}`; 16 fluent `cf_*` tables, 2 option sources, `ConfessionComponentDataListener` on `HookName::COMPONENT_DATA`, 4 page routes + 4 JSON action routes |
 
 ---
 
@@ -92,7 +93,7 @@ See [`docs/memory/inventory.md`](docs/memory/inventory.md) for the full Layer Ma
 
 ## 12. Test Inventory
 
-See [`docs/memory/testing.md`](docs/memory/testing.md) for the complete Unit, Integration, Feature, and Architecture test inventory.
+See [`docs/memory/testing.md`](docs/memory/testing.md) for the complete Unit, Integration, Feature, and Architecture test inventory (`105` tests, `340,186` assertions).
 
 ---
 
@@ -113,7 +114,7 @@ See [`docs/memory/testing.md`](docs/memory/testing.md) for the complete Unit, In
 
 ## 14. Open Tasks
 
-- Phases 21–26 (`extensions/confession` + `themes/default` full modular integration).
+- None (`Phases 0–26` complete).
 
 ---
 
@@ -139,4 +140,5 @@ See [`docs/memory/testing.md`](docs/memory/testing.md) for the complete Unit, In
 | 2026-10-25 | Phase 21: `extensions/confession` manifest, 15 backed enums, fluent 16-table migration (`cf_*`), 16 entities, 10 repositories with eager loading, `ConfessionDatabaseSeeder` (`tr`/`en`), and `ConfessionLifecycleAndSchemaTest` | `extensions/confession/*`, `app/Entities/{EntityCollection,EntityRelationTrait,Relation}.php`, `composer.json`, `docs/ROADMAP.md`, `MEMORY.md` | `ce232cf` |
 | 2026-10-25 | Phase 22: `extensions/confession` Request/Response DTOs, 7 domain services (`ConfessionService`, `StoryService`, `CommentService`, `ReactionService`, `AppealService`, `FaqService`, `SettingService`), `CategoryOptionsSource`, `FaqGroupOptionsSource`, `ConfessionComponentDataListener`, and `ConfessionServicesAndComponentDataTest` | `extensions/confession/src/{DTO,Services,Listeners}/*`, `extensions/confession/tests/Integration/ConfessionServicesAndComponentDataTest.php`, `docs/ROADMAP.md`, `MEMORY.md` | `80bcca9` |
 | 2026-10-25 | Phase 23: `themes/default` 11 modular CSS files (`tokens`, `base`, `icons`, `layout`, `hero-stories`, `cards-feed`, `widgets-sidebar`, `forms-composer`, `detail-comments`, `legal-appeal`, `utilities-responsive`), 6 ES module JS files (`ThemeToggle`, `StoryCarousel`, `WidgetTabs`, `ConfessionActions`, `DialogModal`, `FaqAccordion`), and published SRI assets | `themes/default/assets/dist/{css,modules}/*`, `themes/default/theme.json`, `public/assets/dist/{css,modules}/*`, `tests/Unit/Assets/AssetLoaderTest.php`, `docs/ROADMAP.md`, `MEMORY.md` | `8a6514e` |
-| 2026-10-25 | Phase 24: `themes/default` layout shell (`layout.twig` + `partials/{header,footer,confession-card,comment-item}.twig`), 18 Pagebuilder component Twig templates (`22` total registered in `theme.json`), and complete `en`/`tr` localization parity | `themes/default/views/{layout.twig,partials/*,components/*}`, `themes/default/resources/lang/{en,tr}/theme.php`, `themes/default/theme.json`, `tests/Integration/Extensions/ThemeComponentChainIntegrationTest.php`, `docs/ROADMAP.md`, `MEMORY.md` | `HEAD` |
+| 2026-10-25 | Phase 24: `themes/default` layout shell (`layout.twig` + `partials/{header,footer,confession-card,comment-item}.twig`), 18 Pagebuilder component Twig templates (`22` total registered in `theme.json`), and complete `en`/`tr` localization parity | `themes/default/views/{layout.twig,partials/*,components/*}`, `themes/default/resources/lang/{en,tr}/theme.php`, `themes/default/theme.json`, `tests/Integration/Extensions/ThemeComponentChainIntegrationTest.php`, `docs/ROADMAP.md`, `MEMORY.md` | `7aeada3` |
+| 2026-10-25 | Phase 25–26: `ConfessionPageController`, `ConfessionActionController`, `ConfessionMenuAndLayoutSeeder` (4 menus + 11 published Pagebuilder slot trees), `ConfessionPagesAndActionsFeatureTest`, and `v1.2.0` release sync | `extensions/confession/*`, `themes/default/views/*`, `CHANGELOG.md`, `MEMORY.md`, `docs/*` | `HEAD` |

@@ -15,6 +15,20 @@ Rules for agents:
 
 ---
 
+## [1.2.0] - 2026-10-25
+
+### Added
+
+- Phase 20: Fluent chainable `SchemaBuilder::create($table)->id()->foreignId()->boolean()->index()->foreign()->build()` without raw SQL, `ThemeManager` auto-registration of active theme chain `assets.css` and `assets.js` into `AssetLoaderInterface`, Twig `asset_styles()` and `asset_scripts()` helpers, and `HookName::COMPONENT_DATA` filter hook in `LayoutRenderer`.
+- Phase 21: `extensions/confession` (`vendor/confession`) with 15 backed enums, fluent 16-table migration (`cf_*`), 16 Active-Record entities, 10 repositories with eager loading, and `ConfessionDatabaseSeeder` (`tr`/`en`).
+- Phase 22: Confession Request/Response DTOs, 7 domain services (`ConfessionService`, `StoryService`, `CommentService`, `ReactionService`, `AppealService`, `FaqService`, `SettingService`), `CategoryOptionsSource`, `FaqGroupOptionsSource`, and `ConfessionComponentDataListener` on `HookName::COMPONENT_DATA`.
+- Phase 23: `themes/default` (`vendor/default-theme`) 11 modular CSS files (`tokens`, `base`, `icons`, `layout`, `hero-stories`, `cards-feed`, `widgets-sidebar`, `forms-composer`, `detail-comments`, `legal-appeal`, `utilities-responsive`), self-hosted icons, and 6 ES module JS files (`ThemeToggle`, `StoryCarousel`, `WidgetTabs`, `ConfessionActions`, `DialogModal`, `FaqAccordion`) published with SRI `sha384` hashes.
+- Phase 24: `themes/default` layout shell (`layout.twig` and `partials/{header,footer,confession-card,comment-item}.twig`), 18 Pagebuilder component Twig templates (`22` total registered in `theme.json`), and 100% `en`/`tr` translation parity.
+- Phase 25: `ConfessionPageController` (`home`, `detail`, `appeal`, `kvkk`), `ConfessionActionController` (`storeConfession`, `storeComment`, `toggleReaction`, `storeAppeal`), `ConfessionMenuAndLayoutSeeder` (4 menus + 11 published Pagebuilder slot trees), and localized page/action routes.
+- Phase 26: Full architecture, security, query-budget, and localization audit for `v1.2.0`.
+
+---
+
 ## [1.1.0] - 2026-10-24
 
 ### Added

@@ -91,9 +91,9 @@ The core stays domain-agnostic. Domain products are built as separate extensions
 
 ## Phase 25 — Page Controllers, Localized Routes, Seeded Pagebuilder Layouts & Menus
 
-- [ ] `ConfessionPageController` (`home`, `detail`, `appeal`, `kvkk`) and `ConfessionActionController` (confession, comment, reaction, appeal POST endpoints)
-- [ ] Seeded localized menus (`header-main`, `footer-sections`, `footer-legal`, `footer-contact`) and published Pagebuilder slot trees (`home.*`, `detail.*`, `appeal.*`, `kvkk.*`)
-- [ ] Feature tests for all 4 pages in `en` and `tr` and all POST actions
+- [x] `ConfessionPageController` (`home`, `detail`, `appeal`, `kvkk`) and `ConfessionActionController` (confession, comment, reaction, appeal POST endpoints)
+- [x] Seeded localized menus (`header-main`, `footer-sections`, `footer-legal`, `footer-contact`) and published Pagebuilder slot trees (`home.*`, `detail.*`, `appeal.*`, `kvkk.*`)
+- [x] Feature tests for all 4 pages in `en` and `tr` and all POST actions
 
 **Done when:** all 4 pages render dynamically through Pagebuilder slots in `en` and `tr` and all form/JSON actions pass feature tests.
 
@@ -101,6 +101,6 @@ The core stays domain-agnostic. Domain products are built as separate extensions
 
 ## Phase 26 — Final Security, Query Budget & Architecture Audit
 
-- [ ] Full `composer test`, `composer analyse`, `composer style`, query budget verification, and `CHANGELOG.md` / `MEMORY.md` sync
+- [x] Full `composer test`, `composer analyse`, `composer style`, query budget verification, and `CHANGELOG.md` / `MEMORY.md` sync
 
 **Done when:** all quality gates are 100% green and `MEMORY.md` matches the repository state.
