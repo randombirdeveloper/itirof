@@ -54,24 +54,16 @@ final class CodebaseArchitectureTest extends TestCase
     public function test_config_and_docker_files_contain_no_comments(): void
     {
         $root = FileConfig::rootPath();
+        $extraTargets = [
+            '/.gitignore', '/.dockerignore', '/.editorconfig', '/.env.example',
+            '/public/.htaccess', '/public/.user.ini', '/docker-compose.yml',
+            '/docker-compose.override.yml', '/docker-compose.prod.yml',
+            '/phpstan.neon', '/phpunit.xml', '/.github/workflows/ci.yml', '/.github/dependabot.yml',
+        ];
         $targets = array_merge(
             $this->filesInDirectory($root . '/docker'),
             $this->filesInDirectory($root . '/deploy'),
-            [
-                $root . '/.gitignore',
-                $root . '/.dockerignore',
-                $root . '/.editorconfig',
-                $root . '/.env.example',
-                $root . '/public/.htaccess',
-                $root . '/public/.user.ini',
-                $root . '/docker-compose.yml',
-                $root . '/docker-compose.override.yml',
-                $root . '/docker-compose.prod.yml',
-                $root . '/phpstan.neon',
-                $root . '/phpunit.xml',
-                $root . '/.github/workflows/ci.yml',
-                $root . '/.github/dependabot.yml',
-            ],
+            array_map(static fn(string $rel): string => $root . $rel, $extraTargets),
         );
 
         foreach ($targets as $file) {
@@ -101,6 +93,17 @@ final class CodebaseArchitectureTest extends TestCase
         self::assertStringContainsString('unix:/run/php/php-fpm.sock', (string) file_get_contents($root . '/deploy/hosting/nginx.vps.conf'));
         self::assertFileExists($root . '/deploy/hosting/build.sh');
         self::assertFileExists($root . '/docs/HOSTING.md');
+
+        $extDocs = (string) file_get_contents($root . '/docs/EXTENSIONS.md');
+        preg_match_all('/```json\s*(\{.*?\})\s*```/s', $extDocs, $jsonBlocks);
+        self::assertGreaterThanOrEqual(2, count($jsonBlocks[1]));
+        $extManifest = json_decode($jsonBlocks[1][0], true);
+        $themeManifest = json_decode($jsonBlocks[1][1], true);
+        self::assertIsArray($extManifest);
+        self::assertIsArray($themeManifest);
+        $validator = new \App\Extensions\ManifestValidator();
+        $validator->validateExtension($extManifest);
+        $validator->validateTheme($themeManifest);
     }
 
     public function test_no_forbidden_functions_or_manual_includes_in_app(): void
@@ -248,13 +251,10 @@ final class CodebaseArchitectureTest extends TestCase
     {
         $root = FileConfig::rootPath();
         $candidates = [
-            $root . '/MEMORY.md',
-            $root . '/README.md',
-            $root . '/CHANGELOG.md',
-            $root . '/docs/HOSTING.md',
-            $root . '/docker-compose.yml',
-            $root . '/docker-compose.override.yml',
-            $root . '/docker-compose.prod.yml',
+            $root . '/MEMORY.md', $root . '/README.md', $root . '/CHANGELOG.md',
+            $root . '/docs/HOSTING.md', $root . '/docs/EXTENSIONS.md',
+            $root . '/docs/PAGEBUILDER.md', $root . '/docs/ROADMAP.md',
+            $root . '/docker-compose.yml', $root . '/docker-compose.override.yml', $root . '/docker-compose.prod.yml',
         ];
         foreach (['app', 'tests', 'config', 'database', 'bin', 'public', 'resources', 'extensions', 'themes', 'assets', 'docker', 'deploy'] as $dir) {
             foreach ($this->filesInDirectory($root . '/' . $dir) as $file) {

@@ -55,35 +55,26 @@ Extension code uses its own PSR-4 namespace, declared in the manifest, for examp
 
 ```json
 {
-    "name": "example",
+    "name": "vendor/example",
     "version": "1.0.0",
-    "core": ">=1.0.0 <2.0.0",
-    "namespace": "Extensions\\Example\\",
+    "description_key": "ext.example.title",
+    "type": "extension",
+    "namespace": "Extensions\\Example",
     "provider": "Extensions\\Example\\ExampleProvider",
-    "requires": {
-        "other-extension": ">=1.0.0"
-    },
+    "requires": {"php": "^8.4", "core": "^1.0"},
+    "dependencies": {},
     "permissions": ["example.view", "example.manage"],
-    "routes": "src/routes.php",
+    "hooks": {
+        "actions": {"header.after": ["Extensions\\Example\\Listeners\\HeaderBadge"]},
+        "filters": {}
+    },
     "migrations": "database/migrations",
+    "routes": "src/routes.php",
+    "middleware": [],
+    "assets": {"css": ["assets/dist/example.css"], "js": ["assets/dist/example.js"]},
     "translations": "resources/lang",
     "views": "resources/views",
-    "assets": {
-        "css": ["assets/dist/example.css"],
-        "js": ["assets/dist/example.js"]
-    },
-    "hooks": [
-        {
-            "hook": "header.after",
-            "listener": "Extensions\\Example\\Listeners\\HeaderBadge",
-            "priority": 10
-        }
-    ],
-    "integrity": {
-        "algorithm": "sha256",
-        "hash": "<package hash>",
-        "signature": "<detached signature>"
-    }
+    "integrity": {"algorithm": "sha256", "hash": "<package hash>", "signature": "<detached signature>"}
 }
 ```
 
@@ -184,16 +175,18 @@ Core themes MUST expose at least: `head.end`, `body.start`, `header.before`, `he
 
 ```json
 {
-    "name": "default",
+    "name": "vendor/default-theme",
     "version": "1.0.0",
-    "core": ">=1.0.0 <2.0.0",
+    "type": "theme",
     "parent": null,
     "views": "views",
-    "assets": {
-        "css": ["assets/dist/theme.css"],
-        "js": ["assets/dist/theme.js"]
-    },
-    "hookPoints": ["header.before", "header.after", "footer.before", "footer.after"]
+    "assets": {"css": ["assets/dist/theme.css"], "js": ["assets/dist/theme.js"]},
+    "translations": "resources/lang",
+    "hooks_provided": [
+        "head.end", "body.start", "header.before", "header.after",
+        "main.before", "main.after", "sidebar.before", "sidebar.after",
+        "footer.before", "footer.after", "body.end"
+    ]
 }
 ```
 

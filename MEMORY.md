@@ -3,8 +3,8 @@
 > Read this file first on every command. Update it after every command. Split into `docs/memory/*.md` once it exceeds 300 lines.
 
 - **Last updated:** 2026-10-24
-- **Current roadmap phase:** Phase 13 in progress (Steps 13.1–13.5 complete; Step 13.6 and Phases 14–19 pending per `docs/PAGEBUILDER.md`)
-- **Last commit:** `f734450`
+- **Current roadmap phase:** Phase 13 complete (Phases 14–19 pending per `docs/PAGEBUILDER.md`)
+- **Last commit:** `fa9cc0e`
 
 ---
 
@@ -199,7 +199,7 @@ Supported locales: `en` (default, `Locale::EN`), `tr` (`Locale::TR`).
 | `Tests\Feature\Security\SecurityPipelineFeatureTest` | Feature | Nonce-based CSP & security headers, session cookie, CSRF POST rejection, rate limit 429, `AuthController` routes |
 | `Tests\Feature\Security\RbacAndIdorFeatureTest` | Feature | Default-deny RBAC, cached permissions & invalidation, privilege escalation prevention, `AuthorizationMiddleware`, object-level IDOR protection |
 | `Tests\Feature\Extensions\ExtensionRuntimeBootFeatureTest` | Feature | `ExtensionRuntime::bootAttached()` in fresh container renders attached extension output without DB status writes; failing provider is isolated, flagged `FAILED`, and page renders; child theme activates at boot from `view.active_theme`, overrides parent view, and resolves theme translations |
-| `Tests\Architecture\CodebaseArchitectureTest` | Architecture | `strict_types`, no comments, 300-line limit, no raw SQL/PDO, layer rules, `new RedisCache` restricted to provider, backed enums, middleware attributes, template/JS rules |
+| `Tests\Architecture\CodebaseArchitectureTest` | Architecture | `strict_types`, no comments, 300-line limit, no raw SQL/PDO, layer rules, `new RedisCache` restricted to provider, backed enums, middleware attributes, template/JS rules, `docs/EXTENSIONS.md` manifest schema parity |
 
 ---
 
@@ -228,7 +228,7 @@ Supported locales: `en` (default, `Locale::EN`), `tr` (`Locale::TR`).
 
 ## 14. Open Tasks
 
-- Phase 13 Step 13.6 and Phases 14–19 of `docs/ROADMAP.md` per `docs/PAGEBUILDER.md`.
+- Phases 14–19 of `docs/ROADMAP.md` per `docs/PAGEBUILDER.md`.
 
 ---
 
@@ -258,5 +258,6 @@ Supported locales: `en` (default, `Locale::EN`), `tr` (`Locale::TR`).
 | 2026-10-24 | Phase 13.2: Add `ExtensionRuntime::bootAttached()` called during kernel boot with dependency sorting, failure isolation (`FAILED`), and feature test | `app/Extensions/{ExtensionRegistrar,ExtensionRuntime}.php`, `app/Kernel/{Application,Providers/ViewServiceProvider}.php`, `tests/Feature/Extensions/ExtensionRuntimeBootFeatureTest.php`, `docs/ROADMAP.md`, `MEMORY.md` | `32eacb5` |
 | 2026-10-24 | Phase 13.3: Activate theme chain at boot from `ConfigKey::VIEW_ACTIVE_THEME`, remove duplicated single-dir logic in `TwigRenderer`, resolve theme translations | `app/View/TwigRenderer.php`, `app/Extensions/ThemeManager.php`, `app/I18n/Translator.php`, `app/Kernel/Providers/ViewServiceProvider.php`, `config/app.php`, `tests/Feature/Extensions/ExtensionRuntimeBootFeatureTest.php`, `docs/ROADMAP.md`, `MEMORY.md` | `b411bb2` |
 | 2026-10-24 | Phase 13.4: Add `ExtensionDependencyGuard` and enforce dependency constraints on `install`, `attach`, `detach`, and `uninstall` | `app/Extensions/{ExtensionDependencyGuard,ExtensionManager}.php`, `app/Kernel/Providers/ViewServiceProvider.php`, `tests/Integration/Extensions/ExtensionDependencyGuardIntegrationTest.php`, `docs/ROADMAP.md`, `MEMORY.md` | `f734450` |
-| 2026-10-24 | Phase 13.5: Add `HookName::LAYOUT_SLOT`, `SecurityEvent::EXTENSION_ACTION`, `CacheKey::COMPONENTS`, `TableBlueprint::longText()`, and component/dependency `LangKey` cases (`en`, `tr`) | `app/Enums/{HookName,SecurityEvent,CacheKey,LangKey}.php`, `app/Database/TableBlueprint.php`, `resources/lang/{en,tr}/errors.php`, `tests/Integration/Database/OrmAndMigrationsIntegrationTest.php`, `docs/ROADMAP.md`, `MEMORY.md` | `HEAD` |
+| 2026-10-24 | Phase 13.5: Add `HookName::LAYOUT_SLOT`, `SecurityEvent::EXTENSION_ACTION`, `CacheKey::COMPONENTS`, `TableBlueprint::longText()`, and component/dependency `LangKey` cases (`en`, `tr`) | `app/Enums/{HookName,SecurityEvent,CacheKey,LangKey}.php`, `app/Database/TableBlueprint.php`, `resources/lang/{en,tr}/errors.php`, `tests/Integration/Database/OrmAndMigrationsIntegrationTest.php`, `docs/ROADMAP.md`, `MEMORY.md` | `fa9cc0e` |
+| 2026-10-24 | Phase 13.6: Sync `docs/EXTENSIONS.md` §3 and §6 manifest examples with `ManifestValidator` and verify via `CodebaseArchitectureTest` | `docs/EXTENSIONS.md`, `tests/Architecture/CodebaseArchitectureTest.php`, `docs/ROADMAP.md`, `MEMORY.md` | `HEAD` |
 
