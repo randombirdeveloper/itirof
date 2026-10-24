@@ -260,6 +260,20 @@ Tables: `roles`, `permissions`, `role_permissions` (bridge), `user_roles` (bridg
 - Extension output is untrusted: escaped, isolated, and its failures are logged without crashing the page.
 - Details: `docs/EXTENSIONS.md`.
 
+### 21.1 Pagebuilder and Menu (binding)
+
+- Pagebuilder and Menu MUST be extensions (`extensions/pagebuilder`, `extensions/menu`). Pagebuilder `requires` Menu. The core MUST NOT contain page, layout, or menu features.
+- The only core addition allowed is the generic `ThemeComponentRegistry` contract and `components` support in `ThemeManager`/`ManifestValidator`. Nothing pagebuilder-specific enters the core.
+- Components are discovered from the active theme's `theme.json` `components` section (see `docs/EXTENSIONS.md` §11). Extensions may register components only through `ThemeComponentRegistry`. Pagebuilder itself ships only structural primitives (`container`, `row`, `column`, `section`).
+- Pagebuilder MUST NOT hardcode any theme's component names. The palette is rebuilt from the registry whenever the active theme changes.
+- Every component declares a typed props schema (type enum, i18n label key, default, rules). Builder forms are generated from the schema and the server validates saves against the same schema. Unknown components, unknown props, excess depth, and excess node count are rejected.
+- Layouts are one site-wide layout per page and locale, stored as a node tree (`id`, `type`, `props`, `children`) through Entity, Repository, DTO. Per-user layouts are forbidden. Access is gated by `PermissionKey` (`pagebuilder.view`, `pagebuilder.edit`, `pagebuilder.publish`); default deny.
+- Layouts have draft and published states and version history with rollback. Every save and publish is audit-logged.
+- Nodes whose component is missing from the active theme are flagged missing, never deleted, skipped safely at render, and reported.
+- Render goes through the `page.layout` filter hook and the `pagebuilder` Twig function using prepared view data; prop values are autoescaped, `|raw` is forbidden.
+- Builder JavaScript follows §22. Form-based editing ships first; drag and drop comes later. SortableJS is allowed only if native HTML5 drag and drop is demonstrably insufficient for nested trees; it MUST then be vendored, version-pinned, loaded through `AssetLoader` with SRI, and recorded in `MEMORY.md`.
+- Builder UI text is i18n in all locales; page content values are stored per locale.
+
 ---
 
 ## 22. Assets and JavaScript

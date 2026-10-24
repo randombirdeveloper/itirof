@@ -259,3 +259,37 @@ Extensions may read the core through contracts only, never through internal clas
 - [ ] Attach and detach leave no residue (tested)
 - [ ] Security checklist applied
 - [ ] Tests pass, no comments, files under 300 lines
+
+---
+
+## 11. Theme Component Contract
+
+Themes declare the visual components a page builder may place. Builders never hardcode component names.
+
+```json
+{
+    "components": [
+        {
+            "name": "hero",
+            "label": "theme.component.hero",
+            "view": "components/hero.twig",
+            "accepts": ["button"],
+            "props": [
+                {"name": "title", "type": "text", "label": "theme.prop.title", "required": true},
+                {"name": "align", "type": "enum", "label": "theme.prop.align", "options": ["start", "center"], "default": "start"}
+            ]
+        }
+    ]
+}
+```
+
+Rules:
+
+- Component names are unique per theme; `view` resolves through the template lookup order of §6 and must not escape the theme directory.
+- `accepts` lists child component names; omitted means a leaf; `"*"` accepts any component.
+- Prop `type` values come from a `PropType` enum (`text`, `int`, `bool`, `enum`, `url`, `image`, `menu`). Labels are i18n keys present in every locale.
+- `ManifestValidator` rejects unknown component keys, duplicate names, unknown prop types, and unresolved views.
+- `ThemeComponentRegistry` is a core contract exposing the active theme's components plus those registered by attached extensions. It is rebuilt on theme switch and cached under a `CacheKey`.
+- An extension registers components only through the registry and removes them on detach. The Menu extension registers `menu`.
+- Pagebuilder provides only `container`, `row`, `column`, `section`. Every other component comes from a theme or a registering extension.
+- A layout node whose component is absent from the registry is kept, flagged missing, skipped at render, and logged.

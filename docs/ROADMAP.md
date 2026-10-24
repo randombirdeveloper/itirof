@@ -180,6 +180,69 @@ The core stays domain-agnostic. Example products (blog, forum, and so on) are fu
 
 ---
 
+## Phase 13 — Theme Component Contract (Core)
+
+- [ ] `PropType` enum, `components` section in `ManifestValidator` and `ThemeManager`
+- [ ] `ThemeComponentRegistry` contract and implementation with `CacheKey` caching, rebuilt on theme switch
+- [ ] `components` added to `themes/default/theme.json` with views and i18n keys in all locales
+- [ ] Tests: validator rejections, registry rebuild across two fake themes
+
+**Done when:** the registry returns different components after switching between two fake themes, with no pagebuilder code in the core.
+
+---
+
+## Phase 14 — Menu Extension
+
+- [ ] `extensions/menu`: menu and item entities, repositories, services, DTOs, ordered and nested items
+- [ ] Permissions `menu.view`, `menu.manage`; audit logging; i18n `en` and `tr`
+- [ ] Registers the `menu` component through `ThemeComponentRegistry`
+- [ ] Tests: reorder and reparent, IDOR, attach and detach without residue
+
+**Done when:** menus render through the `menu` component and detach leaves no residue.
+
+---
+
+## Phase 15 — Pagebuilder Backend
+
+- [ ] `extensions/pagebuilder`: layout, version entities with migrations; node tree validator (schema, depth, node count)
+- [ ] Structural primitives `container`, `row`, `column`, `section`
+- [ ] Services: save draft, publish, rollback, move node; missing-component flagging
+- [ ] Permissions `pagebuilder.view`, `pagebuilder.edit`, `pagebuilder.publish`; audit log on save and publish
+- [ ] `page.layout` filter hook, `pagebuilder` Twig function, safe recursive render
+
+**Done when:** a published layout renders on the active theme, unknown components or props are rejected on save, and XSS payloads are escaped.
+
+---
+
+## Phase 16 — Pagebuilder Form Builder
+
+- [ ] Admin screens generated from component props schemas; move up, down, and into controls
+- [ ] ES module JS driven by `data-*` attributes; i18n for all builder text
+- [ ] Per-locale content values
+
+**Done when:** an administrator assembles, reorders, saves, and publishes a layout using forms only.
+
+---
+
+## Phase 17 — Drag and Drop
+
+- [ ] Native HTML5 drag and drop with keyboard moves; SortableJS only under the `agent.md` §21.1 condition
+- [ ] Same server-side validation path as form moves
+
+**Done when:** nested tree moves work by pointer and keyboard and are covered by feature tests.
+
+---
+
+## Phase 18 — Pagebuilder Hardening
+
+- [ ] Full `docs/SECURITY.md` pass over Menu and Pagebuilder
+- [ ] Query count review on render and builder screens
+- [ ] Documentation review against the code and `MEMORY.md` sync
+
+**Done when:** all gates are green and no open findings remain.
+
+---
+
 ## After the Core
 
 Domain products such as blogs, forums, or shops are built as separate extensions and themes on top of the finished core. They never add domain logic to the core.
