@@ -211,7 +211,7 @@ Supported locales: `en` (default, `Locale::EN`), `tr` (`Locale::TR`).
 
 ## 14. Open Tasks
 
-1. `Uploader` return shape, MariaDB CI & ORM compatibility, license & Dependabot.
+1. MariaDB CI & ORM compatibility, license & Dependabot.
 
 ---
 
@@ -241,6 +241,8 @@ Supported locales: `en` (default, `Locale::EN`), `tr` (`Locale::TR`).
 | 2026-10-24 | Harden Docker stack: prod assets in nginx, `pm.max_children=6`, dev/prod OPcache split, nginx `limit_req`/`gzip`/timeouts, Redis `volatile-lru`, MariaDB `cap_drop`/`read_only` | `docker/*`, `docker-compose.yml`, `docker-compose.prod.yml` | `6cc49a1` |
 | 2026-10-24 | Lazily persist sessions in `SessionManager` and emit `Set-Cookie` only when session is active | `app/Contracts/SessionInterface.php`, `app/Security/SessionManager.php`, `app/Middleware/SessionMiddleware.php`, `tests/Unit/Security/SecurityCoreUnitTest.php` | `32436ac` |
 | 2026-10-24 | Enforce Host allow-list, conditional HSTS, trusted proxy `X-Forwarded-For`, auth rate limit bucket, and `Retry-After` on 429 | `app/Enums/ConfigKey.php`, `config/app.php`, `app/Exceptions/RateLimitException.php`, `app/Security/RateLimiter.php`, `app/Middleware/{RateLimit,ErrorHandling,SecurityHeaders}Middleware.php`, `tests/Feature/Security/SecurityPipelineFeatureTest.php` | `2e97f36` |
-| 2026-10-24 | Add `AuthController`, `LoginRequest`/`AuthStatusResponse` DTOs, and localized `auth.register`, `auth.login`, `auth.logout` routes | `app/Controllers/AuthController.php`, `app/DTO/Request/{LoginRequest,RequestDtoFactory}.php`, `app/DTO/Response/AuthStatusResponse.php`, `app/Services/UserService.php`, `app/Enums/{RouteName,LangKey}.php`, `resources/lang/{en,tr}/routes.php`, `app/Kernel/Providers/HttpServiceProvider.php`, `tests/Feature/Security/SecurityPipelineFeatureTest.php` | `HEAD` |
+| 2026-10-24 | Add `AuthController`, `LoginRequest`/`AuthStatusResponse` DTOs, and localized `auth.register`, `auth.login`, `auth.logout` routes | `app/Controllers/AuthController.php`, `app/DTO/Request/{LoginRequest,RequestDtoFactory}.php`, `app/DTO/Response/{AuthStatusResponse,UserResponse}.php`, `app/Services/UserService.php`, `app/Enums/{RouteName,LangKey}.php`, `resources/lang/{en,tr}/routes.php`, `app/Kernel/Providers/HttpServiceProvider.php`, `tests/Feature/Security/SecurityPipelineFeatureTest.php` | `9db822d` |
+| 2026-10-24 | Omit absolute filesystem path from `Uploader::store` return value | `app/Support/Uploader.php`, `tests/Unit/Support/SupportServicesAndSecurityTest.php` | `HEAD` |
+
 
 

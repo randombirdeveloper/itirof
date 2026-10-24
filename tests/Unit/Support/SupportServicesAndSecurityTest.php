@@ -64,9 +64,12 @@ final class SupportServicesAndSecurityTest extends TestCase
         $validPng = new UploadedFile(new Stream($pngBytes), strlen($pngBytes), UPLOAD_ERR_OK, 'avatar.png', 'image/png');
         $stored = $uploader->store($validPng, 1024);
         $storedName = $stored['filename'] ?? null;
-        $storedPath = $stored['path'] ?? null;
         self::assertIsString($storedName);
-        self::assertIsString($storedPath);
+        self::assertArrayNotHasKey('path', $stored);
+
+        $fileConfig = $app->container()->get(\App\Config\FileConfig::class);
+        self::assertInstanceOf(\App\Config\FileConfig::class, $fileConfig);
+        $storedPath = $fileConfig->path(\App\Config\FileConfig::STORAGE_UPLOADS, $storedName);
 
         self::assertStringEndsWith('.png', $storedName);
         self::assertNotSame('avatar.png', $storedName);

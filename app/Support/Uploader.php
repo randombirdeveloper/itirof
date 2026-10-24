@@ -63,7 +63,6 @@ final readonly class Uploader implements UploaderInterface
 
         return [
             'filename' => $randomName,
-            'path' => $destination,
             'mime' => $allowedType->value,
             'size' => strlen($contents),
         ];
