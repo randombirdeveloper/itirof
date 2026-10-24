@@ -28,13 +28,19 @@ final class SecurityPipelineFeatureTest extends TestCase
         self::assertSame('nosniff', $response->getHeaderLine('X-Content-Type-Options'));
         self::assertSame('DENY', $response->getHeaderLine('X-Frame-Options'));
         self::assertSame('same-origin', $response->getHeaderLine('Cross-Origin-Opener-Policy'));
-        self::assertStringContainsString('max-age=63072000', $response->getHeaderLine('Strict-Transport-Security'));
+        self::assertFalse($response->hasHeader('Strict-Transport-Security'));
         self::assertSame('no-store, private', $response->getHeaderLine('Cache-Control'));
         self::assertTrue($response->hasHeader('Set-Cookie'));
         self::assertTrue($response->hasHeader('X-RateLimit-Limit'));
+
+        $httpsResponse = $app->handle(new ServerRequest('GET', new Uri('https://localhost/en/home')));
+        self::assertSame('max-age=31536000; includeSubDomains', $httpsResponse->getHeaderLine('Strict-Transport-Security'));
+
+        $disallowedHost = $app->handle(new ServerRequest('GET', new Uri('http://evil.example.com/en/home')));
+        self::assertSame(HttpStatus::BAD_REQUEST->value, $disallowedHost->getStatusCode());
     }
 
-    public function test_csrf_middleware_rejects_post_without_token_and_rate_limit_middleware_returns_429(): void
+    public function test_csrf_middleware_rejects_post_without_token_and_rate_limit_middleware_returns_429_with_retry_after(): void
     {
         $app = new Application();
         $app->boot();
@@ -55,5 +61,48 @@ final class SecurityPipelineFeatureTest extends TestCase
         $rateLimited = $app->handle(new ServerRequest('GET', new Uri('http://localhost/health')));
 
         self::assertSame(HttpStatus::TOO_MANY_REQUESTS->value, $rateLimited->getStatusCode());
+        self::assertSame('60', $rateLimited->getHeaderLine('Retry-After'));
+    }
+
+    public function test_rate_limit_middleware_honors_trusted_proxy_and_applies_stricter_auth_bucket(): void
+    {
+        $app = new Application();
+        $app->boot();
+
+        $config = $app->container()->get(ConfigInterface::class);
+        self::assertInstanceOf(ConfigInterface::class, $config);
+        $config->set(ConfigKey::SECURITY_TRUSTED_PROXIES, ['10.0.0.1']);
+        $config->set(ConfigKey::SECURITY_AUTH_RATE_LIMIT, 1);
+
+        $firstAuth = new ServerRequest(
+            'POST',
+            new Uri('http://localhost/en/login'),
+            ['X-Forwarded-For' => '198.51.100.25'],
+            null,
+            ['REMOTE_ADDR' => '10.0.0.1'],
+        );
+        $firstResponse = $app->handle($firstAuth);
+        self::assertNotSame(HttpStatus::TOO_MANY_REQUESTS->value, $firstResponse->getStatusCode());
+
+
+        $secondAuthSameClient = new ServerRequest(
+            'POST',
+            new Uri('http://localhost/en/login'),
+            ['X-Forwarded-For' => '198.51.100.25'],
+            null,
+            ['REMOTE_ADDR' => '10.0.0.1'],
+        );
+        $secondResponse = $app->handle($secondAuthSameClient);
+        self::assertSame(HttpStatus::TOO_MANY_REQUESTS->value, $secondResponse->getStatusCode());
+
+        $otherClient = new ServerRequest(
+            'POST',
+            new Uri('http://localhost/en/login'),
+            ['X-Forwarded-For' => '198.51.100.99'],
+            null,
+            ['REMOTE_ADDR' => '10.0.0.1'],
+        );
+        $otherResponse = $app->handle($otherClient);
+        self::assertNotSame(HttpStatus::TOO_MANY_REQUESTS->value, $otherResponse->getStatusCode());
     }
 }

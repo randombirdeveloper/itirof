@@ -27,7 +27,9 @@ enum ConfigKey: string
     case REDIS_DATABASE = 'redis.database';
     case SECURITY_ALLOWED_HOSTS = 'security.allowed_hosts';
     case SECURITY_OUTBOUND_HOSTS = 'security.outbound_hosts';
+    case SECURITY_TRUSTED_PROXIES = 'security.trusted_proxies';
     case SECURITY_RATE_LIMIT = 'security.rate_limit';
+    case SECURITY_AUTH_RATE_LIMIT = 'security.auth_rate_limit';
     case SECURITY_SESSION_TTL = 'security.session_ttl';
     case SECURITY_SESSION_IDLE_TTL = 'security.session_idle_ttl';
     case VIEW_ACTIVE_THEME = 'view.active_theme';

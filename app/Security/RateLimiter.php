@@ -27,7 +27,11 @@ final readonly class RateLimiter implements RateLimiterInterface
         $count = $this->cache->incrementScoped(CacheKey::RATE_LIMIT, $bucket, $windowSeconds);
 
         if ($count > $limit) {
-            throw new RateLimitException(LangKey::ERROR_TOO_MANY_REQUESTS, ['bucket' => $bucket, 'limit' => $limit]);
+            throw new RateLimitException(
+                LangKey::ERROR_TOO_MANY_REQUESTS,
+                ['bucket' => $bucket, 'limit' => $limit],
+                $windowSeconds,
+            );
         }
 
         return max(0, $limit - $count);

@@ -9,6 +9,7 @@ use App\Contracts\ErrorHandlerInterface;
 use App\DTO\Response\ErrorResponse;
 use App\Enums\MiddlewareGroup;
 use App\Enums\MiddlewareName;
+use App\Exceptions\RateLimitException;
 use App\Exceptions\ValidationException;
 use App\Http\JsonResponder;
 use Psr\Http\Message\ResponseInterface;
@@ -43,8 +44,13 @@ final readonly class ErrorHandlingMiddleware implements MiddlewareInterface
 
             $errors = $exception instanceof ValidationException ? $exception->errors : [];
             $dto = new ErrorResponse($status->value, $langKey->value, $message, $errors);
+            $response = $this->responder->respond($dto, $status);
 
-            return $this->responder->respond($dto, $status);
+            if ($exception instanceof RateLimitException) {
+                return $response->withHeader('Retry-After', (string) $exception->retryAfter);
+            }
+
+            return $response;
         }
     }
 }
