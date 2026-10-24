@@ -1,0 +1,9 @@
+{% extends 'layout.twig' %}
+
+{% block content %}
+<section class="page-home">
+    <h1>{{ t('common.about.title') }}</h1>
+    <p>{{ t('common.welcome', { name: status.environment|default('User') }) }}</p>
+    <p data-status="{{ status.status|default('ok') }}">{{ t('common.status.ok') }}</p>
+</section>
+{% endblock %}

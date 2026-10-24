@@ -46,19 +46,9 @@ final readonly class HttpKernel implements HttpKernelInterface
         $method = HttpMethod::tryFrom(strtoupper($request->getMethod())) ?? HttpMethod::GET;
         $match = $this->router->match($method, $request->getUri()->getPath());
 
-        $resolvedLocale = $request->getAttribute('locale');
-        $routeParams = $match->parameters;
-        if (!isset($routeParams['locale'])) {
-            if (is_string($resolvedLocale) && $resolvedLocale !== '') {
-                $routeParams['locale'] = $resolvedLocale;
-            } elseif ($match->route->localized) {
-                $routeParams['locale'] = $match->locale->value;
-            }
-        }
-
         $request = $request
             ->withAttribute('route_match', $match)
-            ->withAttribute('route_params', $routeParams)
+            ->withAttribute('route_params', $match->parameters)
             ->withAttribute('route_locale', $match->locale);
 
         $controller = $this->container->get($match->route->controller);

@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="{{ locale|default('en') }}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ title|default(t('common.about.title')) }}</title>
+    <link rel="stylesheet" href="{{ asset('app.css') }}">
+    {{ hook('head.end') }}
+</head>
+<body>
+    {{ hook('body.start') }}
+    {{ hook('header.before') }}
+    <header class="site-header">
+        <nav class="site-nav">
+            <a href="{{ route('home') }}">{{ t('common.about.title') }}</a>
+            <a href="{{ route('about') }}">{{ t('common.status.ok') }}</a>
+        </nav>
+    </header>
+    {{ hook('header.after') }}
+    {{ hook('main.before') }}
+    <main class="site-main">
+        {% block content %}{% endblock %}
+    </main>
+    {{ hook('main.after') }}
+    {{ hook('footer.before') }}
+    <footer class="site-footer">
+        <span>{{ t('common.status.ok') }}</span>
+    </footer>
+    {{ hook('footer.after') }}
+    <script type="module" src="{{ asset('loader.js') }}" defer></script>
+    {{ hook('body.end') }}
+</body>
+</html>

@@ -13,6 +13,7 @@ enum ConfigKey: string
     case APP_LOCALE = 'app.locale';
     case APP_FALLBACK_LOCALE = 'app.fallback_locale';
     case APP_SUPPORTED_LOCALES = 'app.supported_locales';
+    case APP_TIMEZONE = 'app.timezone';
     case APP_KEY = 'app.key';
     case DB_DRIVER = 'database.driver';
     case DB_HOST = 'database.host';

@@ -1,0 +1,10 @@
+{% extends 'layout.twig' %}
+
+{% block content %}
+<section class="user-profile" data-module="ConfirmDelete" data-confirm="{{ t('common.confirm_delete') }}">
+    <h1>{{ t('common.welcome', { name: user.name }) }}</h1>
+    <p>{{ user.email }}</p>
+    <span class="badge">{{ t(user.statusLabelKey) }}</span>
+    <time datetime="{{ user.createdAtIso }}">{{ localized_date(user.createdAtIso) }}</time>
+</section>
+{% endblock %}

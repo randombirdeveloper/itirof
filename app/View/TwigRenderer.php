@@ -1,0 +1,240 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\View;
+
+use App\Config\ConfigRepository;
+use App\Config\FileConfig;
+use App\Contracts\ConfigInterface;
+use App\Contracts\FormatterInterface;
+use App\Contracts\LocalizedDateInterface;
+use App\Contracts\TranslatorInterface;
+use App\Contracts\ViewRendererInterface;
+use App\Enums\ConfigKey;
+use App\Enums\LangKey;
+use App\Enums\Locale;
+use App\Enums\RouteName;
+use App\Enums\ViewKey;
+use App\Enums\ViewName;
+use App\Http\Message\Response;
+use App\Http\Message\Stream;
+use App\Http\Routing\Router;
+use App\I18n\Translator;
+use App\Support\Formatter;
+use App\Support\LocalizedDate;
+use BackedEnum;
+use Closure;
+use DateTimeInterface;
+use Psr\Http\Message\ResponseInterface;
+use Twig\Environment;
+use Twig\Loader\FilesystemLoader;
+use Twig\Markup;
+use Twig\TwigFunction;
+
+final class TwigRenderer implements ViewRendererInterface
+{
+    private array $paths = [];
+    private ?Environment $twig = null;
+    private ?Closure $csrfTokenProvider = null;
+    private ?Closure $hookRenderer = null;
+    private ?Closure $assetResolver = null;
+
+    public function __construct(
+        private readonly ConfigInterface $config = new ConfigRepository(),
+        private readonly FileConfig $fileConfig = new FileConfig(),
+        private readonly TranslatorInterface $translator = new Translator(),
+        private readonly Router $router = new Router(),
+        private readonly LocalizedDateInterface $localizedDate = new LocalizedDate(),
+        private readonly FormatterInterface $formatter = new Formatter(),
+    ) {
+        $activeTheme = $this->config->getString(ConfigKey::VIEW_ACTIVE_THEME, 'default');
+        $themeViewDir = $this->fileConfig->path(FileConfig::THEMES, $activeTheme . '/views');
+        if (is_dir($themeViewDir)) {
+            $this->paths[] = $themeViewDir;
+        }
+
+        $coreViewDir = $this->fileConfig->path(FileConfig::VIEWS);
+        if (is_dir($coreViewDir)) {
+            $this->paths[] = $coreViewDir;
+        }
+    }
+
+    public function setCsrfTokenProvider(Closure $provider): void
+    {
+        $this->csrfTokenProvider = $provider;
+    }
+
+    public function setHookRenderer(Closure $renderer): void
+    {
+        $this->hookRenderer = $renderer;
+    }
+
+    public function setAssetResolver(Closure $resolver): void
+    {
+        $this->assetResolver = $resolver;
+    }
+
+    public function addPath(string $directory, bool $prepend = false): void
+    {
+        $normalized = rtrim($directory, '/\\');
+        if (!is_dir($normalized) || in_array($normalized, $this->paths, true)) {
+            return;
+        }
+
+        if ($prepend) {
+            array_unshift($this->paths, $normalized);
+        } else {
+            $coreDir = rtrim($this->fileConfig->path(FileConfig::VIEWS), '/\\');
+            $coreIndex = array_search($coreDir, $this->paths, true);
+            if (is_int($coreIndex)) {
+                array_splice($this->paths, $coreIndex, 0, [$normalized]);
+            } else {
+                $this->paths[] = $normalized;
+            }
+        }
+
+        $this->twig = null;
+    }
+
+    public function removePath(string $directory): void
+    {
+        $normalized = rtrim($directory, '/\\');
+        $this->paths = array_values(array_filter(
+            $this->paths,
+            static fn(mixed $p): bool => is_string($p) && $p !== $normalized,
+        ));
+        $this->twig = null;
+    }
+
+    public function render(ViewName|string $view, array $context = []): string
+    {
+        $templateName = $view instanceof ViewName ? $view->value : $view;
+        $normalizedContext = [];
+        foreach ($context as $key => $val) {
+            $normalizedContext[(string) $key] = $val;
+        }
+        $normalizedContext[ViewKey::LOCALE->value] ??= $this->translator->locale()->value;
+
+        return $this->environment()->render($templateName, $normalizedContext);
+    }
+
+    public function renderResponse(ViewName|string $view, array $context = [], int $status = 200): ResponseInterface
+    {
+        $html = $this->render($view, $context);
+
+        return new Response(
+            $status,
+            ['Content-Type' => 'text/html; charset=utf-8'],
+            new Stream($html),
+        );
+    }
+
+    private function environment(): Environment
+    {
+        if ($this->twig !== null) {
+            return $this->twig;
+        }
+
+        $validPaths = array_values(array_filter(
+            $this->paths,
+            static fn(mixed $p): bool => is_string($p) && is_dir($p),
+        ));
+        $loader = new FilesystemLoader($validPaths);
+        $env = new Environment($loader, [
+            'autoescape' => 'html',
+            'cache' => false,
+            'strict_variables' => false,
+        ]);
+
+        $this->registerFunctions($env);
+
+        return $this->twig = $env;
+    }
+
+    private function registerFunctions(Environment $env): void
+    {
+        $env->addFunction(new TwigFunction(
+            't',
+            function (LangKey|string $key, array $params = [], ?string $namespace = null): string {
+                return $this->translator->get($key, $params, null, $namespace ?? 'core');
+            },
+        ));
+
+        $env->addFunction(new TwigFunction(
+            'route',
+            function (RouteName|string $name, array $params = [], ?string $locale = null): string {
+                $routeEnum = $name instanceof RouteName ? $name : RouteName::from($name);
+                $localeEnum = $locale !== null ? Locale::tryFrom($locale) : $this->translator->locale();
+
+                return $this->router->url($routeEnum, $params, $localeEnum);
+            },
+        ));
+
+        $env->addFunction(new TwigFunction(
+            'csrf_token',
+            function (): string {
+                if ($this->csrfTokenProvider !== null) {
+                    $token = ($this->csrfTokenProvider)();
+
+                    return is_string($token) ? $token : '';
+                }
+
+                return '';
+            },
+        ));
+
+        $env->addFunction(new TwigFunction(
+            'csrf',
+            function (): Markup {
+                $token = '';
+                if ($this->csrfTokenProvider !== null) {
+                    $resolved = ($this->csrfTokenProvider)();
+                    $token = is_string($resolved) ? $resolved : '';
+                }
+                $escaped = htmlspecialchars($token, ENT_QUOTES, 'UTF-8');
+
+                return new Markup('<input type="hidden" name="_csrf" value="' . $escaped . '">', 'UTF-8');
+            },
+        ));
+
+        $env->addFunction(new TwigFunction(
+            'asset',
+            function (string $path): string {
+                if ($this->assetResolver !== null) {
+                    $resolved = ($this->assetResolver)($path);
+                    if (is_string($resolved)) {
+                        return $resolved;
+                    }
+                }
+
+                return '/assets/dist/' . ltrim($path, '/');
+            },
+        ));
+
+        $env->addFunction(new TwigFunction(
+            'hook',
+            function (BackedEnum|string $hook, array $payload = []): Markup {
+                $hookName = $hook instanceof BackedEnum ? (string) $hook->value : $hook;
+                if ($this->hookRenderer !== null) {
+                    $output = ($this->hookRenderer)($hookName, $payload);
+                    if (is_string($output)) {
+                        return new Markup($output, 'UTF-8');
+                    }
+                }
+
+                return new Markup('', 'UTF-8');
+            },
+        ));
+
+        $env->addFunction(new TwigFunction(
+            'localized_date',
+            fn(DateTimeInterface|string $date): string => $this->localizedDate->format($date),
+        ));
+
+        $env->addFunction(new TwigFunction(
+            'format_number',
+            fn(int|float $number, int $decimals = 0): string => $this->formatter->number($number, $decimals),
+        ));
+    }
+}

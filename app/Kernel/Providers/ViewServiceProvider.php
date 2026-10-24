@@ -1,0 +1,92 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Kernel\Providers;
+
+use App\Config\ConfigRepository;
+use App\Config\FileConfig;
+use App\Config\FileLoader;
+use App\Contracts\ConfigInterface;
+use App\Contracts\ContainerInterface;
+use App\Contracts\FileLoaderInterface;
+use App\Contracts\FormatterInterface;
+use App\Contracts\LocaleResolverInterface;
+use App\Contracts\LocalizedDateInterface;
+use App\Contracts\LoggerFactoryInterface;
+use App\Contracts\RouterInterface;
+use App\Contracts\ServiceProviderInterface;
+use App\Contracts\TranslatorInterface;
+use App\Contracts\ViewRendererInterface;
+use App\Controllers\SystemController;
+use App\Enums\HttpMethod;
+use App\Enums\LangKey;
+use App\Enums\MiddlewareGroup;
+use App\Enums\RouteName;
+use App\Http\Routing\RouteDefinition;
+use App\Http\Routing\Router;
+use App\I18n\LocaleResolver;
+use App\I18n\Translator;
+use App\Logging\LoggerFactory;
+use App\Support\Formatter;
+use App\Support\LocalizedDate;
+use App\View\TwigRenderer;
+
+final class ViewServiceProvider implements ServiceProviderInterface
+{
+    public function register(ContainerInterface $container): void
+    {
+        $container->singleton(Translator::class, static function (ContainerInterface $c): Translator {
+            $config = $c->get(ConfigInterface::class);
+            $fileConfig = $c->get(FileConfig::class);
+            $fileLoader = $c->get(FileLoaderInterface::class);
+            $loggerFactory = $c->get(LoggerFactoryInterface::class);
+
+            return new Translator(
+                $config instanceof ConfigInterface ? $config : new ConfigRepository(),
+                $fileConfig instanceof FileConfig ? $fileConfig : new FileConfig(),
+                $fileLoader instanceof FileLoaderInterface ? $fileLoader : new FileLoader(),
+                $loggerFactory instanceof LoggerFactoryInterface ? $loggerFactory : new LoggerFactory(),
+            );
+        });
+        $container->singleton(TranslatorInterface::class, Translator::class);
+
+        $container->singleton(LocaleResolver::class, static function (ContainerInterface $c): LocaleResolver {
+            $config = $c->get(ConfigInterface::class);
+            $router = $c->get(Router::class);
+
+            return new LocaleResolver(
+                $config instanceof ConfigInterface ? $config : new ConfigRepository(),
+                $router instanceof Router ? $router : null,
+            );
+        });
+        $container->singleton(LocaleResolverInterface::class, LocaleResolver::class);
+
+        $container->singleton(LocalizedDate::class);
+        $container->singleton(LocalizedDateInterface::class, LocalizedDate::class);
+
+        $container->singleton(Formatter::class);
+        $container->singleton(FormatterInterface::class, Formatter::class);
+
+        $container->singleton(TwigRenderer::class);
+        $container->singleton(ViewRendererInterface::class, TwigRenderer::class);
+    }
+
+    public function boot(ContainerInterface $container): void
+    {
+        $router = $container->get(RouterInterface::class);
+        if (!$router instanceof RouterInterface) {
+            return;
+        }
+
+        $router->add(new RouteDefinition(
+            name: RouteName::HOME,
+            method: HttpMethod::GET,
+            slugKey: LangKey::ROUTE_HOME,
+            controller: SystemController::class,
+            action: 'home',
+            group: MiddlewareGroup::WEB,
+            localized: true,
+        ));
+    }
+}

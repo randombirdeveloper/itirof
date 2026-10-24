@@ -18,6 +18,7 @@ return [
     ConfigKey::APP_LOCALE->value => $env->get('APP_LOCALE', Locale::EN->value),
     ConfigKey::APP_FALLBACK_LOCALE->value => $env->get('APP_FALLBACK_LOCALE', Locale::EN->value),
     ConfigKey::APP_SUPPORTED_LOCALES->value => [Locale::EN->value, Locale::TR->value],
+    ConfigKey::APP_TIMEZONE->value => $env->get('APP_TIMEZONE', 'UTC'),
     ConfigKey::APP_KEY->value => $env->secret('app_key', 'test-signing-key-32-bytes-minimum'),
     ConfigKey::DB_DRIVER->value => $env->get('DB_DRIVER', $environment === Environment::TESTING ? 'sqlite' : 'mysql'),
     ConfigKey::DB_HOST->value => $env->get('DB_HOST', 'mariadb'),

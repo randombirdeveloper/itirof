@@ -70,12 +70,12 @@ The core stays domain-agnostic. Example products (blog, forum, and so on) are fu
 
 ## Phase 4 — i18n and View
 
-- [ ] `Translator`, translation file loader, `LangKey` enums
-- [ ] `LocaleResolver` with the documented order
-- [ ] Localized, lockable routes — `docs/I18N.md`
-- [ ] Twig integration with `t()`, `route()`, `csrf()`, `asset()`, `hook()` functions
-- [ ] `LocalizedDate` and `Formatter`
-- [ ] Missing-key test across all locales
+- [x] `Translator`, translation file loader, `LangKey` enums
+- [x] `LocaleResolver` with the documented order
+- [x] Localized, lockable routes — `docs/I18N.md`
+- [x] Twig integration with `t()`, `route()`, `csrf()`, `asset()`, `hook()` functions
+- [x] `LocalizedDate` and `Formatter`
+- [x] Missing-key test across all locales
 
 **Done when:** the same page renders in at least two locales with localized slugs, and a locked route keeps its slug language.
 

@@ -30,8 +30,16 @@ final readonly class RequestDtoFactory
         $body = is_array($parsed) ? $parsed : [];
         $routeParams = $request->getAttribute('route_params');
         $params = is_array($routeParams) ? $routeParams : [];
+        $merged = array_merge($query, $body, $params);
 
-        return $this->fromArray($dtoClass, array_merge($query, $body, $params));
+        if (!isset($merged['locale']) && class_exists($dtoClass) && property_exists($dtoClass, 'locale')) {
+            $attrLocale = $request->getAttribute('locale');
+            if (is_string($attrLocale) && $attrLocale !== '') {
+                $merged['locale'] = $attrLocale;
+            }
+        }
+
+        return $this->fromArray($dtoClass, $merged);
     }
 
     public function fromArray(string $dtoClass, array $input): object

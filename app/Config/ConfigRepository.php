@@ -92,6 +92,13 @@ final class ConfigRepository implements ConfigInterface
         return Locale::tryFrom($raw) ?? Locale::EN;
     }
 
+    public function fallbackLocale(): Locale
+    {
+        $raw = $this->getString(ConfigKey::APP_FALLBACK_LOCALE, Locale::EN->value);
+
+        return Locale::tryFrom($raw) ?? Locale::EN;
+    }
+
     public function supportedLocales(): array
     {
         $raw = $this->getArray(ConfigKey::APP_SUPPORTED_LOCALES, [Locale::EN->value, Locale::TR->value]);

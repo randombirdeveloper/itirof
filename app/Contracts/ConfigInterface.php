@@ -26,5 +26,7 @@ interface ConfigInterface
 
     public function defaultLocale(): Locale;
 
+    public function fallbackLocale(): Locale;
+
     public function supportedLocales(): array;
 }
