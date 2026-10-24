@@ -5,16 +5,10 @@ declare(strict_types=1);
 namespace App\Extensions;
 
 use App\Config\FileConfig;
-use App\Config\FileLoader;
 use App\Contracts\AuditLoggerInterface;
 use App\Contracts\ContainerInterface;
-use App\Contracts\ExtensionProviderInterface;
 use App\Contracts\ExtensionRepositoryInterface;
-use App\Contracts\FileLoaderInterface;
-use App\Contracts\HookDispatcherInterface;
 use App\Contracts\PermissionRepositoryInterface;
-use App\Contracts\RouterInterface;
-use App\Contracts\TranslatorInterface;
 use App\Database\ConnectionManager;
 use App\Database\MigrationRunner;
 use App\Database\SchemaBuilder;
@@ -26,46 +20,26 @@ use App\Enums\LangKey;
 use App\Enums\PermissionColumn;
 use App\Enums\SecurityEvent;
 use App\Exceptions\ExtensionException;
-use App\Hooks\HookDispatcher;
-use App\Http\MiddlewareRegistry;
-use App\Http\Routing\Router;
-use App\I18n\Translator;
 use App\Kernel\Container;
 use App\Repositories\ExtensionRepository;
 use App\Repositories\PermissionRepository;
 use App\Services\AuditLogger;
-use App\View\TwigRenderer;
 
 final class ExtensionManager
 {
-    private array $registeredAutoloaders = [];
-    private array $activeProviders = [];
-
     public function __construct(
         private readonly ContainerInterface $container = new Container(),
         private readonly FileConfig $fileConfig = new FileConfig(),
-        private readonly FileLoaderInterface $fileLoader = new FileLoader(),
-        private readonly ManifestValidator $validator = new ManifestValidator(),
+        private readonly ExtensionRegistrar $registrar = new ExtensionRegistrar(),
         private readonly ExtensionRepositoryInterface $extensions = new ExtensionRepository(),
         private readonly PermissionRepositoryInterface $permissions = new PermissionRepository(),
-        private readonly HookDispatcherInterface $hooks = new HookDispatcher(),
-        private readonly RouterInterface $router = new Router(),
-        private readonly MiddlewareRegistry $middleware = new MiddlewareRegistry(autoScan: false),
-        private readonly TwigRenderer $twig = new TwigRenderer(),
-        private readonly TranslatorInterface $translator = new Translator(),
         private readonly AuditLoggerInterface $audit = new AuditLogger(),
         private readonly ?MigrationRunner $migrationRunner = null,
     ) {}
 
     public function loadManifest(string $slug): array
     {
-        if (preg_match('/^[a-z0-9_-]+$/', $slug) !== 1) {
-            throw new ExtensionException(LangKey::ERROR_EXTENSION_INVALID, parameters: ['slug' => $slug]);
-        }
-        $manifest = $this->fileLoader->loadJson($this->fileConfig->path(FileConfig::EXTENSIONS, $slug . '/extension.json'));
-        $this->validator->validateExtension($manifest);
-
-        return $manifest;
+        return $this->registrar->loadManifest($slug);
     }
 
     public function install(string $slug): ExtensionRecord
@@ -100,38 +74,9 @@ final class ExtensionManager
     {
         $manifest = $this->loadManifest($slug);
         $name = $this->strField($manifest, 'name', $slug);
-        $namespace = $this->strField($manifest, 'namespace');
-        $providerClass = $this->strField($manifest, 'provider');
         $record = $this->requireRecord($name);
 
-        $this->registerAutoloader($slug, $namespace);
-
-        $transDir = $this->fileConfig->path(FileConfig::EXTENSIONS, $slug . '/' . $this->strField($manifest, 'translations', 'resources/lang'));
-        if (is_dir($transDir)) {
-            $this->translator->registerNamespace($name, $transDir);
-        }
-
-        $viewsDir = $this->fileConfig->path(FileConfig::EXTENSIONS, $slug . '/' . $this->strField($manifest, 'views', 'resources/views'));
-        if (is_dir($viewsDir)) {
-            $this->twig->addPath($viewsDir);
-        }
-
-        foreach (is_array($manifest['middleware'] ?? null) ? $manifest['middleware'] : [] as $mwClass) {
-            if (is_string($mwClass)) {
-                $this->middleware->registerClass($mwClass, $namespace);
-            }
-        }
-
-        $this->registerManifestHooks($manifest, $namespace);
-
-        if ($providerClass !== '' && class_exists($providerClass)) {
-            $provider = $this->container->get($providerClass);
-            if ($provider instanceof ExtensionProviderInterface) {
-                $provider->register($this->container);
-                $provider->boot($this->container, $this->hooks);
-                $this->activeProviders[$slug] = $provider;
-            }
-        }
+        $this->registrar->attach($slug, $manifest);
 
         $record->set(ExtensionColumn::STATUS, ExtensionStatus::ATTACHED);
         $saved = $this->extensions->save($record);
@@ -144,22 +89,9 @@ final class ExtensionManager
     {
         $manifest = $this->loadManifest($slug);
         $name = $this->strField($manifest, 'name', $slug);
-        $namespace = $this->strField($manifest, 'namespace');
         $record = $this->requireRecord($name);
 
-        $provider = $this->activeProviders[$slug] ?? null;
-        if ($provider instanceof ExtensionProviderInterface) {
-            $provider->detach($this->container, $this->hooks);
-            unset($this->activeProviders[$slug]);
-        }
-
-        $this->hooks->removeByExtension($namespace);
-        $this->middleware->removeByExtension($namespace);
-        $this->router->removeByExtension($namespace);
-
-        $viewsDir = $this->fileConfig->path(FileConfig::EXTENSIONS, $slug . '/' . $this->strField($manifest, 'views', 'resources/views'));
-        $this->twig->removePath($viewsDir);
-        $this->translator->unregisterNamespace($name);
+        $this->registrar->detach($slug, $manifest);
 
         $record->set(ExtensionColumn::STATUS, ExtensionStatus::DETACHED);
         $saved = $this->extensions->save($record);
@@ -227,44 +159,6 @@ final class ExtensionManager
                 ]));
             }
         }
-    }
-
-    private function registerManifestHooks(array $manifest, string $namespace): void
-    {
-        $hooks = is_array($manifest['hooks'] ?? null) ? $manifest['hooks'] : [];
-        foreach (['actions' => true, 'filters' => false] as $group => $isAction) {
-            foreach (is_array($hooks[$group] ?? null) ? $hooks[$group] : [] as $hookName => $listeners) {
-                if (!is_string($hookName) || !is_array($listeners)) {
-                    continue;
-                }
-                foreach ($listeners as $listenerClass) {
-                    if (is_string($listenerClass)) {
-                        $isAction
-                            ? $this->hooks->addAction($hookName, $listenerClass, 50, $namespace)
-                            : $this->hooks->addFilter($hookName, $listenerClass, 50, $namespace);
-                    }
-                }
-            }
-        }
-    }
-
-    private function registerAutoloader(string $slug, string $namespace): void
-    {
-        if ($namespace === '' || isset($this->registeredAutoloaders[$namespace])) {
-            return;
-        }
-        $srcDir = $this->fileConfig->path(FileConfig::EXTENSIONS, $slug . '/src');
-        $prefix = rtrim($namespace, '\\') . '\\';
-        $loader = $this->fileLoader;
-        spl_autoload_register(static function (string $class) use ($prefix, $srcDir, $loader): void {
-            if (str_starts_with($class, $prefix)) {
-                $file = $srcDir . '/' . str_replace('\\', '/', substr($class, strlen($prefix))) . '.php';
-                if ($loader->exists($file)) {
-                    $loader->loadPhpValue($file);
-                }
-            }
-        });
-        $this->registeredAutoloaders[$namespace] = true;
     }
 
     private function runMigrations(string $slug, array $manifest, bool $rollback): void

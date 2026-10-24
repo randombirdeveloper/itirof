@@ -184,7 +184,7 @@ The core stays domain-agnostic. Example products (blog, forum, and so on) are fu
 
 Detailed steps: `docs/PAGEBUILDER.md` §6.
 
-- [ ] Extract `ExtensionRegistrar` from `ExtensionManager`; lifecycle tests stay untouched and green
+- [x] Extract `ExtensionRegistrar` from `ExtensionManager`; lifecycle tests stay untouched and green
 - [ ] `ExtensionRuntime` boots `ATTACHED` extensions on every HTTP and console start; failures are isolated and flagged `FAILED`
 - [ ] Theme chain activated at boot from `view.active_theme`
 - [ ] `ExtensionDependencyGuard`: dependencies must be attached; dependents block detach and uninstall

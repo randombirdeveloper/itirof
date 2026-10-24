@@ -3,8 +3,8 @@
 > Read this file first on every command. Update it after every command. Split into `docs/memory/*.md` once it exceeds 300 lines.
 
 - **Last updated:** 2026-10-24
-- **Current roadmap phase:** Phases 0–12 + Non-Docker Hosting Phases 1–6 complete; Phases 13–19 (runtime bootstrap, theme components, Menu, Pagebuilder) planned in `docs/PAGEBUILDER.md`, docs only so far
-- **Last commit:** `bb6ff63`
+- **Current roadmap phase:** Phase 13 in progress (Step 13.1 complete; Steps 13.2–13.6 and Phases 14–19 pending per `docs/PAGEBUILDER.md`)
+- **Last commit:** `7357384`
 
 ---
 
@@ -49,7 +49,7 @@ Root namespace: `App\` (PSR-4).
 | `app/View` | `TwigRenderer` | active |
 | `app/Assets` | `AssetLoader` | active |
 | `app/Hooks` | `HookDispatcher`, `HookContext` | active |
-| `app/Extensions` | `ManifestValidator`, `ThemeManager`, `ExtensionManager` | active |
+| `app/Extensions` | `ManifestValidator`, `ThemeManager`, `ExtensionRegistrar`, `ExtensionManager` | active |
 | `app/Cache` | `RedisCache` (`ext-redis` `SETEX`/`INCR`+`EXPIRE`), `FileCache` (`storage/cache/store` with `flock` atomic `incrementScoped`, TTL, host/locale isolation) | active |
 | `app/Support` | `SupportRegistry`, `Sanitizer`, `LocalizedDate`, `Uploader`, `Seo`, `Slugger`, `Formatter`, `HttpClient` | active |
 | `app/Security` | `SessionManager`, `CsrfGuard`, `RateLimiter`, `RedirectGuard` | active |
@@ -75,7 +75,7 @@ Root namespace: `App\` (PSR-4).
 |---|---|
 | Kernel & Console | `Application`, `Container`, `ProviderRegistry`, `ErrorHandler`, `HttpKernel`, `ConsoleKernel`, `Commands/*`, `CoreServiceProvider`, `HttpServiceProvider`, `DatabaseServiceProvider`, `ViewServiceProvider`, `SupportServiceProvider`, `SecurityServiceProvider` |
 | Config & Cache | `FileConfig`, `FileLoader`, `EnvironmentLoader`, `ConfigRepository`, `RedisCache`, `FileCache` |
-| Http, View, Assets, Hooks & Extensions | `Stream`, `Uri`, `UploadedFile`, `MessageTrait`, `Response`, `ServerRequest`, `HttpFactory`, `RouteDefinition`, `RouteMatch`, `Router`, `MiddlewarePipeline`, `MiddlewareRegistry`, `JsonResponder`, `Translator`, `LocaleResolver`, `TwigRenderer`, `AssetLoader`, `HookDispatcher`, `HookContext`, `ManifestValidator`, `ThemeManager`, `ExtensionManager` |
+| Http, View, Assets, Hooks & Extensions | `Stream`, `Uri`, `UploadedFile`, `MessageTrait`, `Response`, `ServerRequest`, `HttpFactory`, `RouteDefinition`, `RouteMatch`, `Router`, `MiddlewarePipeline`, `MiddlewareRegistry`, `JsonResponder`, `Translator`, `LocaleResolver`, `TwigRenderer`, `AssetLoader`, `HookDispatcher`, `HookContext`, `ManifestValidator`, `ThemeManager`, `ExtensionRegistrar`, `ExtensionManager` |
 | Database | `ConnectionManager`, `QueryBuilder`, `TableBlueprint`, `SchemaBuilder`, `MigrationRunner`, `SeederRunner` |
 | Support & Security | `SupportRegistry`, `Sanitizer`, `LocalizedDate`, `Uploader`, `Seo`, `Slugger`, `Formatter`, `HttpClient`, `RedirectGuard`, `SessionManager`, `CsrfGuard`, `RateLimiter` |
 | Controllers | `SystemController`, `UserController`, `AuthController` |
@@ -149,7 +149,8 @@ Root namespace: `App\` (PSR-4).
 | `HookDispatcher` | Core Hook System | active | All `HookName` cases |
 | `themes/default` | Sample Theme (`vendor/default-theme`) | active | Provides all standard layout hook points |
 | `extensions/example` | Sample Extension (`vendor/example`) | available | Hooks `header.after` via `HeaderBadge` |
-| `ExtensionRegistrar`, `ExtensionRuntime`, `ExtensionDependencyGuard` | Core (Phase 13) | planned | Runtime boot of `ATTACHED` extensions; dependency guard |
+| `ExtensionRegistrar` | Core (Phase 13.1) | active | Shared extension manifest loading, autoloader, translations, views, middleware, hooks, provider registration |
+| `ExtensionRuntime`, `ExtensionDependencyGuard` | Core (Phase 13.2–13.4) | planned | Runtime boot of `ATTACHED` extensions; dependency guard |
 | `ThemeComponentRegistry` | Core contract (Phase 14) | planned | Reads `theme.json` `components`; see `docs/EXTENSIONS.md` §11 |
 | `extensions/menu` | Extension (Phase 15) | planned | Registers `menu` component; permissions `menu.view`, `menu.manage` |
 | `extensions/pagebuilder` | Extension (Phases 16–18) | planned | `dependencies` includes `vendor/menu`; action `layout.slot` via Twig `hook()`; permissions `pagebuilder.view`, `pagebuilder.edit`, `pagebuilder.publish`; primitives `container`, `row`, `column`, `section` |
@@ -225,7 +226,7 @@ Supported locales: `en` (default, `Locale::EN`), `tr` (`Locale::TR`).
 
 ## 14. Open Tasks
 
-- Phases 13–19 of `docs/ROADMAP.md` per `docs/PAGEBUILDER.md`. Implementation awaits user approval; start with Phase 13.1.
+- Phase 13 Steps 13.2–13.6 and Phases 14–19 of `docs/ROADMAP.md` per `docs/PAGEBUILDER.md`.
 
 ---
 
@@ -271,4 +272,5 @@ Supported locales: `en` (default, `Locale::EN`), `tr` (`Locale::TR`).
 | 2026-10-24 | Phase 5: Add `deploy/hosting/build.sh` packager, update `.env.example` and `.github/workflows/ci.yml`, and write `docs/HOSTING.md` | `deploy/hosting/build.sh`, `.env.example`, `.github/workflows/ci.yml`, `docs/HOSTING.md`, `tests/Architecture/CodebaseArchitectureTest.php`, `MEMORY.md` | `aa82057` |
 | 2026-10-24 | Phase 6: Skip `redis_password` secret enforcement when `CACHE_DRIVER=file` in production `EnvironmentLoader::secret` and complete full hosting verification | `app/Config/EnvironmentLoader.php`, `tests/Unit/Config/FileLoaderAndConfigTest.php`, `MEMORY.md` | `bb6ff63` |
 | 2026-10-24 | Plan Menu and Pagebuilder: binding rules in `agent.md` §21.1, theme component contract in `docs/EXTENSIONS.md` §11, Phases 13–18 in `docs/ROADMAP.md` (docs only, no code) | `agent.md`, `docs/EXTENSIONS.md`, `docs/ROADMAP.md`, `MEMORY.md` | `95ebb70` |
-| 2026-10-24 | Resolve plan contradictions against the code, finalize SortableJS rule, add detailed implementation plan `docs/PAGEBUILDER.md`, restructure roadmap into Phases 13–19 | `agent.md`, `docs/PAGEBUILDER.md`, `docs/EXTENSIONS.md`, `docs/ROADMAP.md`, `MEMORY.md` | `HEAD` |
+| 2026-10-24 | Resolve plan contradictions against the code, finalize SortableJS rule, add detailed implementation plan `docs/PAGEBUILDER.md`, restructure roadmap into Phases 13–19 | `agent.md`, `docs/PAGEBUILDER.md`, `docs/EXTENSIONS.md`, `docs/ROADMAP.md`, `MEMORY.md` | `7357384` |
+| 2026-10-24 | Phase 13.1: Extract `ExtensionRegistrar` from `ExtensionManager` and delegate manifest loading, `attach`, and `detach` registration | `app/Extensions/{ExtensionRegistrar,ExtensionManager}.php`, `app/Kernel/Providers/ViewServiceProvider.php`, `MEMORY.md` | `HEAD` |
