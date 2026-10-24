@@ -50,7 +50,7 @@ Root namespace: `App\` (PSR-4).
 | `app/Assets` | `AssetLoader` | active |
 | `app/Hooks` | `HookDispatcher`, `HookContext` | active |
 | `app/Extensions` | `ManifestValidator`, `ThemeManager`, `ExtensionManager` | active |
-| `app/Cache` | `RedisCache` (PSR-16 with host/locale isolation) | active |
+| `app/Cache` | `RedisCache` (in-memory fallback until Redis backend wired) | active |
 | `app/Support` | `SupportRegistry`, `Sanitizer`, `LocalizedDate`, `Uploader`, `Seo`, `Slugger`, `Formatter`, `HttpClient` | active |
 | `app/Security` | `SessionManager`, `CsrfGuard`, `RateLimiter`, `RedirectGuard` | active |
 | `app/Controllers` | `SystemController`, `UserController` | active |
@@ -208,13 +208,19 @@ Supported locales: `en` (default, `Locale::EN`), `tr` (`Locale::TR`).
 
 ## 14. Open Tasks
 
-None — all Roadmap Phases 0–12 complete (`v1.0.0`).
+1. Wire real Redis driver into `RedisCache` with atomic `INCR`/`EXPIRE` and multi-instance persistence test.
+2. Add `.dockerignore` and multi-stage `composer install --no-dev` in `docker/php/Dockerfile`.
+3. Fail closed on missing or default secrets in production boot.
+4. Replace per-request `AuthService` constructor Argon2id hashing with constant dummy hash.
+5. Pin resolved IP via `CURLOPT_RESOLVE` and enforce streaming byte limit in `HttpClient`.
+6. Fix production compose asset serving, PHP-FPM `pm.max_children`, and dev/prod OPcache split.
+7. Lazy anonymous session creation, trusted proxy + auth rate limiting + `Retry-After`, `AuthController` routes, host allow-list, production-only HSTS, MariaDB CI & hardening, nginx hardening, `Uploader` return shape, license & Dependabot.
 
 ---
 
 ## 15. Known Issues
 
-None.
+- Items 1–7 in Open Tasks above are being resolved in sequence.
 
 ---
 
@@ -228,17 +234,5 @@ None.
 
 | Date | Summary | Files | Commit |
 |---|---|---|---|
-| 2026-10-24 | Initialize git, `.gitignore`, `.editorconfig`, root docs, and enrich `docs/ROADMAP.md` | `.gitignore`, `.editorconfig`, `MEMORY.md`, `README.md`, `CHANGELOG.md`, `docs/*`, `storage/*` | `e5f7b7c` |
-| 2026-10-24 | Complete Phase 0 bootstrap | `composer.json`, `docker/*`, `phpstan.neon`, `.php-cs-fixer.dist.php`, `phpunit.xml`, `app/Config/FileConfig.php`, `tests/*` | `3a15bca` |
-| 2026-10-24 | Complete Phase 1 Kernel | `app/Kernel/*`, `app/Config/*`, `app/Contracts/*`, `app/Enums/*`, `app/Exceptions/*`, `app/Logging/*`, `config/app.php`, `tests/Unit/*` | `0421254` |
-| 2026-10-24 | Complete Phase 2 HTTP Foundation | `app/Http/*`, `app/Middleware/*`, `app/DTO/*`, `app/Mappers/*`, `app/Controllers/*`, `app/Services/*`, `public/index.php`, `tests/*` | `5a94d03` |
-| 2026-10-24 | Complete Phase 3 Database and ORM | `app/Database/*`, `app/Entities/*`, `app/Repositories/*`, `database/*`, `tests/Integration/Database/*` | `0feb202` |
-| 2026-10-24 | Complete Phase 4 i18n and View | `app/I18n/*`, `app/View/*`, `app/Support/*`, `resources/lang/*`, `resources/views/*`, `tests/*` | `6bc9eea` |
-| 2026-10-24 | Complete Phase 5 Support Services | `app/Support/*`, `app/Security/RedirectGuard.php`, `app/Contracts/*`, `tests/Unit/Support/*` | `a6702d7` |
-| 2026-10-24 | Complete Phase 6 Security Core | `app/Cache/*`, `app/Security/*`, `app/Services/*`, `app/Middleware/*`, `tests/*` | `dde614d` |
-| 2026-10-24 | Complete Phase 7 RBAC | `app/Services/*`, `app/Controllers/*`, `app/DTO/*`, `app/Mappers/*`, `app/Middleware/*`, `tests/Feature/Security/*` | `6028e27` |
-| 2026-10-24 | Complete Phase 8 Hook System | `app/Hooks/*`, `app/Enums/HookName.php`, `app/Contracts/*`, `app/Kernel/Providers/ViewServiceProvider.php`, `tests/Unit/Hooks/*` | `5c5e97b` |
-| 2026-10-24 | Complete Phase 9 Extension and Theme Engine | `app/Extensions/*`, `app/Entities/ExtensionRecord.php`, `app/Repositories/ExtensionRepository.php`, `themes/default/*`, `extensions/example/*`, `tests/Integration/Extensions/*` | `aa625af` |
-| 2026-10-24 | Complete Phase 10 Asset Loader | `app/Assets/*`, `assets/src/*`, `assets/dist/*`, `tests/Unit/Assets/*` | `af5a050` |
-| 2026-10-24 | Complete Phase 11 CLI and Scaffolding | `app/Console/*`, `bin/console`, `tests/Integration/Console/*` | `3491372` |
-| 2026-10-24 | Complete Phase 12 Hardening and First Release (`v1.0.0`): full `docs/SECURITY.md` pass, dependency audit, documentation sync, and `v1.0.0` release tag | `CHANGELOG.md`, `README.md`, `MEMORY.md`, `docs/*` | `v1.0.0` |
+| 2026-10-24 | Complete Phases 0–12 (`v1.0.0`) bootstrap through release | `app/*`, `config/*`, `database/*`, `docker/*`, `resources/*`, `tests/*` | `3491372` |
+| 2026-10-24 | Remove duplicate `docs/{MEMORY,README,CHANGELOG}.md` and record audit open tasks | `MEMORY.md`, `docs/*` | `HEAD` |
