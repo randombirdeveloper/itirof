@@ -100,6 +100,17 @@ final readonly class FileLoader implements FileLoaderInterface
         return require $realPath;
     }
 
+    public function loadJson(string $path): array
+    {
+        $raw = $this->readFile($path);
+        $decoded = json_decode($raw, true);
+        if (!is_array($decoded)) {
+            throw new FileAccessException(LangKey::ERROR_CONFIG_INVALID, ['path' => $path]);
+        }
+
+        return $decoded;
+    }
+
     private function assertWithinAllowedRoots(string $resolvedPath): void
     {
         foreach ($this->fileConfig->allowedRoots() as $allowedRoot) {

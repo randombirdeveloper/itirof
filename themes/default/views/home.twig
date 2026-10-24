@@ -1,0 +1,11 @@
+{% extends 'layout.twig' %}
+
+{% block title %}{{ t('common.about.title') }}{% endblock %}
+
+{% block content %}
+<section class="page-home hero-card">
+    <h1>{{ t('common.about.title') }}</h1>
+    <p>{{ t('common.welcome', { name: status.environment|default('User') }) }}</p>
+    <p data-status="{{ status.status|default('ok') }}">{{ t('common.status.ok') }}</p>
+</section>
+{% endblock %}

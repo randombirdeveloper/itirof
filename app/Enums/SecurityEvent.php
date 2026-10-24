@@ -15,4 +15,9 @@ enum SecurityEvent: string
     case ROLE_ASSIGNED = 'rbac.role.assigned';
     case PERMISSION_DENIED = 'rbac.permission.denied';
     case EXTENSION_CHANGED = 'extension.lifecycle.changed';
+
+    public function label(): string
+    {
+        return $this->value;
+    }
 }

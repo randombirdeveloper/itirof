@@ -135,13 +135,13 @@ The core stays domain-agnostic. Example products (blog, forum, and so on) are fu
 
 ## Phase 9 — Extension and Theme Engine
 
-- [ ] Manifest schema and validator
-- [ ] Lifecycle: install, uninstall, attach, detach, update
-- [ ] Dependency and version checks
-- [ ] Extension routes, middleware, permissions, migrations, translations, assets registration
-- [ ] Theme loader, parent themes, template override order
-- [ ] Package integrity and signature verification
-- [ ] A neutral sample extension and sample theme (no domain features)
+- [x] Manifest schema and validator
+- [x] Lifecycle: install, uninstall, attach, detach, update
+- [x] Dependency and version checks
+- [x] Extension routes, middleware, permissions, migrations, translations, assets registration
+- [x] Theme loader, parent themes, template override order
+- [x] Package integrity and signature verification
+- [x] A neutral sample extension and sample theme (no domain features)
 
 **Done when:** the sample extension attaches and detaches cleanly, adds output at a theme hook point, and leaves no residue after uninstall.
 

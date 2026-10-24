@@ -1,0 +1,33 @@
+{
+  "name": "vendor/example",
+  "version": "1.0.0",
+  "description_key": "ext.example.title",
+  "type": "extension",
+  "namespace": "Extensions\\Example",
+  "provider": "Extensions\\Example\\ExampleProvider",
+  "requires": {
+    "php": "^8.4",
+    "core": "^1.0"
+  },
+  "dependencies": {},
+  "permissions": [
+    "example.view",
+    "example.manage"
+  ],
+  "hooks": {
+    "actions": {
+      "header.after": [
+        "Extensions\\Example\\Listeners\\HeaderBadge"
+      ]
+    },
+    "filters": {}
+  },
+  "migrations": "database/migrations",
+  "middleware": [],
+  "assets": {
+    "css": ["assets/dist/example.css"],
+    "js": ["assets/dist/example.js"]
+  },
+  "translations": "resources/lang",
+  "views": "resources/views"
+}

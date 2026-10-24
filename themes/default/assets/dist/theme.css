@@ -1,0 +1,11 @@
+:root {
+  --surface-bg: #f8fafc;
+  --surface-fg: #0f172a;
+}
+
+body.theme-default {
+  margin: 0;
+  background-color: var(--surface-bg);
+  color: var(--surface-fg);
+  font-family: system-ui, sans-serif;
+}

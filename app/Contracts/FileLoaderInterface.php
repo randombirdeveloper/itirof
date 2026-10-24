@@ -17,4 +17,6 @@ interface FileLoaderInterface
     public function loadPhpArray(string $path): array;
 
     public function loadPhpValue(string $path): mixed;
+
+    public function loadJson(string $path): array;
 }

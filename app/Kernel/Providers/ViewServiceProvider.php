@@ -24,6 +24,9 @@ use App\Enums\HttpMethod;
 use App\Enums\LangKey;
 use App\Enums\MiddlewareGroup;
 use App\Enums\RouteName;
+use App\Extensions\ExtensionManager;
+use App\Extensions\ManifestValidator;
+use App\Extensions\ThemeManager;
 use App\Hooks\HookDispatcher;
 use App\Http\Routing\RouteDefinition;
 use App\Http\Routing\Router;
@@ -75,6 +78,10 @@ final class ViewServiceProvider implements ServiceProviderInterface
 
         $container->singleton(TwigRenderer::class);
         $container->singleton(ViewRendererInterface::class, TwigRenderer::class);
+
+        $container->singleton(ManifestValidator::class);
+        $container->singleton(ThemeManager::class);
+        $container->singleton(ExtensionManager::class);
     }
 
     public function boot(ContainerInterface $container): void

@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="{{ locale }}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>{% block title %}{{ t('common.welcome') }}{% endblock %}</title>
+    <link rel="stylesheet" href="{{ asset('app.css') }}">
+    {{ hook('head.end') }}
+</head>
+<body class="theme-default">
+    {{ hook('body.start') }}
+    {{ hook('header.before') }}
+    <header class="site-header">
+        <nav class="site-nav">
+            <a href="{{ route('home') }}">{{ t('common.welcome') }}</a>
+            <a href="{{ route('about') }}">{{ t('common.about.title') }}</a>
+        </nav>
+    </header>
+    {{ hook('header.after') }}
+    {{ hook('main.before') }}
+    <main class="site-main">
+        {% block content %}{% endblock %}
+    </main>
+    {{ hook('main.after') }}
+    {{ hook('footer.before') }}
+    <footer class="site-footer">
+        <span>{{ t('common.status.ok') }}</span>
+    </footer>
+    {{ hook('footer.after') }}
+    <script src="{{ asset('loader.js') }}" defer></script>
+    {{ hook('body.end') }}
+</body>
+</html>

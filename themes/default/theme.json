@@ -1,0 +1,25 @@
+{
+  "name": "vendor/default-theme",
+  "version": "1.0.0",
+  "type": "theme",
+  "parent": null,
+  "views": "views",
+  "assets": {
+    "css": ["assets/dist/theme.css"],
+    "js": ["assets/dist/theme.js"]
+  },
+  "translations": "resources/lang",
+  "hooks_provided": [
+    "head.end",
+    "body.start",
+    "header.before",
+    "header.after",
+    "main.before",
+    "main.after",
+    "sidebar.before",
+    "sidebar.after",
+    "footer.before",
+    "footer.after",
+    "body.end"
+  ]
+}

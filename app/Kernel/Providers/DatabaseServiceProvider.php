@@ -8,6 +8,7 @@ use App\Config\ConfigRepository;
 use App\Contracts\ConfigInterface;
 use App\Contracts\ConnectionInterface;
 use App\Contracts\ContainerInterface;
+use App\Contracts\ExtensionRepositoryInterface;
 use App\Contracts\PermissionRepositoryInterface;
 use App\Contracts\RoleRepositoryInterface;
 use App\Contracts\ServiceProviderInterface;
@@ -17,6 +18,7 @@ use App\Database\MigrationRunner;
 use App\Database\SchemaBuilder;
 use App\Database\SeederRunner;
 use App\Entities\BaseEntity;
+use App\Repositories\ExtensionRepository;
 use App\Repositories\PermissionRepository;
 use App\Repositories\RoleRepository;
 use App\Repositories\UserRepository;
@@ -44,6 +46,9 @@ final class DatabaseServiceProvider implements ServiceProviderInterface
 
         $container->singleton(PermissionRepository::class);
         $container->singleton(PermissionRepositoryInterface::class, PermissionRepository::class);
+
+        $container->singleton(ExtensionRepository::class);
+        $container->singleton(ExtensionRepositoryInterface::class, ExtensionRepository::class);
     }
 
     public function boot(ContainerInterface $container): void
