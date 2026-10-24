@@ -114,8 +114,12 @@ final class SecurityCoreUnitTest extends TestCase
         $firstId = $session->start('uninitialized_attacker_supplied_session_id', 1000);
         self::assertNotSame('uninitialized_attacker_supplied_session_id', $firstId);
         self::assertSame(64, strlen($firstId));
+        self::assertFalse($session->isPersisted());
+        self::assertNull($cache->getScoped(CacheKey::SESSION, $firstId));
 
         $session->set('key', 'val');
+        self::assertTrue($session->isPersisted());
+        self::assertIsArray($cache->getScoped(CacheKey::SESSION, $firstId));
         $regeneratedId = $session->regenerateId(1010);
         self::assertNotSame($firstId, $regeneratedId);
         self::assertSame('val', $session->get('key'));

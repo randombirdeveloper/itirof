@@ -46,6 +46,10 @@ final readonly class SessionMiddleware implements MiddlewareInterface
         }
 
         $response = $handler->handle($request->withAttribute('session', $this->session));
+        if (!$this->session->isPersisted()) {
+            return $response;
+        }
+
         $isSecure = $this->config->environment() === Environment::PRODUCTION
             || $request->getUri()->getScheme() === 'https';
 

@@ -208,7 +208,7 @@ Supported locales: `en` (default, `Locale::EN`), `tr` (`Locale::TR`).
 
 ## 14. Open Tasks
 
-1. Lazy anonymous session creation, trusted proxy + auth rate limiting + `Retry-After`, `AuthController` routes, host allow-list, production-only HSTS, MariaDB CI & ORM compatibility, `Uploader` return shape, license & Dependabot.
+1. Trusted proxy + auth rate limiting + `Retry-After`, `AuthController` routes, host allow-list, production-only HSTS, MariaDB CI & ORM compatibility, `Uploader` return shape, license & Dependabot.
 
 ---
 
@@ -235,4 +235,5 @@ Supported locales: `en` (default, `Locale::EN`), `tr` (`Locale::TR`).
 | 2026-10-24 | Reject missing or default secrets (`app_key`, `db_password`, `redis_password`) in production boot | `app/Config/EnvironmentLoader.php`, `app/Config/ConfigRepository.php`, `app/Kernel/Providers/CoreServiceProvider.php`, `config/app.php`, `tests/Unit/Config/FileLoaderAndConfigTest.php` | `9f314da` |
 | 2026-10-24 | Replace per-request `AuthService` constructor Argon2id hashing with precomputed constant dummy hash | `app/Services/AuthService.php` | `fdff1d1` |
 | 2026-10-24 | Pin resolved IP via `CURLOPT_RESOLVE` and enforce 1 MB streaming response cap via `CURLOPT_WRITEFUNCTION` in `HttpClient` | `app/Support/HttpClient.php`, `tests/Unit/Support/SupportServicesAndSecurityTest.php` | `5a80d6c` |
-| 2026-10-24 | Harden Docker stack: prod assets in nginx, `pm.max_children=6`, dev/prod OPcache split, nginx `limit_req`/`gzip`/timeouts, Redis `volatile-lru`, MariaDB `cap_drop`/`read_only` | `docker/*`, `docker-compose.yml`, `docker-compose.prod.yml` | `HEAD` |
+| 2026-10-24 | Harden Docker stack: prod assets in nginx, `pm.max_children=6`, dev/prod OPcache split, nginx `limit_req`/`gzip`/timeouts, Redis `volatile-lru`, MariaDB `cap_drop`/`read_only` | `docker/*`, `docker-compose.yml`, `docker-compose.prod.yml` | `6cc49a1` |
+| 2026-10-24 | Lazily persist sessions in `SessionManager` and emit `Set-Cookie` only when session is active | `app/Contracts/SessionInterface.php`, `app/Security/SessionManager.php`, `app/Middleware/SessionMiddleware.php`, `tests/Unit/Security/SecurityCoreUnitTest.php` | `HEAD` |

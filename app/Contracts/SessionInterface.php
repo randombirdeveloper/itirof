@@ -24,5 +24,7 @@ interface SessionInterface
 
     public function all(): array;
 
+    public function isPersisted(): bool;
+
     public function cookieHeader(bool $secure = true): string;
 }

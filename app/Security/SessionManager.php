@@ -17,6 +17,7 @@ final class SessionManager implements SessionInterface
 {
     private string $sessionId = '';
     private array $data = [];
+    private bool $persisted = false;
 
     public function __construct(
         private readonly CacheStoreInterface $cache = new RedisCache(),
@@ -57,7 +58,7 @@ final class SessionManager implements SessionInterface
             SessionKey::CREATED_AT->value => $now,
             SessionKey::LAST_ACTIVE_AT->value => $now,
         ];
-        $this->persist();
+        $this->persisted = false;
 
         return $this->sessionId;
     }
@@ -92,14 +93,16 @@ final class SessionManager implements SessionInterface
         $this->ensureStarted();
         $name = $key instanceof SessionKey ? $key->value : $key;
         unset($this->data[$name]);
-        $this->persist();
+        if ($this->persisted) {
+            $this->persist();
+        }
     }
 
     public function regenerateId(?int $nowTimestamp = null): string
     {
         $this->ensureStarted();
         $now = $nowTimestamp ?? time();
-        if ($this->sessionId !== '') {
+        if ($this->sessionId !== '' && $this->persisted) {
             $this->cache->deleteScoped(CacheKey::SESSION, $this->sessionId);
         }
 
@@ -113,11 +116,12 @@ final class SessionManager implements SessionInterface
 
     public function destroy(): void
     {
-        if ($this->sessionId !== '') {
+        if ($this->sessionId !== '' && $this->persisted) {
             $this->cache->deleteScoped(CacheKey::SESSION, $this->sessionId);
         }
         $this->sessionId = '';
         $this->data = [];
+        $this->persisted = false;
     }
 
     public function all(): array
@@ -125,6 +129,11 @@ final class SessionManager implements SessionInterface
         $this->ensureStarted();
 
         return $this->data;
+    }
+
+    public function isPersisted(): bool
+    {
+        return $this->persisted;
     }
 
     public function cookieHeader(bool $secure = true): string
@@ -151,6 +160,7 @@ final class SessionManager implements SessionInterface
     {
         $ttl = $this->config->getInt(ConfigKey::SECURITY_SESSION_TTL, 7200);
         $this->cache->setScoped(CacheKey::SESSION, $this->sessionId, $this->data, $ttl);
+        $this->persisted = true;
     }
 
     private function isValidIdFormat(string $id): bool
