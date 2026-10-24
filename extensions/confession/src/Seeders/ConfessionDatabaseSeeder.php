@@ -12,6 +12,7 @@ final class ConfessionDatabaseSeeder
         private readonly ConfessionTaxonomySeeder $taxonomySeeder = new ConfessionTaxonomySeeder(),
         private readonly ConfessionContentSeeder $contentSeeder = new ConfessionContentSeeder(),
         private readonly ConfessionFaqAndLegalSeeder $faqSeeder = new ConfessionFaqAndLegalSeeder(),
+        private readonly ConfessionMenuAndLayoutSeeder $menuAndLayoutSeeder = new ConfessionMenuAndLayoutSeeder(),
     ) {}
 
     public function run(): void
@@ -26,5 +27,6 @@ final class ConfessionDatabaseSeeder
         }
 
         $this->faqSeeder->seed();
+        $this->menuAndLayoutSeeder->seed();
     }
 }

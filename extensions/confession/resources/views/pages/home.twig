@@ -1,0 +1,17 @@
+{% extends 'layout.twig' %}
+
+{% block title %}{{ page_title|default(settings['site.brand_name']|default(t('theme.shell.brand_name'))) }}{% endblock %}
+
+{% block content %}
+<div class="feed-col-stack">
+    {{ hook('layout.slot', {'slot': 'confession.home.top'}) }}
+</div>
+<div class="content-grid">
+    <div class="feed-col-stack">
+        {{ hook('layout.slot', {'slot': 'confession.home.main'}) }}
+    </div>
+    <div class="sidebar-stack">
+        {{ hook('layout.slot', {'slot': 'confession.home.sidebar'}) }}
+    </div>
+</div>
+{% endblock %}

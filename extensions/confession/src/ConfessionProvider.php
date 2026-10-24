@@ -8,7 +8,15 @@ use App\Contracts\ContainerInterface;
 use App\Contracts\ExtensionProviderInterface;
 use App\Contracts\HookDispatcherInterface;
 use App\Contracts\PropOptionsSourceInterface;
+use App\Contracts\RouterInterface;
 use App\Contracts\ThemeComponentRegistryInterface;
+use App\Enums\HttpMethod;
+use App\Enums\MiddlewareGroup;
+use App\Http\Routing\RouteDefinition;
+use Extensions\Confession\Controllers\ConfessionActionController;
+use Extensions\Confession\Controllers\ConfessionPageController;
+use Extensions\Confession\Enums\ConfessionLang;
+use Extensions\Confession\Enums\ConfessionRoute;
 use Extensions\Confession\Listeners\ConfessionComponentDataListener;
 use Extensions\Confession\Repositories\AppealRepository;
 use Extensions\Confession\Repositories\AuthorRoleRepository;
@@ -21,6 +29,7 @@ use Extensions\Confession\Repositories\ReactionRepository;
 use Extensions\Confession\Repositories\SettingRepository;
 use Extensions\Confession\Repositories\TagRepository;
 use Extensions\Confession\Seeders\ConfessionDatabaseSeeder;
+use Extensions\Confession\Seeders\ConfessionMenuAndLayoutSeeder;
 use Extensions\Confession\Services\AppealService;
 use Extensions\Confession\Services\CategoryOptionsSource;
 use Extensions\Confession\Services\CommentService;
@@ -57,8 +66,11 @@ final class ConfessionProvider implements ExtensionProviderInterface
         $container->singleton(FaqService::class);
         $container->singleton(CategoryOptionsSource::class);
         $container->singleton(FaqGroupOptionsSource::class);
+        $container->singleton(ConfessionMenuAndLayoutSeeder::class);
         $container->singleton(ConfessionDatabaseSeeder::class);
         $container->singleton(ConfessionComponentDataListener::class);
+        $container->singleton(ConfessionPageController::class);
+        $container->singleton(ConfessionActionController::class);
 
         $container->tag(PropOptionsSourceInterface::class, [
             CategoryOptionsSource::class,
@@ -80,7 +92,46 @@ final class ConfessionProvider implements ExtensionProviderInterface
                 $registry->registerOptionsSource(self::EXTENSION_NAMESPACE, $faqSource);
             }
         }
+
+        $router = $container->get(RouterInterface::class);
+        if ($router instanceof RouterInterface) {
+            $this->registerRoutes($router);
+        }
     }
 
     public function detach(ContainerInterface $container, HookDispatcherInterface $hooks): void {}
+
+    private function registerRoutes(RouterInterface $router): void
+    {
+        $this->addRoute($router, ConfessionRoute::HOME, HttpMethod::GET, ConfessionLang::ROUTE_HOME, ConfessionPageController::class, 'home');
+        $this->addRoute($router, ConfessionRoute::DETAIL, HttpMethod::GET, ConfessionLang::ROUTE_DETAIL, ConfessionPageController::class, 'detail', ['slug' => '[a-z0-9-]+']);
+        $this->addRoute($router, ConfessionRoute::APPEAL, HttpMethod::GET, ConfessionLang::ROUTE_APPEAL, ConfessionPageController::class, 'appeal');
+        $this->addRoute($router, ConfessionRoute::KVKK, HttpMethod::GET, ConfessionLang::ROUTE_KVKK, ConfessionPageController::class, 'kvkk');
+        $this->addRoute($router, ConfessionRoute::ACTION_STORE, HttpMethod::POST, ConfessionLang::ROUTE_ACTION_STORE, ConfessionActionController::class, 'storeConfession');
+        $this->addRoute($router, ConfessionRoute::ACTION_COMMENT, HttpMethod::POST, ConfessionLang::ROUTE_ACTION_COMMENT, ConfessionActionController::class, 'storeComment', ['id' => '[0-9]+']);
+        $this->addRoute($router, ConfessionRoute::ACTION_REACT, HttpMethod::POST, ConfessionLang::ROUTE_ACTION_REACT, ConfessionActionController::class, 'toggleReaction');
+        $this->addRoute($router, ConfessionRoute::ACTION_APPEAL, HttpMethod::POST, ConfessionLang::ROUTE_ACTION_APPEAL, ConfessionActionController::class, 'storeAppeal');
+    }
+
+    private function addRoute(
+        RouterInterface $router,
+        ConfessionRoute $name,
+        HttpMethod $method,
+        ConfessionLang $slugKey,
+        string $controller,
+        string $action,
+        array $constraints = [],
+    ): void {
+        $router->add(new RouteDefinition(
+            name: $name->value,
+            method: $method,
+            slugKey: $slugKey->value,
+            controller: $controller,
+            action: $action,
+            group: MiddlewareGroup::WEB,
+            constraints: $constraints,
+            localized: true,
+            extensionNamespace: self::EXTENSION_NAMESPACE,
+        ));
+    }
 }

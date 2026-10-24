@@ -1,0 +1,17 @@
+{% extends 'layout.twig' %}
+
+{% block title %}{{ page_title }}{% endblock %}
+
+{% block content %}
+<div class="feed-col-stack">
+    {{ hook('layout.slot', {'slot': 'confession.kvkk.top'}) }}
+</div>
+<div class="content-grid">
+    <div class="feed-col-stack">
+        {{ hook('layout.slot', {'slot': 'confession.kvkk.main'}) }}
+    </div>
+    <div class="sidebar-stack">
+        {{ hook('layout.slot', {'slot': 'confession.kvkk.sidebar'}) }}
+    </div>
+</div>
+{% endblock %}

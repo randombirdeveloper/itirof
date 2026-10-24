@@ -6,7 +6,7 @@
                 <span class="brand-name">{{ settings['site.brand_name']|default(t('theme.shell.brand_name')) }}</span>
             </a>
             <nav class="desktop-nav site-nav" aria-label="{{ t('theme.shell.main_nav_aria') }}">
-                {{ hook('menu.render', {'slug': 'header-main'}) }}
+                {{ hook('menu.render', {'menu': 'header-main', 'orientation': 'horizontal'}) }}
                 <a href="{{ route('home') }}" class="nav-link">{{ t('common.welcome') }}</a>
                 <a href="{{ route('about') }}" class="nav-link">{{ t('common.about.title') }}</a>
             </nav>
@@ -106,6 +106,6 @@
         </button>
     </div>
     <nav class="drawer-nav" aria-label="{{ t('theme.shell.mobile_nav_aria') }}">
-        {{ hook('menu.render', {'slug': 'header-main'}) }}
+        {{ hook('menu.render', {'menu': 'header-main', 'orientation': 'vertical'}) }}
     </nav>
 </aside>

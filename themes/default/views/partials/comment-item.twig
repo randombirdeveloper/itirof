@@ -23,7 +23,7 @@
     </div>
     {% if allow_reply|default(false) and comment_action_url is defined and comment_action_url %}
         <form method="post" action="{{ comment_action_url }}" class="reply-box-inline" data-reply-box="reply-{{ comment.id }}" hidden>
-            {{ csrf_field() }}
+            {{ csrf() }}
             <input type="hidden" name="parent_id" value="{{ comment.id }}">
             <input type="hidden" name="author_alias" value="{{ t('theme.confession.default_alias') }}">
             <input type="hidden" name="is_op_reply" value="0">

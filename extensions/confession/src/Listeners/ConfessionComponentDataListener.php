@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace Extensions\Confession\Listeners;
 
 use App\Contracts\FilterListenerInterface;
+use App\Contracts\RouterInterface;
 use App\Contracts\TranslatorInterface;
 use App\Enums\Locale;
 use App\Hooks\HookContext;
 use Extensions\Confession\ConfessionProvider;
 use Extensions\Confession\Enums\AppealReason;
 use Extensions\Confession\Enums\ApplicantType;
+use Extensions\Confession\Enums\ConfessionRoute;
 use Extensions\Confession\Services\CommentService;
 use Extensions\Confession\Services\ConfessionService;
 use Extensions\Confession\Services\FaqService;
@@ -26,6 +28,7 @@ final readonly class ConfessionComponentDataListener implements FilterListenerIn
         private FaqService $faqs,
         private SettingService $settings,
         private TranslatorInterface $translator,
+        private RouterInterface $router,
     ) {}
 
     public function filter(mixed $value, HookContext $context): mixed
@@ -62,10 +65,12 @@ final readonly class ConfessionComponentDataListener implements FilterListenerIn
                 ),
                 'categories' => $this->confessions->getCategoriesWithCounts($locale),
                 'roles' => $this->confessions->getAuthorRoles($locale),
+                'appeal_url' => $this->safeUrl(ConfessionRoute::APPEAL, [], $locale),
             ],
             'confession-composer' => [
                 'categories' => $this->confessions->getCategoriesWithCounts($locale),
                 'roles' => $this->confessions->getAuthorRoles($locale),
+                'confession_store_url' => $this->safeUrl(ConfessionRoute::ACTION_STORE, [], $locale),
             ],
             'faq-accordion' => [
                 'items' => $this->faqs->getByGroup(
@@ -88,12 +93,14 @@ final readonly class ConfessionComponentDataListener implements FilterListenerIn
             ],
             'confession-detail-card', 'reputation-summary' => [
                 'confession' => $this->resolveDetailConfession($slotContext, $locale),
+                'appeal_url' => $this->safeUrl(ConfessionRoute::APPEAL, [], $locale),
             ],
             'comment-thread' => $this->resolveCommentThreadData($slotContext, $locale),
             'related-confessions' => $this->resolveRelatedData($props, $slotContext, $locale),
             'appeal-form' => [
                 'reasons' => $this->resolveAppealReasons($locale),
                 'applicant_types' => $this->resolveApplicantTypes($locale),
+                'appeal_store_url' => $this->safeUrl(ConfessionRoute::ACTION_APPEAL, [], $locale),
             ],
             'kvkk-data-matrix' => [
                 'rows' => $this->faqs->getKvkkMatrixRows($locale),
@@ -128,6 +135,9 @@ final readonly class ConfessionComponentDataListener implements FilterListenerIn
         return [
             'confession' => $detail,
             'comments' => $confessionId > 0 ? $this->comments->getThreadForConfession($confessionId) : [],
+            'comment_store_url' => $confessionId > 0
+                ? $this->safeUrl(ConfessionRoute::ACTION_COMMENT, ['id' => (string) $confessionId], $locale)
+                : '#',
         ];
     }
 
@@ -166,6 +176,15 @@ final readonly class ConfessionComponentDataListener implements FilterListenerIn
         }
 
         return $types;
+    }
+
+    private function safeUrl(ConfessionRoute $route, array $params, Locale $locale): string
+    {
+        try {
+            return $this->router->url($route->value, $params, $locale);
+        } catch (\Throwable) {
+            return '#';
+        }
     }
 
     private function intProp(array $props, string $key, int $default): int

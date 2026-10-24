@@ -49,7 +49,7 @@
             </span>
         </div>
         <div class="detail-actions-right">
-            <a href="{{ appeal_url|default('#') }}" class="ig-action-btn action-report">
+            <a href="{{ data.appeal_url|default(appeal_url|default('#')) }}" class="ig-action-btn action-report">
                 <i class="icon-flag" aria-hidden="true"></i>
                 <span>{{ t('theme.confession.report_action') }}</span>
             </a>

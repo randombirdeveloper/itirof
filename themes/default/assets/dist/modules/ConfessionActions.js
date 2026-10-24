@@ -50,13 +50,13 @@ export function init(element) {
           headers: {
             "Content-Type": "application/json",
             "Accept": "application/json",
-            "X-CSRF-TOKEN": csrfToken
+            "X-CSRF-Token": csrfToken
           },
           body: JSON.stringify({
             target_type: targetType,
             target_id: targetId,
             reaction_type: reactionType,
-            _token: csrfToken
+            _csrf: csrfToken
           })
         });
         if (!response.ok) {

@@ -5,8 +5,8 @@
         <h2>{{ props.title|default(t('theme.component.confession_composer')) }}</h2>
         <p>{{ props.description|default(t('theme.confession.composer_desc')) }}</p>
     </div>
-    <form method="post" action="{{ confession_store_url|default('#') }}" class="composer-form-side">
-        {{ csrf_field() }}
+    <form method="post" action="{{ data.confession_store_url|default(confession_store_url|default('#')) }}" class="composer-form-side">
+        {{ csrf() }}
         <div class="composer-meta-row">
             <select name="category_id" required aria-label="{{ t('theme.confession.select_category') }}">
                 {% for cat in categories %}

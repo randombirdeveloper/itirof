@@ -19,6 +19,8 @@ final readonly class CreateCommentRequest
         #[Rule(RuleName::MAX_LENGTH, '2000')]
         public string $body,
         #[Rule(RuleName::INTEGER)]
+        public int $id = 0,
+        #[Rule(RuleName::INTEGER)]
         public int $parent_id = 0,
         #[Rule(RuleName::INTEGER)]
         public int $is_op_reply = 0,

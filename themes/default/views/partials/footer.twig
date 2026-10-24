@@ -11,15 +11,15 @@
             <div class="footer-links-grid">
                 <div class="footer-col">
                     <h4>{{ t('theme.shell.footer_sections') }}</h4>
-                    {{ hook('menu.render', {'slug': 'footer-sections'}) }}
+                    {{ hook('menu.render', {'menu': 'footer-sections', 'orientation': 'vertical'}) }}
                 </div>
                 <div class="footer-col">
                     <h4>{{ t('theme.shell.footer_legal') }}</h4>
-                    {{ hook('menu.render', {'slug': 'footer-legal'}) }}
+                    {{ hook('menu.render', {'menu': 'footer-legal', 'orientation': 'vertical'}) }}
                 </div>
                 <div class="footer-col">
                     <h4>{{ t('theme.shell.footer_contact') }}</h4>
-                    {{ hook('menu.render', {'slug': 'footer-contact'}) }}
+                    {{ hook('menu.render', {'menu': 'footer-contact', 'orientation': 'vertical'}) }}
                 </div>
             </div>
         </div>
