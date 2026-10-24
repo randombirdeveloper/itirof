@@ -14,6 +14,7 @@ use Extensions\Pagebuilder\Repositories\LayoutRepository;
 use Extensions\Pagebuilder\Repositories\LayoutVersionRepository;
 use Extensions\Pagebuilder\Services\LayoutRenderer;
 use Extensions\Pagebuilder\Services\LayoutService;
+use Extensions\Pagebuilder\Services\MissingComponentReporter;
 use Extensions\Pagebuilder\Services\NodeTreeMover;
 use Extensions\Pagebuilder\Services\NodeTreeValidator;
 use Extensions\Pagebuilder\Services\PagebuilderPrimitives;
@@ -32,6 +33,7 @@ final class PagebuilderProvider implements ExtensionProviderInterface
         $container->singleton(LayoutService::class);
         $container->singleton(LayoutRenderer::class);
         $container->singleton(LayoutSlotListener::class);
+        $container->singleton(MissingComponentReporter::class);
     }
 
     public function boot(ContainerInterface $container, HookDispatcherInterface $hooks): void

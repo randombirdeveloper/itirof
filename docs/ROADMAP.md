@@ -224,7 +224,7 @@ Detailed steps: `docs/PAGEBUILDER.md` §6.
 - [x] `extensions/pagebuilder`: `pb_layouts`, `pb_layout_versions`, dependency on Menu
 - [x] Primitives `container`, `row`, `column`, `section`
 - [x] `NodeTreeValidator`, `NodeTreeMover`, `LayoutService` (draft, publish, rollback, optimistic lock, audit)
-- [ ] `LayoutRenderer` and `LayoutSlotListener` on `layout.slot`; render cache; missing-component handling
+- [x] `LayoutRenderer` and `LayoutSlotListener` on `layout.slot`; render cache; missing-component handling
 
 **Done when:** a published layout renders on two themes, invalid trees are rejected, and query budgets in `docs/PAGEBUILDER.md` §8 hold.
 
