@@ -58,6 +58,7 @@ final class CodebaseArchitectureTest extends TestCase
             $this->filesInDirectory($root . '/docker'),
             [
                 $root . '/.gitignore',
+                $root . '/.dockerignore',
                 $root . '/.editorconfig',
                 $root . '/.env.example',
                 $root . '/docker-compose.yml',
@@ -82,6 +83,13 @@ final class CodebaseArchitectureTest extends TestCase
                 );
             }
         }
+
+        $dockerignore = (string) file_get_contents($root . '/.dockerignore');
+        foreach (['.git', 'secrets', '.env*', 'tests', 'vendor', 'storage/*'] as $ignored) {
+            self::assertStringContainsString($ignored, $dockerignore);
+        }
+        $phpDockerfile = (string) file_get_contents($root . '/docker/php/Dockerfile');
+        self::assertStringContainsString('composer install --no-dev', $phpDockerfile);
     }
 
     public function test_no_forbidden_functions_or_manual_includes_in_app(): void

@@ -24,9 +24,15 @@ EXPOSE 9000
 
 CMD ["php-fpm"]
 
+FROM dev AS build
+
+COPY --chown=app:app composer.json composer.lock ./
+RUN composer install --no-dev --no-interaction --no-progress --optimize-autoloader
+
 FROM base AS prod
 
 COPY --chown=app:app . /var/www/html
+COPY --from=build --chown=app:app /var/www/html/vendor /var/www/html/vendor
 
 USER app
 
