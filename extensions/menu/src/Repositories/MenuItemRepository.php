@@ -42,6 +42,18 @@ final class MenuItemRepository extends BaseRepository
             ->findAll();
     }
 
+    public function reindexSiblings(array $siblings, ?int $parentId): void
+    {
+        foreach (array_values($siblings) as $pos => $sibling) {
+            if ($sibling instanceof MenuItem && ($sibling->parentId() !== $parentId || $sibling->position() !== $pos)) {
+                $sibling->update([
+                    MenuColumn::PARENT_ID->value => $parentId,
+                    MenuColumn::POSITION->value => $pos,
+                ]);
+            }
+        }
+    }
+
     public function save(MenuItem $item): MenuItem
     {
         return $item->save();

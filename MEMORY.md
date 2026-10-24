@@ -3,8 +3,8 @@
 > Read this file first on every command. Update it after every command. Split into `docs/memory/*.md` once it exceeds 300 lines.
 
 - **Last updated:** 2026-10-24
-- **Current roadmap phase:** Phase 15 in progress (Steps 15.1–15.2 complete; Steps 15.3–15.6 and Phases 16–19 pending per `docs/PAGEBUILDER.md`)
-- **Last commit:** `0d1404e`
+- **Current roadmap phase:** Phase 15 in progress (Steps 15.1–15.3 complete; Steps 15.4–15.6 and Phases 16–19 pending per `docs/PAGEBUILDER.md`)
+- **Last commit:** `6e4368f`
 
 ---
 
@@ -204,6 +204,7 @@ Supported locales: `en` (default, `Locale::EN`), `tr` (`Locale::TR`).
 | `Tests\Feature\Extensions\ExtensionRuntimeBootFeatureTest` | Feature | `ExtensionRuntime::bootAttached()` in fresh container renders attached extension output without DB status writes; failing provider is isolated, flagged `FAILED`, and page renders; child theme activates at boot from `view.active_theme`, overrides parent view, and resolves theme translations |
 | `Tests\Feature\Extensions\ThemePaletteSwitchFeatureTest` | Feature | Switching between fixture themes `alpha` and `beta` changes `ThemeComponentRegistry` palette; detaching an extension unloads its registered components; `app/` contains no pagebuilder/menu domain code |
 | `Extensions\Menu\Tests\Integration\MenuLifecycleIntegrationTest` | Integration | `extensions/menu` migration `up`/`down`, `install`/`attach`/`detach`/`uninstall` lifecycle without residue, and `MenuRepository`/`MenuItemRepository`/`MenuItemTranslationRepository` CRUD + 3-query eager loading |
+| `Extensions\Menu\Tests\Unit\MenuTreeServiceTest` | Unit | `MenuTreeService` slug format/uniqueness, cycle detection, max depth 5 enforcement on create and subtree move, directional moves (`up`/`down`/`in`/`out`), and subtree deletion |
 | `Tests\Architecture\CodebaseArchitectureTest` | Architecture | `strict_types`, no comments, 300-line limit, no raw SQL/PDO, layer rules, `new RedisCache` restricted to provider, backed enums, middleware attributes, template/JS rules, `docs/EXTENSIONS.md` manifest schema parity |
 
 ---
@@ -233,7 +234,7 @@ Supported locales: `en` (default, `Locale::EN`), `tr` (`Locale::TR`).
 
 ## 14. Open Tasks
 
-- Phase 15 Steps 15.3–15.6 and Phases 16–19 of `docs/ROADMAP.md` per `docs/PAGEBUILDER.md`.
+- Phase 15 Steps 15.4–15.6 and Phases 16–19 of `docs/ROADMAP.md` per `docs/PAGEBUILDER.md`.
 
 ---
 
@@ -261,4 +262,5 @@ Supported locales: `en` (default, `Locale::EN`), `tr` (`Locale::TR`).
 | 2026-10-24 | Plan Menu and Pagebuilder (`agent.md` §21.1, `docs/EXTENSIONS.md` §11, `docs/PAGEBUILDER.md`, `docs/ROADMAP.md` Phases 13–19) | `agent.md`, `docs/PAGEBUILDER.md`, `docs/EXTENSIONS.md`, `docs/ROADMAP.md`, `MEMORY.md` | `95ebb70`..`7357384` |
 | 2026-10-24 | Phase 13 (Steps 13.1–13.6): Runtime bootstrap (`ExtensionRegistrar`, `ExtensionRuntime::bootAttached()`), theme chain activation at boot, `ExtensionDependencyGuard`, generic core enum/schema/i18n additions, and `docs/EXTENSIONS.md` sync | `app/*`, `config/app.php`, `resources/lang/*`, `docs/*`, `tests/*`, `MEMORY.md` | `14b53b2`..`c87690e` |
 | 2026-10-24 | Phase 14 (Steps 14.1–14.6): Theme component contract (`PropType`, `PropDefinition`, `ComponentDefinition`, `ComponentManifestValidator`, `ThemeManager::activeComponents()`, `ThemeComponentRegistry`, `PropOptionsSourceInterface`, `themes/default` components, fixture themes `alpha`/`beta`) | `app/Enums/PropType.php`, `app/Contracts/{ThemeComponentRegistryInterface,PropOptionsSourceInterface}.php`, `app/Extensions/*`, `themes/default/*`, `tests/Fixtures/themes/{alpha,beta}/*`, `tests/*`, `docs/ROADMAP.md`, `MEMORY.md` | `a542f73`..`a14ea8c` |
-| 2026-10-24 | Phase 15.1–15.2: Add `extensions/menu` skeleton, enums (`MenuTable`, `MenuColumn`, `MenuRelation`, etc.), migration, `en`/`tr` lang, entities (`Menu`, `MenuItem`, `MenuItemTranslation`), repositories, and lifecycle + 3-query eager-load integration tests | `extensions/menu/*`, `app/Attributes/Table.php`, `app/Database/{SchemaBuilder,QueryBuilder,TableBlueprint}.php`, `app/Extensions/{ExtensionManager,ExtensionRegistrar}.php`, `app/Http/Routing/Router.php`, `app/Kernel/Providers/ViewServiceProvider.php`, `composer.json`, `phpstan.neon`, `.php-cs-fixer.dist.php`, `phpunit.xml`, `MEMORY.md` | `0d1404e`..`HEAD` |
+| 2026-10-24 | Phase 15.1–15.3: Add `extensions/menu` skeleton, enums, migration, `en`/`tr` lang, entities, repositories, `MenuTreeService`/`MenuTreeState` (transactional tree ops, cycle detection, depth 5 limit, `up`/`down`/`in`/`out` moves), and tests | `extensions/menu/*`, `app/Attributes/Table.php`, `app/Database/{SchemaBuilder,QueryBuilder,TableBlueprint}.php`, `app/Extensions/{ExtensionManager,ExtensionRegistrar}.php`, `app/Http/Routing/Router.php`, `app/Kernel/Providers/ViewServiceProvider.php`, `composer.json`, `phpstan.neon`, `.php-cs-fixer.dist.php`, `phpunit.xml`, `MEMORY.md` | `0d1404e`..`HEAD` |
+
