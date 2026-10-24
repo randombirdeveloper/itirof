@@ -3,8 +3,8 @@
 > Read this file first on every command. Update it after every command. Split into `docs/memory/*.md` once it exceeds 300 lines.
 
 - **Last updated:** 2026-10-24
-- **Current roadmap phase:** Phase 1 — Kernel (Phase 0 complete)
-- **Last commit:** `e5f7b7c`
+- **Current roadmap phase:** Phase 2 — HTTP Foundation (Phases 0–1 complete)
+- **Last commit:** `3a15bca`
 
 ---
 
@@ -36,16 +36,18 @@ Root namespace: `App\` (PSR-4).
 
 | Path | Responsibility | Status |
 |---|---|---|
-| `app/Kernel` | Application boot, container, providers | in progress |
-| `app/Config` | `FileConfig`, config loaders | active |
-| `app/Contracts` | Layer and service interfaces | planned |
+| `app/Kernel` | `Application`, `Container`, `ProviderRegistry`, `ErrorHandler`, `Providers/*` | active |
+| `app/Config` | `FileConfig`, `FileLoader`, `EnvironmentLoader`, `ConfigRepository` | active |
+| `app/Contracts` | Layer and service interfaces | active |
+| `app/Exceptions` | Typed exceptions carrying `LangKey` and `HttpStatus` | active |
+| `app/Logging` | PSR-3 `Logger` and `LoggerFactory` with secret masking | active |
 | `app/Controllers` | HTTP controllers | planned |
 | `app/Services` | Business logic | planned |
 | `app/Repositories` | Persistence | planned |
 | `app/Entities` | ORM entities | planned |
 | `app/DTO` | Request and Response DTOs | planned |
 | `app/Mappers` | Entity to DTO mappers | planned |
-| `app/Enums` | All enums | in progress |
+| `app/Enums` | All backed enums | active |
 | `app/Middleware` | PSR-15 middleware | planned |
 | `app/Support` | Sanitizer, LocalizedDate, Uploader, Seo, Slugger, Formatter, HttpClient | planned |
 | `app/Extensions` | Extension and theme manager | planned |
@@ -65,7 +67,10 @@ Root namespace: `App\` (PSR-4).
 
 | Layer | Classes |
 |---|---|
-| Config | `App\Config\FileConfig` |
+| Kernel | `Application`, `Container`, `ProviderRegistry`, `ErrorHandler`, `CoreServiceProvider` |
+| Config | `FileConfig`, `FileLoader`, `EnvironmentLoader`, `ConfigRepository` |
+| Logging | `Logger`, `LoggerFactory` |
+| Exceptions | `FrameworkException`, `ContainerException`, `ServiceNotFoundException`, `FileAccessException`, `ConfigurationException`, `ValidationException`, `AuthenticationException`, `AuthorizationException`, `NotFoundException`, `RateLimitException`, `CsrfException`, `ExtensionException` |
 | Controllers | none yet |
 | Services | none yet |
 | Repositories | none yet |
@@ -80,7 +85,12 @@ Root namespace: `App\` (PSR-4).
 
 | Enum | Cases | Used in |
 |---|---|---|
-| none yet | | |
+| `LangKey` | Error, HTTP, LogChannel, Environment, Locale, UserStatus, ExtensionStatus, Auth, Validation, Route, Common, CLI, Extension keys | Exceptions, Enums, Translator |
+| `HttpStatus` | `OK`, `CREATED`, `NO_CONTENT`, `FOUND`, `BAD_REQUEST`, `UNAUTHORIZED`, `FORBIDDEN`, `NOT_FOUND`, `METHOD_NOT_ALLOWED`, `CONFLICT`, `UNPROCESSABLE_ENTITY`, `TOO_MANY_REQUESTS`, `INTERNAL_SERVER_ERROR`, `SERVICE_UNAVAILABLE` | `FrameworkException`, `ErrorHandler`, HTTP layer |
+| `LogChannel` | `APP`, `SECURITY`, `AUDIT`, `HTTP`, `DATABASE`, `EXTENSION`, `ERROR` | `Logger`, `LoggerFactory`, `ErrorHandler` |
+| `ConfigKey` | `APP_*`, `DB_*`, `REDIS_*`, `SECURITY_*`, `VIEW_ACTIVE_THEME`, `MIDDLEWARE_ACTIVE`, `ROUTES_LOCKED` | `ConfigRepository`, `config/app.php` |
+| `Environment` | `LOCAL`, `TESTING`, `PRODUCTION` | `ConfigRepository`, `ErrorHandler`, `CoreServiceProvider` |
+| `Locale` | `EN`, `TR` | `ConfigRepository`, i18n, Routing |
 
 ---
 
@@ -130,29 +140,7 @@ Supported locales: `en` (default, `Locale::EN`), `tr` (`Locale::TR`).
 
 | Constant | Resolves to |
 |---|---|
-| `FileConfig::APP` | `app` |
-| `FileConfig::BIN` | `bin` |
-| `FileConfig::CONFIG` | `config` |
-| `FileConfig::DATABASE` | `database` |
-| `FileConfig::MIGRATIONS` | `database/migrations` |
-| `FileConfig::SEEDERS` | `database/seeders` |
-| `FileConfig::RESOURCES` | `resources` |
-| `FileConfig::LANG` | `resources/lang` |
-| `FileConfig::VIEWS` | `resources/views` |
-| `FileConfig::THEMES` | `themes` |
-| `FileConfig::EXTENSIONS` | `extensions` |
-| `FileConfig::ASSETS` | `assets` |
-| `FileConfig::ASSETS_SRC` | `assets/src` |
-| `FileConfig::ASSETS_DIST` | `assets/dist` |
-| `FileConfig::PUBLIC_DIR` | `public` |
-| `FileConfig::STORAGE` | `storage` |
-| `FileConfig::STORAGE_LOGS` | `storage/logs` |
-| `FileConfig::STORAGE_CACHE` | `storage/cache` |
-| `FileConfig::STORAGE_UPLOADS` | `storage/uploads` |
-| `FileConfig::TESTS` | `tests` |
-| `FileConfig::DOCKER` | `docker` |
-| `FileConfig::DOCS` | `docs` |
-| `FileConfig::SECRETS` | `secrets` |
+| `APP`, `BIN`, `CONFIG`, `DATABASE`, `MIGRATIONS`, `SEEDERS`, `RESOURCES`, `LANG`, `VIEWS`, `THEMES`, `EXTENSIONS`, `ASSETS`, `ASSETS_SRC`, `ASSETS_DIST`, `PUBLIC_DIR`, `STORAGE`, `STORAGE_LOGS`, `STORAGE_CACHE`, `STORAGE_UPLOADS`, `TESTS`, `DOCKER`, `DOCS`, `SECRETS` | Project-relative paths under `FileConfig::rootPath()` |
 
 ---
 
@@ -161,6 +149,9 @@ Supported locales: `en` (default, `Locale::EN`), `tr` (`Locale::TR`).
 | Test | Type | Behavior covered |
 |---|---|---|
 | `Tests\Unit\Config\FileConfigTest` | Unit | Root and relative path resolution, allowed roots, static resolution |
+| `Tests\Unit\Config\FileLoaderAndConfigTest` | Unit | `FileLoader` allowed-root & path traversal blocking, `ConfigRepository` typed access, base enum labels |
+| `Tests\Unit\Kernel\ContainerTest` | Unit | PSR-11 autowiring, interface bindings, singletons, factories, tags, `call()`, circular dependency detection |
+| `Tests\Unit\Kernel\ApplicationAndErrorHandlerTest` | Unit | `Application::boot()`, `Logger` secret masking, `ErrorHandler` exception mapping and production safety |
 | `Tests\Architecture\CodebaseArchitectureTest` | Architecture | `strict_types`, no comments/docblocks, 300-line limit, no raw SQL/PDO, layer rules, backed enums, middleware attributes, template/JS rules |
 
 ---
@@ -176,13 +167,12 @@ Supported locales: `en` (default, `Locale::EN`), `tr` (`Locale::TR`).
 | 2026-10-24 | PHP-FPM only, hardened `php.ini` | Closes PHP-CGI and web shell attack surface |
 | 2026-10-24 | Entity metadata through PHP attributes | Avoids docblocks under the no-comments rule |
 | 2026-10-24 | Supported locales: `en` (default) and `tr` | Matches `docs/I18N.md` specification |
-| 2026-10-24 | Root namespace `App\` and project name `app/framework` | Matches `agent.md` and `docs/ARCHITECTURE.md` |
 
 ---
 
 ## 14. Open Tasks
 
-- [ ] Implement Phase 1 — Kernel from `docs/ROADMAP.md`
+- [ ] Implement Phase 2 — HTTP Foundation from `docs/ROADMAP.md`
 
 ---
 
@@ -203,4 +193,5 @@ None.
 | Date | Summary | Files | Commit |
 |---|---|---|---|
 | 2026-10-24 | Initialize git, `.gitignore`, `.editorconfig`, root docs, and enrich `docs/ROADMAP.md` | `.gitignore`, `.editorconfig`, `MEMORY.md`, `README.md`, `CHANGELOG.md`, `docs/*`, `storage/*` | `e5f7b7c` |
-| 2026-10-24 | Complete Phase 0 bootstrap: Composer, Docker, PHPStan, PHP-CS-Fixer, PHPUnit, CI, `FileConfig`, and Architecture tests | `composer.json`, `composer.lock`, `docker/*`, `docker-compose*.yml`, `.env.example`, `phpstan.neon`, `.php-cs-fixer.dist.php`, `phpunit.xml`, `.github/workflows/ci.yml`, `app/Config/FileConfig.php`, `tests/*` | pending |
+| 2026-10-24 | Complete Phase 0 bootstrap | `composer.json`, `docker/*`, `phpstan.neon`, `.php-cs-fixer.dist.php`, `phpunit.xml`, `app/Config/FileConfig.php`, `tests/*` | `3a15bca` |
+| 2026-10-24 | Complete Phase 1 Kernel: PSR-11 DI Container, ProviderRegistry, FileLoader, ConfigRepository, Logger, ErrorHandler, Base Enums & Exceptions | `app/Kernel/*`, `app/Config/*`, `app/Contracts/*`, `app/Enums/*`, `app/Exceptions/*`, `app/Logging/*`, `config/app.php`, `tests/Unit/*` | pending |

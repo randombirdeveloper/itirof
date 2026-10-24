@@ -1,0 +1,39 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Enums;
+
+enum ConfigKey: string
+{
+    case APP_NAME = 'app.name';
+    case APP_ENV = 'app.env';
+    case APP_DEBUG = 'app.debug';
+    case APP_URL = 'app.url';
+    case APP_LOCALE = 'app.locale';
+    case APP_FALLBACK_LOCALE = 'app.fallback_locale';
+    case APP_SUPPORTED_LOCALES = 'app.supported_locales';
+    case APP_KEY = 'app.key';
+    case DB_DRIVER = 'database.driver';
+    case DB_HOST = 'database.host';
+    case DB_PORT = 'database.port';
+    case DB_NAME = 'database.name';
+    case DB_USER = 'database.user';
+    case DB_PASSWORD = 'database.password';
+    case REDIS_HOST = 'redis.host';
+    case REDIS_PORT = 'redis.port';
+    case REDIS_PASSWORD = 'redis.password';
+    case SECURITY_ALLOWED_HOSTS = 'security.allowed_hosts';
+    case SECURITY_OUTBOUND_HOSTS = 'security.outbound_hosts';
+    case SECURITY_RATE_LIMIT = 'security.rate_limit';
+    case SECURITY_SESSION_TTL = 'security.session_ttl';
+    case SECURITY_SESSION_IDLE_TTL = 'security.session_idle_ttl';
+    case VIEW_ACTIVE_THEME = 'view.active_theme';
+    case MIDDLEWARE_ACTIVE = 'middleware.active';
+    case ROUTES_LOCKED = 'routes.locked';
+
+    public function label(): string
+    {
+        return LangKey::CONFIG_KEY_LABEL->value;
+    }
+}

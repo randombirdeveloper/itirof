@@ -1,0 +1,49 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Config\EnvironmentLoader;
+use App\Enums\ConfigKey;
+use App\Enums\Environment;
+use App\Enums\Locale;
+
+$env = new EnvironmentLoader();
+$environment = Environment::tryFrom($env->get('APP_ENV', Environment::LOCAL->value)) ?? Environment::LOCAL;
+
+return [
+    ConfigKey::APP_NAME->value => 'framework',
+    ConfigKey::APP_ENV->value => $environment->value,
+    ConfigKey::APP_DEBUG->value => $environment !== Environment::PRODUCTION,
+    ConfigKey::APP_URL->value => $env->get('APP_URL', 'http://localhost:8080'),
+    ConfigKey::APP_LOCALE->value => $env->get('APP_LOCALE', Locale::EN->value),
+    ConfigKey::APP_FALLBACK_LOCALE->value => $env->get('APP_FALLBACK_LOCALE', Locale::EN->value),
+    ConfigKey::APP_SUPPORTED_LOCALES->value => [Locale::EN->value, Locale::TR->value],
+    ConfigKey::APP_KEY->value => $env->secret('app_key', 'test-signing-key-32-bytes-minimum'),
+    ConfigKey::DB_DRIVER->value => $env->get('DB_DRIVER', $environment === Environment::TESTING ? 'sqlite' : 'mysql'),
+    ConfigKey::DB_HOST->value => $env->get('DB_HOST', 'mariadb'),
+    ConfigKey::DB_PORT->value => (int) $env->get('DB_PORT', '3306'),
+    ConfigKey::DB_NAME->value => $env->get('DB_NAME', $environment === Environment::TESTING ? ':memory:' : 'framework'),
+    ConfigKey::DB_USER->value => $env->get('DB_USER', 'framework_user'),
+    ConfigKey::DB_PASSWORD->value => $env->secret('db_password', ''),
+    ConfigKey::REDIS_HOST->value => $env->get('REDIS_HOST', 'redis'),
+    ConfigKey::REDIS_PORT->value => (int) $env->get('REDIS_PORT', '6379'),
+    ConfigKey::REDIS_PASSWORD->value => $env->secret('redis_password', ''),
+    ConfigKey::SECURITY_ALLOWED_HOSTS->value => ['localhost', '127.0.0.1'],
+    ConfigKey::SECURITY_OUTBOUND_HOSTS->value => ['api.example.com'],
+    ConfigKey::SECURITY_RATE_LIMIT->value => 60,
+    ConfigKey::SECURITY_SESSION_TTL->value => 7200,
+    ConfigKey::SECURITY_SESSION_IDLE_TTL->value => 1800,
+    ConfigKey::VIEW_ACTIVE_THEME->value => 'default',
+    ConfigKey::MIDDLEWARE_ACTIVE->value => [
+        'error_handling',
+        'security_headers',
+        'locale',
+        'session',
+        'rate_limit',
+        'csrf',
+        'authentication',
+        'authorization',
+        'logging',
+    ],
+    ConfigKey::ROUTES_LOCKED->value => [],
+];

@@ -23,13 +23,13 @@ The core stays domain-agnostic. Example products (blog, forum, and so on) are fu
 
 ## Phase 1 — Kernel
 
-- [ ] PSR-11 container with autowiring, interface bindings, singletons, tagged services, and circular dependency detection
-- [ ] Service providers and provider registry with auto-discovery
-- [ ] Environment and typed configuration (`ConfigKey` enum)
-- [ ] `FileLoader` with `realpath` and allowed-root checks
-- [ ] Error handler with typed exceptions carrying `LangKey`
-- [ ] PSR-3 logger with `LogChannel` enum and secret masking
-- [ ] Base enums: `HttpStatus`, `LogChannel`, `ConfigKey`, `Environment`
+- [x] PSR-11 container with autowiring, interface bindings, singletons, tagged services, and circular dependency detection
+- [x] Service providers and provider registry with auto-discovery
+- [x] Environment and typed configuration (`ConfigKey` enum)
+- [x] `FileLoader` with `realpath` and allowed-root checks
+- [x] Error handler with typed exceptions carrying `LangKey`
+- [x] PSR-3 logger with `LogChannel` enum and secret masking
+- [x] Base enums: `HttpStatus`, `LogChannel`, `ConfigKey`, `Environment`
 
 **Done when:** the application boots, resolves services, and logs through the container with full test coverage of the kernel.
 

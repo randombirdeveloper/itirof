@@ -1,0 +1,115 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Config;
+
+use App\Contracts\FileLoaderInterface;
+use App\Enums\LangKey;
+use App\Exceptions\FileAccessException;
+
+final readonly class FileLoader implements FileLoaderInterface
+{
+    public function __construct(
+        private FileConfig $fileConfig = new FileConfig(),
+    ) {}
+
+    public function resolveSafePath(string $path, bool $mustExist = true): string
+    {
+        if ($path === '' || str_contains($path, "\0")) {
+            throw new FileAccessException(LangKey::ERROR_FILE_OUTSIDE_ROOT, ['path' => $path]);
+        }
+
+        $segments = explode('/', str_replace('\\', '/', $path));
+        if (in_array('..', $segments, true)) {
+            throw new FileAccessException(LangKey::ERROR_FILE_OUTSIDE_ROOT, ['path' => $path]);
+        }
+
+        $candidate = str_starts_with($path, DIRECTORY_SEPARATOR)
+            ? $path
+            : $this->fileConfig->root() . DIRECTORY_SEPARATOR . ltrim($path, '/\\');
+
+        if ($mustExist) {
+            $real = realpath($candidate);
+            if ($real === false || !is_file($real)) {
+                throw new FileAccessException(LangKey::ERROR_FILE_NOT_FOUND, ['path' => $path]);
+            }
+            $this->assertWithinAllowedRoots($real);
+
+            return $real;
+        }
+
+        $parentDir = dirname($candidate);
+        if (!is_dir($parentDir)) {
+            mkdir($parentDir, 0775, true);
+        }
+
+        $realParent = realpath($parentDir);
+        if ($realParent === false) {
+            throw new FileAccessException(LangKey::ERROR_FILE_OUTSIDE_ROOT, ['path' => $path]);
+        }
+
+        $target = $realParent . DIRECTORY_SEPARATOR . basename($candidate);
+        $this->assertWithinAllowedRoots($target);
+
+        return $target;
+    }
+
+    public function exists(string $path): bool
+    {
+        try {
+            $this->resolveSafePath($path, true);
+
+            return true;
+        } catch (FileAccessException) {
+            return false;
+        }
+    }
+
+    public function readFile(string $path): string
+    {
+        $realPath = $this->resolveSafePath($path, true);
+        $content = file_get_contents($realPath);
+        if ($content === false) {
+            throw new FileAccessException(LangKey::ERROR_FILE_NOT_FOUND, ['path' => $path]);
+        }
+
+        return $content;
+    }
+
+    public function writeFile(string $path, string $content): void
+    {
+        $safeTarget = $this->resolveSafePath($path, false);
+        file_put_contents($safeTarget, $content, LOCK_EX);
+    }
+
+    public function loadPhpArray(string $path): array
+    {
+        $realPath = $this->resolveSafePath($path, true);
+        $loaded = require $realPath;
+        if (!is_array($loaded)) {
+            throw new FileAccessException(LangKey::ERROR_FILE_NOT_FOUND, ['path' => $path]);
+        }
+
+        return $loaded;
+    }
+
+    private function assertWithinAllowedRoots(string $resolvedPath): void
+    {
+        foreach ($this->fileConfig->allowedRoots() as $allowedRoot) {
+            if (!is_string($allowedRoot)) {
+                continue;
+            }
+            $realRoot = realpath($allowedRoot);
+            $normalizedRoot = $realRoot !== false ? $realRoot : rtrim($allowedRoot, DIRECTORY_SEPARATOR);
+            if (
+                $resolvedPath === $normalizedRoot
+                || str_starts_with($resolvedPath, $normalizedRoot . DIRECTORY_SEPARATOR)
+            ) {
+                return;
+            }
+        }
+
+        throw new FileAccessException(LangKey::ERROR_FILE_OUTSIDE_ROOT, ['path' => $resolvedPath]);
+    }
+}
