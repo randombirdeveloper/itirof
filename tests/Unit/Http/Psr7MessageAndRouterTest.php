@@ -1,0 +1,121 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Unit\Http;
+
+use App\DTO\Request\RegisterUserRequest;
+use App\DTO\Request\RequestDtoFactory;
+use App\Enums\HttpMethod;
+use App\Enums\LangKey;
+use App\Enums\Locale;
+use App\Enums\RouteName;
+use App\Enums\RouteParam;
+use App\Exceptions\ValidationException;
+use App\Http\Message\HttpFactory;
+use App\Http\Routing\RouteDefinition;
+use App\Http\Routing\Router;
+use PHPUnit\Framework\TestCase;
+
+final class Psr7MessageAndRouterTest extends TestCase
+{
+    public function test_psr7_and_psr17_messages_work_immutably(): void
+    {
+        $factory = new HttpFactory();
+        $uri = $factory->createUri('https://example.com:8443/en/about?foo=bar#top');
+
+        self::assertSame('https', $uri->getScheme());
+        self::assertSame('example.com', $uri->getHost());
+        self::assertSame(8443, $uri->getPort());
+        self::assertSame('/en/about', $uri->getPath());
+        self::assertSame('foo=bar', $uri->getQuery());
+        self::assertSame('top', $uri->getFragment());
+
+        $request = $factory->createServerRequest('POST', $uri)
+            ->withHeader('X-Custom', 'one')
+            ->withAddedHeader('x-custom', 'two')
+            ->withAttribute(RouteParam::ID->value, 42);
+
+        self::assertSame('POST', $request->getMethod());
+        self::assertSame('one, two', $request->getHeaderLine('X-CUSTOM'));
+        self::assertSame(42, $request->getAttribute(RouteParam::ID->value));
+
+        $response = $factory->createResponse(201)->withBody($factory->createStream('created'));
+        self::assertSame(201, $response->getStatusCode());
+        self::assertSame('created', (string) $response->getBody());
+    }
+
+    public function test_router_compiles_localized_and_locked_routes_and_matches_params(): void
+    {
+        $router = new Router();
+        $router->setLocaleSlugs(Locale::EN, [
+            'about' => 'about',
+            'user.profile' => 'profile/{id}',
+        ]);
+        $router->setLocaleSlugs(Locale::TR, [
+            'about' => 'hakkimizda',
+            'user.profile' => 'profil/{id}',
+        ]);
+
+        $router->add(new RouteDefinition(
+            name: RouteName::USER_PROFILE,
+            method: HttpMethod::GET,
+            slugKey: LangKey::ROUTE_USER_PROFILE,
+            controller: 'App\\Controllers\\UserController',
+            action: 'show',
+            constraints: [RouteParam::ID->value => '\d+'],
+        ));
+
+        $router->add(new RouteDefinition(
+            name: RouteName::ABOUT,
+            method: HttpMethod::GET,
+            slugKey: LangKey::ROUTE_ABOUT,
+            controller: 'App\\Controllers\\SystemController',
+            action: 'health',
+            lockedLocale: Locale::EN,
+        ));
+
+        $trMatch = $router->match(HttpMethod::GET, '/tr/profil/99');
+        self::assertSame(RouteName::USER_PROFILE->value, $trMatch->route->routeName);
+        self::assertSame(Locale::TR, $trMatch->locale);
+        self::assertSame('99', $trMatch->parameters['id']);
+
+        self::assertSame('/tr/profil/99', $router->url(RouteName::USER_PROFILE, ['id' => 99], Locale::TR));
+        self::assertSame('/en/about', $router->url(RouteName::ABOUT, [], Locale::TR));
+
+        $cacheFile = $router->cacheCompiledRoutes();
+        self::assertFileExists($cacheFile);
+    }
+
+    public function test_request_dto_factory_validates_rules_and_rejects_unknown_fields(): void
+    {
+        $factory = new RequestDtoFactory();
+
+        $valid = $factory->fromArray(RegisterUserRequest::class, [
+            'email' => 'alice@example.com',
+            'password' => 'strong-password-123',
+            'locale' => 'tr',
+            'name' => 'Alice',
+        ]);
+
+        self::assertInstanceOf(RegisterUserRequest::class, $valid);
+        self::assertSame(Locale::TR, $valid->locale);
+
+        try {
+            $factory->fromArray(RegisterUserRequest::class, [
+                'email' => 'not-an-email',
+                'password' => 'short',
+                'locale' => 'de',
+                'is_admin' => true,
+            ]);
+            self::fail('Expected ValidationException');
+        } catch (ValidationException $exception) {
+            self::assertArrayHasKey('email', $exception->errors);
+            self::assertArrayHasKey('password', $exception->errors);
+            self::assertArrayHasKey('locale', $exception->errors);
+            self::assertArrayHasKey('is_admin', $exception->errors);
+            self::assertIsArray($exception->errors['is_admin']);
+            self::assertContains(LangKey::VALIDATION_UNKNOWN_FIELD->value, $exception->errors['is_admin']);
+        }
+    }
+}

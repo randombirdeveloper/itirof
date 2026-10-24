@@ -37,14 +37,14 @@ The core stays domain-agnostic. Example products (blog, forum, and so on) are fu
 
 ## Phase 2 — HTTP Foundation
 
-- [ ] PSR-7 and PSR-17 implementation or vetted library integration
-- [ ] Front controller `public/index.php`
-- [ ] Router with route compilation and cache
-- [ ] PSR-15 pipeline and middleware auto-scan with `#[MiddlewareMeta]`
-- [ ] Active/inactive middleware state
-- [ ] Request DTO factory with validation attributes
-- [ ] Response DTO base, Mappers, and JSON/view responders
-- [ ] Localized 404 and error responses
+- [x] PSR-7 and PSR-17 implementation or vetted library integration
+- [x] Front controller `public/index.php`
+- [x] Router with route compilation and cache
+- [x] PSR-15 pipeline and middleware auto-scan with `#[MiddlewareMeta]`
+- [x] Active/inactive middleware state
+- [x] Request DTO factory with validation attributes
+- [x] Response DTO base, Mappers, and JSON/view responders
+- [x] Localized 404 and error responses
 
 **Done when:** a sample route passes through the pipeline, is validated by a DTO, and returns a Response DTO, covered by feature tests.
 

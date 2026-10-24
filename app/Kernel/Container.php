@@ -126,8 +126,12 @@ final class Container implements ContainerInterface
         return $resolved;
     }
 
-    public function call(callable $callback, array $parameters = []): mixed
+    public function call(callable|array $callback, array $parameters = []): mixed
     {
+        if (!is_callable($callback)) {
+            throw new ContainerException(LangKey::ERROR_CONTAINER_UNRESOLVABLE);
+        }
+
         $reflection = new ReflectionFunction(Closure::fromCallable($callback));
         $args = $this->resolveParameters($reflection->getParameters(), $parameters);
 

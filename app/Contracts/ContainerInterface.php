@@ -23,5 +23,5 @@ interface ContainerInterface extends PsrContainerInterface
 
     public function make(string $id, array $parameters = []): object;
 
-    public function call(callable $callback, array $parameters = []): mixed;
+    public function call(callable|array $callback, array $parameters = []): mixed;
 }

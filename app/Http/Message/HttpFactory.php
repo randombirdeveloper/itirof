@@ -1,0 +1,112 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Message;
+
+use Psr\Http\Message\ResponseFactoryInterface;
+use Psr\Http\Message\ResponseInterface;
+use Psr\Http\Message\ServerRequestFactoryInterface;
+use Psr\Http\Message\ServerRequestInterface;
+use Psr\Http\Message\StreamFactoryInterface;
+use Psr\Http\Message\StreamInterface;
+use Psr\Http\Message\UploadedFileFactoryInterface;
+use Psr\Http\Message\UploadedFileInterface;
+use Psr\Http\Message\UriFactoryInterface;
+use Psr\Http\Message\UriInterface;
+
+final class HttpFactory implements
+    ResponseFactoryInterface,
+    ServerRequestFactoryInterface,
+    StreamFactoryInterface,
+    UploadedFileFactoryInterface,
+    UriFactoryInterface
+{
+    public function createResponse(int $code = 200, string $reasonPhrase = ''): ResponseInterface
+    {
+        return new Response($code, [], null, $reasonPhrase);
+    }
+
+    public function createServerRequest(string $method, $uri, array $serverParams = []): ServerRequestInterface
+    {
+        $resolvedUri = $uri instanceof UriInterface ? $uri : new Uri((string) $uri);
+
+        return new ServerRequest($method, $resolvedUri, [], null, $serverParams);
+    }
+
+    public function createStream(string $content = ''): StreamInterface
+    {
+        return new Stream($content);
+    }
+
+    public function createStreamFromFile(string $filename, string $mode = 'r'): StreamInterface
+    {
+        $content = is_file($filename) ? (string) file_get_contents($filename) : '';
+
+        return new Stream($content);
+    }
+
+    public function createStreamFromResource($resource): StreamInterface
+    {
+        $content = is_resource($resource) ? (string) stream_get_contents($resource) : '';
+
+        return new Stream($content);
+    }
+
+    public function createUploadedFile(
+        StreamInterface $stream,
+        ?int $size = null,
+        int $error = UPLOAD_ERR_OK,
+        ?string $clientFilename = null,
+        ?string $clientMediaType = null,
+    ): UploadedFileInterface {
+        return new UploadedFile($stream, $size, $error, $clientFilename, $clientMediaType);
+    }
+
+    public function createUri(string $uri = ''): UriInterface
+    {
+        return new Uri($uri);
+    }
+
+    public static function fromGlobals(): ServerRequestInterface
+    {
+        $method = isset($_SERVER['REQUEST_METHOD']) && is_string($_SERVER['REQUEST_METHOD'])
+            ? $_SERVER['REQUEST_METHOD']
+            : 'GET';
+        $uriString = isset($_SERVER['REQUEST_URI']) && is_string($_SERVER['REQUEST_URI'])
+            ? $_SERVER['REQUEST_URI']
+            : '/';
+
+        $headers = [];
+        foreach ($_SERVER as $key => $value) {
+            if (!is_string($key) || !is_scalar($value)) {
+                continue;
+            }
+            if (str_starts_with($key, 'HTTP_')) {
+                $name = str_replace('_', '-', strtolower(substr($key, 5)));
+                $headers[$name] = (string) $value;
+            }
+        }
+
+        $rawBody = (string) file_get_contents('php://input');
+        $parsedBody = $_POST !== [] ? $_POST : null;
+        if ($parsedBody === null && $rawBody !== '' && str_contains($headers['content-type'] ?? '', 'application/json')) {
+            $decoded = json_decode($rawBody, true);
+            if (is_array($decoded)) {
+                $parsedBody = $decoded;
+            }
+        }
+
+        return new ServerRequest(
+            $method,
+            new Uri($uriString),
+            $headers,
+            new Stream($rawBody),
+            $_SERVER,
+            $_COOKIE,
+            $_GET,
+            [],
+            $parsedBody,
+        );
+    }
+}
