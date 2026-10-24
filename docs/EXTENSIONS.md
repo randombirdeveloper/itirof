@@ -286,3 +286,4 @@ Rules:
 - An extension registers components only through the registry in provider `boot` and removes them on detach. Theme components win over extension components of the same name. The Menu extension registers `menu`.
 - Pagebuilder provides only `container`, `row`, `column`, `section`. Every other component comes from a theme or a registering extension.
 - A layout node whose component is absent from the registry is kept, flagged missing, skipped at render, and logged.
+- Uninstalling `vendor/pagebuilder` or `vendor/menu` executes each extension's migration `down()`, dropping `pb_layout_versions`/`pb_layouts` and `menu_item_translations`/`menu_items`/`menus`.

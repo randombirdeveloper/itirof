@@ -254,9 +254,9 @@ Detailed steps: `docs/PAGEBUILDER.md` §6.
 
 ## Phase 19 — Menu and Pagebuilder Hardening
 
-- [ ] Full `docs/SECURITY.md` pass over both extensions and the runtime bootstrap
-- [ ] Query count and cache invalidation review
-- [ ] Uninstall behavior documented; `CHANGELOG.md`, `MEMORY.md`, and docs match the code
+- [x] Full `docs/SECURITY.md` pass over both extensions and the runtime bootstrap
+- [x] Query count and cache invalidation review
+- [x] Uninstall behavior documented; `CHANGELOG.md`, `MEMORY.md`, and docs match the code
 
 **Done when:** all gates are green and no open findings remain.
 

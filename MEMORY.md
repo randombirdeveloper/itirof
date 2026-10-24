@@ -3,8 +3,8 @@
 > Read this file first on every command. Update it after every command. Split into `docs/memory/*.md` once it exceeds 300 lines.
 
 - **Last updated:** 2026-10-24
-- **Current roadmap phase:** Phase 17 complete; Phases 18–19 pending per `docs/PAGEBUILDER.md`
-- **Last commit:** `a0c3906`
+- **Current roadmap phase:** Phase 19 complete (`v1.1.0` — Phases 0–19 all complete)
+- **Last commit:** `f8fe00c`
 
 ---
 
@@ -250,7 +250,7 @@ Supported locales: `en` (default, `Locale::EN`), `tr` (`Locale::TR`).
 
 ## 14. Open Tasks
 
-- Phase 19 of `docs/ROADMAP.md` per `docs/PAGEBUILDER.md`.
+- None (Phases 0–19 all complete).
 
 ---
 
@@ -260,7 +260,7 @@ Supported locales: `en` (default, `Locale::EN`), `tr` (`Locale::TR`).
 
 ---
 
-## 16. Assumptions & Manual DnD Checklist
+## 16. Assumptions, Security Audit & Manual DnD Checklist
 
 - Supported locales set to `en` (default) and `tr` as shown in `docs/I18N.md`.
 - Menu extension registers the `menu` component through `ThemeComponentRegistry`; Pagebuilder supplies only structural primitives.
@@ -268,6 +268,7 @@ Supported locales: `en` (default, `Locale::EN`), `tr` (`Locale::TR`).
 - `PropType` uses generic `choice` with option sources and `url`.
 - Vendored SortableJS `1.15.6` (`extensions/pagebuilder/assets/dist/vendor/sortable.min.js`, `sha384-HZZ/fukV+9G8gwTNjN7zQDG0Sp7MsZy5DDN6VfY3Be7V9dvQpEpR2jF2HlyFUUjU`) has a narrow exclusion in `CodebaseArchitectureTest` limited to `extensions/pagebuilder/assets/dist/vendor/`.
 - Manual DnD checklist (`LayoutDnd.js`): (1) Pointer drag via `[data-pb-handle]` reorders siblings and reparents across nested `[data-pb-list]` containers; (2) Touch drag via SortableJS touch handlers moves items smoothly on mobile viewports; (3) Keyboard `Alt+ArrowUp`/`Alt+ArrowDown` reorders siblings and `Alt+ArrowLeft`/`Alt+ArrowRight` outdents/indents focused `[data-pb-node]` items while preserving visible focus (`tabindex="0"`); (4) `[data-pb-live]` (`aria-live="polite"`) announces `data-msg-moved` on `200` and restores DOM order + announces `data-msg-rejected` on `409`/`422`.
+- Phase 19 `docs/SECURITY.md` & query budget verification: XSS blocked via Twig autoescape + zero `|raw` + enum class whitelists; CSRF enforced on all state-changing routes + `X-CSRF-Token` header; mass assignment blocked via `#[Fillable]` + strict Request DTOs; default-deny RBAC per route + `EXTENSION_ACTION` audit logs; URL/target validation blocks `javascript:`/`data:`/`//`; template traversal blocked in `ComponentManifestValidator`; tree/depth/byte limits + recursion guard enforced; optimistic lock (`409`) + DB transactions verified; query budgets verified (`<= 2` cold slot, `0` cached slot, `<= 3` cold menu, `<= 4` editor page); uninstall runs migration `down()` dropping extension tables.
 
 ---
 
@@ -282,4 +283,5 @@ Supported locales: `en` (default, `Locale::EN`), `tr` (`Locale::TR`).
 | 2026-10-24 | Phase 15 (Steps 15.1–15.6): Complete `extensions/menu` (enums, migration, `en`/`tr` lang, entities, repositories, `MenuTreeService`/`MenuTreeState`, `MenuTargetValidator`, `MenuOptionsSource`, `MenuRenderer`, `components/menu.twig`, Admin DTOs/Service/Controller/Views/Routes, unit/integration/feature tests) | `extensions/menu/*`, `app/*`, `composer.json`, `phpstan.neon`, `.php-cs-fixer.dist.php`, `phpunit.xml`, `docs/ROADMAP.md`, `MEMORY.md` | `0d1404e`..`62dd1f2` |
 | 2026-10-24 | Phase 16 (Steps 16.1–16.7): Complete `extensions/pagebuilder` backend (`pb_layouts`, `pb_layout_versions`, enums, `en`/`tr` lang, `PagebuilderPrimitives`, `PropValueCoercer`, `NodeTreeValidator`, `NodeTreeMover`, `LayoutService`, `LayoutRenderer`, `LayoutSlotListener`, `MissingComponentReporter`, and unit/integration/feature tests) | `extensions/pagebuilder/*`, `docs/ROADMAP.md`, `MEMORY.md` | `c5348ef`..`a0c3906` |
 | 2026-10-24 | Phase 17 (Steps 17.1–17.5): Complete Pagebuilder Form Builder (12 admin routes, Request/Response DTOs, `LayoutEditorService`, `PagebuilderAdminController`, Twig prop-form & admin views, and `PagebuilderAdminFeatureTest`) | `extensions/pagebuilder/*`, `docs/ROADMAP.md`, `MEMORY.md` | `cef7307` |
-| 2026-10-24 | Phase 18 (Steps 18.1–18.5): Vendored SortableJS `1.15.6` with MIT notice & SRI, `LayoutDnd.js` ES module with pointer/touch/keyboard moves & `aria-live` announcements, narrow vendor exclusion in `CodebaseArchitectureTest`, and `PagebuilderDndFeatureTest` | `extensions/pagebuilder/assets/dist/*`, `extensions/pagebuilder/{extension.json,src/PagebuilderProvider.php,resources/views/admin/pagebuilder_editor.twig,tests/Feature/PagebuilderDndFeatureTest.php}`, `tests/Architecture/CodebaseArchitectureTest.php`, `docs/ROADMAP.md`, `MEMORY.md` | `HEAD` |
+| 2026-10-24 | Phase 18 (Steps 18.1–18.5): Vendored SortableJS `1.15.6` with MIT notice & SRI, `LayoutDnd.js` ES module with pointer/touch/keyboard moves & `aria-live` announcements, narrow vendor exclusion in `CodebaseArchitectureTest`, and `PagebuilderDndFeatureTest` | `extensions/pagebuilder/assets/dist/*`, `extensions/pagebuilder/{extension.json,src/PagebuilderProvider.php,resources/views/admin/pagebuilder_editor.twig,tests/Feature/PagebuilderDndFeatureTest.php}`, `tests/Architecture/CodebaseArchitectureTest.php`, `docs/ROADMAP.md`, `MEMORY.md` | `f8fe00c` |
+| 2026-10-24 | Phase 19: Full `docs/SECURITY.md` hardening review, query budget & cache invalidation verification, uninstall documentation in `docs/EXTENSIONS.md`, `CHANGELOG.md` `v1.1.0` release notes, and `v1.1.0` tag | `CHANGELOG.md`, `docs/EXTENSIONS.md`, `docs/ROADMAP.md`, `MEMORY.md` | `HEAD` |

@@ -15,6 +15,20 @@ Rules for agents:
 
 ---
 
+## [1.1.0] - 2026-10-24
+
+### Added
+
+- Phase 13: Runtime extension bootstrap (`ExtensionRegistrar`, `ExtensionRuntime::bootAttached()` with `FAILED` isolation), theme parent-chain activation at boot from `view.active_theme`, `ExtensionDependencyGuard` on lifecycle operations, and generic core additions (`HookName::LAYOUT_SLOT`, `SecurityEvent::EXTENSION_ACTION`, `CacheKey::COMPONENTS`, `TableBlueprint::longText()`).
+- Phase 14: Theme component contract (`PropType`, `PropDefinition`, `ComponentDefinition`, `ComponentManifestValidator`, `ThemeManager::activeComponents()` parent-to-child merge, `ThemeComponentRegistry` with `CacheKey::COMPONENTS` caching, `PropOptionsSourceInterface`), `themes/default` components (`heading`, `text`, `button`, `card`), and fixture themes `alpha`/`beta`.
+- Phase 15: `extensions/menu` (`vendor/menu`) with `menus`, `menu_items`, `menu_item_translations` tables, `MenuTreeService` (reparenting, reordering, cycle prevention, depth limit 5, transactions), `MenuTargetValidator` (`route`, internal `path`, `https`-only `external` with `rel="noopener noreferrer"`), `MenuRenderer`, `MenuOptionsSource`, `menu` component, and 9 admin form routes (`menu.view`, `menu.manage`).
+- Phase 16: `extensions/pagebuilder` (`vendor/pagebuilder`) backend with `pb_layouts` and `pb_layout_versions` tables, `PagebuilderPrimitives` (`container`, `row`, `column`, `section`), `PropValueCoercer`, `NodeTreeValidator` (8-depth, 300-node, 512 KB limits), `NodeTreeMover`, `LayoutService` (optimistic lock `409`, transactional publish, rollback, `EXTENSION_ACTION` audit logs), `LayoutRenderer` (2-tier `CacheKey::VIEW` slot cache, `<= 2` cold queries, `0` cached queries), `LayoutSlotListener` on `layout.slot`, and `MissingComponentReporter`.
+- Phase 17: Pagebuilder Form Builder with 12 permission-gated `WEB` routes (`pagebuilder.view`, `pagebuilder.edit`, `pagebuilder.publish`), strict Request/Response DTOs, `LayoutEditorService`, `PagebuilderAdminController`, Twig prop-form generation per `PropType` with locale tabs (`en`/`tr`), and draft preview isolation.
+- Phase 18: Drag-and-drop and keyboard reordering with vendored, pinned SortableJS `1.15.6` (`sha384-HZZ/fukV+9G8gwTNjN7zQDG0Sp7MsZy5DDN6VfY3Be7V9dvQpEpR2jF2HlyFUUjU`), `LayoutDnd.js` ES module driven by `data-*` attributes and `X-CSRF-Token`, `Alt + Arrow` keyboard navigation, and `aria-live="polite"` announcements.
+- Phase 19: Full `docs/SECURITY.md` hardening verification, query budget and cache invalidation verification, and `v1.1.0` release.
+
+---
+
 ## [1.0.0] - 2026-10-24
 
 ### Added
