@@ -3,8 +3,8 @@
 > Read this file first on every command. Update it after every command. Split into `docs/memory/*.md` once it exceeds 300 lines.
 
 - **Last updated:** 2026-10-24
-- **Current roadmap phase:** Phase 16 in progress (Step 16.1 complete; Steps 16.2–16.7 and Phases 17–19 pending per `docs/PAGEBUILDER.md`)
-- **Last commit:** `62dd1f2`
+- **Current roadmap phase:** Phase 16 in progress (Steps 16.1–16.2 complete; Steps 16.3–16.7 and Phases 17–19 pending per `docs/PAGEBUILDER.md`)
+- **Last commit:** `c5348ef`
 
 ---
 
@@ -79,7 +79,7 @@ Root namespace: `App\` (PSR-4).
 | Database | `ConnectionManager`, `QueryBuilder`, `TableBlueprint`, `SchemaBuilder`, `MigrationRunner`, `SeederRunner` |
 | Support & Security | `SupportRegistry`, `Sanitizer`, `LocalizedDate`, `Uploader`, `Seo`, `Slugger`, `Formatter`, `HttpClient`, `RedirectGuard`, `SessionManager`, `CsrfGuard`, `RateLimiter` |
 | Controllers | `SystemController`, `UserController`, `AuthController`, `Extensions\Menu\Controllers\MenuAdminController` |
-| Services | `SystemStatusService`, `UserService`, `Authorizer`, `AuthService`, `PasswordResetService`, `EmailVerificationService`, `AuditLogger`, `Extensions\Menu\Services\{MenuTreeService,MenuTreeState,MenuTargetValidator,MenuOptionsSource,MenuRenderer,MenuAdminService}` |
+| Services | `SystemStatusService`, `UserService`, `Authorizer`, `AuthService`, `PasswordResetService`, `EmailVerificationService`, `AuditLogger`, `Extensions\Menu\Services\{MenuTreeService,MenuTreeState,MenuTargetValidator,MenuOptionsSource,MenuRenderer,MenuAdminService}`, `Extensions\Pagebuilder\Services\PagebuilderPrimitives` |
 | Repositories | `BaseRepository`, `UserRepository`, `RoleRepository`, `PermissionRepository`, `ExtensionRepository`, `Extensions\Menu\Repositories\{MenuRepository,MenuItemRepository,MenuItemTranslationRepository}`, `Extensions\Pagebuilder\Repositories\{LayoutRepository,LayoutVersionRepository}` |
 | Entities | `BaseEntity`, `EntityRelationTrait`, `EntityQuery`, `EntityCollection`, `Relation`, `User`, `Role`, `Permission`, `AuditLog`, `PasswordResetToken`, `ExtensionRecord`, `Extensions\Menu\Entities\{Menu,MenuItem,MenuItemTranslation}`, `Extensions\Pagebuilder\Entities\{Layout,LayoutVersion}` |
 | DTOs & Mappers | `RequestDtoFactory`, `HealthCheckRequest`, `LoginRequest`, `RegisterUserRequest`, `ShowUserRequest`, `AuthStatusResponse`, `ErrorResponse`, `SystemStatusResponse`, `UserResponse`, `SystemStatusMapper`, `UserMapper`, `Extensions\Menu\DTO\Request\*`, `Extensions\Menu\DTO\Response\MenuAdminActionResponse` |
@@ -96,7 +96,7 @@ Root namespace: `App\` (PSR-4).
 | `HttpStatus`, `HttpMethod`, `RouteName`, `RouteParam`, `MiddlewareName`, `MiddlewareGroup`, `RuleName` | HTTP and routing enums | `app/Http/*`, `app/Middleware/*`, `app/DTO/*` |
 | `LogChannel`, `ConfigKey`, `Environment`, `Locale` | Kernel and config enums | `app/Logging/*`, `app/Config/*`, `app/Kernel/*` |
 | `TableName`, `UserColumn`, `RoleColumn`, `PermissionColumn`, `PivotColumn`, `ExtensionColumn`, `ExtensionStatus`, `UserStatus`, `UserRelation`, `RoleRelation`, `RelationType`, `SortDirection`, `SqlOperator` | ORM, Extension, and Database enums | `app/Database/*`, `app/Entities/*`, `app/Repositories/*`, `app/Extensions/*` |
-| `MenuTable`, `MenuColumn`, `MenuRelation`, `MenuTargetType`, `MenuOrientation`, `MenuMoveDirection`, `MenuPermission`, `MenuRoute`, `MenuLang`, `MenuHook`, `PagebuilderTable`, `PagebuilderColumn`, `PagebuilderRelation`, `PagebuilderPermission`, `PagebuilderRoute`, `PagebuilderLang` | Extension-owned enums for `extensions/menu` and `extensions/pagebuilder` | `extensions/menu/src/*`, `extensions/pagebuilder/src/*` |
+| `MenuTable`, `MenuColumn`, `MenuRelation`, `MenuTargetType`, `MenuOrientation`, `MenuMoveDirection`, `MenuPermission`, `MenuRoute`, `MenuLang`, `MenuHook`, `PagebuilderTable`, `PagebuilderColumn`, `PagebuilderRelation`, `PagebuilderPermission`, `PagebuilderRoute`, `PagebuilderLang`, `PagebuilderPrimitive` | Extension-owned enums for `extensions/menu` and `extensions/pagebuilder` | `extensions/menu/src/*`, `extensions/pagebuilder/src/*` |
 
 ---
 
@@ -156,7 +156,7 @@ Root namespace: `App\` (PSR-4).
 | `ExtensionRegistrar`, `ExtensionRuntime`, `ExtensionDependencyGuard` | Core (Phase 13) | active | Shared extension registration, runtime boot of `ATTACHED` extensions with failure isolation (`FAILED`), dependency enforcement on lifecycle actions |
 | `PropType`, `PropDefinition`, `ComponentDefinition`, `ComponentManifestValidator`, `ThemeManager::activeComponents()`, `ThemeComponentRegistry` | Core (Phase 14) | active | Typed component schema, manifest validation, parent-to-child theme merging, extension component & option source registration |
 | `extensions/menu` | Extension (`vendor/menu`, Phase 15) | active | Registers `menu` component, `menu.slugs` option source, `menu.render` hook, and 9 admin routes (`menu.view`, `menu.manage`) |
-| `extensions/pagebuilder` | Extension (`vendor/pagebuilder`, Phases 16–18) | in progress | `dependencies: {"vendor/menu": "^1.0"}`; permissions `pagebuilder.view`, `pagebuilder.edit`, `pagebuilder.publish` |
+| `extensions/pagebuilder` | Extension (`vendor/pagebuilder`, Phases 16–18) | in progress | `dependencies: {"vendor/menu": "^1.0"}`; permissions `pagebuilder.view`, `pagebuilder.edit`, `pagebuilder.publish`; primitives `container`, `row`, `column`, `section` |
 
 ---
 
@@ -212,6 +212,7 @@ Supported locales: `en` (default, `Locale::EN`), `tr` (`Locale::TR`).
 | `Extensions\Menu\Tests\Feature\MenuRenderFeatureTest` | Feature | `MenuRenderer`, `MenuOptionsSource`, and `components/menu.twig` render localized labels with `en` fallback, escape XSS payloads, emit `rel="noopener noreferrer"`, register `menu` component, and stay within the 3-query budget |
 | `Extensions\Menu\Tests\Feature\MenuAdminFeatureTest` | Feature | Menu admin RBAC (`menu.view`/`menu.manage` 403 matrix), CSRF rejection, unknown-field 422 rejection, full form-based create/add/move/render workflow, audit logging, and clean detach |
 | `Extensions\Pagebuilder\Tests\Integration\PagebuilderLifecycleIntegrationTest` | Integration | `extensions/pagebuilder` dependency enforcement on `vendor/menu`, migration `up`/`down`, `install`/`attach`/`detach`/`uninstall` without residue, and `LayoutRepository`/`LayoutVersionRepository` CRUD + optimistic lock |
+| `Extensions\Pagebuilder\Tests\Unit\PagebuilderPrimitivesTest` | Unit | `PagebuilderPrimitives` (`container`, `row`, `column`, `section`) enum-only props, CSS class/tag whitelisting, registration on `boot`, and removal on `detach` |
 | `Tests\Architecture\CodebaseArchitectureTest` | Architecture | `strict_types`, no comments, 300-line limit, no raw SQL/PDO, layer rules, `new RedisCache` restricted to provider, backed enums, middleware attributes, template/JS rules, `docs/EXTENSIONS.md` manifest schema parity |
 
 ---
@@ -241,7 +242,7 @@ Supported locales: `en` (default, `Locale::EN`), `tr` (`Locale::TR`).
 
 ## 14. Open Tasks
 
-- Phase 16 Steps 16.2–16.7 and Phases 17–19 of `docs/ROADMAP.md` per `docs/PAGEBUILDER.md`.
+- Phase 16 Steps 16.3–16.7 and Phases 17–19 of `docs/ROADMAP.md` per `docs/PAGEBUILDER.md`.
 
 ---
 
@@ -270,4 +271,4 @@ Supported locales: `en` (default, `Locale::EN`), `tr` (`Locale::TR`).
 | 2026-10-24 | Phase 13 (Steps 13.1–13.6): Runtime bootstrap (`ExtensionRegistrar`, `ExtensionRuntime::bootAttached()`), theme chain activation at boot, `ExtensionDependencyGuard`, generic core enum/schema/i18n additions, and `docs/EXTENSIONS.md` sync | `app/*`, `config/app.php`, `resources/lang/*`, `docs/*`, `tests/*`, `MEMORY.md` | `14b53b2`..`c87690e` |
 | 2026-10-24 | Phase 14 (Steps 14.1–14.6): Theme component contract (`PropType`, `PropDefinition`, `ComponentDefinition`, `ComponentManifestValidator`, `ThemeManager::activeComponents()`, `ThemeComponentRegistry`, `PropOptionsSourceInterface`, `themes/default` components, fixture themes `alpha`/`beta`) | `app/Enums/PropType.php`, `app/Contracts/{ThemeComponentRegistryInterface,PropOptionsSourceInterface}.php`, `app/Extensions/*`, `themes/default/*`, `tests/Fixtures/themes/{alpha,beta}/*`, `tests/*`, `docs/ROADMAP.md`, `MEMORY.md` | `a542f73`..`a14ea8c` |
 | 2026-10-24 | Phase 15 (Steps 15.1–15.6): Complete `extensions/menu` (enums, migration, `en`/`tr` lang, entities, repositories, `MenuTreeService`/`MenuTreeState`, `MenuTargetValidator`, `MenuOptionsSource`, `MenuRenderer`, `components/menu.twig`, Admin DTOs/Service/Controller/Views/Routes, unit/integration/feature tests) | `extensions/menu/*`, `app/Attributes/Table.php`, `app/DTO/Request/RequestDtoFactory.php`, `app/Database/{SchemaBuilder,QueryBuilder,TableBlueprint}.php`, `app/Extensions/{ExtensionManager,ExtensionRegistrar}.php`, `app/Http/Routing/Router.php`, `app/Kernel/{HttpKernel,Providers/ViewServiceProvider}.php`, `composer.json`, `phpstan.neon`, `.php-cs-fixer.dist.php`, `phpunit.xml`, `docs/ROADMAP.md`, `MEMORY.md` | `0d1404e`..`62dd1f2` |
-| 2026-10-24 | Phase 16.1: Add `extensions/pagebuilder` skeleton, migration (`pb_layouts`, `pb_layout_versions`), enums, `en`/`tr` translations, `Layout` and `LayoutVersion` entities, `LayoutRepository` and `LayoutVersionRepository`, and `PagebuilderLifecycleIntegrationTest` | `extensions/pagebuilder/*`, `docs/ROADMAP.md`, `MEMORY.md` | `HEAD` |
+| 2026-10-24 | Phase 16.1–16.2: Add `extensions/pagebuilder` skeleton, migration, enums, `en`/`tr` translations, `Layout` and `LayoutVersion` entities/repositories, `PagebuilderPrimitives` (`container`, `row`, `column`, `section`) + Twig views, and tests | `extensions/pagebuilder/*`, `docs/ROADMAP.md`, `MEMORY.md` | `c5348ef`..`HEAD` |

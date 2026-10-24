@@ -7,8 +7,11 @@ namespace Extensions\Pagebuilder;
 use App\Contracts\ContainerInterface;
 use App\Contracts\ExtensionProviderInterface;
 use App\Contracts\HookDispatcherInterface;
+use App\Contracts\ThemeComponentRegistryInterface;
+use App\Extensions\ComponentDefinition;
 use Extensions\Pagebuilder\Repositories\LayoutRepository;
 use Extensions\Pagebuilder\Repositories\LayoutVersionRepository;
+use Extensions\Pagebuilder\Services\PagebuilderPrimitives;
 
 final class PagebuilderProvider implements ExtensionProviderInterface
 {
@@ -18,9 +21,21 @@ final class PagebuilderProvider implements ExtensionProviderInterface
     {
         $container->singleton(LayoutRepository::class);
         $container->singleton(LayoutVersionRepository::class);
+        $container->singleton(PagebuilderPrimitives::class);
     }
 
-    public function boot(ContainerInterface $container, HookDispatcherInterface $hooks): void {}
+    public function boot(ContainerInterface $container, HookDispatcherInterface $hooks): void
+    {
+        $registry = $container->get(ThemeComponentRegistryInterface::class);
+        $primitives = $container->get(PagebuilderPrimitives::class);
+        if ($registry instanceof ThemeComponentRegistryInterface && $primitives instanceof PagebuilderPrimitives) {
+            foreach ($primitives->definitions() as $definition) {
+                if ($definition instanceof ComponentDefinition) {
+                    $registry->registerExtension(self::EXTENSION_NAMESPACE, $definition);
+                }
+            }
+        }
+    }
 
     public function detach(ContainerInterface $container, HookDispatcherInterface $hooks): void {}
 }

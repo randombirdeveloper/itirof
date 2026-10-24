@@ -222,7 +222,7 @@ Detailed steps: `docs/PAGEBUILDER.md` §6.
 ## Phase 16 — Pagebuilder Backend
 
 - [x] `extensions/pagebuilder`: `pb_layouts`, `pb_layout_versions`, dependency on Menu
-- [ ] Primitives `container`, `row`, `column`, `section`
+- [x] Primitives `container`, `row`, `column`, `section`
 - [ ] `NodeTreeValidator`, `NodeTreeMover`, `LayoutService` (draft, publish, rollback, optimistic lock, audit)
 - [ ] `LayoutRenderer` and `LayoutSlotListener` on `layout.slot`; render cache; missing-component handling
 

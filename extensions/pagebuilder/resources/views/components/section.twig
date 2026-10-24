@@ -1,0 +1,10 @@
+{% set tag = props.tag|default('section') %}
+{% if tag == 'article' %}
+<article class="pb-section">{{ children|default('') }}</article>
+{% elseif tag == 'aside' %}
+<aside class="pb-section">{{ children|default('') }}</aside>
+{% elseif tag == 'div' %}
+<div class="pb-section">{{ children|default('') }}</div>
+{% else %}
+<section class="pb-section">{{ children|default('') }}</section>
+{% endif %}

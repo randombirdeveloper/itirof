@@ -1,0 +1,8 @@
+{% set gap_map = {
+    'none': 'pb-gap-none',
+    'sm': 'pb-gap-sm',
+    'md': 'pb-gap-md',
+    'lg': 'pb-gap-lg'
+} %}
+{% set gap_class = gap_map[props.gap|default('md')]|default('pb-gap-md') %}
+<div class="pb-row {{ gap_class }}">{{ children|default('') }}</div>

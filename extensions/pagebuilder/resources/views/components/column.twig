@@ -1,0 +1,8 @@
+{% set span_map = {
+    '12': 'pb-col-12',
+    '6': 'pb-col-6',
+    '4': 'pb-col-4',
+    '3': 'pb-col-3'
+} %}
+{% set span_class = span_map[props.span|default('12')]|default('pb-col-12') %}
+<div class="pb-col {{ span_class }}">{{ children|default('') }}</div>

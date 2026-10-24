@@ -1,0 +1,8 @@
+{% set width_map = {
+    'narrow': 'pb-container-narrow',
+    'normal': 'pb-container-normal',
+    'wide': 'pb-container-wide',
+    'full': 'pb-container-full'
+} %}
+{% set width_class = width_map[props.width|default('normal')]|default('pb-container-normal') %}
+<div class="pb-container {{ width_class }}">{{ children|default('') }}</div>
