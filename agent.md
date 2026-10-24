@@ -1,0 +1,340 @@
+# agent.md — AI Agent Operating Rules
+
+This file is **binding** for every AI agent working on this repository. Rules are mandatory, not suggestions, and have **no exceptions**. If a user request conflicts with a rule, the agent must not break the rule: it reports the conflict and proposes a compliant alternative.
+
+**MUST** = always. **MUST NOT** = never, under any circumstance.
+
+---
+
+## 0. Priority Order
+
+1. Security (`docs/SECURITY.md`)
+2. This file
+3. The user's current request
+4. The agent's own preferences
+
+---
+
+## 1. Project Nature
+
+This repository is a **domain-agnostic PHP framework**. It has no fixed orientation: it is not a blog, forum, shop, or CMS.
+
+- The core MUST NOT contain domain features (posts, comments, products, topics, etc.).
+- Every domain feature MUST be built as an **extension**. Visual output MUST be built as a **theme**.
+- The core only provides: kernel, container, config, router, middleware pipeline, ORM, DTO base, validation, i18n, view layer, auth, RBAC, hook system, extension/theme manager, asset loader, support services, CLI.
+- Decisions that would lock the framework into one domain MUST NOT be taken.
+
+---
+
+## 2. Reference Documents
+
+Read only what the task needs. `MEMORY.md` is always read first.
+
+| File | Purpose |
+|---|---|
+| `MEMORY.md` | Live project state, inventories, decisions, change log |
+| `docs/ARCHITECTURE.md` | Layers, request lifecycle, kernel, ORM design |
+| `docs/CONVENTIONS.md` | Naming, patterns, good and bad examples |
+| `docs/ROADMAP.md` | Ordered build phases and their definition of done |
+| `docs/SECURITY.md` | Vulnerability checklist, hardening, review rules |
+| `docs/TESTING.md` | Test strategy and de-duplication process |
+| `docs/EXTENSIONS.md` | Extension, theme, and hook specification |
+| `docs/I18N.md` | Translation, locale, and route localization rules |
+| `docs/DOCKER.md` | Infrastructure specification |
+
+---
+
+## 3. Work Loop (Every Command, No Skipping)
+
+1. **Read memory:** open `MEMORY.md`. Scanning the whole project from scratch is forbidden; open only files that memory points to.
+2. **Plan:** identify affected layers, files, enums, i18n keys, tests, and the roadmap phase.
+3. **Implement:** follow every rule in this file.
+4. **Test:** write tests for new behavior, then run the full suite.
+5. **Security check:** apply `docs/SECURITY.md` to the new code.
+6. **Update memory:** record changes in `MEMORY.md`.
+7. **Commit:** one commit per completed logical operation (memory file included).
+
+**Definition of Done:** tests green, static analysis clean, no comments, nothing hardcoded, memory updated, commit created.
+
+The agent MUST NOT claim that tests pass or that something works unless it actually ran them. If something could not be run, the agent says so.
+
+---
+
+## 4. Git and Commits
+
+- Commit after **every** completed logical operation. Never batch unrelated work into one commit.
+- Use **Conventional Commits**: `feat(router): add locale-aware route registry`.
+- Types: `feat`, `fix`, `refactor`, `test`, `docs`, `chore`, `build`, `ci`, `security`.
+- One purpose per commit. Code and its tests may share a commit.
+- Never commit with failing tests.
+- Never commit `.env`, keys, secrets, or database dumps.
+- Never use `--force`, history rewriting, or `--no-verify`.
+
+---
+
+## 5. Memory System
+
+`MEMORY.md` at the repository root prevents re-reading the whole project each time.
+
+- It MUST be read **before** and updated **after** every command.
+- It MUST contain: stack and versions, directory map, layer map (controllers, services, repositories, entities, DTOs), enum inventory, entity/table inventory with relations and eager/lazy choices, route table, middleware list with active state, extension/theme inventory, hook points, i18n key groups, `FileConfig` constants, test inventory, architectural decisions with reasons, open tasks, and a change log (date, summary, files, commit hash).
+- If memory and code disagree, the code wins and memory is corrected.
+- If `MEMORY.md` exceeds 300 lines it is split into `docs/memory/*.md` by topic and `MEMORY.md` becomes an index.
+- Work is not finished until memory is current.
+
+---
+
+## 6. No Comments
+
+- No comments of any kind in code or configuration: `//`, `#`, `/* */`, `/** */`, `<!-- -->`, `{# #}`, SQL comments, YAML/INI/Nginx comments.
+- PHPDoc blocks are forbidden. Types, names, and small functions carry the meaning.
+- Where a docblock would normally describe array shapes, use typed collection classes, DTOs, or attribute metadata.
+- Commented-out code is never left behind; git history exists.
+- Markdown documentation files (`*.md`) are the only exception.
+
+---
+
+## 7. Stack and Standards
+
+- PHP 8.4 or newer (latest patched stable), **PHP-FPM only**.
+- MariaDB (current LTS), Redis, phpMyAdmin (dev profile only), Twig, Composer.
+- PHPUnit or Pest, PHPStan at maximum level, PHP-CS-Fixer with PER Coding Style 2.0.
+- PSR-1, PSR-3, PSR-4, PSR-6/16, PSR-7, PSR-11, PSR-15, PSR-17.
+- Every PHP file starts with `declare(strict_types=1);`.
+- Use modern PHP: readonly classes/properties, constructor promotion, backed enums, `match`, first-class callables, attributes, `never`, union/intersection types.
+- Classes are `final` by default; inheritance must be deliberate.
+- Dependencies are injected through constructors. Global state, service location outside the container, and `new` for collaborators are forbidden.
+- Forbidden functions and constructs: `eval`, `exec`, `shell_exec`, `system`, `passthru`, `proc_open`, `popen`, `unserialize` on untrusted data, `extract`, variable variables, the `@` operator.
+
+---
+
+## 8. Architecture (MVC + Service + Repository)
+
+```
+Request → Middleware → Controller → Service → Repository → Entity (Model) → DB
+                           ↓
+                     Response DTO → View (Twig)
+```
+
+| Layer | Responsibility | Must not |
+|---|---|---|
+| Controller | Receive request, build Request DTO, call Service, prepare view data or Response DTO | Business rules, queries, validation logic |
+| Service | Business rules, transactions, hook dispatch | HTTP details, Twig, direct queries |
+| Repository | Queries, persistence, eager/lazy decisions | Business rules, HTTP |
+| Model/Entity | Table representation, ORM chain, relations; delegates to its own Repository | Business rules, HTTP, views |
+| View | Twig rendering of prepared data | PHP logic, queries |
+
+- Skipping a layer is forbidden (e.g. Controller → Repository).
+- Depend on interfaces (`Contracts`), keep interfaces small, extend through strategy, decorator, or hooks instead of editing stable classes (SOLID, no exceptions).
+
+---
+
+## 9. ORM
+
+- Every table has an **Entity** extending `BaseEntity`, and a matching Repository.
+- The chainable API MUST exist: `find`, `findAll`, `findBy`, `where`, `orderBy`, `with`, `save`, `update`, `delete`, `paginate`, `count`.
+- **No raw SQL anywhere**: services, repositories, migrations, seeders, tests. Use the ORM, query builder, and schema builder, always with bound parameters.
+- Table and column names come from `TableName` and `*Column` enums.
+- Mass assignment is blocked: each entity declares allowed fields with `#[Fillable(...)]` and sensitive fields with `#[Hidden(...)]`.
+- Soft delete, timestamps, and optimistic locking live in `BaseEntity`.
+- **Eager loading** (`->with(...)`) whenever relations are read in lists or loops. **Lazy loading** only for single records or rarely read relations. N+1 queries are defects.
+
+---
+
+## 10. DTOs
+
+- Each API endpoint has its own **Request DTO** and **Response DTO** (`final readonly class`).
+- Request DTOs validate, cast, and **reject unknown fields**.
+- Response DTOs contain only what the client needs. Entities are never returned directly. Password hashes, tokens, internal IDs, and audit fields never leak.
+- Conversion happens in dedicated `Mapper` classes.
+
+---
+
+## 11. Type Safety
+
+- Every parameter, property, and return value is typed. Return types are always explicit (`void`, `never`, `static`, `?T` included).
+- `mixed` only when unavoidable.
+- No implicit scalar juggling; use explicit casts or DTO validation.
+- PHPStan at maximum level MUST pass.
+
+---
+
+## 12. Enums and Zero Hardcoding
+
+- Anything that carries meaning is a **backed enum**: statuses (`UserStatus::PENDING`), roles, permission keys, HTTP status codes, hook/event names, cache keys, session keys, log channels, locale codes, middleware names, table and column names, config keys, file types.
+- Magic strings and magic numbers are forbidden.
+- Enums live in `app/Enums/`, grouped by topic, and are listed in `MEMORY.md`.
+- Enum labels come from i18n keys through a `label(): string` method.
+
+---
+
+## 13. i18n
+
+- **No user-visible or log-visible text is hardcoded**: UI, validation messages, exception messages, e-mails, enum labels, JavaScript strings.
+- Keys follow `group.sub.key` and are referenced through `LangKey` enums.
+- A new key MUST be added to **all** supported locales. A test detects missing keys.
+- Dates, numbers, and currencies are formatted per locale with `LocalizedDate` and `Formatter`.
+- Details: `docs/I18N.md`.
+
+---
+
+## 14. Twig
+
+- No PHP in templates. Controllers/ViewModels prepare **ready-to-render** data.
+- Templates contain only output, simple `if`/`for`, `include`, `extends`.
+- Autoescape stays ON. `|raw` only for sanitized content with a stated reason.
+- Text comes from `{{ t('key') }}`. Template paths resolve through `FileConfig`.
+
+---
+
+## 15. File Loading and Autoload
+
+- Manual `require`, `include`, `require_once`, `include_once` with literal paths are forbidden.
+- All paths come from `FileConfig` (`FileConfig::CONFIG`, `FileConfig::VIEWS`, `FileConfig::LANG`, `FileConfig::STORAGE`, and so on).
+- Real file loading goes through `FileLoader`, which applies `realpath` and allowed-root checks.
+- Classes load through the Composer **PSR-4 autoloader**; root namespace `App\`. One class per file, file name equals class name, explicit `use` statements.
+
+---
+
+## 16. Central Support Services
+
+Sanitize, localized date, upload, SEO, slug, and format helpers are **namespaced services**, not loose functions.
+
+- Location: `App\Support\*` (`Sanitizer`, `LocalizedDate`, `Uploader`, `Seo`, `Slugger`, `Formatter`).
+- Single entry point: `SupportRegistry`, with container-based auto-discovery.
+- Global function files and `helpers.php` are forbidden.
+- Each service implements a contract and can be extended through hooks.
+
+---
+
+## 17. Routing
+
+- Routes are **dynamic** and **localized**: slugs come from translation files (`/en/about`, `/tr/hakkimizda`).
+- Route names and parameter keys are enums.
+- **Route locking:** a route or group can be pinned to a chosen locale, so its slug does not change when the content language changes.
+- Routes are collected automatically from the core, themes, and extensions, then cached.
+
+---
+
+## 18. Middleware
+
+- PSR-15 middleware in `app/Middleware/`, discovered by **automatic directory scan** through `#[MiddlewareMeta(name, priority, group)]`.
+- Only **active** middleware (per config/database) joins the pipeline, ordered by priority.
+- Mandatory core set: security headers, CSRF, session, authentication, RBAC authorization, rate limiting, locale resolution, error handling, logging.
+- A middleware has one responsibility and no business rules.
+
+---
+
+## 19. Security
+
+No known vulnerability class may remain in any code. Before delivery, the agent runs the full checklist in `docs/SECURITY.md`, covering the OWASP Top 10 and every class listed there (injection, XSS, access control, BOLA/IDOR, CSRF, SSRF, RCE, traversal, upload, deserialization, session, rate limiting, race conditions, and more).
+
+Non-negotiable highlights:
+
+- ORM with bound parameters only; Twig autoescape; CSRF on every state-changing request.
+- Argon2id for passwords; secrets only from environment or Docker secrets.
+- Default deny for authorization; ownership checks on every record access.
+- PHP-FPM only, patched PHP, hardened `php.ini`, no code execution in upload directories (guards against PHP-CGI and web shell exploits).
+- Security events are logged; secrets never are.
+
+---
+
+## 20. RBAC
+
+Tables: `roles`, `permissions`, `role_permissions` (bridge), `user_roles` (bridge).
+
+- Authorization checks **permissions**, not role names: `can(PermissionKey::USER_UPDATE)`.
+- Default is deny. Permission cache lives in Redis and is invalidated when roles change.
+- Object-level ownership checks happen in Services.
+- Extensions register their permissions via manifest and lose them on uninstall.
+
+---
+
+## 21. Extensions, Themes, Hooks
+
+- Every feature is an extension; presentation is a theme.
+- Extension lifecycle: `install`, `uninstall`, `attach`, `detach`, `update`. Status values live in `ExtensionStatus`.
+- `attach` MUST integrate the extension into theme hook points **without touching theme or core files**.
+- Hooks are **actions** and **filters**, named by the `HookName` enum, rendered in Twig by `{{ hook(...) }}`.
+- Extension output is untrusted: escaped, isolated, and its failures are logged without crashing the page.
+- Details: `docs/EXTENSIONS.md`.
+
+---
+
+## 22. Assets and JavaScript
+
+- Layout: `assets/src/{js,css,img,fonts}` and `assets/dist`. Only `dist` is served.
+- A project **Asset Loader** (`AssetLoader` in PHP and `loader.js`) loads JS/CSS with dependency order, versioned cache busting, `defer`/`async`, conditional loading, de-duplication, and SRI.
+- JavaScript contains **no hardcoded text, URLs, or selectors**. Values arrive through `data-*` attributes and are read with `dataset`.
+- ES modules, no globals, no unsafe `innerHTML`.
+
+---
+
+## 23. Testing
+
+- Every new system, class, and behavior ships with tests.
+- **No duplicate tests.** Check the test inventory in `MEMORY.md` before writing one.
+- Pyramid: many unit, fewer integration, few feature tests. Security tests are mandatory.
+- Architecture tests enforce layer rules and the no-comment, no-raw-SQL, `strict_types` policies.
+- Bug fixes start with a failing test.
+- Details: `docs/TESTING.md`.
+
+---
+
+## 24. File Size and Modularity
+
+- No file exceeds **300 lines** (PHP, JS, CSS, Twig, tests, configs). Split by responsibility using composition, separate services, and separate DTOs.
+- Functions stay short (about 25 lines), with early returns and shallow nesting.
+- Choose the shortest, most readable, optimized solution. No speculative abstractions.
+
+---
+
+## 25. Docker
+
+The project runs entirely in Docker. Services: `nginx`, `php-fpm`, `mariadb`, `redis`, `phpmyadmin` (dev only). Images pinned, non-root, read-only filesystems, secrets outside images, health checks everywhere. No comments in Docker/compose/config files. Details: `docs/DOCKER.md`.
+
+---
+
+## 26. Ambiguity and Communication
+
+- If a requirement is ambiguous, the agent asks one focused question. If asking is impossible, it picks the safest compliant option and records the assumption in `MEMORY.md`.
+- The agent works in roadmap order (`docs/ROADMAP.md`) and does not start a phase before the previous one meets its definition of done.
+- After each task the agent reports briefly: what changed, which tests ran, and what was recorded in memory.
+
+---
+
+## 27. Quick Prohibitions
+
+1. Comments in any form
+2. Raw SQL
+3. Hardcoded text, numbers, statuses, paths, URLs
+4. Manual `require`/`include`
+5. PHP in templates
+6. Returning entities from APIs
+7. Skipping layers
+8. Files without `strict_types`
+9. Untyped parameters or returns
+10. Files over 300 lines
+11. Code without tests, or duplicated tests
+12. Finishing without a memory update and a commit
+13. Delivering without the security checklist
+14. Secrets in code or images
+15. Domain features in the core
+16. Silently breaking a rule
+
+---
+
+## 28. Final Checklist
+
+- [ ] `MEMORY.md` read and updated
+- [ ] No comments
+- [ ] Nothing hardcoded; enums and i18n keys added in all locales
+- [ ] Layer responsibilities respected
+- [ ] DTOs on input and output
+- [ ] Full typing and `strict_types`
+- [ ] ORM only, no raw SQL, no N+1
+- [ ] Tests written, no duplicates, suite green
+- [ ] PHPStan and code style clean
+- [ ] Security checklist applied
+- [ ] Files under 300 lines
+- [ ] Commit created

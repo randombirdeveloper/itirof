@@ -1,0 +1,185 @@
+# Roadmap
+
+Ordered build phases for the framework. Agents work phase by phase and **do not start a phase before the previous one meets its Definition of Done**. Each completed item is checked here, recorded in `MEMORY.md`, and committed.
+
+The core stays domain-agnostic. Example products (blog, forum, and so on) are future extensions and are outside this roadmap's core scope.
+
+---
+
+## Phase 0 — Repository and Infrastructure Bootstrap
+
+- [x] Initialize git, `.gitignore`, `.editorconfig`
+- [ ] `composer.json` with PSR-4 autoload (`App\`) and scripts: `test`, `analyse`, `style`, `audit`
+- [ ] Docker setup: nginx, php-fpm, mariadb, redis, phpMyAdmin (dev profile) — `docs/DOCKER.md`
+- [ ] `.env.example` without secrets and without comments
+- [ ] PHPStan (max level), PHP-CS-Fixer (PER 2.0), PHPUnit or Pest configured
+- [ ] Architecture tests: no comments, no raw SQL, `strict_types`, layer rules, file length
+- [ ] CI pipeline running tests, analysis, style, and `composer audit`
+- [ ] `FileConfig` with path constants
+
+**Done when:** `docker compose up` works, all quality gates run green on an empty project, `MEMORY.md` is current.
+
+---
+
+## Phase 1 — Kernel
+
+- [ ] PSR-11 container with autowiring, interface bindings, singletons, tagged services, and circular dependency detection
+- [ ] Service providers and provider registry with auto-discovery
+- [ ] Environment and typed configuration (`ConfigKey` enum)
+- [ ] `FileLoader` with `realpath` and allowed-root checks
+- [ ] Error handler with typed exceptions carrying `LangKey`
+- [ ] PSR-3 logger with `LogChannel` enum and secret masking
+- [ ] Base enums: `HttpStatus`, `LogChannel`, `ConfigKey`, `Environment`
+
+**Done when:** the application boots, resolves services, and logs through the container with full test coverage of the kernel.
+
+---
+
+## Phase 2 — HTTP Foundation
+
+- [ ] PSR-7 and PSR-17 implementation or vetted library integration
+- [ ] Front controller `public/index.php`
+- [ ] Router with route compilation and cache
+- [ ] PSR-15 pipeline and middleware auto-scan with `#[MiddlewareMeta]`
+- [ ] Active/inactive middleware state
+- [ ] Request DTO factory with validation attributes
+- [ ] Response DTO base, Mappers, and JSON/view responders
+- [ ] Localized 404 and error responses
+
+**Done when:** a sample route passes through the pipeline, is validated by a DTO, and returns a Response DTO, covered by feature tests.
+
+---
+
+## Phase 3 — Database and ORM
+
+- [ ] Connection manager (PDO, prepared statements only, strict mode)
+- [ ] `QueryBuilder` and `SchemaBuilder`
+- [ ] Migration runner with up and down
+- [ ] `BaseEntity` with `find`, `findAll`, `findBy`, `where`, `orderBy`, `with`, `save`, `update`, `delete`, `paginate`, `count`
+- [ ] Attributes: `#[Table]`, `#[Fillable]`, `#[Hidden]`
+- [ ] Relations: has one, has many, belongs to, belongs to many
+- [ ] Eager loading without N+1; lazy loading support
+- [ ] Soft delete, timestamps, optimistic locking
+- [ ] Repository base and `EntityCollection`
+- [ ] Seeders
+- [ ] `TableName` and column enums
+
+**Done when:** entities persist and load through the chain API, migrations run forward and back, and a query counter test proves no N+1 on eager loads.
+
+---
+
+## Phase 4 — i18n and View
+
+- [ ] `Translator`, translation file loader, `LangKey` enums
+- [ ] `LocaleResolver` with the documented order
+- [ ] Localized, lockable routes — `docs/I18N.md`
+- [ ] Twig integration with `t()`, `route()`, `csrf()`, `asset()`, `hook()` functions
+- [ ] `LocalizedDate` and `Formatter`
+- [ ] Missing-key test across all locales
+
+**Done when:** the same page renders in at least two locales with localized slugs, and a locked route keeps its slug language.
+
+---
+
+## Phase 5 — Support Services
+
+- [ ] `SupportRegistry` and auto-discovery
+- [ ] `Sanitizer`
+- [ ] `Uploader` with MIME, extension, size, and storage-outside-web-root rules
+- [ ] `Seo` (meta, canonical, hreflang, sitemap hooks)
+- [ ] `Slugger`
+- [ ] `HttpClient` with host allow-list and SSRF/DNS-rebinding protection
+- [ ] `RedirectGuard` for internal-only and allow-listed redirects
+
+**Done when:** every service is reachable through the registry, contract-based, and security-tested.
+
+---
+
+## Phase 6 — Security Core
+
+- [ ] PSR-16 `CacheInterface` over Redis with `CacheKey` enum and host/locale isolation
+- [ ] Redis session handler with secure cookie flags and ID regeneration
+- [ ] CSRF guard and middleware
+- [ ] Authentication service, Argon2id hashing, rehash on login
+- [ ] Rate limiter and middleware
+- [ ] Security headers middleware including CSP
+- [ ] Password reset and email verification flows as services
+- [ ] Audit log of security events
+
+**Done when:** all items in `docs/SECURITY.md` that apply to the core are implemented and have tests.
+
+---
+
+## Phase 7 — RBAC
+
+- [ ] Tables: `roles`, `permissions`, `role_permissions`, `user_roles`
+- [ ] `PermissionKey` enum and registry
+- [ ] `Authorizer` service and authorization middleware
+- [ ] Redis permission cache with invalidation
+- [ ] Ownership (object-level) checks helper
+
+**Done when:** permission checks are default-deny, cached, and verified by IDOR and privilege-escalation tests.
+
+---
+
+## Phase 8 — Hook System
+
+- [ ] `HookDispatcher` with actions, filters, priorities
+- [ ] `HookName` enum registry
+- [ ] Twig `hook()` function with escaping rules
+- [ ] Failure isolation and logging
+
+**Done when:** a test listener changes output at a hook point without touching core or theme files.
+
+---
+
+## Phase 9 — Extension and Theme Engine
+
+- [ ] Manifest schema and validator
+- [ ] Lifecycle: install, uninstall, attach, detach, update
+- [ ] Dependency and version checks
+- [ ] Extension routes, middleware, permissions, migrations, translations, assets registration
+- [ ] Theme loader, parent themes, template override order
+- [ ] Package integrity and signature verification
+- [ ] A neutral sample extension and sample theme (no domain features)
+
+**Done when:** the sample extension attaches and detaches cleanly, adds output at a theme hook point, and leaves no residue after uninstall.
+
+---
+
+## Phase 10 — Asset Loader
+
+- [ ] PHP `AssetLoader` with dependency order, versioning, SRI, defer/async
+- [ ] `loader.js` module loader driven by `data-*` attributes
+- [ ] Build pipeline producing `assets/dist`
+- [ ] Conditional loading per page and extension
+
+**Done when:** pages load only needed assets, with no inline literal text in JavaScript.
+
+---
+
+## Phase 11 — CLI and Scaffolding
+
+- [ ] `bin/console` with command registry
+- [ ] Migration, seed, cache, route, and extension commands
+- [ ] `make:*` generators that produce compliant files (typed, no comments, with tests)
+
+**Done when:** generated code passes all quality gates untouched.
+
+---
+
+## Phase 12 — Hardening and First Release
+
+- [ ] Full pass over every class in `docs/SECURITY.md`
+- [ ] Dependency audit and image scan
+- [ ] Performance review (query counts, cache hit rates)
+- [ ] Documentation review against the code
+- [ ] Version tag and `CHANGELOG.md` update
+
+**Done when:** all gates are green, no open security findings remain, and `MEMORY.md` matches the code.
+
+---
+
+## After the Core
+
+Domain products such as blogs, forums, or shops are built as separate extensions and themes on top of the finished core. They never add domain logic to the core.

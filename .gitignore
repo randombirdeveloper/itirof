@@ -1,0 +1,13 @@
+/vendor/
+/node_modules/
+/.env
+/secrets/
+/storage/logs/*
+/storage/cache/*
+/storage/uploads/*
+!/storage/logs/.gitkeep
+!/storage/cache/.gitkeep
+!/storage/uploads/.gitkeep
+/.phpunit.result.cache
+/.php-cs-fixer.cache
+/phpstan.resultCache.php
