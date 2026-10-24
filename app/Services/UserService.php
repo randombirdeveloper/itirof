@@ -7,7 +7,9 @@ namespace App\Services;
 use App\Contracts\AuthorizerInterface;
 use App\Contracts\AuthServiceInterface;
 use App\Contracts\UserRepositoryInterface;
+use App\DTO\Request\LoginRequest;
 use App\DTO\Request\RegisterUserRequest;
+use App\DTO\Response\AuthStatusResponse;
 use App\DTO\Response\UserResponse;
 use App\Entities\User;
 use App\Enums\LangKey;
@@ -38,6 +40,20 @@ final readonly class UserService
         ])->save();
 
         return $this->mapper->toResponse($user);
+    }
+
+    public function login(LoginRequest $dto, ?string $ipAddress = null): UserResponse
+    {
+        $user = $this->auth->attemptLogin($dto->email, $dto->password, $ipAddress);
+
+        return $this->mapper->toResponse($user);
+    }
+
+    public function logout(?string $ipAddress = null): AuthStatusResponse
+    {
+        $this->auth->logout($ipAddress);
+
+        return new AuthStatusResponse('ok', LangKey::AUTH_LOGOUT_DONE->value);
     }
 
     public function getProfile(int $actorId, int $targetUserId): UserResponse

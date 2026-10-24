@@ -11,6 +11,7 @@ use App\Contracts\FileLoaderInterface;
 use App\Contracts\HttpKernelInterface;
 use App\Contracts\RouterInterface;
 use App\Contracts\ServiceProviderInterface;
+use App\Controllers\AuthController;
 use App\Controllers\SystemController;
 use App\Controllers\UserController;
 use App\DTO\Request\RequestDtoFactory;
@@ -109,6 +110,36 @@ final class HttpServiceProvider implements ServiceProviderInterface
             action: 'show',
             group: MiddlewareGroup::WEB,
             constraints: [RouteParam::ID->value => '[0-9]+'],
+            localized: true,
+        ));
+
+        $router->add(new RouteDefinition(
+            name: RouteName::AUTH_REGISTER,
+            method: HttpMethod::POST,
+            slugKey: LangKey::ROUTE_AUTH_REGISTER,
+            controller: AuthController::class,
+            action: 'register',
+            group: MiddlewareGroup::WEB,
+            localized: true,
+        ));
+
+        $router->add(new RouteDefinition(
+            name: RouteName::AUTH_LOGIN,
+            method: HttpMethod::POST,
+            slugKey: LangKey::ROUTE_AUTH_LOGIN,
+            controller: AuthController::class,
+            action: 'login',
+            group: MiddlewareGroup::WEB,
+            localized: true,
+        ));
+
+        $router->add(new RouteDefinition(
+            name: RouteName::AUTH_LOGOUT,
+            method: HttpMethod::POST,
+            slugKey: LangKey::ROUTE_AUTH_LOGOUT,
+            controller: AuthController::class,
+            action: 'logout',
+            group: MiddlewareGroup::WEB,
             localized: true,
         ));
     }

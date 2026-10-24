@@ -28,6 +28,7 @@ final readonly class RequestDtoFactory
         $query = $request->getQueryParams();
         $parsed = $request->getParsedBody();
         $body = is_array($parsed) ? $parsed : [];
+        unset($body['_csrf']);
         $routeParams = $request->getAttribute('route_params');
         $params = is_array($routeParams) ? $routeParams : [];
         $merged = array_merge($query, $body, $params);

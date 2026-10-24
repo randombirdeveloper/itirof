@@ -53,7 +53,7 @@ Root namespace: `App\` (PSR-4).
 | `app/Cache` | `RedisCache` (PSR-16 with `ext-redis` `SETEX`/`INCR`+`EXPIRE`, host/locale isolation, shared fallback) | active |
 | `app/Support` | `SupportRegistry`, `Sanitizer`, `LocalizedDate`, `Uploader`, `Seo`, `Slugger`, `Formatter`, `HttpClient` | active |
 | `app/Security` | `SessionManager`, `CsrfGuard`, `RateLimiter`, `RedirectGuard` | active |
-| `app/Controllers` | `SystemController`, `UserController` | active |
+| `app/Controllers` | `SystemController`, `UserController`, `AuthController` | active |
 | `app/Services` | `SystemStatusService`, `UserService`, `Authorizer`, `AuthService`, `PasswordResetService`, `EmailVerificationService`, `AuditLogger` | active |
 | `app/Repositories` | `BaseRepository`, `UserRepository`, `RoleRepository`, `PermissionRepository`, `ExtensionRepository` | active |
 | `app/Entities` | `BaseEntity`, `EntityRelationTrait`, `EntityQuery`, `EntityCollection`, `Relation`, `User`, `Role`, `Permission`, `AuditLog`, `PasswordResetToken`, `ExtensionRecord` | active |
@@ -78,11 +78,11 @@ Root namespace: `App\` (PSR-4).
 | Http, View, Assets, Hooks & Extensions | `Stream`, `Uri`, `UploadedFile`, `MessageTrait`, `Response`, `ServerRequest`, `HttpFactory`, `RouteDefinition`, `RouteMatch`, `Router`, `MiddlewarePipeline`, `MiddlewareRegistry`, `JsonResponder`, `Translator`, `LocaleResolver`, `TwigRenderer`, `AssetLoader`, `HookDispatcher`, `HookContext`, `ManifestValidator`, `ThemeManager`, `ExtensionManager` |
 | Database | `ConnectionManager`, `QueryBuilder`, `TableBlueprint`, `SchemaBuilder`, `MigrationRunner`, `SeederRunner` |
 | Support & Security | `SupportRegistry`, `Sanitizer`, `LocalizedDate`, `Uploader`, `Seo`, `Slugger`, `Formatter`, `HttpClient`, `RedirectGuard`, `SessionManager`, `CsrfGuard`, `RateLimiter` |
-| Controllers | `SystemController`, `UserController` |
+| Controllers | `SystemController`, `UserController`, `AuthController` |
 | Services | `SystemStatusService`, `UserService`, `Authorizer`, `AuthService`, `PasswordResetService`, `EmailVerificationService`, `AuditLogger` |
 | Repositories | `BaseRepository`, `UserRepository`, `RoleRepository`, `PermissionRepository`, `ExtensionRepository` |
 | Entities | `BaseEntity`, `EntityRelationTrait`, `EntityQuery`, `EntityCollection`, `Relation`, `User`, `Role`, `Permission`, `AuditLog`, `PasswordResetToken`, `ExtensionRecord` |
-| DTOs & Mappers | `RequestDtoFactory`, `HealthCheckRequest`, `RegisterUserRequest`, `ShowUserRequest`, `ErrorResponse`, `SystemStatusResponse`, `UserResponse`, `SystemStatusMapper`, `UserMapper` |
+| DTOs & Mappers | `RequestDtoFactory`, `HealthCheckRequest`, `LoginRequest`, `RegisterUserRequest`, `ShowUserRequest`, `AuthStatusResponse`, `ErrorResponse`, `SystemStatusResponse`, `UserResponse`, `SystemStatusMapper`, `UserMapper` |
 
 ---
 
@@ -120,6 +120,9 @@ Root namespace: `App\` (PSR-4).
 | `RouteName::HOME` | `/en/home`, `/tr/anasayfa` | `null` | `MiddlewareGroup::WEB` | `SystemController::home` |
 | `RouteName::ABOUT` | `/en/about`, `/tr/hakkimizda` | `null` | `MiddlewareGroup::WEB` | `SystemController::health` |
 | `RouteName::USER_PROFILE` | `/en/users/{id}`, `/tr/kullanicilar/{id}` | `null` | `MiddlewareGroup::WEB` | `UserController::show` |
+| `RouteName::AUTH_REGISTER` | `/en/register`, `/tr/kayit` (`POST`) | `null` | `MiddlewareGroup::WEB` | `AuthController::register` |
+| `RouteName::AUTH_LOGIN` | `/en/login`, `/tr/giris` (`POST`) | `null` | `MiddlewareGroup::WEB` | `AuthController::login` |
+| `RouteName::AUTH_LOGOUT` | `/en/logout`, `/tr/cikis` (`POST`) | `null` | `MiddlewareGroup::WEB` | `AuthController::logout` |
 
 ---
 
@@ -187,7 +190,7 @@ Supported locales: `en` (default, `Locale::EN`), `tr` (`Locale::TR`).
 | `Tests\Integration\Console\ConsoleCommandsIntegrationTest` | Integration | CLI commands (`migrate`, `migrate:rollback`, `db:seed`, `cache:clear`, `route:list`, `extension:*`, `make:*` compliant scaffolding) |
 | `Tests\Feature\Http\HttpPipelineFeatureTest` | Feature | Full HTTP pipeline (`/health`, 422 validation error, 404 localized error, middleware toggle) |
 | `Tests\Feature\I18n\LocalizedViewFeatureTest` | Feature | Same page rendered in `en` and `tr` with localized slugs, locked route enforcement, Twig autoescape |
-| `Tests\Feature\Security\SecurityPipelineFeatureTest` | Feature | Nonce-based CSP & security headers, session cookie, CSRF POST rejection, rate limit 429 enforcement |
+| `Tests\Feature\Security\SecurityPipelineFeatureTest` | Feature | Nonce-based CSP & security headers, session cookie, CSRF POST rejection, rate limit 429, `AuthController` routes |
 | `Tests\Feature\Security\RbacAndIdorFeatureTest` | Feature | Default-deny RBAC, cached permissions & invalidation, privilege escalation prevention, `AuthorizationMiddleware`, object-level IDOR protection |
 | `Tests\Architecture\CodebaseArchitectureTest` | Architecture | `strict_types`, no comments, 300-line limit, no raw SQL/PDO, layer rules, backed enums, middleware attributes, template/JS rules |
 
@@ -208,7 +211,7 @@ Supported locales: `en` (default, `Locale::EN`), `tr` (`Locale::TR`).
 
 ## 14. Open Tasks
 
-1. `AuthController` login/logout/register routes, MariaDB CI & ORM compatibility, `Uploader` return shape, license & Dependabot.
+1. `Uploader` return shape, MariaDB CI & ORM compatibility, license & Dependabot.
 
 ---
 
@@ -237,5 +240,7 @@ Supported locales: `en` (default, `Locale::EN`), `tr` (`Locale::TR`).
 | 2026-10-24 | Pin resolved IP via `CURLOPT_RESOLVE` and enforce 1 MB streaming response cap via `CURLOPT_WRITEFUNCTION` in `HttpClient` | `app/Support/HttpClient.php`, `tests/Unit/Support/SupportServicesAndSecurityTest.php` | `5a80d6c` |
 | 2026-10-24 | Harden Docker stack: prod assets in nginx, `pm.max_children=6`, dev/prod OPcache split, nginx `limit_req`/`gzip`/timeouts, Redis `volatile-lru`, MariaDB `cap_drop`/`read_only` | `docker/*`, `docker-compose.yml`, `docker-compose.prod.yml` | `6cc49a1` |
 | 2026-10-24 | Lazily persist sessions in `SessionManager` and emit `Set-Cookie` only when session is active | `app/Contracts/SessionInterface.php`, `app/Security/SessionManager.php`, `app/Middleware/SessionMiddleware.php`, `tests/Unit/Security/SecurityCoreUnitTest.php` | `32436ac` |
-| 2026-10-24 | Enforce Host allow-list, conditional HSTS, trusted proxy `X-Forwarded-For`, auth rate limit bucket, and `Retry-After` on 429 | `app/Enums/ConfigKey.php`, `config/app.php`, `app/Exceptions/RateLimitException.php`, `app/Security/RateLimiter.php`, `app/Middleware/{RateLimit,ErrorHandling,SecurityHeaders}Middleware.php`, `tests/Feature/Security/SecurityPipelineFeatureTest.php` | `HEAD` |
+| 2026-10-24 | Enforce Host allow-list, conditional HSTS, trusted proxy `X-Forwarded-For`, auth rate limit bucket, and `Retry-After` on 429 | `app/Enums/ConfigKey.php`, `config/app.php`, `app/Exceptions/RateLimitException.php`, `app/Security/RateLimiter.php`, `app/Middleware/{RateLimit,ErrorHandling,SecurityHeaders}Middleware.php`, `tests/Feature/Security/SecurityPipelineFeatureTest.php` | `2e97f36` |
+| 2026-10-24 | Add `AuthController`, `LoginRequest`/`AuthStatusResponse` DTOs, and localized `auth.register`, `auth.login`, `auth.logout` routes | `app/Controllers/AuthController.php`, `app/DTO/Request/{LoginRequest,RequestDtoFactory}.php`, `app/DTO/Response/AuthStatusResponse.php`, `app/Services/UserService.php`, `app/Enums/{RouteName,LangKey}.php`, `resources/lang/{en,tr}/routes.php`, `app/Kernel/Providers/HttpServiceProvider.php`, `tests/Feature/Security/SecurityPipelineFeatureTest.php` | `HEAD` |
+
 

@@ -9,5 +9,6 @@ return [
     'routes.user.profile' => 'kullanicilar/{id}',
     'routes.auth.login' => 'giris',
     'routes.auth.register' => 'kayit',
+    'routes.auth.logout' => 'cikis',
     'routes.example.status' => 'ornek-durum',
 ];

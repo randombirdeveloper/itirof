@@ -98,6 +98,7 @@ enum LangKey: string
     case ROUTE_USER_PROFILE = 'routes.user.profile';
     case ROUTE_AUTH_LOGIN = 'routes.auth.login';
     case ROUTE_AUTH_REGISTER = 'routes.auth.register';
+    case ROUTE_AUTH_LOGOUT = 'routes.auth.logout';
     case ROUTE_EXT_EXAMPLE = 'routes.example.status';
 
     case COMMON_WELCOME = 'common.welcome';
