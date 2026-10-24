@@ -35,6 +35,7 @@ final class ExtensionManager
         private readonly PermissionRepositoryInterface $permissions = new PermissionRepository(),
         private readonly AuditLoggerInterface $audit = new AuditLogger(),
         private readonly ?MigrationRunner $migrationRunner = null,
+        private readonly ?ExtensionDependencyGuard $dependencyGuard = null,
     ) {}
 
     public function loadManifest(string $slug): array
@@ -48,7 +49,7 @@ final class ExtensionManager
         $name = $this->strField($manifest, 'name', $slug);
         $version = $this->strField($manifest, 'version', '1.0.0');
 
-        $this->assertDependenciesSatisfied($manifest);
+        $this->guard()->assertCanInstall($manifest);
         $this->runMigrations($slug, $manifest, rollback: false);
         $this->syncPermissions($name, $manifest);
 
@@ -76,6 +77,7 @@ final class ExtensionManager
         $name = $this->strField($manifest, 'name', $slug);
         $record = $this->requireRecord($name);
 
+        $this->guard()->assertCanAttach($manifest);
         $this->registrar->attach($slug, $manifest);
 
         $record->set(ExtensionColumn::STATUS, ExtensionStatus::ATTACHED);
@@ -91,6 +93,7 @@ final class ExtensionManager
         $name = $this->strField($manifest, 'name', $slug);
         $record = $this->requireRecord($name);
 
+        $this->guard()->assertNoAttachedDependents($name);
         $this->registrar->detach($slug, $manifest);
 
         $record->set(ExtensionColumn::STATUS, ExtensionStatus::DETACHED);
@@ -104,6 +107,7 @@ final class ExtensionManager
     {
         $manifest = $this->loadManifest($slug);
         $name = $this->strField($manifest, 'name', $slug);
+        $this->guard()->assertNoAttachedDependents($name);
         $record = $this->extensions->findByName($name);
         if ($record !== null && $record->status() === ExtensionStatus::ATTACHED) {
             $this->detach($slug);
@@ -139,14 +143,9 @@ final class ExtensionManager
         return is_string($manifest[$key] ?? null) ? $manifest[$key] : $default;
     }
 
-    private function assertDependenciesSatisfied(array $manifest): void
+    private function guard(): ExtensionDependencyGuard
     {
-        $deps = is_array($manifest['dependencies'] ?? null) ? $manifest['dependencies'] : [];
-        foreach (array_keys($deps) as $depName) {
-            if (is_string($depName) && $this->extensions->findByName($depName) === null) {
-                throw new ExtensionException(LangKey::ERROR_EXTENSION_DEPENDENCY, parameters: ['dependency' => $depName]);
-            }
-        }
+        return $this->dependencyGuard ?? new ExtensionDependencyGuard($this->extensions, $this->registrar);
     }
 
     private function syncPermissions(string $extensionName, array $manifest): void

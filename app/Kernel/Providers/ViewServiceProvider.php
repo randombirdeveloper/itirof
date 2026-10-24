@@ -27,6 +27,7 @@ use App\Enums\HttpMethod;
 use App\Enums\LangKey;
 use App\Enums\MiddlewareGroup;
 use App\Enums\RouteName;
+use App\Extensions\ExtensionDependencyGuard;
 use App\Extensions\ExtensionManager;
 use App\Extensions\ExtensionRegistrar;
 use App\Extensions\ExtensionRuntime;
@@ -90,6 +91,7 @@ final class ViewServiceProvider implements ServiceProviderInterface
         $container->singleton(ManifestValidator::class);
         $container->singleton(ThemeManager::class);
         $container->singleton(ExtensionRegistrar::class);
+        $container->singleton(ExtensionDependencyGuard::class);
         $container->singleton(ExtensionRuntime::class);
         $container->singleton(ExtensionManager::class);
     }

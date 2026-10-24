@@ -3,8 +3,8 @@
 > Read this file first on every command. Update it after every command. Split into `docs/memory/*.md` once it exceeds 300 lines.
 
 - **Last updated:** 2026-10-24
-- **Current roadmap phase:** Phase 13 in progress (Steps 13.1–13.3 complete; Steps 13.4–13.6 and Phases 14–19 pending per `docs/PAGEBUILDER.md`)
-- **Last commit:** `32eacb5`
+- **Current roadmap phase:** Phase 13 in progress (Steps 13.1–13.4 complete; Steps 13.5–13.6 and Phases 14–19 pending per `docs/PAGEBUILDER.md`)
+- **Last commit:** `b411bb2`
 
 ---
 
@@ -49,7 +49,7 @@ Root namespace: `App\` (PSR-4).
 | `app/View` | `TwigRenderer` | active |
 | `app/Assets` | `AssetLoader` | active |
 | `app/Hooks` | `HookDispatcher`, `HookContext` | active |
-| `app/Extensions` | `ManifestValidator`, `ThemeManager`, `ExtensionRegistrar`, `ExtensionRuntime`, `ExtensionManager` | active |
+| `app/Extensions` | `ManifestValidator`, `ThemeManager`, `ExtensionRegistrar`, `ExtensionDependencyGuard`, `ExtensionRuntime`, `ExtensionManager` | active |
 | `app/Cache` | `RedisCache` (`ext-redis` `SETEX`/`INCR`+`EXPIRE`), `FileCache` (`storage/cache/store` with `flock` atomic `incrementScoped`, TTL, host/locale isolation) | active |
 | `app/Support` | `SupportRegistry`, `Sanitizer`, `LocalizedDate`, `Uploader`, `Seo`, `Slugger`, `Formatter`, `HttpClient` | active |
 | `app/Security` | `SessionManager`, `CsrfGuard`, `RateLimiter`, `RedirectGuard` | active |
@@ -75,7 +75,7 @@ Root namespace: `App\` (PSR-4).
 |---|---|
 | Kernel & Console | `Application`, `Container`, `ProviderRegistry`, `ErrorHandler`, `HttpKernel`, `ConsoleKernel`, `Commands/*`, `CoreServiceProvider`, `HttpServiceProvider`, `DatabaseServiceProvider`, `ViewServiceProvider`, `SupportServiceProvider`, `SecurityServiceProvider` |
 | Config & Cache | `FileConfig`, `FileLoader`, `EnvironmentLoader`, `ConfigRepository`, `RedisCache`, `FileCache` |
-| Http, View, Assets, Hooks & Extensions | `Stream`, `Uri`, `UploadedFile`, `MessageTrait`, `Response`, `ServerRequest`, `HttpFactory`, `RouteDefinition`, `RouteMatch`, `Router`, `MiddlewarePipeline`, `MiddlewareRegistry`, `JsonResponder`, `Translator`, `LocaleResolver`, `TwigRenderer`, `AssetLoader`, `HookDispatcher`, `HookContext`, `ManifestValidator`, `ThemeManager`, `ExtensionRegistrar`, `ExtensionRuntime`, `ExtensionManager` |
+| Http, View, Assets, Hooks & Extensions | `Stream`, `Uri`, `UploadedFile`, `MessageTrait`, `Response`, `ServerRequest`, `HttpFactory`, `RouteDefinition`, `RouteMatch`, `Router`, `MiddlewarePipeline`, `MiddlewareRegistry`, `JsonResponder`, `Translator`, `LocaleResolver`, `TwigRenderer`, `AssetLoader`, `HookDispatcher`, `HookContext`, `ManifestValidator`, `ThemeManager`, `ExtensionRegistrar`, `ExtensionDependencyGuard`, `ExtensionRuntime`, `ExtensionManager` |
 | Database | `ConnectionManager`, `QueryBuilder`, `TableBlueprint`, `SchemaBuilder`, `MigrationRunner`, `SeederRunner` |
 | Support & Security | `SupportRegistry`, `Sanitizer`, `LocalizedDate`, `Uploader`, `Seo`, `Slugger`, `Formatter`, `HttpClient`, `RedirectGuard`, `SessionManager`, `CsrfGuard`, `RateLimiter` |
 | Controllers | `SystemController`, `UserController`, `AuthController` |
@@ -150,7 +150,7 @@ Root namespace: `App\` (PSR-4).
 | `themes/default` | Sample Theme (`vendor/default-theme`) | active | Provides all standard layout hook points |
 | `extensions/example` | Sample Extension (`vendor/example`) | available | Hooks `header.after` via `HeaderBadge` |
 | `ExtensionRegistrar`, `ExtensionRuntime` | Core (Phase 13.1–13.2) | active | Shared extension registration; runtime boot of `ATTACHED` extensions with failure isolation (`FAILED`) and zero DB writes |
-| `ExtensionDependencyGuard` | Core (Phase 13.4) | planned | Dependency guard for install, attach, detach, uninstall |
+| `ExtensionDependencyGuard` | Core (Phase 13.4) | active | Enforces dependency constraints on `install`, `attach`, `detach`, and `uninstall` |
 | `ThemeComponentRegistry` | Core contract (Phase 14) | planned | Reads `theme.json` `components`; see `docs/EXTENSIONS.md` §11 |
 | `extensions/menu` | Extension (Phase 15) | planned | Registers `menu` component; permissions `menu.view`, `menu.manage` |
 | `extensions/pagebuilder` | Extension (Phases 16–18) | planned | `dependencies` includes `vendor/menu`; action `layout.slot` via Twig `hook()`; permissions `pagebuilder.view`, `pagebuilder.edit`, `pagebuilder.publish`; primitives `container`, `row`, `column`, `section` |
@@ -192,6 +192,7 @@ Supported locales: `en` (default, `Locale::EN`), `tr` (`Locale::TR`).
 | `Tests\Unit\Assets\AssetLoaderTest` | Unit | Topological dependency sorting, SRI `sha384`, versioning, conditional loading, circular dependency detection |
 | `Tests\Integration\Database\OrmAndMigrationsIntegrationTest` | Integration | Migrations up/down, seeders, chainable Entity API, soft deletes, optimistic lock, mass assignment, relations + N+1 query counter |
 | `Tests\Integration\Extensions\ExtensionAndThemeLifecycleTest` | Integration | `ManifestValidator`, package SHA-256/HMAC verification, `ThemeManager` activation, `ExtensionManager` install/attach/detach/uninstall |
+| `Tests\Integration\Extensions\ExtensionDependencyGuardIntegrationTest` | Integration | `ExtensionDependencyGuard` blocks install when dependency missing, blocks attach when dependency unattached, and blocks detach/uninstall while dependent is attached |
 | `Tests\Integration\Console\ConsoleCommandsIntegrationTest` | Integration | CLI commands (`migrate`, `migrate:rollback`, `db:seed`, `cache:clear`, `route:list`, `assets:publish`, `extension:*`, `make:*` compliant scaffolding) |
 | `Tests\Feature\Http\HttpPipelineFeatureTest` | Feature | Full HTTP pipeline (`/health`, 422 validation error, 404 localized error, middleware toggle) |
 | `Tests\Feature\I18n\LocalizedViewFeatureTest` | Feature | Same page rendered in `en` and `tr` with localized slugs, locked route enforcement, Twig autoescape |
@@ -227,7 +228,7 @@ Supported locales: `en` (default, `Locale::EN`), `tr` (`Locale::TR`).
 
 ## 14. Open Tasks
 
-- Phase 13 Steps 13.4–13.6 and Phases 14–19 of `docs/ROADMAP.md` per `docs/PAGEBUILDER.md`.
+- Phase 13 Steps 13.5–13.6 and Phases 14–19 of `docs/ROADMAP.md` per `docs/PAGEBUILDER.md`.
 
 ---
 
@@ -251,29 +252,10 @@ Supported locales: `en` (default, `Locale::EN`), `tr` (`Locale::TR`).
 
 | Date | Summary | Files | Commit |
 |---|---|---|---|
-| 2026-10-24 | Complete Phases 0–12 (`v1.0.0`) bootstrap through release | `app/*`, `config/*`, `database/*`, `docker/*`, `resources/*`, `tests/*` | `3491372` |
-| 2026-10-24 | Remove duplicate `docs/{MEMORY,README,CHANGELOG}.md` and record audit open tasks | `MEMORY.md`, `docs/*` | `8f73145` |
-| 2026-10-24 | Wire real `ext-redis` (`SETEX`, `INCR`+`EXPIRE`) and multi-instance persistence into `RedisCache` | `app/Cache/RedisCache.php`, `app/Enums/ConfigKey.php`, `config/app.php`, `app/Kernel/Providers/SecurityServiceProvider.php`, `app/Middleware/LocaleMiddleware.php`, `composer.json`, `tests/Unit/Security/SecurityCoreUnitTest.php` | `5415ef1` |
-| 2026-10-24 | Add `.dockerignore` and multi-stage `composer install --no-dev` in `docker/php/Dockerfile` | `.dockerignore`, `docker/php/Dockerfile`, `tests/Architecture/CodebaseArchitectureTest.php` | `01d05e6` |
-| 2026-10-24 | Reject missing or default secrets (`app_key`, `db_password`, `redis_password`) in production boot | `app/Config/EnvironmentLoader.php`, `app/Config/ConfigRepository.php`, `app/Kernel/Providers/CoreServiceProvider.php`, `config/app.php`, `tests/Unit/Config/FileLoaderAndConfigTest.php` | `9f314da` |
-| 2026-10-24 | Replace per-request `AuthService` constructor Argon2id hashing with precomputed constant dummy hash | `app/Services/AuthService.php` | `fdff1d1` |
-| 2026-10-24 | Pin resolved IP via `CURLOPT_RESOLVE` and enforce 1 MB streaming response cap via `CURLOPT_WRITEFUNCTION` in `HttpClient` | `app/Support/HttpClient.php`, `tests/Unit/Support/SupportServicesAndSecurityTest.php` | `5a80d6c` |
-| 2026-10-24 | Harden Docker stack: prod assets in nginx, `pm.max_children=6`, dev/prod OPcache split, nginx `limit_req`/`gzip`/`timeouts`, Redis `volatile-lru`, MariaDB `cap_drop`/`read_only` | `docker/*`, `docker-compose.yml`, `docker-compose.prod.yml` | `6cc49a1` |
-| 2026-10-24 | Lazily persist sessions in `SessionManager` and emit `Set-Cookie` only when session is active | `app/Contracts/SessionInterface.php`, `app/Security/SessionManager.php`, `app/Middleware/SessionMiddleware.php`, `tests/Unit/Security/SecurityCoreUnitTest.php` | `32436ac` |
-| 2026-10-24 | Enforce Host allow-list, conditional HSTS, trusted proxy `X-Forwarded-For`, auth rate limit bucket, and `Retry-After` on 429 | `app/Enums/ConfigKey.php`, `config/app.php`, `app/Exceptions/RateLimitException.php`, `app/Security/RateLimiter.php`, `app/Middleware/{RateLimit,ErrorHandling,SecurityHeaders}Middleware.php`, `tests/Feature/Security/SecurityPipelineFeatureTest.php` | `2e97f36` |
-| 2026-10-24 | Add `AuthController`, `LoginRequest`/`AuthStatusResponse` DTOs, and localized `auth.register`, `auth.login`, `auth.logout` routes | `app/Controllers/AuthController.php`, `app/DTO/Request/{LoginRequest,RequestDtoFactory}.php`, `app/DTO/Response/{AuthStatusResponse,UserResponse}.php`, `app/Services/UserService.php`, `app/Enums/{RouteName,LangKey}.php`, `resources/lang/{en,tr}/routes.php`, `app/Kernel/Providers/HttpServiceProvider.php`, `tests/Feature/Security/SecurityPipelineFeatureTest.php` | `9db822d` |
-| 2026-10-24 | Omit absolute filesystem path from `Uploader::store` return value | `app/Support/Uploader.php`, `tests/Unit/Support/SupportServicesAndSecurityTest.php` | `efe2ff5` |
-| 2026-10-24 | Scope MariaDB `hasTable` to `DATABASE()`, append `InnoDB`/`utf8mb4` on table creation, support extension routes & prod cache in `TwigRenderer`, and add MariaDB/Redis services to CI | `app/Database/SchemaBuilder.php`, `app/View/TwigRenderer.php`, `.github/workflows/ci.yml`, `tests/*` | `af000b7` |
-| 2026-10-24 | Remove unused `psr/cache` and `psr/event-dispatcher`, add MIT `LICENSE`, and configure `.github/dependabot.yml` | `composer.json`, `composer.lock`, `LICENSE`, `README.md`, `.github/dependabot.yml`, `tests/Architecture/CodebaseArchitectureTest.php` | `dd29c0a` |
-| 2026-10-24 | Align governance rules (`agent.md`, `docs/SECURITY.md`, `docs/DOCKER.md`) for secondary non-Docker hosting target | `agent.md`, `docs/SECURITY.md`, `docs/DOCKER.md`, `MEMORY.md` | `144ba7c` |
-| 2026-10-24 | Phase 1: Add `.env` parsing to `EnvironmentLoader`, `APP_BASE_PATH` support in `FileConfig`/`index.php`, and redirect tool caches to `storage/cache/tools` | `app/Config/{FileConfig,EnvironmentLoader}.php`, `public/index.php`, `bin/console`, `.php-cs-fixer.dist.php`, `phpunit.xml`, `tests/Unit/Config/*`, `MEMORY.md` | `0483fd9` |
-| 2026-10-24 | Phase 2: Add `FileCache` (`flock`), `CacheDriver` enum, dynamic `SecurityServiceProvider` binding, remove 6 `new RedisCache()` defaults, and add architecture/unit tests | `app/Cache/FileCache.php`, `app/Enums/{CacheDriver,ConfigKey,LangKey}.php`, `app/Kernel/Providers/SecurityServiceProvider.php`, `app/{Security,Middleware,Services,Controllers,Console}/*`, `tests/*`, `MEMORY.md` | `7bd9e74` |
-| 2026-10-24 | Phase 3: Add Apache/LiteSpeed `.htaccess`, PHP `.user.ini`, and VPS unix-socket Nginx configuration | `deploy/hosting/{htaccess.apache,user.ini,nginx.vps.conf}`, `public/{.htaccess,.user.ini}`, `tests/Architecture/CodebaseArchitectureTest.php`, `MEMORY.md` | `bcc6a33` |
-| 2026-10-24 | Phase 4: Add `assets:publish` CLI command (`AssetsPublishCommand`), resolve published/theme/extension dist assets in `AssetLoader`, and ignore `/public/assets/dist` | `app/Console/Commands/AssetsPublishCommand.php`, `app/Console/ConsoleKernel.php`, `app/Assets/AssetLoader.php`, `app/Enums/{CommandName,LangKey}.php`, `resources/lang/{en,tr}/cli.php`, `.gitignore`, `tests/*`, `MEMORY.md` | `003588d` |
-| 2026-10-24 | Phase 5: Add `deploy/hosting/build.sh` packager, update `.env.example` and `.github/workflows/ci.yml`, and write `docs/HOSTING.md` | `deploy/hosting/build.sh`, `.env.example`, `.github/workflows/ci.yml`, `docs/HOSTING.md`, `tests/Architecture/CodebaseArchitectureTest.php`, `MEMORY.md` | `aa82057` |
-| 2026-10-24 | Phase 6: Skip `redis_password` secret enforcement when `CACHE_DRIVER=file` in production `EnvironmentLoader::secret` and complete full hosting verification | `app/Config/EnvironmentLoader.php`, `tests/Unit/Config/FileLoaderAndConfigTest.php`, `MEMORY.md` | `bb6ff63` |
-| 2026-10-24 | Plan Menu and Pagebuilder: binding rules in `agent.md` §21.1, theme component contract in `docs/EXTENSIONS.md` §11, Phases 13–18 in `docs/ROADMAP.md` (docs only, no code) | `agent.md`, `docs/EXTENSIONS.md`, `docs/ROADMAP.md`, `MEMORY.md` | `95ebb70` |
-| 2026-10-24 | Resolve plan contradictions against the code, finalize SortableJS rule, add detailed implementation plan `docs/PAGEBUILDER.md`, restructure roadmap into Phases 13–19 | `agent.md`, `docs/PAGEBUILDER.md`, `docs/EXTENSIONS.md`, `docs/ROADMAP.md`, `MEMORY.md` | `7357384` |
+| 2026-10-24 | Complete Phases 0–12 (`v1.0.0`), security/performance hardening, and non-Docker hosting support (`FileCache`, `.env`, `assets:publish`, `deploy/hosting/*`) | `app/*`, `config/*`, `database/*`, `docker/*`, `deploy/hosting/*`, `resources/*`, `tests/*` | `3491372`..`bb6ff63` |
+| 2026-10-24 | Plan Menu and Pagebuilder (`agent.md` §21.1, `docs/EXTENSIONS.md` §11, `docs/PAGEBUILDER.md`, `docs/ROADMAP.md` Phases 13–19) | `agent.md`, `docs/PAGEBUILDER.md`, `docs/EXTENSIONS.md`, `docs/ROADMAP.md`, `MEMORY.md` | `95ebb70`..`7357384` |
 | 2026-10-24 | Phase 13.1: Extract `ExtensionRegistrar` from `ExtensionManager` and delegate manifest loading, `attach`, and `detach` registration | `app/Extensions/{ExtensionRegistrar,ExtensionManager}.php`, `app/Kernel/Providers/ViewServiceProvider.php`, `docs/ROADMAP.md`, `MEMORY.md` | `14b53b2` |
 | 2026-10-24 | Phase 13.2: Add `ExtensionRuntime::bootAttached()` called during kernel boot with dependency sorting, failure isolation (`FAILED`), and feature test | `app/Extensions/{ExtensionRegistrar,ExtensionRuntime}.php`, `app/Kernel/{Application,Providers/ViewServiceProvider}.php`, `tests/Feature/Extensions/ExtensionRuntimeBootFeatureTest.php`, `docs/ROADMAP.md`, `MEMORY.md` | `32eacb5` |
-| 2026-10-24 | Phase 13.3: Activate theme chain at boot from `ConfigKey::VIEW_ACTIVE_THEME`, remove duplicated single-dir logic in `TwigRenderer`, resolve theme translations | `app/View/TwigRenderer.php`, `app/Extensions/ThemeManager.php`, `app/I18n/Translator.php`, `app/Kernel/Providers/ViewServiceProvider.php`, `config/app.php`, `tests/Feature/Extensions/ExtensionRuntimeBootFeatureTest.php`, `docs/ROADMAP.md`, `MEMORY.md` | `HEAD` |
+| 2026-10-24 | Phase 13.3: Activate theme chain at boot from `ConfigKey::VIEW_ACTIVE_THEME`, remove duplicated single-dir logic in `TwigRenderer`, resolve theme translations | `app/View/TwigRenderer.php`, `app/Extensions/ThemeManager.php`, `app/I18n/Translator.php`, `app/Kernel/Providers/ViewServiceProvider.php`, `config/app.php`, `tests/Feature/Extensions/ExtensionRuntimeBootFeatureTest.php`, `docs/ROADMAP.md`, `MEMORY.md` | `b411bb2` |
+| 2026-10-24 | Phase 13.4: Add `ExtensionDependencyGuard` and enforce dependency constraints on `install`, `attach`, `detach`, and `uninstall` | `app/Extensions/{ExtensionDependencyGuard,ExtensionManager}.php`, `app/Kernel/Providers/ViewServiceProvider.php`, `tests/Integration/Extensions/ExtensionDependencyGuardIntegrationTest.php`, `docs/ROADMAP.md`, `MEMORY.md` | `HEAD` |
+
