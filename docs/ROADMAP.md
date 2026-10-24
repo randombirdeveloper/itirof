@@ -232,10 +232,10 @@ Detailed steps: `docs/PAGEBUILDER.md` §6.
 
 ## Phase 17 — Pagebuilder Form Builder
 
-- [ ] Routes with per-route permissions `pagebuilder.view`, `pagebuilder.edit`, `pagebuilder.publish`
-- [ ] Prop forms generated from component schemas; locale tabs for translatable props; preview of the draft
-- [ ] Add, edit, move, delete nodes by forms only; publish and rollback
-- [ ] `en` and `tr` for every builder string
+- [x] Routes with per-route permissions `pagebuilder.view`, `pagebuilder.edit`, `pagebuilder.publish`
+- [x] Prop forms generated from component schemas; locale tabs for translatable props; preview of the draft
+- [x] Add, edit, move, delete nodes by forms only; publish and rollback
+- [x] `en` and `tr` for every builder string
 
 **Done when:** an administrator manages a layout with forms only; unauthorized, CSRF-less, and stale-version requests are rejected.
 

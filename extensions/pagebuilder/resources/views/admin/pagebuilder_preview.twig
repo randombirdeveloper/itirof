@@ -1,0 +1,5 @@
+<section class="pb-admin-preview" data-layout-id="{{ layout.id }}" data-slot="{{ layout.slot }}">
+    <h1>{{ t('ext.pagebuilder.ui.preview') }}: {{ layout.slot }}</h1>
+    <div class="pb-preview-stage">{{ rendered_html }}</div>
+    <a href="{{ route('ext.pagebuilder.admin.editor', {id: layout.id}) }}">{{ t('ext.pagebuilder.ui.editor') }}</a>
+</section>

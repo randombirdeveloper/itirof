@@ -1,0 +1,46 @@
+<div class="pb-prop-field" data-prop-name="{{ prop.name }}" data-prop-type="{{ prop.type }}">
+    <span class="pb-prop-label">{{ t(prop.label) }}</span>
+    {% if prop.translatable %}
+        <div class="pb-locale-tabs" role="tablist">
+            {% for loc in locales %}
+                {% set loc_val = (current_value is iterable and current_value[loc] is defined) ? current_value[loc] : (prop.default ?? '') %}
+                <div class="pb-locale-panel" data-locale-tab="{{ loc }}">
+                    <label>
+                        <span>{{ loc|upper }}</span>
+                        {% if prop.type == 'text' %}
+                            <textarea name="props[{{ prop.name }}][{{ loc }}]"{% if prop.max %} maxlength="{{ prop.max }}"{% endif %}>{{ loc_val }}</textarea>
+                        {% else %}
+                            <input type="text" name="props[{{ prop.name }}][{{ loc }}]" value="{{ loc_val }}"{% if prop.max %} maxlength="{{ prop.max }}"{% endif %}>
+                        {% endif %}
+                    </label>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        {% set scalar_val = current_value is defined and current_value is not null and current_value is not iterable ? current_value : (prop.default ?? '') %}
+        {% if prop.type == 'text' %}
+            <textarea name="props[{{ prop.name }}]"{% if prop.required %} required{% endif %}{% if prop.max %} maxlength="{{ prop.max }}"{% endif %}>{{ scalar_val }}</textarea>
+        {% elseif prop.type == 'int' %}
+            <input type="number" name="props[{{ prop.name }}]" value="{{ scalar_val }}"{% if prop.required %} required{% endif %}{% if prop.max %} max="{{ prop.max }}"{% endif %}>
+        {% elseif prop.type == 'bool' %}
+            <input type="hidden" name="props[{{ prop.name }}]" value="0">
+            <input type="checkbox" name="props[{{ prop.name }}]" value="1"{% if scalar_val %} checked{% endif %}>
+        {% elseif prop.type == 'enum' %}
+            <select name="props[{{ prop.name }}]"{% if prop.required %} required{% endif %}>
+                {% for opt in prop.options %}
+                    <option value="{{ opt }}"{% if scalar_val == opt %} selected{% endif %}>{{ opt }}</option>
+                {% endfor %}
+            </select>
+        {% elseif prop.type == 'choice' %}
+            <select name="props[{{ prop.name }}]"{% if prop.required %} required{% endif %}>
+                {% for opt_val, opt_label in prop.choices %}
+                    <option value="{{ opt_val }}"{% if scalar_val == opt_val %} selected{% endif %}>{{ opt_label }}</option>
+                {% endfor %}
+            </select>
+        {% elseif prop.type == 'url' %}
+            <input type="text" inputmode="url" name="props[{{ prop.name }}]" value="{{ scalar_val }}"{% if prop.required %} required{% endif %}{% if prop.max %} maxlength="{{ prop.max }}"{% endif %}>
+        {% else %}
+            <input type="text" name="props[{{ prop.name }}]" value="{{ scalar_val }}"{% if prop.required %} required{% endif %}{% if prop.max %} maxlength="{{ prop.max }}"{% endif %}>
+        {% endif %}
+    {% endif %}
+</div>

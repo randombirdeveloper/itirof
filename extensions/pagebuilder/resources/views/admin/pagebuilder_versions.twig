@@ -1,0 +1,18 @@
+<section class="pb-admin-versions" data-layout-id="{{ layout.id }}">
+    <h1>{{ t('ext.pagebuilder.ui.versions') }}: {{ layout.slot }}</h1>
+    {% if versions is iterable and versions|length > 0 %}
+        <ul class="pb-version-list">
+            {% for ver in versions %}
+                <li data-version-id="{{ ver.id }}" data-version-no="{{ ver.version_no }}">
+                    <span>#{{ ver.version_no }} — {{ ver.note }}</span>
+                    <form method="post" action="{{ route('ext.pagebuilder.admin.rollback', {id: layout.id}) }}" class="pb-rollback-form">
+                        {{ csrf() }}
+                        <input type="hidden" name="version_id" value="{{ ver.id }}">
+                        <button type="submit">{{ t('ext.pagebuilder.ui.rollback') }}</button>
+                    </form>
+                </li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+    <a href="{{ route('ext.pagebuilder.admin.editor', {id: layout.id}) }}">{{ t('ext.pagebuilder.ui.editor') }}</a>
+</section>

@@ -1,0 +1,103 @@
+{% macro render_nodes(nodes, parent_id, layout, components_by_name, locales, depth) %}
+    {% if depth <= 8 %}
+        <ul class="pb-node-list" data-pb-list data-parent-id="{{ parent_id }}">
+            {% for node in nodes %}
+                {% set comp = components_by_name[node.type]|default(null) %}
+                <li class="pb-node-item" data-pb-node data-node-id="{{ node.id }}" data-node-type="{{ node.type }}" tabindex="0">
+                    <div class="pb-node-header">
+                        <button type="button" class="pb-drag-handle" data-pb-handle>{{ node.type }} ({{ node.id }})</button>
+                    </div>
+                    {% if comp %}
+                        <form method="post" action="{{ route('ext.pagebuilder.admin.node.update', {id: layout.id, nodeId: node.id}) }}" class="pb-node-update-form">
+                            {{ csrf() }}
+                            <input type="hidden" name="version" value="{{ layout.version }}">
+                            {% for prop in comp.props %}
+                                {% include 'admin/pagebuilder_prop_field.twig' with {
+                                    prop: prop,
+                                    current_value: node.props[prop.name]|default(prop.default),
+                                    locales: locales
+                                } only %}
+                            {% endfor %}
+                            <button type="submit">{{ t('ext.pagebuilder.ui.update_props') }}</button>
+                        </form>
+                    {% endif %}
+                    <form method="post" action="{{ route('ext.pagebuilder.admin.node.move', {id: layout.id}) }}" class="pb-node-move-form">
+                        {{ csrf() }}
+                        <input type="hidden" name="version" value="{{ layout.version }}">
+                        <input type="hidden" name="node" value="{{ node.id }}">
+                        <input type="text" name="parent" value="{{ parent_id }}">
+                        <input type="number" name="index" value="{{ loop.index0 }}" min="0">
+                        <button type="submit">{{ t('ext.pagebuilder.ui.move_node') }}</button>
+                    </form>
+                    <form method="post" action="{{ route('ext.pagebuilder.admin.node.delete', {id: layout.id, nodeId: node.id}) }}" class="pb-node-delete-form">
+                        {{ csrf() }}
+                        <input type="hidden" name="version" value="{{ layout.version }}">
+                        <button type="submit">{{ t('ext.pagebuilder.ui.delete_node') }}</button>
+                    </form>
+                    {% if comp and comp.accepts|length > 0 %}
+                        {{ _self.render_nodes(node.children|default([]), node.id, layout, components_by_name, locales, depth + 1) }}
+                    {% endif %}
+                </li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+{% endmacro %}
+<meta name="csrf-token" content="{{ csrf_token() }}">
+<section class="pb-admin-editor"
+    data-module="LayoutDnd"
+    data-layout-id="{{ layout.id }}"
+    data-version="{{ layout.version }}"
+    data-move-url="{{ route('ext.pagebuilder.admin.node.move', {id: layout.id}) }}"
+    data-list-selector="[data-pb-list]"
+    data-item-selector="[data-pb-node]"
+    data-handle-selector="[data-pb-handle]"
+    data-live-selector="[data-pb-live]"
+    data-msg-moved="{{ t('ext.pagebuilder.ui.dnd_moved') }}"
+    data-msg-rejected="{{ t('ext.pagebuilder.ui.dnd_rejected') }}">
+    <h1>{{ t('ext.pagebuilder.ui.editor') }}: {{ layout.slot }}</h1>
+    <div data-pb-live aria-live="polite" class="pb-live-region"></div>
+    {% if missing_types is iterable and missing_types|length > 0 %}
+        <div class="pb-missing-banner" role="alert" data-missing-components="{{ missing_types|join(',') }}">
+            <p>{{ t('ext.pagebuilder.ui.missing_components_banner') }} ({{ missing_types|join(', ') }})</p>
+        </div>
+    {% endif %}
+    <aside class="pb-palette">
+        <h2>{{ t('ext.pagebuilder.ui.palette') }}</h2>
+        {% for comp in palette %}
+            <form method="post" action="{{ route('ext.pagebuilder.admin.node.add', {id: layout.id}) }}" class="pb-palette-add-form" data-palette-component="{{ comp.name }}">
+                {{ csrf() }}
+                <input type="hidden" name="version" value="{{ layout.version }}">
+                <input type="hidden" name="type" value="{{ comp.name }}">
+                <input type="text" name="parent" value="">
+                <input type="number" name="index" value="0" min="0">
+                <h3>{{ t(comp.label) }}</h3>
+                {% for prop in comp.props %}
+                    {% include 'admin/pagebuilder_prop_field.twig' with {
+                        prop: prop,
+                        current_value: prop.default,
+                        locales: locales
+                    } only %}
+                {% endfor %}
+                <button type="submit">{{ t('ext.pagebuilder.ui.add_node') }}</button>
+            </form>
+        {% endfor %}
+    </aside>
+    <div class="pb-canvas">
+        {{ _self.render_nodes(tree, '', layout, components_by_name, locales, 1) }}
+    </div>
+    <form method="post" action="{{ route('ext.pagebuilder.admin.draft.save', {id: layout.id}) }}" class="pb-save-draft-form">
+        {{ csrf() }}
+        <input type="hidden" name="version" value="{{ layout.version }}">
+        <textarea name="tree_json">{{ layout.draft_tree_json }}</textarea>
+        <button type="submit">{{ t('ext.pagebuilder.ui.save_draft') }}</button>
+    </form>
+    <form method="post" action="{{ route('ext.pagebuilder.admin.publish', {id: layout.id}) }}" class="pb-publish-form">
+        {{ csrf() }}
+        <input type="text" name="note" maxlength="255" placeholder="{{ t('ext.pagebuilder.ui.note') }}">
+        <button type="submit">{{ t('ext.pagebuilder.ui.publish') }}</button>
+    </form>
+    <nav class="pb-editor-links">
+        <a href="{{ route('ext.pagebuilder.admin.versions', {id: layout.id}) }}">{{ t('ext.pagebuilder.ui.versions') }}</a>
+        <a href="{{ route('ext.pagebuilder.admin.preview', {id: layout.id}) }}">{{ t('ext.pagebuilder.ui.preview') }}</a>
+    </nav>
+</section>

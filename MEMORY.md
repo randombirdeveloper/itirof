@@ -3,8 +3,8 @@
 > Read this file first on every command. Update it after every command. Split into `docs/memory/*.md` once it exceeds 300 lines.
 
 - **Last updated:** 2026-10-24
-- **Current roadmap phase:** Phase 16 complete; Phases 17–19 pending per `docs/PAGEBUILDER.md`
-- **Last commit:** `0b9c110`
+- **Current roadmap phase:** Phase 17 complete; Phases 18–19 pending per `docs/PAGEBUILDER.md`
+- **Last commit:** `a0c3906`
 
 ---
 
@@ -78,11 +78,11 @@ Root namespace: `App\` (PSR-4).
 | Http, View, Assets, Hooks & Extensions | `Stream`, `Uri`, `UploadedFile`, `MessageTrait`, `Response`, `ServerRequest`, `HttpFactory`, `RouteDefinition`, `RouteMatch`, `Router`, `MiddlewarePipeline`, `MiddlewareRegistry`, `JsonResponder`, `Translator`, `LocaleResolver`, `TwigRenderer`, `AssetLoader`, `HookDispatcher`, `HookContext`, `ManifestValidator`, `ComponentManifestValidator`, `ComponentDefinition`, `PropDefinition`, `ThemeManager`, `ThemeComponentRegistry`, `ExtensionRegistrar`, `ExtensionDependencyGuard`, `ExtensionRuntime`, `ExtensionManager` |
 | Database | `ConnectionManager`, `QueryBuilder`, `TableBlueprint`, `SchemaBuilder`, `MigrationRunner`, `SeederRunner` |
 | Support & Security | `SupportRegistry`, `Sanitizer`, `LocalizedDate`, `Uploader`, `Seo`, `Slugger`, `Formatter`, `HttpClient`, `RedirectGuard`, `SessionManager`, `CsrfGuard`, `RateLimiter` |
-| Controllers | `SystemController`, `UserController`, `AuthController`, `Extensions\Menu\Controllers\MenuAdminController` |
-| Services | `SystemStatusService`, `UserService`, `Authorizer`, `AuthService`, `PasswordResetService`, `EmailVerificationService`, `AuditLogger`, `Extensions\Menu\Services\{MenuTreeService,MenuTreeState,MenuTargetValidator,MenuOptionsSource,MenuRenderer,MenuAdminService}`, `Extensions\Pagebuilder\Services\{PagebuilderPrimitives,PropValueCoercer,NodeTreeValidator,NodeTreeMover,LayoutService,LayoutRenderer,MissingComponentReporter}`, `Extensions\Pagebuilder\Listeners\LayoutSlotListener` |
+| Controllers | `SystemController`, `UserController`, `AuthController`, `Extensions\Menu\Controllers\MenuAdminController`, `Extensions\Pagebuilder\Controllers\PagebuilderAdminController` |
+| Services | `SystemStatusService`, `UserService`, `Authorizer`, `AuthService`, `PasswordResetService`, `EmailVerificationService`, `AuditLogger`, `Extensions\Menu\Services\{MenuTreeService,MenuTreeState,MenuTargetValidator,MenuOptionsSource,MenuRenderer,MenuAdminService}`, `Extensions\Pagebuilder\Services\{PagebuilderPrimitives,PropValueCoercer,NodeTreeValidator,NodeTreeMover,LayoutService,LayoutRenderer,MissingComponentReporter,LayoutEditorService}`, `Extensions\Pagebuilder\Listeners\LayoutSlotListener` |
 | Repositories | `BaseRepository`, `UserRepository`, `RoleRepository`, `PermissionRepository`, `ExtensionRepository`, `Extensions\Menu\Repositories\{MenuRepository,MenuItemRepository,MenuItemTranslationRepository}`, `Extensions\Pagebuilder\Repositories\{LayoutRepository,LayoutVersionRepository}` |
 | Entities | `BaseEntity`, `EntityRelationTrait`, `EntityQuery`, `EntityCollection`, `Relation`, `User`, `Role`, `Permission`, `AuditLog`, `PasswordResetToken`, `ExtensionRecord`, `Extensions\Menu\Entities\{Menu,MenuItem,MenuItemTranslation}`, `Extensions\Pagebuilder\Entities\{Layout,LayoutVersion}` |
-| DTOs & Mappers | `RequestDtoFactory`, `HealthCheckRequest`, `LoginRequest`, `RegisterUserRequest`, `ShowUserRequest`, `AuthStatusResponse`, `ErrorResponse`, `SystemStatusResponse`, `UserResponse`, `SystemStatusMapper`, `UserMapper`, `Extensions\Menu\DTO\Request\*`, `Extensions\Menu\DTO\Response\MenuAdminActionResponse` |
+| DTOs & Mappers | `RequestDtoFactory`, `HealthCheckRequest`, `LoginRequest`, `RegisterUserRequest`, `ShowUserRequest`, `AuthStatusResponse`, `ErrorResponse`, `SystemStatusResponse`, `UserResponse`, `SystemStatusMapper`, `UserMapper`, `Extensions\Menu\DTO\Request\*`, `Extensions\Menu\DTO\Response\MenuAdminActionResponse`, `Extensions\Pagebuilder\DTO\Request\*`, `Extensions\Pagebuilder\DTO\Response\PagebuilderActionResponse` |
 
 ---
 
@@ -127,6 +127,7 @@ Root namespace: `App\` (PSR-4).
 | `RouteName::AUTH_LOGIN` | `/en/login`, `/tr/giris` (`POST`) | `null` | `MiddlewareGroup::WEB` | `AuthController::login` |
 | `RouteName::AUTH_LOGOUT` | `/en/logout`, `/tr/cikis` (`POST`) | `null` | `MiddlewareGroup::WEB` | `AuthController::logout` |
 | `MenuRoute::ADMIN_*` (9 routes) | `/en/admin/menus*`, `/tr/yonetim/menuler*` | `null` | `MiddlewareGroup::WEB` (`menu.view` / `menu.manage`) | `MenuAdminController` |
+| `PagebuilderRoute::ADMIN_*` (12 routes) | `/en/admin/pagebuilder*`, `/tr/yonetim/sayfa-olusturucu*` | `null` | `MiddlewareGroup::WEB` (`pagebuilder.view` / `pagebuilder.edit` / `pagebuilder.publish`) | `PagebuilderAdminController` |
 
 ---
 
@@ -156,7 +157,7 @@ Root namespace: `App\` (PSR-4).
 | `ExtensionRegistrar`, `ExtensionRuntime`, `ExtensionDependencyGuard` | Core (Phase 13) | active | Shared extension registration, runtime boot of `ATTACHED` extensions with failure isolation (`FAILED`), dependency enforcement on lifecycle actions |
 | `PropType`, `PropDefinition`, `ComponentDefinition`, `ComponentManifestValidator`, `ThemeManager::activeComponents()`, `ThemeComponentRegistry` | Core (Phase 14) | active | Typed component schema, manifest validation, parent-to-child theme merging, extension component & option source registration |
 | `extensions/menu` | Extension (`vendor/menu`, Phase 15) | active | Registers `menu` component, `menu.slugs` option source, `menu.render` hook, and 9 admin routes (`menu.view`, `menu.manage`) |
-| `extensions/pagebuilder` | Extension (`vendor/pagebuilder`, Phases 16–18) | in progress | `dependencies: {"vendor/menu": "^1.0"}`; permissions `pagebuilder.view`, `pagebuilder.edit`, `pagebuilder.publish`; primitives `container`, `row`, `column`, `section`; hooks `layout.slot` via `LayoutSlotListener` |
+| `extensions/pagebuilder` | Extension (`vendor/pagebuilder`, Phases 16–18) | active | `dependencies: {"vendor/menu": "^1.0"}`; permissions `pagebuilder.view`, `pagebuilder.edit`, `pagebuilder.publish`; primitives `container`, `row`, `column`, `section`; hooks `layout.slot` via `LayoutSlotListener`; 12 admin routes |
 
 ---
 
@@ -218,6 +219,7 @@ Supported locales: `en` (default, `Locale::EN`), `tr` (`Locale::TR`).
 | `Extensions\Pagebuilder\Tests\Integration\LayoutServiceIntegrationTest` | Integration | `LayoutService` slot validation/uniqueness, draft save with optimistic lock (`409` conflict), transactional publish + version pointer + cache invalidation, rollback restoring draft, and `EXTENSION_ACTION` audit logs |
 | `Extensions\Pagebuilder\Tests\Feature\LayoutRenderFeatureTest` | Feature | `LayoutRenderer` and `LayoutSlotListener` on `layout.slot` enforce `<= 2` cold queries and `0` cached queries, escape XSS payloads in props, skip missing components with single warning log, and re-render on theme switch |
 | `Extensions\Pagebuilder\Tests\Unit\MissingComponentReporterTest` | Unit | `MissingComponentReporter` identifies missing node IDs and unique missing component types across a nested tree |
+| `Extensions\Pagebuilder\Tests\Feature\PagebuilderAdminFeatureTest` | Feature | Pagebuilder admin RBAC (`pagebuilder.view`/`edit`/`publish` 403 matrix), CSRF rejection, unknown-field 422 rejection, stale-version 409 conflict, prop form & locale tab rendering, draft preview isolation, `<= 4` editor query budget, and full form workflow |
 | `Tests\Architecture\CodebaseArchitectureTest` | Architecture | `strict_types`, no comments, 300-line limit, no raw SQL/PDO, layer rules, `new RedisCache` restricted to provider, backed enums, middleware attributes, template/JS rules, `docs/EXTENSIONS.md` manifest schema parity |
 
 ---
@@ -247,7 +249,7 @@ Supported locales: `en` (default, `Locale::EN`), `tr` (`Locale::TR`).
 
 ## 14. Open Tasks
 
-- Phases 17–19 of `docs/ROADMAP.md` per `docs/PAGEBUILDER.md`.
+- Phases 18–19 of `docs/ROADMAP.md` per `docs/PAGEBUILDER.md`.
 
 ---
 
@@ -276,4 +278,5 @@ Supported locales: `en` (default, `Locale::EN`), `tr` (`Locale::TR`).
 | 2026-10-24 | Phase 13 (Steps 13.1–13.6): Runtime bootstrap (`ExtensionRegistrar`, `ExtensionRuntime::bootAttached()`), theme chain activation at boot, `ExtensionDependencyGuard`, generic core enum/schema/i18n additions, and `docs/EXTENSIONS.md` sync | `app/*`, `config/app.php`, `resources/lang/*`, `docs/*`, `tests/*`, `MEMORY.md` | `14b53b2`..`c87690e` |
 | 2026-10-24 | Phase 14 (Steps 14.1–14.6): Theme component contract (`PropType`, `PropDefinition`, `ComponentDefinition`, `ComponentManifestValidator`, `ThemeManager::activeComponents()`, `ThemeComponentRegistry`, `PropOptionsSourceInterface`, `themes/default` components, fixture themes `alpha`/`beta`) | `app/Enums/PropType.php`, `app/Contracts/{ThemeComponentRegistryInterface,PropOptionsSourceInterface}.php`, `app/Extensions/*`, `themes/default/*`, `tests/Fixtures/themes/{alpha,beta}/*`, `tests/*`, `docs/ROADMAP.md`, `MEMORY.md` | `a542f73`..`a14ea8c` |
 | 2026-10-24 | Phase 15 (Steps 15.1–15.6): Complete `extensions/menu` (enums, migration, `en`/`tr` lang, entities, repositories, `MenuTreeService`/`MenuTreeState`, `MenuTargetValidator`, `MenuOptionsSource`, `MenuRenderer`, `components/menu.twig`, Admin DTOs/Service/Controller/Views/Routes, unit/integration/feature tests) | `extensions/menu/*`, `app/Attributes/Table.php`, `app/DTO/Request/RequestDtoFactory.php`, `app/Database/{SchemaBuilder,QueryBuilder,TableBlueprint}.php`, `app/Extensions/{ExtensionManager,ExtensionRegistrar}.php`, `app/Http/Routing/Router.php`, `app/Kernel/{HttpKernel,Providers/ViewServiceProvider}.php`, `composer.json`, `phpstan.neon`, `.php-cs-fixer.dist.php`, `phpunit.xml`, `docs/ROADMAP.md`, `MEMORY.md` | `0d1404e`..`62dd1f2` |
-| 2026-10-24 | Phase 16 (Steps 16.1–16.7): Complete `extensions/pagebuilder` backend (`pb_layouts`, `pb_layout_versions`, enums, `en`/`tr` lang, `PagebuilderPrimitives`, `PropValueCoercer`, `NodeTreeValidator`, `NodeTreeMover`, `LayoutService`, `LayoutRenderer`, `LayoutSlotListener`, `MissingComponentReporter`, and unit/integration/feature tests) | `extensions/pagebuilder/*`, `docs/ROADMAP.md`, `MEMORY.md` | `c5348ef`..`HEAD` |
+| 2026-10-24 | Phase 16 (Steps 16.1–16.7): Complete `extensions/pagebuilder` backend (`pb_layouts`, `pb_layout_versions`, enums, `en`/`tr` lang, `PagebuilderPrimitives`, `PropValueCoercer`, `NodeTreeValidator`, `NodeTreeMover`, `LayoutService`, `LayoutRenderer`, `LayoutSlotListener`, `MissingComponentReporter`, and unit/integration/feature tests) | `extensions/pagebuilder/*`, `docs/ROADMAP.md`, `MEMORY.md` | `c5348ef`..`a0c3906` |
+| 2026-10-24 | Phase 17 (Steps 17.1–17.5): Complete Pagebuilder Form Builder (12 admin routes, Request/Response DTOs, `LayoutEditorService`, `PagebuilderAdminController`, Twig prop-form & admin views, and `PagebuilderAdminFeatureTest`) | `extensions/pagebuilder/*`, `docs/ROADMAP.md`, `MEMORY.md` | `HEAD` |

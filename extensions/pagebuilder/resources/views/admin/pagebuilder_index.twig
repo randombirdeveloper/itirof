@@ -1,0 +1,22 @@
+<section class="pb-admin-index">
+    <h1>{{ t('ext.pagebuilder.ui.title') }}</h1>
+    <form method="post" action="{{ route('ext.pagebuilder.admin.store') }}" class="pb-create-slot-form">
+        {{ csrf() }}
+        <label>
+            <span>{{ t('ext.pagebuilder.ui.slot') }}</span>
+            <input type="text" name="slot" required maxlength="64">
+        </label>
+        <button type="submit">{{ t('ext.pagebuilder.ui.create_slot') }}</button>
+    </form>
+    {% if layouts is iterable and layouts|length > 0 %}
+        <ul class="pb-layout-list">
+            {% for item in layouts %}
+                <li data-layout-id="{{ item.id }}" data-slot="{{ item.slot }}">
+                    <a href="{{ route('ext.pagebuilder.admin.editor', {id: item.id}) }}">{{ item.slot }}</a>
+                    <a href="{{ route('ext.pagebuilder.admin.versions', {id: item.id}) }}">{{ t('ext.pagebuilder.ui.versions') }}</a>
+                    <a href="{{ route('ext.pagebuilder.admin.preview', {id: item.id}) }}">{{ t('ext.pagebuilder.ui.preview') }}</a>
+                </li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+</section>
