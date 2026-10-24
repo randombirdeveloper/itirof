@@ -12,7 +12,6 @@ use App\Enums\Environment;
 use App\Enums\MiddlewareGroup;
 use App\Enums\MiddlewareName;
 use App\Enums\SessionKey;
-use App\Security\SessionManager;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\MiddlewareInterface;
@@ -22,7 +21,7 @@ use Psr\Http\Server\RequestHandlerInterface;
 final readonly class SessionMiddleware implements MiddlewareInterface
 {
     public function __construct(
-        private SessionInterface $session = new SessionManager(),
+        private SessionInterface $session,
         private ConfigInterface $config = new ConfigRepository(),
     ) {}
 

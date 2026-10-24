@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Console;
 
+use App\Cache\FileCache;
 use App\Config\FileConfig;
 use App\Config\FileLoader;
 use App\Console\Commands\CacheClearCommand;
@@ -90,7 +91,7 @@ final class ConsoleKernel
         $seederRunner = $sr instanceof SeederRunner ? $sr : new SeederRunner($this->container, $fileConfig, $fileLoader);
 
         $cs = $this->getService(CacheStoreInterface::class);
-        $cache = $cs instanceof CacheStoreInterface ? $cs : new \App\Cache\RedisCache();
+        $cache = $cs instanceof CacheStoreInterface ? $cs : new FileCache($fileConfig);
 
         $rt = $this->getService(RouterInterface::class);
         $router = $rt instanceof RouterInterface ? $rt : new \App\Http\Routing\Router();

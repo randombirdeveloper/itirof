@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Middleware;
 
 use App\Attributes\MiddlewareMeta;
-use App\Cache\RedisCache;
 use App\Contracts\CacheStoreInterface;
 use App\Contracts\LocaleResolverInterface;
 use App\Contracts\TranslatorInterface;
@@ -23,9 +22,9 @@ use Psr\Http\Server\RequestHandlerInterface;
 final readonly class LocaleMiddleware implements MiddlewareInterface
 {
     public function __construct(
+        private CacheStoreInterface $cache,
         private LocaleResolverInterface $localeResolver = new LocaleResolver(),
         private TranslatorInterface $translator = new Translator(),
-        private CacheStoreInterface $cache = new RedisCache(),
     ) {}
 
     public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface

@@ -15,16 +15,15 @@ use App\Enums\SecurityEvent;
 use App\Enums\UserColumn;
 use App\Exceptions\AuthenticationException;
 use App\Repositories\UserRepository;
-use App\Security\SessionManager;
 use DateTimeImmutable;
 use DateTimeZone;
 
 final readonly class PasswordResetService
 {
     public function __construct(
+        private AuthServiceInterface $auth,
+        private SessionInterface $session,
         private UserRepositoryInterface $users = new UserRepository(),
-        private AuthServiceInterface $auth = new AuthService(),
-        private SessionInterface $session = new SessionManager(),
         private AuditLoggerInterface $audit = new AuditLogger(),
     ) {}
 

@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Config\EnvironmentLoader;
+use App\Enums\CacheDriver;
 use App\Enums\ConfigKey;
 use App\Enums\Environment;
 use App\Enums\Locale;
@@ -10,6 +11,7 @@ use App\Enums\Locale;
 $env = new EnvironmentLoader();
 $environment = Environment::tryFrom($env->get('APP_ENV', Environment::LOCAL->value)) ?? Environment::LOCAL;
 $isProduction = $environment === Environment::PRODUCTION;
+$cacheDriver = CacheDriver::tryFrom($env->get('CACHE_DRIVER', CacheDriver::REDIS->value)) ?? CacheDriver::REDIS;
 
 return [
     ConfigKey::APP_NAME->value => 'framework',
@@ -27,9 +29,10 @@ return [
     ConfigKey::DB_NAME->value => $env->get('DB_NAME', $environment === Environment::TESTING ? ':memory:' : 'framework'),
     ConfigKey::DB_USER->value => $env->get('DB_USER', 'framework_user'),
     ConfigKey::DB_PASSWORD->value => $env->secret('db_password', '', $isProduction),
+    ConfigKey::CACHE_DRIVER->value => $cacheDriver->value,
     ConfigKey::REDIS_HOST->value => $env->get('REDIS_HOST', 'redis'),
     ConfigKey::REDIS_PORT->value => (int) $env->get('REDIS_PORT', '6379'),
-    ConfigKey::REDIS_PASSWORD->value => $env->secret('redis_password', '', $isProduction),
+    ConfigKey::REDIS_PASSWORD->value => $env->secret('redis_password', '', $isProduction && $cacheDriver === CacheDriver::REDIS),
     ConfigKey::REDIS_DATABASE->value => (int) $env->get('REDIS_DATABASE', '0'),
     ConfigKey::SECURITY_ALLOWED_HOSTS->value => array_values(array_filter(array_map('trim', explode(',', $env->get('SECURITY_ALLOWED_HOSTS', 'localhost,127.0.0.1'))))),
     ConfigKey::SECURITY_OUTBOUND_HOSTS->value => ['api.example.com'],

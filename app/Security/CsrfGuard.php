@@ -15,7 +15,7 @@ use Psr\Http\Message\ServerRequestInterface;
 final readonly class CsrfGuard implements CsrfGuardInterface
 {
     public function __construct(
-        private SessionInterface $session = new SessionManager(),
+        private SessionInterface $session,
     ) {}
 
     public function token(): string

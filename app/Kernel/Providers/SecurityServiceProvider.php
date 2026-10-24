@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Kernel\Providers;
 
+use App\Cache\FileCache;
 use App\Cache\RedisCache;
 use App\Config\ConfigRepository;
+use App\Config\FileConfig;
 use App\Contracts\AuditLoggerInterface;
 use App\Contracts\AuthorizerInterface;
 use App\Contracts\AuthServiceInterface;
@@ -16,6 +18,8 @@ use App\Contracts\CsrfGuardInterface;
 use App\Contracts\RateLimiterInterface;
 use App\Contracts\ServiceProviderInterface;
 use App\Contracts\SessionInterface;
+use App\Enums\CacheDriver;
+use App\Enums\ConfigKey;
 use App\Enums\Environment;
 use App\Security\CsrfGuard;
 use App\Security\RateLimiter;
@@ -38,8 +42,27 @@ final class SecurityServiceProvider implements ServiceProviderInterface
 
             return new RedisCache($config instanceof ConfigInterface ? $config : new ConfigRepository());
         });
-        $container->singleton(CacheStoreInterface::class, RedisCache::class);
-        $container->singleton(CacheInterface::class, RedisCache::class);
+
+        $container->singleton(FileCache::class, static function (ContainerInterface $c): FileCache {
+            $fileConfig = $c->get(FileConfig::class);
+
+            return new FileCache($fileConfig instanceof FileConfig ? $fileConfig : new FileConfig());
+        });
+
+        $container->singleton(CacheStoreInterface::class, static function (ContainerInterface $c): CacheStoreInterface {
+            $config = $c->get(ConfigInterface::class);
+            $rawDriver = $config instanceof ConfigInterface
+                ? $config->getString(ConfigKey::CACHE_DRIVER, CacheDriver::REDIS->value)
+                : CacheDriver::REDIS->value;
+            $driver = CacheDriver::tryFrom($rawDriver) ?? CacheDriver::REDIS;
+
+            $store = $driver === CacheDriver::FILE
+                ? $c->get(FileCache::class)
+                : $c->get(RedisCache::class);
+
+            return $store instanceof CacheStoreInterface ? $store : new FileCache();
+        });
+        $container->singleton(CacheInterface::class, CacheStoreInterface::class);
 
         $container->singleton(SessionManager::class);
         $container->singleton(SessionInterface::class, SessionManager::class);

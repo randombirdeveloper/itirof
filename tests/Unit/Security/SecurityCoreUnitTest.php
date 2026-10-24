@@ -4,12 +4,20 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Security;
 
+use App\Cache\FileCache;
 use App\Cache\RedisCache;
 use App\Config\ConfigRepository;
+use App\Config\FileConfig;
+use App\Console\Commands\CacheClearCommand;
+use App\Contracts\CacheStoreInterface;
+use App\Contracts\ConfigInterface;
 use App\Database\MigrationRunner;
 use App\Entities\AuditLog;
 use App\Entities\User;
+use App\Enums\CacheDriver;
 use App\Enums\CacheKey;
+use App\Enums\ConfigKey;
+use App\Enums\Environment;
 use App\Enums\LangKey;
 use App\Enums\Locale;
 use App\Enums\UserColumn;
@@ -229,7 +237,7 @@ final class SecurityCoreUnitTest extends TestCase
 
     public function test_rate_limiter_blocks_when_threshold_exceeded(): void
     {
-        $limiter = new RateLimiter();
+        $limiter = new RateLimiter(new RedisCache());
         self::assertSame(1, $limiter->hit('login:127.0.0.1', 2, 60));
         self::assertSame(0, $limiter->hit('login:127.0.0.1', 2, 60));
 
@@ -239,5 +247,52 @@ final class SecurityCoreUnitTest extends TestCase
         } catch (RateLimitException $exception) {
             self::assertSame(LangKey::ERROR_TOO_MANY_REQUESTS, $exception->langKey);
         }
+    }
+
+    public function test_file_cache_ttl_atomic_increment_isolation_and_driver_binding(): void
+    {
+        $now = 1_700_000_000;
+        $clock = static function () use (&$now): int {
+            return $now;
+        };
+        $storeA = new FileCache(new FileConfig(), $clock);
+        $storeB = new FileCache(new FileConfig(), $clock);
+        $storeA->clear();
+        $storeA->setContext('alpha.example.com', Locale::EN);
+        $storeA->setScoped(CacheKey::VIEW, 'landing', 'ALPHA_EN', 10);
+        $storeB->setContext('alpha.example.com', Locale::TR);
+        self::assertNull($storeB->getScoped(CacheKey::VIEW, 'landing'));
+        $storeB->setContext('beta.example.com', Locale::EN);
+        self::assertNull($storeB->getScoped(CacheKey::VIEW, 'landing'));
+        $storeB->setContext('alpha.example.com', Locale::EN);
+        self::assertSame('ALPHA_EN', $storeB->getScoped(CacheKey::VIEW, 'landing'));
+        self::assertSame(1, $storeA->incrementScoped(CacheKey::RATE_LIMIT, 'burst', 30));
+        self::assertSame(2, $storeB->incrementScoped(CacheKey::RATE_LIMIT, 'burst', 30));
+        self::assertSame(3, $storeA->incrementScoped(CacheKey::RATE_LIMIT, 'burst', 30));
+        $now += 15;
+        self::assertNull($storeB->getScoped(CacheKey::VIEW, 'landing'));
+        self::assertSame(3, $storeB->getScoped(CacheKey::RATE_LIMIT, 'burst'));
+        $now += 20;
+        self::assertSame(1, $storeB->incrementScoped(CacheKey::RATE_LIMIT, 'burst', 30));
+        (new CacheClearCommand($storeA))->execute();
+        self::assertNull($storeA->getScoped(CacheKey::RATE_LIMIT, 'burst'));
+
+        $app = new Application();
+        $app->providers()->registerAll($app->container());
+        $config = $app->container()->get(ConfigInterface::class);
+        self::assertInstanceOf(ConfigInterface::class, $config);
+        $config->set(ConfigKey::CACHE_DRIVER, CacheDriver::FILE->value);
+        $app->providers()->bootAll($app->container());
+        self::assertInstanceOf(FileCache::class, $app->container()->get(CacheStoreInterface::class));
+        self::assertSame(LangKey::CACHE_DRIVER_FILE->value, CacheDriver::FILE->label());
+
+        $prodFileConfig = new ConfigRepository([
+            ConfigKey::APP_ENV->value => Environment::PRODUCTION->value,
+            ConfigKey::APP_KEY->value => 'real-production-signing-key-at-least-32-bytes',
+            ConfigKey::DB_PASSWORD->value => 'prod-db-secret',
+            ConfigKey::CACHE_DRIVER->value => CacheDriver::FILE->value,
+            ConfigKey::REDIS_PASSWORD->value => '',
+        ]);
+        self::assertSame(CacheDriver::FILE->value, $prodFileConfig->getString(ConfigKey::CACHE_DRIVER));
     }
 }

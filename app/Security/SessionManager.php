@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Security;
 
-use App\Cache\RedisCache;
 use App\Config\ConfigRepository;
 use App\Contracts\CacheStoreInterface;
 use App\Contracts\ConfigInterface;
@@ -20,7 +19,7 @@ final class SessionManager implements SessionInterface
     private bool $persisted = false;
 
     public function __construct(
-        private readonly CacheStoreInterface $cache = new RedisCache(),
+        private readonly CacheStoreInterface $cache,
         private readonly ConfigInterface $config = new ConfigRepository(),
     ) {}
 

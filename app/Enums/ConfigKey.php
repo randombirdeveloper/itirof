@@ -21,6 +21,7 @@ enum ConfigKey: string
     case DB_NAME = 'database.name';
     case DB_USER = 'database.user';
     case DB_PASSWORD = 'database.password';
+    case CACHE_DRIVER = 'cache.driver';
     case REDIS_HOST = 'redis.host';
     case REDIS_PORT = 'redis.port';
     case REDIS_PASSWORD = 'redis.password';

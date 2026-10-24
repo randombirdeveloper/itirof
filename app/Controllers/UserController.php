@@ -16,7 +16,7 @@ use Psr\Http\Message\ServerRequestInterface;
 final readonly class UserController
 {
     public function __construct(
-        private UserService $userService = new UserService(),
+        private UserService $userService,
         private ViewRendererInterface $view = new TwigRenderer(),
     ) {}
 

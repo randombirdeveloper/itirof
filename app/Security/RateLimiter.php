@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Security;
 
-use App\Cache\RedisCache;
 use App\Config\ConfigRepository;
 use App\Contracts\CacheStoreInterface;
 use App\Contracts\ConfigInterface;
@@ -17,7 +16,7 @@ use App\Exceptions\RateLimitException;
 final readonly class RateLimiter implements RateLimiterInterface
 {
     public function __construct(
-        private CacheStoreInterface $cache = new RedisCache(),
+        private CacheStoreInterface $cache,
         private ConfigInterface $config = new ConfigRepository(),
     ) {}
 

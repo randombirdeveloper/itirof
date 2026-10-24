@@ -50,7 +50,7 @@ Root namespace: `App\` (PSR-4).
 | `app/Assets` | `AssetLoader` | active |
 | `app/Hooks` | `HookDispatcher`, `HookContext` | active |
 | `app/Extensions` | `ManifestValidator`, `ThemeManager`, `ExtensionManager` | active |
-| `app/Cache` | `RedisCache` (PSR-16 with `ext-redis` `SETEX`/`INCR`+`EXPIRE`, host/locale isolation, shared fallback) | active |
+| `app/Cache` | `RedisCache` (`ext-redis` `SETEX`/`INCR`+`EXPIRE`), `FileCache` (`storage/cache/store` with `flock` atomic `incrementScoped`, TTL, host/locale isolation) | active |
 | `app/Support` | `SupportRegistry`, `Sanitizer`, `LocalizedDate`, `Uploader`, `Seo`, `Slugger`, `Formatter`, `HttpClient` | active |
 | `app/Security` | `SessionManager`, `CsrfGuard`, `RateLimiter`, `RedirectGuard` | active |
 | `app/Controllers` | `SystemController`, `UserController`, `AuthController` | active |
@@ -74,7 +74,7 @@ Root namespace: `App\` (PSR-4).
 | Layer | Classes |
 |---|---|
 | Kernel & Console | `Application`, `Container`, `ProviderRegistry`, `ErrorHandler`, `HttpKernel`, `ConsoleKernel`, `Commands/*`, `CoreServiceProvider`, `HttpServiceProvider`, `DatabaseServiceProvider`, `ViewServiceProvider`, `SupportServiceProvider`, `SecurityServiceProvider` |
-| Config & Cache | `FileConfig`, `FileLoader`, `EnvironmentLoader`, `ConfigRepository`, `RedisCache` |
+| Config & Cache | `FileConfig`, `FileLoader`, `EnvironmentLoader`, `ConfigRepository`, `RedisCache`, `FileCache` |
 | Http, View, Assets, Hooks & Extensions | `Stream`, `Uri`, `UploadedFile`, `MessageTrait`, `Response`, `ServerRequest`, `HttpFactory`, `RouteDefinition`, `RouteMatch`, `Router`, `MiddlewarePipeline`, `MiddlewareRegistry`, `JsonResponder`, `Translator`, `LocaleResolver`, `TwigRenderer`, `AssetLoader`, `HookDispatcher`, `HookContext`, `ManifestValidator`, `ThemeManager`, `ExtensionManager` |
 | Database | `ConnectionManager`, `QueryBuilder`, `TableBlueprint`, `SchemaBuilder`, `MigrationRunner`, `SeederRunner` |
 | Support & Security | `SupportRegistry`, `Sanitizer`, `LocalizedDate`, `Uploader`, `Seo`, `Slugger`, `Formatter`, `HttpClient`, `RedirectGuard`, `SessionManager`, `CsrfGuard`, `RateLimiter` |
@@ -92,7 +92,7 @@ Root namespace: `App\` (PSR-4).
 |---|---|---|
 | `LangKey`, `TranslationParam`, `CommandName` | Translation keys, placeholder parameter names, CLI command names | `Translator`, `ConsoleKernel`, Exceptions, Enums, Views |
 | `ViewName`, `ViewKey`, `HookName`, `AllowedFileType` | View templates, context keys, hook points, upload MIME types | `TwigRenderer`, `HookDispatcher`, `Uploader` |
-| `CacheKey`, `SessionKey`, `SecurityEvent`, `PermissionKey` | Cache scopes, session keys, security audit events, RBAC permission keys | `RedisCache`, `SessionManager`, `CsrfGuard`, `AuditLogger`, `AuthService`, `Authorizer` |
+| `CacheKey`, `CacheDriver`, `SessionKey`, `SecurityEvent`, `PermissionKey` | Cache scopes, cache driver (`redis`, `file`), session keys, security audit events, RBAC permission keys | `RedisCache`, `FileCache`, `SecurityServiceProvider`, `SessionManager`, `CsrfGuard`, `AuditLogger`, `AuthService`, `Authorizer` |
 | `HttpStatus`, `HttpMethod`, `RouteName`, `RouteParam`, `MiddlewareName`, `MiddlewareGroup`, `RuleName` | HTTP and routing enums | `app/Http/*`, `app/Middleware/*`, `app/DTO/*` |
 | `LogChannel`, `ConfigKey`, `Environment`, `Locale` | Kernel and config enums | `app/Logging/*`, `app/Config/*`, `app/Kernel/*` |
 | `TableName`, `UserColumn`, `RoleColumn`, `PermissionColumn`, `PivotColumn`, `ExtensionColumn`, `ExtensionStatus`, `UserStatus`, `UserRelation`, `RoleRelation`, `RelationType`, `SortDirection`, `SqlOperator` | ORM, Extension, and Database enums | `app/Database/*`, `app/Entities/*`, `app/Repositories/*`, `app/Extensions/*` |
@@ -182,7 +182,7 @@ Supported locales: `en` (default, `Locale::EN`), `tr` (`Locale::TR`).
 | `Tests\Unit\Http\Psr7MessageAndRouterTest` | Unit | PSR-7/17 immutability, `Router` compilation/locking, `RequestDtoFactory` validation |
 | `Tests\Unit\I18n\TranslatorAndLocaleTest` | Unit | Missing-key parity across locales, placeholders, unique route slugs, `LocaleResolver`, `LocalizedDate`, `Formatter` |
 | `Tests\Unit\Support\SupportServicesAndSecurityTest` | Unit | `SupportRegistry`, `Sanitizer`, `Slugger`, `Seo`, `Uploader` security, `HttpClient` SSRF/DNS rebinding, `RedirectGuard` |
-| `Tests\Unit\Security\SecurityCoreUnitTest` | Unit | `RedisCache` isolation, `SessionManager` strict mode/regeneration/timeouts, `CsrfGuard`, `AuthService` Argon2id/uniform errors, `PasswordResetService`, `EmailVerificationService`, `AuditLogger`, `RateLimiter` |
+| `Tests\Unit\Security\SecurityCoreUnitTest` | Unit | `RedisCache` & `FileCache` isolation/TTL/atomic `incrementScoped`, `CacheDriver` binding, `SessionManager` strict mode/regeneration/timeouts, `CsrfGuard`, `AuthService` Argon2id/uniform errors, `PasswordResetService`, `EmailVerificationService`, `AuditLogger`, `RateLimiter` |
 | `Tests\Unit\Hooks\HookDispatcherTest` | Unit | Action/filter priorities, failure isolation, extension listener removal, Twig `hook()` function rendering |
 | `Tests\Unit\Assets\AssetLoaderTest` | Unit | Topological dependency sorting, SRI `sha384`, versioning, conditional loading, circular dependency detection |
 | `Tests\Integration\Database\OrmAndMigrationsIntegrationTest` | Integration | Migrations up/down, seeders, chainable Entity API, soft deletes, optimistic lock, mass assignment, relations + N+1 query counter |
@@ -192,7 +192,7 @@ Supported locales: `en` (default, `Locale::EN`), `tr` (`Locale::TR`).
 | `Tests\Feature\I18n\LocalizedViewFeatureTest` | Feature | Same page rendered in `en` and `tr` with localized slugs, locked route enforcement, Twig autoescape |
 | `Tests\Feature\Security\SecurityPipelineFeatureTest` | Feature | Nonce-based CSP & security headers, session cookie, CSRF POST rejection, rate limit 429, `AuthController` routes |
 | `Tests\Feature\Security\RbacAndIdorFeatureTest` | Feature | Default-deny RBAC, cached permissions & invalidation, privilege escalation prevention, `AuthorizationMiddleware`, object-level IDOR protection |
-| `Tests\Architecture\CodebaseArchitectureTest` | Architecture | `strict_types`, no comments, 300-line limit, no raw SQL/PDO, layer rules, backed enums, middleware attributes, template/JS rules |
+| `Tests\Architecture\CodebaseArchitectureTest` | Architecture | `strict_types`, no comments, 300-line limit, no raw SQL/PDO, layer rules, `new RedisCache` restricted to provider, backed enums, middleware attributes, template/JS rules |
 
 ---
 
@@ -212,7 +212,7 @@ Supported locales: `en` (default, `Locale::EN`), `tr` (`Locale::TR`).
 
 ## 14. Open Tasks
 
-- Non-Docker hosting implementation (Phases 2–6: `FileCache` + `CacheDriver`, Apache/VPS configs, `assets:publish`, `build.sh` + `docs/HOSTING.md`, full verification).
+- Non-Docker hosting implementation (Phases 3–6: Apache/VPS configs, `assets:publish`, `build.sh` + `docs/HOSTING.md`, full verification).
 
 ---
 
@@ -247,7 +247,8 @@ Supported locales: `en` (default, `Locale::EN`), `tr` (`Locale::TR`).
 | 2026-10-24 | Scope MariaDB `hasTable` to `DATABASE()`, append `InnoDB`/`utf8mb4` on table creation, support extension routes & prod cache in `TwigRenderer`, and add MariaDB/Redis services to CI | `app/Database/SchemaBuilder.php`, `app/View/TwigRenderer.php`, `.github/workflows/ci.yml`, `tests/*` | `af000b7` |
 | 2026-10-24 | Remove unused `psr/cache` and `psr/event-dispatcher`, add MIT `LICENSE`, and configure `.github/dependabot.yml` | `composer.json`, `composer.lock`, `LICENSE`, `README.md`, `.github/dependabot.yml`, `tests/Architecture/CodebaseArchitectureTest.php` | `dd29c0a` |
 | 2026-10-24 | Align governance rules (`agent.md`, `docs/SECURITY.md`, `docs/DOCKER.md`) for secondary non-Docker hosting target | `agent.md`, `docs/SECURITY.md`, `docs/DOCKER.md`, `MEMORY.md` | `144ba7c` |
-| 2026-10-24 | Phase 1: Add `.env` parsing to `EnvironmentLoader`, `APP_BASE_PATH` support in `FileConfig`/`index.php`, and redirect tool caches to `storage/cache/tools` | `app/Config/{FileConfig,EnvironmentLoader}.php`, `public/index.php`, `bin/console`, `.php-cs-fixer.dist.php`, `phpunit.xml`, `tests/Unit/Config/*`, `MEMORY.md` | `HEAD` |
+| 2026-10-24 | Phase 1: Add `.env` parsing to `EnvironmentLoader`, `APP_BASE_PATH` support in `FileConfig`/`index.php`, and redirect tool caches to `storage/cache/tools` | `app/Config/{FileConfig,EnvironmentLoader}.php`, `public/index.php`, `bin/console`, `.php-cs-fixer.dist.php`, `phpunit.xml`, `tests/Unit/Config/*`, `MEMORY.md` | `0483fd9` |
+| 2026-10-24 | Phase 2: Add `FileCache` (`flock`), `CacheDriver` enum, dynamic `SecurityServiceProvider` binding, remove 6 `new RedisCache()` defaults, and add architecture/unit tests | `app/Cache/FileCache.php`, `app/Enums/{CacheDriver,ConfigKey,LangKey}.php`, `app/Kernel/Providers/SecurityServiceProvider.php`, `app/{Security,Middleware,Services,Controllers,Console}/*`, `tests/*`, `MEMORY.md` | `HEAD` |
 
 
 

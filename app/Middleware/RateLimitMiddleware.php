@@ -11,7 +11,6 @@ use App\Contracts\RateLimiterInterface;
 use App\Enums\ConfigKey;
 use App\Enums\MiddlewareGroup;
 use App\Enums\MiddlewareName;
-use App\Security\RateLimiter;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\MiddlewareInterface;
@@ -21,7 +20,7 @@ use Psr\Http\Server\RequestHandlerInterface;
 final readonly class RateLimitMiddleware implements MiddlewareInterface
 {
     public function __construct(
-        private RateLimiterInterface $limiter = new RateLimiter(),
+        private RateLimiterInterface $limiter,
         private ConfigInterface $config = new ConfigRepository(),
     ) {}
 

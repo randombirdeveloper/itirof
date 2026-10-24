@@ -14,7 +14,6 @@ use App\Enums\MiddlewareName;
 use App\Exceptions\AuthenticationException;
 use App\Http\Routing\RouteMatch;
 use App\Http\Routing\Router;
-use App\Services\Authorizer;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\MiddlewareInterface;
@@ -25,7 +24,7 @@ use Throwable;
 final readonly class AuthorizationMiddleware implements MiddlewareInterface
 {
     public function __construct(
-        private AuthorizerInterface $authorizer = new Authorizer(),
+        private AuthorizerInterface $authorizer,
         private RouterInterface $router = new Router(),
     ) {}
 

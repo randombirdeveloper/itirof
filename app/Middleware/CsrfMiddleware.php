@@ -8,7 +8,6 @@ use App\Attributes\MiddlewareMeta;
 use App\Contracts\CsrfGuardInterface;
 use App\Enums\MiddlewareGroup;
 use App\Enums\MiddlewareName;
-use App\Security\CsrfGuard;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\MiddlewareInterface;
@@ -18,7 +17,7 @@ use Psr\Http\Server\RequestHandlerInterface;
 final readonly class CsrfMiddleware implements MiddlewareInterface
 {
     public function __construct(
-        private CsrfGuardInterface $csrfGuard = new CsrfGuard(),
+        private CsrfGuardInterface $csrfGuard,
     ) {}
 
     public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface

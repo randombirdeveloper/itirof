@@ -29,6 +29,8 @@ return [
     'enums.environment.production' => 'Canlı',
     'enums.locale.en' => 'İngilizce',
     'enums.locale.tr' => 'Türkçe',
+    'enums.cache_driver.redis' => 'Redis Önbelleği',
+    'enums.cache_driver.file' => 'Dosya Önbelleği',
     'enums.config_key.label' => 'Yapılandırma Anahtarı',
     'enums.user_status.pending' => 'Doğrulama Bekliyor',
     'enums.user_status.active' => 'Aktif',

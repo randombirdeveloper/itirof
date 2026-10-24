@@ -15,7 +15,7 @@ use Psr\Http\Message\ServerRequestInterface;
 final readonly class AuthController
 {
     public function __construct(
-        private UserService $userService = new UserService(),
+        private UserService $userService,
         private JsonResponder $responder = new JsonResponder(),
     ) {}
 

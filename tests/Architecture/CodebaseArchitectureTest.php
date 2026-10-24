@@ -153,6 +153,9 @@ final class CodebaseArchitectureTest extends TestCase
             }
             $code = (string) file_get_contents($file);
 
+            if (!str_ends_with($file, 'SecurityServiceProvider.php')) {
+                self::assertDoesNotMatchRegularExpression('/new\s+\\\\?(?:App\\\\Cache\\\\)?RedisCache\s*\(/', $code, $file);
+            }
             if (str_contains($file, '/Controllers/')) {
                 self::assertDoesNotMatchRegularExpression('/use\s+App\\\\(Repositories|Entities)\\\\/', $code, $file);
             }

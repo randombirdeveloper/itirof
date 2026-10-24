@@ -6,6 +6,7 @@ namespace App\Config;
 
 use App\Contracts\ConfigInterface;
 use App\Contracts\FileLoaderInterface;
+use App\Enums\CacheDriver;
 use App\Enums\ConfigKey;
 use App\Enums\Environment;
 use App\Enums\LangKey;
@@ -47,13 +48,14 @@ final class ConfigRepository implements ConfigInterface
         $appKey = trim($this->getString(ConfigKey::APP_KEY));
         $dbPassword = trim($this->getString(ConfigKey::DB_PASSWORD));
         $redisPassword = trim($this->getString(ConfigKey::REDIS_PASSWORD));
+        $driver = CacheDriver::tryFrom($this->getString(ConfigKey::CACHE_DRIVER, CacheDriver::REDIS->value)) ?? CacheDriver::REDIS;
 
         if (
             $appKey === ''
             || $appKey === EnvironmentLoader::DEFAULT_APP_KEY
             || strlen($appKey) < 32
             || $dbPassword === ''
-            || $redisPassword === ''
+            || ($driver === CacheDriver::REDIS && $redisPassword === '')
         ) {
             throw new ConfigException(LangKey::ERROR_CONFIG_INVALID);
         }

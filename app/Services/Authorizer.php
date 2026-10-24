@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Services;
 
-use App\Cache\RedisCache;
 use App\Contracts\AuditLoggerInterface;
 use App\Contracts\AuthorizerInterface;
 use App\Contracts\CacheStoreInterface;
@@ -27,9 +26,9 @@ use App\Repositories\UserRepository;
 final readonly class Authorizer implements AuthorizerInterface
 {
     public function __construct(
+        private CacheStoreInterface $cache,
         private UserRepositoryInterface $users = new UserRepository(),
         private RoleRepositoryInterface $roles = new RoleRepository(),
-        private CacheStoreInterface $cache = new RedisCache(),
         private AuditLoggerInterface $audit = new AuditLogger(),
     ) {}
 

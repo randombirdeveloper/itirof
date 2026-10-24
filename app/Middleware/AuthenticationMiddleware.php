@@ -10,7 +10,6 @@ use App\Enums\LangKey;
 use App\Enums\MiddlewareGroup;
 use App\Enums\MiddlewareName;
 use App\Exceptions\AuthenticationException;
-use App\Services\AuthService;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\MiddlewareInterface;
@@ -20,7 +19,7 @@ use Psr\Http\Server\RequestHandlerInterface;
 final readonly class AuthenticationMiddleware implements MiddlewareInterface
 {
     public function __construct(
-        private AuthServiceInterface $auth = new AuthService(),
+        private AuthServiceInterface $auth,
     ) {}
 
     public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface

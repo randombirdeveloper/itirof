@@ -17,8 +17,6 @@ use App\Enums\UserColumn;
 use App\Enums\UserStatus;
 use App\Exceptions\AuthenticationException;
 use App\Repositories\UserRepository;
-use App\Security\CsrfGuard;
-use App\Security\SessionManager;
 
 final readonly class AuthService implements AuthServiceInterface
 {
@@ -31,9 +29,9 @@ final readonly class AuthService implements AuthServiceInterface
     private const string DUMMY_HASH = '$argon2id$v=19$m=19456,t=2,p=1$NE16eXU3SzVkQlJpYVU2Ng$ZyO20n7w5vpzb0UclRDcpli7d6oLiKJmGCJjuE55/4o';
 
     public function __construct(
+        private SessionInterface $session,
+        private CsrfGuardInterface $csrf,
         private UserRepositoryInterface $users = new UserRepository(),
-        private SessionInterface $session = new SessionManager(),
-        private CsrfGuardInterface $csrf = new CsrfGuard(),
         private AuditLoggerInterface $audit = new AuditLogger(),
     ) {}
 

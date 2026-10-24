@@ -23,9 +23,9 @@ use App\Repositories\UserRepository;
 final readonly class UserService
 {
     public function __construct(
+        private AuthServiceInterface $auth,
+        private AuthorizerInterface $authorizer,
         private UserRepositoryInterface $users = new UserRepository(),
-        private AuthServiceInterface $auth = new AuthService(),
-        private AuthorizerInterface $authorizer = new Authorizer(),
         private UserMapper $mapper = new UserMapper(),
     ) {}
 

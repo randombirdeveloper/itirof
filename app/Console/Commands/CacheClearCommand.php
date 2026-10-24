@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
-use App\Cache\RedisCache;
 use App\Contracts\CacheStoreInterface;
 use App\Contracts\CommandInterface;
 use App\Contracts\TranslatorInterface;
@@ -15,7 +14,7 @@ use App\I18n\Translator;
 final readonly class CacheClearCommand implements CommandInterface
 {
     public function __construct(
-        private CacheStoreInterface $cache = new RedisCache(),
+        private CacheStoreInterface $cache,
         private TranslatorInterface $translator = new Translator(),
     ) {}
 

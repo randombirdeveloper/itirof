@@ -29,6 +29,8 @@ return [
     'enums.environment.production' => 'Production',
     'enums.locale.en' => 'English',
     'enums.locale.tr' => 'Turkish',
+    'enums.cache_driver.redis' => 'Redis Cache',
+    'enums.cache_driver.file' => 'File Cache',
     'enums.config_key.label' => 'Configuration Key',
     'enums.user_status.pending' => 'Pending Verification',
     'enums.user_status.active' => 'Active',

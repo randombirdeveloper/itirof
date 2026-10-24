@@ -61,6 +61,9 @@ enum LangKey: string
     case LOCALE_EN = 'enums.locale.en';
     case LOCALE_TR = 'enums.locale.tr';
 
+    case CACHE_DRIVER_REDIS = 'enums.cache_driver.redis';
+    case CACHE_DRIVER_FILE = 'enums.cache_driver.file';
+
     case CONFIG_KEY_LABEL = 'enums.config_key.label';
 
     case USER_STATUS_PENDING = 'enums.user_status.pending';
