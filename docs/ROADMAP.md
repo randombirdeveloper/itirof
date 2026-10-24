@@ -49,10 +49,10 @@ The core stays domain-agnostic. Domain products are built as separate extensions
 
 ## Phase 21 — Confession Domain Extension Schema, Entities, Repositories & Seeders (`extensions/confession`)
 
-- [ ] `extensions/confession/extension.json` (`vendor/confession`, depends on `vendor/menu` and `vendor/pagebuilder`) and PSR-4 registration
-- [ ] Extension-owned backed enums (`ConfessionTable`, `ConfessionColumn`, `ConfessionStatus`, `CommentStatus`, `AppealReason`, `ApplicantType`, `AppealStatus`, `FaqGroup`, `StoryMood`, `PopularPeriod`, `ReactionTargetType`, `ReactionType`, `ConfessionRoute`, `ConfessionPermission`, `ConfessionLang`)
-- [ ] Fluent migration `2026_10_24_000001_create_confession_tables.php` creating all 16 tables (`cf_settings`, `cf_setting_translations`, `cf_categories`, `cf_category_translations`, `cf_author_roles`, `cf_author_role_translations`, `cf_tags`, `cf_confessions`, `cf_confession_tags`, `cf_comments`, `cf_reactions`, `cf_appeals`, `cf_faqs`, `cf_faq_translations`, `cf_kvkk_matrix_rows`, `cf_kvkk_matrix_translations`)
-- [ ] Entities (`#[Table]`, `#[Fillable]`), Repositories (with eager loading), and `ConfessionDatabaseSeeder` (`tr` and `en`)
+- [x] `extensions/confession/extension.json` (`vendor/confession`, depends on `vendor/menu` and `vendor/pagebuilder`) and PSR-4 registration
+- [x] Extension-owned backed enums (`ConfessionTable`, `ConfessionColumn`, `ConfessionStatus`, `CommentStatus`, `AppealReason`, `ApplicantType`, `AppealStatus`, `FaqGroup`, `StoryMood`, `PopularPeriod`, `ReactionTargetType`, `ReactionType`, `ConfessionRoute`, `ConfessionPermission`, `ConfessionLang`)
+- [x] Fluent migration `2026_10_24_000001_create_confession_tables.php` creating all 16 tables (`cf_settings`, `cf_setting_translations`, `cf_categories`, `cf_category_translations`, `cf_author_roles`, `cf_author_role_translations`, `cf_tags`, `cf_confessions`, `cf_confession_tags`, `cf_comments`, `cf_reactions`, `cf_appeals`, `cf_faqs`, `cf_faq_translations`, `cf_kvkk_matrix_rows`, `cf_kvkk_matrix_translations`)
+- [x] Entities (`#[Table]`, `#[Fillable]`), Repositories (with eager loading), and `ConfessionDatabaseSeeder` (`tr` and `en`)
 
 **Done when:** all 16 tables migrate up/down via fluent `SchemaBuilder`, seeders populate `tr`/`en` records, and repository eager-loading tests pass.
 

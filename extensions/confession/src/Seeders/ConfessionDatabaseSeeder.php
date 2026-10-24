@@ -1,0 +1,30 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Extensions\Confession\Seeders;
+
+use Extensions\Confession\Entities\Setting;
+
+final class ConfessionDatabaseSeeder
+{
+    public function __construct(
+        private readonly ConfessionTaxonomySeeder $taxonomySeeder = new ConfessionTaxonomySeeder(),
+        private readonly ConfessionContentSeeder $contentSeeder = new ConfessionContentSeeder(),
+        private readonly ConfessionFaqAndLegalSeeder $faqSeeder = new ConfessionFaqAndLegalSeeder(),
+    ) {}
+
+    public function run(): void
+    {
+        if (Setting::count() === 0) {
+            $taxonomies = $this->taxonomySeeder->seed();
+            $this->contentSeeder->seed(
+                is_array($taxonomies['categories'] ?? null) ? $taxonomies['categories'] : [],
+                is_array($taxonomies['roles'] ?? null) ? $taxonomies['roles'] : [],
+                is_array($taxonomies['tags'] ?? null) ? $taxonomies['tags'] : [],
+            );
+        }
+
+        $this->faqSeeder->seed();
+    }
+}

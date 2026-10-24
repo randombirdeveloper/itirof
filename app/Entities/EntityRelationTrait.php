@@ -10,7 +10,6 @@ use App\Attributes\Table;
 use App\Enums\LangKey;
 use App\Enums\PivotColumn;
 use App\Enums\RelationType;
-use App\Enums\TableName;
 use App\Exceptions\DatabaseException;
 use BackedEnum;
 use ReflectionAttribute;
@@ -68,7 +67,7 @@ trait EntityRelationTrait
 
     protected function belongsToMany(
         string $related,
-        TableName|string $pivotTable,
+        BackedEnum|string $pivotTable,
         BackedEnum|string $foreignPivotKey = PivotColumn::USER_ID,
         BackedEnum|string $relatedPivotKey = PivotColumn::ROLE_ID,
     ): Relation {

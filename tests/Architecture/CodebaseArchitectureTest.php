@@ -138,7 +138,7 @@ final class CodebaseArchitectureTest extends TestCase
 
     public function test_no_raw_sql_or_direct_pdo_outside_database_layer(): void
     {
-        $sqlPatterns = ['/SELECT\s+.+\s+FROM\s+/i', '/INSERT\s+INTO\s+/i', '/UPDATE\s+\w+\s+SET\s+/i', '/DELETE\s+FROM\s+/i', '/CREATE\s+TABLE\s+/i'];
+        $sqlPatterns = ['/SELECT\s+.+\s+FROM\s+/i', '/INSERT\s+INTO\s+/i', '/UPDATE\s+\w+\s+SET\s+/i', '/DELETE\s+FROM\s+/i', '/(?:CREATE|ALTER|DROP|TRUNCATE)\s+TABLE\s+/i'];
         $dbLayerDir = FileConfig::resolve(FileConfig::APP, 'Database');
 
         foreach ($this->phpFiles() as $file) {
@@ -146,7 +146,10 @@ final class CodebaseArchitectureTest extends TestCase
                 continue;
             }
             $code = (string) file_get_contents($file);
-            self::assertDoesNotMatchRegularExpression('/\buse\s+PDO\b|\bnew\s+\\\\?PDO\b/', $code, 'Direct PDO usage in ' . $file);
+            self::assertDoesNotMatchRegularExpression('/\buse\s+PDO\b|\bnew\s+\\\\?PDO\b|\bPDO::/', $code, 'Direct PDO usage in ' . $file);
+            if (str_contains($file, '/migrations/')) {
+                self::assertStringContainsString('SchemaBuilder', $code, 'Migration must use SchemaBuilder in ' . $file);
+            }
             foreach ($sqlPatterns as $pattern) {
                 self::assertDoesNotMatchRegularExpression($pattern, $code, 'Raw SQL pattern in ' . $file);
             }
@@ -163,8 +166,7 @@ final class CodebaseArchitectureTest extends TestCase
                 continue;
             }
             $code = (string) file_get_contents($file);
-            self::assertDoesNotMatchRegularExpression('/\b(?:use|new)\s+\\\\?Extensions\\\\[A-Za-z]/', $code, $file);
-
+            self::assertDoesNotMatchRegularExpression('/(?<!App\\\\)(?<!App\\\\\\\\)\bExtensions(?:\\\\|\\\\\\\\)[A-Za-z_]|(?:extensions|vendor)\/(?:menu|pagebuilder|confession|example)\b/i', $code, $file);
             if (!str_ends_with($file, 'SecurityServiceProvider.php')) {
                 self::assertDoesNotMatchRegularExpression('/new\s+\\\\?(?:App\\\\Cache\\\\)?RedisCache\s*\(/', $code, $file);
             }

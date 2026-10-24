@@ -74,6 +74,11 @@ final class EntityCollection implements Countable, IteratorAggregate
         return $result;
     }
 
+    public function slice(int $offset, ?int $length = null): self
+    {
+        return new self(array_slice($this->items, $offset, $length));
+    }
+
     public function getIterator(): Traversable
     {
         return new ArrayIterator($this->items);

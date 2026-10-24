@@ -1,0 +1,59 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Extensions\Confession\Enums;
+
+enum ConfessionLang: string
+{
+    case UI_TITLE = 'ext.confession.ui.title';
+    case ROUTE_HOME = 'ext.confession.route.home';
+    case ROUTE_DETAIL = 'ext.confession.route.detail';
+    case ROUTE_APPEAL = 'ext.confession.route.appeal';
+    case ROUTE_KVKK = 'ext.confession.route.kvkk';
+    case ROUTE_ACTION_STORE = 'ext.confession.route.action_store';
+    case ROUTE_ACTION_COMMENT = 'ext.confession.route.action_comment';
+    case ROUTE_ACTION_REACT = 'ext.confession.route.action_react';
+    case ROUTE_ACTION_APPEAL = 'ext.confession.route.action_appeal';
+    case PAGE_HOME_TITLE = 'ext.confession.page.home_title';
+    case PAGE_DETAIL_TITLE = 'ext.confession.page.detail_title';
+    case PAGE_APPEAL_TITLE = 'ext.confession.page.appeal_title';
+    case PAGE_KVKK_TITLE = 'ext.confession.page.kvkk_title';
+    case STATUS_PENDING = 'ext.confession.status.pending';
+    case STATUS_PUBLISHED = 'ext.confession.status.published';
+    case STATUS_FEATURED = 'ext.confession.status.featured';
+    case STATUS_REJECTED = 'ext.confession.status.rejected';
+    case STATUS_REMOVED = 'ext.confession.status.removed';
+    case APPEAL_STATUS_REVIEWING = 'ext.confession.appeal_status.reviewing';
+    case APPEAL_STATUS_RESOLVED = 'ext.confession.appeal_status.resolved';
+    case APPEAL_REASON_PERSONAL_DATA = 'ext.confession.appeal_reason.personal_data';
+    case APPEAL_REASON_DEFAMATION = 'ext.confession.appeal_reason.defamation';
+    case APPEAL_REASON_PRIVACY = 'ext.confession.appeal_reason.privacy';
+    case APPEAL_REASON_COPYRIGHT = 'ext.confession.appeal_reason.copyright';
+    case APPEAL_REASON_OTHER = 'ext.confession.appeal_reason.other';
+    case APPLICANT_AUTHOR = 'ext.confession.applicant.author';
+    case APPLICANT_AFFECTED_PERSON = 'ext.confession.applicant.affected_person';
+    case APPLICANT_LEGAL_REP = 'ext.confession.applicant.legal_rep';
+    case FAQ_GROUP_HOME = 'ext.confession.faq_group.home';
+    case FAQ_GROUP_APPEAL = 'ext.confession.faq_group.appeal';
+    case FAQ_GROUP_KVKK = 'ext.confession.faq_group.kvkk';
+    case PERIOD_TODAY = 'ext.confession.period.today';
+    case PERIOD_WEEK = 'ext.confession.period.week';
+    case PERIOD_MONTH = 'ext.confession.period.month';
+    case PERIOD_ALL = 'ext.confession.period.all';
+    case CATEGORY_ALL = 'ext.confession.category.all';
+    case MSG_CONFESSION_CREATED = 'ext.confession.msg.confession_created';
+    case MSG_COMMENT_CREATED = 'ext.confession.msg.comment_created';
+    case MSG_REACTION_TOGGLED = 'ext.confession.msg.reaction_toggled';
+    case MSG_APPEAL_CREATED = 'ext.confession.msg.appeal_created';
+    case ERROR_NOT_FOUND = 'ext.confession.error.not_found';
+    case ERROR_INVALID_CATEGORY = 'ext.confession.error.invalid_category';
+    case ERROR_INVALID_ROLE = 'ext.confession.error.invalid_role';
+    case ERROR_INVALID_TARGET = 'ext.confession.error.invalid_target';
+    case ERROR_CONSENT_REQUIRED = 'ext.confession.error.consent_required';
+
+    public function label(): string
+    {
+        return $this->value;
+    }
+}

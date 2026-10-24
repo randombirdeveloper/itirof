@@ -6,7 +6,6 @@ namespace App\Entities;
 
 use App\Contracts\ConnectionInterface;
 use App\Enums\RelationType;
-use App\Enums\TableName;
 use BackedEnum;
 
 final readonly class Relation
@@ -22,12 +21,12 @@ final readonly class Relation
         public string $relatedClass,
         BackedEnum|string $foreignKey,
         BackedEnum|string $localKey = 'id',
-        TableName|string $pivotTable = '',
+        BackedEnum|string $pivotTable = '',
         BackedEnum|string $relatedPivotKey = '',
     ) {
         $this->foreignKeyName = $foreignKey instanceof BackedEnum ? (string) $foreignKey->value : $foreignKey;
         $this->localKeyName = $localKey instanceof BackedEnum ? (string) $localKey->value : $localKey;
-        $this->pivotTableName = $pivotTable instanceof TableName ? $pivotTable->value : $pivotTable;
+        $this->pivotTableName = $pivotTable instanceof BackedEnum ? (string) $pivotTable->value : $pivotTable;
         $this->relatedPivotKeyName = $relatedPivotKey instanceof BackedEnum ? (string) $relatedPivotKey->value : $relatedPivotKey;
     }
 
