@@ -124,10 +124,10 @@ The core stays domain-agnostic. Example products (blog, forum, and so on) are fu
 
 ## Phase 8 — Hook System
 
-- [ ] `HookDispatcher` with actions, filters, priorities
-- [ ] `HookName` enum registry
-- [ ] Twig `hook()` function with escaping rules
-- [ ] Failure isolation and logging
+- [x] `HookDispatcher` with actions, filters, priorities
+- [x] `HookName` enum registry
+- [x] Twig `hook()` function with escaping rules
+- [x] Failure isolation and logging
 
 **Done when:** a test listener changes output at a hook point without touching core or theme files.
 

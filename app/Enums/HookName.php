@@ -1,0 +1,29 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Enums;
+
+enum HookName: string
+{
+    case HEAD_END = 'head.end';
+    case BODY_START = 'body.start';
+    case HEADER_BEFORE = 'header.before';
+    case HEADER_AFTER = 'header.after';
+    case MAIN_BEFORE = 'main.before';
+    case MAIN_AFTER = 'main.after';
+    case SIDEBAR_BEFORE = 'sidebar.before';
+    case SIDEBAR_AFTER = 'sidebar.after';
+    case FOOTER_BEFORE = 'footer.before';
+    case FOOTER_AFTER = 'footer.after';
+    case BODY_END = 'body.end';
+    case USER_LOADED = 'user.loaded';
+    case USER_REGISTERED = 'user.registered';
+    case ROUTE_REGISTERED = 'route.registered';
+    case PAGE_TITLE = 'page.title';
+
+    public function label(): string
+    {
+        return $this->value;
+    }
+}

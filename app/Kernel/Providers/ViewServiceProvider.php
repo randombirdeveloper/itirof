@@ -11,6 +11,7 @@ use App\Contracts\ConfigInterface;
 use App\Contracts\ContainerInterface;
 use App\Contracts\FileLoaderInterface;
 use App\Contracts\FormatterInterface;
+use App\Contracts\HookDispatcherInterface;
 use App\Contracts\LocaleResolverInterface;
 use App\Contracts\LocalizedDateInterface;
 use App\Contracts\LoggerFactoryInterface;
@@ -23,6 +24,7 @@ use App\Enums\HttpMethod;
 use App\Enums\LangKey;
 use App\Enums\MiddlewareGroup;
 use App\Enums\RouteName;
+use App\Hooks\HookDispatcher;
 use App\Http\Routing\RouteDefinition;
 use App\Http\Routing\Router;
 use App\I18n\LocaleResolver;
@@ -68,12 +70,25 @@ final class ViewServiceProvider implements ServiceProviderInterface
         $container->singleton(Formatter::class);
         $container->singleton(FormatterInterface::class, Formatter::class);
 
+        $container->singleton(HookDispatcher::class);
+        $container->singleton(HookDispatcherInterface::class, HookDispatcher::class);
+
         $container->singleton(TwigRenderer::class);
         $container->singleton(ViewRendererInterface::class, TwigRenderer::class);
     }
 
     public function boot(ContainerInterface $container): void
     {
+        if ($container->has(TwigRenderer::class) && $container->has(HookDispatcherInterface::class)) {
+            $twig = $container->get(TwigRenderer::class);
+            $hooks = $container->get(HookDispatcherInterface::class);
+            if ($twig instanceof TwigRenderer && $hooks instanceof HookDispatcherInterface) {
+                $twig->setHookRenderer(
+                    static fn(string $hook, array $payload = []): string => $hooks->render($hook, $payload),
+                );
+            }
+        }
+
         $router = $container->get(RouterInterface::class);
         if (!$router instanceof RouterInterface) {
             return;

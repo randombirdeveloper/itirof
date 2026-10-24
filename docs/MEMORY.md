@@ -3,8 +3,8 @@
 > Read this file first on every command. Update it after every command. Split into `docs/memory/*.md` once it exceeds 300 lines.
 
 - **Last updated:** 2026-10-24
-- **Current roadmap phase:** Phase 8 — Hook System (Phases 0–7 complete)
-- **Last commit:** `dde614d`
+- **Current roadmap phase:** Phase 9 — Extension and Theme Engine (Phases 0–8 complete)
+- **Last commit:** `6028e27`
 
 ---
 
@@ -46,6 +46,7 @@ Root namespace: `App\` (PSR-4).
 | `app/Database` | `ConnectionManager`, `QueryBuilder`, `TableBlueprint`, `SchemaBuilder`, `MigrationRunner`, `SeederRunner` | active |
 | `app/I18n` | `Translator`, `LocaleResolver` | active |
 | `app/View` | `TwigRenderer` | active |
+| `app/Hooks` | `HookDispatcher`, `HookContext` | active |
 | `app/Cache` | `RedisCache` (PSR-16 with host/locale isolation) | active |
 | `app/Support` | `SupportRegistry`, `Sanitizer`, `LocalizedDate`, `Uploader`, `Seo`, `Slugger`, `Formatter`, `HttpClient` | active |
 | `app/Security` | `SessionManager`, `CsrfGuard`, `RateLimiter`, `RedirectGuard` | active |
@@ -72,7 +73,7 @@ Root namespace: `App\` (PSR-4).
 |---|---|
 | Kernel | `Application`, `Container`, `ProviderRegistry`, `ErrorHandler`, `HttpKernel`, `CoreServiceProvider`, `HttpServiceProvider`, `DatabaseServiceProvider`, `ViewServiceProvider`, `SupportServiceProvider`, `SecurityServiceProvider` |
 | Config & Cache | `FileConfig`, `FileLoader`, `EnvironmentLoader`, `ConfigRepository`, `RedisCache` |
-| Http & View | `Stream`, `Uri`, `UploadedFile`, `MessageTrait`, `Response`, `ServerRequest`, `HttpFactory`, `RouteDefinition`, `RouteMatch`, `Router`, `MiddlewarePipeline`, `MiddlewareRegistry`, `JsonResponder`, `Translator`, `LocaleResolver`, `TwigRenderer` |
+| Http, View & Hooks | `Stream`, `Uri`, `UploadedFile`, `MessageTrait`, `Response`, `ServerRequest`, `HttpFactory`, `RouteDefinition`, `RouteMatch`, `Router`, `MiddlewarePipeline`, `MiddlewareRegistry`, `JsonResponder`, `Translator`, `LocaleResolver`, `TwigRenderer`, `HookDispatcher`, `HookContext` |
 | Database | `ConnectionManager`, `QueryBuilder`, `TableBlueprint`, `SchemaBuilder`, `MigrationRunner`, `SeederRunner` |
 | Support & Security | `SupportRegistry`, `Sanitizer`, `LocalizedDate`, `Uploader`, `Seo`, `Slugger`, `Formatter`, `HttpClient`, `RedirectGuard`, `SessionManager`, `CsrfGuard`, `RateLimiter` |
 | Controllers | `SystemController`, `UserController` |
@@ -88,7 +89,7 @@ Root namespace: `App\` (PSR-4).
 | Enum | Cases | Used in |
 |---|---|---|
 | `LangKey`, `TranslationParam` | Translation keys and placeholder parameter names | `Translator`, Exceptions, Enums, Views |
-| `ViewName`, `ViewKey`, `AllowedFileType` | View templates, context keys, upload MIME types | `TwigRenderer`, `Uploader` |
+| `ViewName`, `ViewKey`, `HookName`, `AllowedFileType` | View templates, context keys, hook points, upload MIME types | `TwigRenderer`, `HookDispatcher`, `Uploader` |
 | `CacheKey`, `SessionKey`, `SecurityEvent`, `PermissionKey` | Cache scopes, session keys, security audit events, RBAC permission keys | `RedisCache`, `SessionManager`, `CsrfGuard`, `AuditLogger`, `AuthService`, `Authorizer` |
 | `HttpStatus`, `HttpMethod`, `RouteName`, `RouteParam`, `MiddlewareName`, `MiddlewareGroup`, `RuleName` | HTTP and routing enums | `app/Http/*`, `app/Middleware/*`, `app/DTO/*` |
 | `LogChannel`, `ConfigKey`, `Environment`, `Locale` | Kernel and config enums | `app/Logging/*`, `app/Config/*`, `app/Kernel/*` |
@@ -139,7 +140,7 @@ Root namespace: `App\` (PSR-4).
 
 | Item | Type | Status | Hook points or hooks used |
 |---|---|---|---|
-| none yet | | | |
+| `HookDispatcher` | Core Hook System | active | `head.end`, `body.start`, `header.before`, `header.after`, `main.before`, `main.after`, `sidebar.before`, `sidebar.after`, `footer.before`, `footer.after`, `body.end`, `user.loaded`, `user.registered`, `route.registered`, `page.title` |
 
 ---
 
@@ -173,6 +174,7 @@ Supported locales: `en` (default, `Locale::EN`), `tr` (`Locale::TR`).
 | `Tests\Unit\I18n\TranslatorAndLocaleTest` | Unit | Missing-key parity across locales, placeholders, unique route slugs, `LocaleResolver`, `LocalizedDate`, `Formatter` |
 | `Tests\Unit\Support\SupportServicesAndSecurityTest` | Unit | `SupportRegistry`, `Sanitizer`, `Slugger`, `Seo`, `Uploader` security, `HttpClient` SSRF/DNS rebinding, `RedirectGuard` |
 | `Tests\Unit\Security\SecurityCoreUnitTest` | Unit | `RedisCache` isolation, `SessionManager` strict mode/regeneration/timeouts, `CsrfGuard`, `AuthService` Argon2id/uniform errors, `PasswordResetService`, `EmailVerificationService`, `AuditLogger`, `RateLimiter` |
+| `Tests\Unit\Hooks\HookDispatcherTest` | Unit | Action/filter priorities, failure isolation, extension listener removal, Twig `hook()` function rendering |
 | `Tests\Integration\Database\OrmAndMigrationsIntegrationTest` | Integration | Migrations up/down, seeders, chainable Entity API, soft deletes, optimistic lock, mass assignment, relations + N+1 query counter |
 | `Tests\Feature\Http\HttpPipelineFeatureTest` | Feature | Full HTTP pipeline (`/health`, 422 validation error, 404 localized error, middleware toggle) |
 | `Tests\Feature\I18n\LocalizedViewFeatureTest` | Feature | Same page rendered in `en` and `tr` with localized slugs, locked route enforcement, Twig autoescape |
@@ -197,7 +199,7 @@ Supported locales: `en` (default, `Locale::EN`), `tr` (`Locale::TR`).
 
 ## 14. Open Tasks
 
-- [ ] Implement Phase 8 — Hook System from `docs/ROADMAP.md`
+- [ ] Implement Phase 9 — Extension and Theme Engine from `docs/ROADMAP.md`
 
 ---
 
@@ -225,4 +227,5 @@ None.
 | 2026-10-24 | Complete Phase 4 i18n and View | `app/I18n/*`, `app/View/*`, `app/Support/*`, `resources/lang/*`, `resources/views/*`, `tests/*` | `6bc9eea` |
 | 2026-10-24 | Complete Phase 5 Support Services | `app/Support/*`, `app/Security/RedirectGuard.php`, `app/Contracts/*`, `tests/Unit/Support/*` | `a6702d7` |
 | 2026-10-24 | Complete Phase 6 Security Core | `app/Cache/*`, `app/Security/*`, `app/Services/*`, `app/Middleware/*`, `tests/*` | `dde614d` |
-| 2026-10-24 | Complete Phase 7 RBAC: `Authorizer`, `AuthorizationMiddleware`, `PermissionKey`, `UserService`, `UserController`, IDOR/privilege-escalation tests | `app/Services/*`, `app/Controllers/*`, `app/DTO/*`, `app/Mappers/*`, `app/Middleware/*`, `tests/Feature/Security/*` | pending |
+| 2026-10-24 | Complete Phase 7 RBAC | `app/Services/*`, `app/Controllers/*`, `app/DTO/*`, `app/Mappers/*`, `app/Middleware/*`, `tests/Feature/Security/*` | `6028e27` |
+| 2026-10-24 | Complete Phase 8 Hook System: `HookName`, `HookContext`, `HookDispatcher`, `ActionListenerInterface`, `FilterListenerInterface`, Twig `hook()` wiring, unit tests | `app/Hooks/*`, `app/Enums/HookName.php`, `app/Contracts/*`, `app/Kernel/Providers/ViewServiceProvider.php`, `tests/Unit/Hooks/*` | pending |
