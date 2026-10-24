@@ -8,7 +8,9 @@ use App\Contracts\ConfigInterface;
 use App\Contracts\FileLoaderInterface;
 use App\Enums\ConfigKey;
 use App\Enums\Environment;
+use App\Enums\LangKey;
 use App\Enums\Locale;
+use App\Exceptions\ConfigException;
 
 final class ConfigRepository implements ConfigInterface
 {
@@ -31,6 +33,29 @@ final class ConfigRepository implements ConfigInterface
             if (is_string($key)) {
                 $this->items[$key] = $value;
             }
+        }
+
+        $this->assertProductionSecrets();
+    }
+
+    public function assertProductionSecrets(): void
+    {
+        if ($this->environment() !== Environment::PRODUCTION) {
+            return;
+        }
+
+        $appKey = trim($this->getString(ConfigKey::APP_KEY));
+        $dbPassword = trim($this->getString(ConfigKey::DB_PASSWORD));
+        $redisPassword = trim($this->getString(ConfigKey::REDIS_PASSWORD));
+
+        if (
+            $appKey === ''
+            || $appKey === EnvironmentLoader::DEFAULT_APP_KEY
+            || strlen($appKey) < 32
+            || $dbPassword === ''
+            || $redisPassword === ''
+        ) {
+            throw new ConfigException(LangKey::ERROR_CONFIG_INVALID);
         }
     }
 

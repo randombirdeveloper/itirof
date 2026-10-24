@@ -84,5 +84,11 @@ final class CoreServiceProvider implements ServiceProviderInterface
         $container->singleton(ConsoleKernel::class);
     }
 
-    public function boot(ContainerInterface $container): void {}
+    public function boot(ContainerInterface $container): void
+    {
+        $config = $container->get(ConfigInterface::class);
+        if ($config instanceof ConfigRepository) {
+            $config->assertProductionSecrets();
+        }
+    }
 }

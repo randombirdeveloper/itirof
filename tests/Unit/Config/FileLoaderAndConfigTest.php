@@ -14,6 +14,7 @@ use App\Enums\HttpStatus;
 use App\Enums\LangKey;
 use App\Enums\Locale;
 use App\Enums\LogChannel;
+use App\Exceptions\ConfigException;
 use App\Exceptions\FileAccessException;
 use PHPUnit\Framework\TestCase;
 
@@ -65,5 +66,29 @@ final class FileLoaderAndConfigTest extends TestCase
         self::assertSame(LangKey::ENV_PRODUCTION->value, Environment::PRODUCTION->label());
         self::assertSame(LangKey::LOCALE_TR->value, Locale::TR->label());
         self::assertSame(LangKey::CONFIG_KEY_LABEL->value, ConfigKey::APP_NAME->label());
+
+        try {
+            new ConfigRepository([
+                ConfigKey::APP_ENV->value => Environment::PRODUCTION->value,
+                ConfigKey::APP_KEY->value => EnvironmentLoader::DEFAULT_APP_KEY,
+                ConfigKey::DB_PASSWORD->value => 'prod-db-secret',
+                ConfigKey::REDIS_PASSWORD->value => 'prod-redis-secret',
+            ]);
+            self::fail('Expected default app_key rejection in production');
+        } catch (ConfigException $exception) {
+            self::assertSame(LangKey::ERROR_CONFIG_INVALID, $exception->langKey);
+        }
+
+        try {
+            new ConfigRepository([
+                ConfigKey::APP_ENV->value => Environment::PRODUCTION->value,
+                ConfigKey::APP_KEY->value => 'real-production-signing-key-at-least-32-bytes',
+                ConfigKey::DB_PASSWORD->value => '',
+                ConfigKey::REDIS_PASSWORD->value => 'prod-redis-secret',
+            ]);
+            self::fail('Expected empty db_password rejection in production');
+        } catch (ConfigException $exception) {
+            self::assertSame(LangKey::ERROR_CONFIG_INVALID, $exception->langKey);
+        }
     }
 }
