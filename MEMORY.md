@@ -3,8 +3,8 @@
 > Read this file first on every command. Update it after every command. Split into `docs/memory/*.md` once it exceeds 300 lines.
 
 - **Last updated:** 2026-10-24
-- **Current roadmap phase:** Phase 5 — Support Services (Phases 0–4 complete)
-- **Last commit:** `0feb202`
+- **Current roadmap phase:** Phase 6 — Security Core (Phases 0–5 complete)
+- **Last commit:** `6bc9eea`
 
 ---
 
@@ -46,6 +46,8 @@ Root namespace: `App\` (PSR-4).
 | `app/Database` | `ConnectionManager`, `QueryBuilder`, `TableBlueprint`, `SchemaBuilder`, `MigrationRunner`, `SeederRunner` | active |
 | `app/I18n` | `Translator`, `LocaleResolver` | active |
 | `app/View` | `TwigRenderer` | active |
+| `app/Support` | `SupportRegistry`, `Sanitizer`, `LocalizedDate`, `Uploader`, `Seo`, `Slugger`, `Formatter`, `HttpClient` | active |
+| `app/Security` | `RedirectGuard` (sessions, CSRF, rate limit in progress) | in progress |
 | `app/Controllers` | `SystemController` | active |
 | `app/Services` | `SystemStatusService` | active |
 | `app/Repositories` | `BaseRepository`, `UserRepository`, `RoleRepository`, `PermissionRepository` | active |
@@ -54,7 +56,6 @@ Root namespace: `App\` (PSR-4).
 | `app/Mappers` | `SystemStatusMapper` | active |
 | `app/Enums` | All backed enums | active |
 | `app/Middleware` | `ErrorHandlingMiddleware`, `LocaleMiddleware`, `LoggingMiddleware` | active |
-| `app/Support` | `LocalizedDate`, `Formatter` (others in progress) | in progress |
 | `app/Extensions` | Extension and theme manager | planned |
 | `extensions/` | Installed extensions | planned |
 | `themes/` | Installed themes | planned |
@@ -72,11 +73,12 @@ Root namespace: `App\` (PSR-4).
 
 | Layer | Classes |
 |---|---|
-| Kernel | `Application`, `Container`, `ProviderRegistry`, `ErrorHandler`, `HttpKernel`, `CoreServiceProvider`, `HttpServiceProvider`, `DatabaseServiceProvider`, `ViewServiceProvider` |
+| Kernel | `Application`, `Container`, `ProviderRegistry`, `ErrorHandler`, `HttpKernel`, `CoreServiceProvider`, `HttpServiceProvider`, `DatabaseServiceProvider`, `ViewServiceProvider`, `SupportServiceProvider` |
 | Config | `FileConfig`, `FileLoader`, `EnvironmentLoader`, `ConfigRepository` |
 | Http | `Stream`, `Uri`, `UploadedFile`, `MessageTrait`, `Response`, `ServerRequest`, `HttpFactory`, `RouteDefinition`, `RouteMatch`, `Router`, `MiddlewarePipeline`, `MiddlewareRegistry`, `JsonResponder` |
 | Database | `ConnectionManager`, `QueryBuilder`, `TableBlueprint`, `SchemaBuilder`, `MigrationRunner`, `SeederRunner` |
 | I18n & View | `Translator`, `LocaleResolver`, `TwigRenderer`, `LocalizedDate`, `Formatter` |
+| Support & Security | `SupportRegistry`, `Sanitizer`, `Uploader`, `Seo`, `Slugger`, `HttpClient`, `RedirectGuard` |
 | Controllers | `SystemController` |
 | Services | `SystemStatusService` |
 | Repositories | `BaseRepository`, `UserRepository`, `RoleRepository`, `PermissionRepository` |
@@ -93,6 +95,7 @@ Root namespace: `App\` (PSR-4).
 |---|---|---|
 | `LangKey`, `TranslationParam` | Translation keys and placeholder parameter names | `Translator`, Exceptions, Enums, Views |
 | `ViewName`, `ViewKey` | Template filenames and view context keys | `TwigRenderer`, Controllers |
+| `AllowedFileType` | `PNG`, `JPEG`, `WEBP`, `PDF`, `TXT` | `Uploader` |
 | `HttpStatus`, `HttpMethod`, `RouteName`, `RouteParam`, `MiddlewareName`, `MiddlewareGroup`, `RuleName` | HTTP and routing enums | `app/Http/*`, `app/Middleware/*`, `app/DTO/*` |
 | `LogChannel`, `ConfigKey`, `Environment`, `Locale` | Kernel and config enums | `app/Logging/*`, `app/Config/*`, `app/Kernel/*` |
 | `TableName`, `UserColumn`, `RoleColumn`, `PermissionColumn`, `PivotColumn`, `UserStatus`, `UserRelation`, `RoleRelation`, `RelationType`, `SortDirection`, `SqlOperator` | ORM and Database enums | `app/Database/*`, `app/Entities/*`, `app/Repositories/*` |
@@ -167,6 +170,7 @@ Supported locales: `en` (default, `Locale::EN`), `tr` (`Locale::TR`).
 | `Tests\Unit\Kernel\ApplicationAndErrorHandlerTest` | Unit | `Application::boot()`, `Logger` secret masking, `ErrorHandler` exception mapping |
 | `Tests\Unit\Http\Psr7MessageAndRouterTest` | Unit | PSR-7/17 immutability, `Router` compilation/locking, `RequestDtoFactory` validation |
 | `Tests\Unit\I18n\TranslatorAndLocaleTest` | Unit | Missing-key parity across locales, placeholders, unique route slugs, `LocaleResolver`, `LocalizedDate`, `Formatter` |
+| `Tests\Unit\Support\SupportServicesAndSecurityTest` | Unit | `SupportRegistry`, `Sanitizer`, `Slugger`, `Seo`, `Uploader` security, `HttpClient` SSRF/DNS rebinding, `RedirectGuard` |
 | `Tests\Integration\Database\OrmAndMigrationsIntegrationTest` | Integration | Migrations up/down, seeders, chainable Entity API, soft deletes, optimistic lock, mass assignment, relations + N+1 query counter |
 | `Tests\Feature\Http\HttpPipelineFeatureTest` | Feature | Full HTTP pipeline (`/health`, 422 validation error, 404 localized error, middleware toggle) |
 | `Tests\Feature\I18n\LocalizedViewFeatureTest` | Feature | Same page rendered in `en` and `tr` with localized slugs, locked route enforcement, Twig autoescape |
@@ -189,7 +193,7 @@ Supported locales: `en` (default, `Locale::EN`), `tr` (`Locale::TR`).
 
 ## 14. Open Tasks
 
-- [ ] Implement Phase 5 — Support Services from `docs/ROADMAP.md`
+- [ ] Implement Phase 6 — Security Core from `docs/ROADMAP.md`
 
 ---
 
@@ -214,4 +218,5 @@ None.
 | 2026-10-24 | Complete Phase 1 Kernel | `app/Kernel/*`, `app/Config/*`, `app/Contracts/*`, `app/Enums/*`, `app/Exceptions/*`, `app/Logging/*`, `config/app.php`, `tests/Unit/*` | `0421254` |
 | 2026-10-24 | Complete Phase 2 HTTP Foundation | `app/Http/*`, `app/Middleware/*`, `app/DTO/*`, `app/Mappers/*`, `app/Controllers/*`, `app/Services/*`, `public/index.php`, `tests/*` | `5a94d03` |
 | 2026-10-24 | Complete Phase 3 Database and ORM | `app/Database/*`, `app/Entities/*`, `app/Repositories/*`, `database/*`, `tests/Integration/Database/*` | `0feb202` |
-| 2026-10-24 | Complete Phase 4 i18n and View: `Translator`, `LocaleResolver`, `LocaleMiddleware`, `LocalizedDate`, `Formatter`, `TwigRenderer`, `en`/`tr` catalogs, core views | `app/I18n/*`, `app/View/*`, `app/Support/*`, `resources/lang/*`, `resources/views/*`, `tests/*` | pending |
+| 2026-10-24 | Complete Phase 4 i18n and View | `app/I18n/*`, `app/View/*`, `app/Support/*`, `resources/lang/*`, `resources/views/*`, `tests/*` | `6bc9eea` |
+| 2026-10-24 | Complete Phase 5 Support Services: `SupportRegistry`, `Sanitizer`, `Uploader`, `Seo`, `Slugger`, `HttpClient`, `RedirectGuard` | `app/Support/*`, `app/Security/RedirectGuard.php`, `app/Contracts/*`, `tests/Unit/Support/*` | pending |

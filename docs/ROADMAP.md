@@ -83,13 +83,13 @@ The core stays domain-agnostic. Example products (blog, forum, and so on) are fu
 
 ## Phase 5 — Support Services
 
-- [ ] `SupportRegistry` and auto-discovery
-- [ ] `Sanitizer`
-- [ ] `Uploader` with MIME, extension, size, and storage-outside-web-root rules
-- [ ] `Seo` (meta, canonical, hreflang, sitemap hooks)
-- [ ] `Slugger`
-- [ ] `HttpClient` with host allow-list and SSRF/DNS-rebinding protection
-- [ ] `RedirectGuard` for internal-only and allow-listed redirects
+- [x] `SupportRegistry` and auto-discovery
+- [x] `Sanitizer`
+- [x] `Uploader` with MIME, extension, size, and storage-outside-web-root rules
+- [x] `Seo` (meta, canonical, hreflang, sitemap hooks)
+- [x] `Slugger`
+- [x] `HttpClient` with host allow-list and SSRF/DNS-rebinding protection
+- [x] `RedirectGuard` for internal-only and allow-listed redirects
 
 **Done when:** every service is reachable through the registry, contract-based, and security-tested.
 
