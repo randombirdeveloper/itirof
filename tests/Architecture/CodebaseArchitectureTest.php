@@ -56,11 +56,14 @@ final class CodebaseArchitectureTest extends TestCase
         $root = FileConfig::rootPath();
         $targets = array_merge(
             $this->filesInDirectory($root . '/docker'),
+            $this->filesInDirectory($root . '/deploy'),
             [
                 $root . '/.gitignore',
                 $root . '/.dockerignore',
                 $root . '/.editorconfig',
                 $root . '/.env.example',
+                $root . '/public/.htaccess',
+                $root . '/public/.user.ini',
                 $root . '/docker-compose.yml',
                 $root . '/docker-compose.override.yml',
                 $root . '/docker-compose.prod.yml',
@@ -93,6 +96,9 @@ final class CodebaseArchitectureTest extends TestCase
         self::assertStringContainsString('composer install --no-dev', $phpDockerfile);
         self::assertFileExists($root . '/LICENSE');
         self::assertFileExists($root . '/.github/dependabot.yml');
+        self::assertFileEquals($root . '/deploy/hosting/htaccess.apache', $root . '/public/.htaccess');
+        self::assertFileEquals($root . '/deploy/hosting/user.ini', $root . '/public/.user.ini');
+        self::assertStringContainsString('unix:/run/php/php-fpm.sock', (string) file_get_contents($root . '/deploy/hosting/nginx.vps.conf'));
     }
 
     public function test_no_forbidden_functions_or_manual_includes_in_app(): void
@@ -247,7 +253,7 @@ final class CodebaseArchitectureTest extends TestCase
             $root . '/docker-compose.override.yml',
             $root . '/docker-compose.prod.yml',
         ];
-        foreach (['app', 'tests', 'config', 'database', 'bin', 'public', 'resources', 'extensions', 'themes', 'assets', 'docker'] as $dir) {
+        foreach (['app', 'tests', 'config', 'database', 'bin', 'public', 'resources', 'extensions', 'themes', 'assets', 'docker', 'deploy'] as $dir) {
             foreach ($this->filesInDirectory($root . '/' . $dir) as $file) {
                 if (is_string($file)) {
                     $candidates[] = $file;
