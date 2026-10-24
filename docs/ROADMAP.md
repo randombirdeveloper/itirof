@@ -188,7 +188,7 @@ Detailed steps: `docs/PAGEBUILDER.md` §6.
 - [x] `ExtensionRuntime` boots `ATTACHED` extensions on every HTTP and console start; failures are isolated and flagged `FAILED`
 - [x] Theme chain activated at boot from `view.active_theme`
 - [x] `ExtensionDependencyGuard`: dependencies must be attached; dependents block detach and uninstall
-- [ ] Generic additions: `HookName::LAYOUT_SLOT`, `SecurityEvent::EXTENSION_ACTION`, `CacheKey::COMPONENTS`, `TableBlueprint::longText()`, `LangKey` cases
+- [x] Generic additions: `HookName::LAYOUT_SLOT`, `SecurityEvent::EXTENSION_ACTION`, `CacheKey::COMPONENTS`, `TableBlueprint::longText()`, `LangKey` cases
 - [ ] `docs/EXTENSIONS.md` manifests synced with the validators
 
 **Done when:** an extension attached through the CLI works in a separate HTTP request, and all previous tests are green unchanged.

@@ -25,7 +25,10 @@ enum LangKey: string
     case ERROR_MASS_ASSIGNMENT = 'errors.entity.mass_assignment';
     case ERROR_EXTENSION_INVALID = 'errors.extension.invalid';
     case ERROR_EXTENSION_DEPENDENCY = 'errors.extension.dependency';
+    case ERROR_EXTENSION_DEPENDENT_ATTACHED = 'errors.extension.dependent_attached';
     case ERROR_EXTENSION_INTEGRITY = 'errors.extension.integrity';
+    case ERROR_COMPONENT_INVALID = 'errors.component.invalid';
+    case ERROR_COMPONENT_NOT_FOUND = 'errors.component.not_found';
     case ERROR_UPLOAD_INVALID = 'errors.upload.invalid';
     case ERROR_UPLOAD_TOO_LARGE = 'errors.upload.too_large';
     case ERROR_SSRF_BLOCKED = 'errors.security.ssrf_blocked';

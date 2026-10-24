@@ -3,8 +3,8 @@
 > Read this file first on every command. Update it after every command. Split into `docs/memory/*.md` once it exceeds 300 lines.
 
 - **Last updated:** 2026-10-24
-- **Current roadmap phase:** Phase 13 in progress (Steps 13.1–13.4 complete; Steps 13.5–13.6 and Phases 14–19 pending per `docs/PAGEBUILDER.md`)
-- **Last commit:** `b411bb2`
+- **Current roadmap phase:** Phase 13 in progress (Steps 13.1–13.5 complete; Step 13.6 and Phases 14–19 pending per `docs/PAGEBUILDER.md`)
+- **Last commit:** `f734450`
 
 ---
 
@@ -90,9 +90,9 @@ Root namespace: `App\` (PSR-4).
 
 | Enum | Cases | Used in |
 |---|---|---|
-| `LangKey`, `TranslationParam`, `CommandName` | Translation keys, placeholder parameter names, CLI command names | `Translator`, `ConsoleKernel`, Exceptions, Enums, Views |
-| `ViewName`, `ViewKey`, `HookName`, `AllowedFileType` | View templates, context keys, hook points, upload MIME types | `TwigRenderer`, `HookDispatcher`, `Uploader` |
-| `CacheKey`, `CacheDriver`, `SessionKey`, `SecurityEvent`, `PermissionKey` | Cache scopes, cache driver (`redis`, `file`), session keys, security audit events, RBAC permission keys | `RedisCache`, `FileCache`, `SecurityServiceProvider`, `SessionManager`, `CsrfGuard`, `AuditLogger`, `AuthService`, `Authorizer` |
+| `LangKey`, `TranslationParam`, `CommandName` | Translation keys (incl. component & dependency errors), placeholder parameter names, CLI command names | `Translator`, `ConsoleKernel`, Exceptions, Enums, Views |
+| `ViewName`, `ViewKey`, `HookName`, `AllowedFileType` | View templates, context keys, hook points (incl. `HookName::LAYOUT_SLOT`), upload MIME types | `TwigRenderer`, `HookDispatcher`, `Uploader` |
+| `CacheKey`, `CacheDriver`, `SessionKey`, `SecurityEvent`, `PermissionKey` | Cache scopes (incl. `CacheKey::COMPONENTS`), cache driver (`redis`, `file`), session keys, security audit events (incl. `SecurityEvent::EXTENSION_ACTION`), RBAC permission keys | `RedisCache`, `FileCache`, `SecurityServiceProvider`, `SessionManager`, `CsrfGuard`, `AuditLogger`, `AuthService`, `Authorizer` |
 | `HttpStatus`, `HttpMethod`, `RouteName`, `RouteParam`, `MiddlewareName`, `MiddlewareGroup`, `RuleName` | HTTP and routing enums | `app/Http/*`, `app/Middleware/*`, `app/DTO/*` |
 | `LogChannel`, `ConfigKey`, `Environment`, `Locale` | Kernel and config enums | `app/Logging/*`, `app/Config/*`, `app/Kernel/*` |
 | `TableName`, `UserColumn`, `RoleColumn`, `PermissionColumn`, `PivotColumn`, `ExtensionColumn`, `ExtensionStatus`, `UserStatus`, `UserRelation`, `RoleRelation`, `RelationType`, `SortDirection`, `SqlOperator` | ORM, Extension, and Database enums | `app/Database/*`, `app/Entities/*`, `app/Repositories/*`, `app/Extensions/*` |
@@ -190,7 +190,7 @@ Supported locales: `en` (default, `Locale::EN`), `tr` (`Locale::TR`).
 | `Tests\Unit\Security\SecurityCoreUnitTest` | Unit | `RedisCache` & `FileCache` isolation/TTL/atomic `incrementScoped`, `CacheDriver` binding, `SessionManager` strict mode/regeneration/timeouts, `CsrfGuard`, `AuthService` Argon2id/uniform errors, `PasswordResetService`, `EmailVerificationService`, `AuditLogger`, `RateLimiter` |
 | `Tests\Unit\Hooks\HookDispatcherTest` | Unit | Action/filter priorities, failure isolation, extension listener removal, Twig `hook()` function rendering |
 | `Tests\Unit\Assets\AssetLoaderTest` | Unit | Topological dependency sorting, SRI `sha384`, versioning, conditional loading, circular dependency detection |
-| `Tests\Integration\Database\OrmAndMigrationsIntegrationTest` | Integration | Migrations up/down, seeders, chainable Entity API, soft deletes, optimistic lock, mass assignment, relations + N+1 query counter |
+| `Tests\Integration\Database\OrmAndMigrationsIntegrationTest` | Integration | Migrations up/down, seeders, chainable Entity API, soft deletes, optimistic lock, mass assignment, relations + N+1 query counter, `TableBlueprint::longText()` |
 | `Tests\Integration\Extensions\ExtensionAndThemeLifecycleTest` | Integration | `ManifestValidator`, package SHA-256/HMAC verification, `ThemeManager` activation, `ExtensionManager` install/attach/detach/uninstall |
 | `Tests\Integration\Extensions\ExtensionDependencyGuardIntegrationTest` | Integration | `ExtensionDependencyGuard` blocks install when dependency missing, blocks attach when dependency unattached, and blocks detach/uninstall while dependent is attached |
 | `Tests\Integration\Console\ConsoleCommandsIntegrationTest` | Integration | CLI commands (`migrate`, `migrate:rollback`, `db:seed`, `cache:clear`, `route:list`, `assets:publish`, `extension:*`, `make:*` compliant scaffolding) |
@@ -228,7 +228,7 @@ Supported locales: `en` (default, `Locale::EN`), `tr` (`Locale::TR`).
 
 ## 14. Open Tasks
 
-- Phase 13 Steps 13.5–13.6 and Phases 14–19 of `docs/ROADMAP.md` per `docs/PAGEBUILDER.md`.
+- Phase 13 Step 13.6 and Phases 14–19 of `docs/ROADMAP.md` per `docs/PAGEBUILDER.md`.
 
 ---
 
@@ -257,5 +257,6 @@ Supported locales: `en` (default, `Locale::EN`), `tr` (`Locale::TR`).
 | 2026-10-24 | Phase 13.1: Extract `ExtensionRegistrar` from `ExtensionManager` and delegate manifest loading, `attach`, and `detach` registration | `app/Extensions/{ExtensionRegistrar,ExtensionManager}.php`, `app/Kernel/Providers/ViewServiceProvider.php`, `docs/ROADMAP.md`, `MEMORY.md` | `14b53b2` |
 | 2026-10-24 | Phase 13.2: Add `ExtensionRuntime::bootAttached()` called during kernel boot with dependency sorting, failure isolation (`FAILED`), and feature test | `app/Extensions/{ExtensionRegistrar,ExtensionRuntime}.php`, `app/Kernel/{Application,Providers/ViewServiceProvider}.php`, `tests/Feature/Extensions/ExtensionRuntimeBootFeatureTest.php`, `docs/ROADMAP.md`, `MEMORY.md` | `32eacb5` |
 | 2026-10-24 | Phase 13.3: Activate theme chain at boot from `ConfigKey::VIEW_ACTIVE_THEME`, remove duplicated single-dir logic in `TwigRenderer`, resolve theme translations | `app/View/TwigRenderer.php`, `app/Extensions/ThemeManager.php`, `app/I18n/Translator.php`, `app/Kernel/Providers/ViewServiceProvider.php`, `config/app.php`, `tests/Feature/Extensions/ExtensionRuntimeBootFeatureTest.php`, `docs/ROADMAP.md`, `MEMORY.md` | `b411bb2` |
-| 2026-10-24 | Phase 13.4: Add `ExtensionDependencyGuard` and enforce dependency constraints on `install`, `attach`, `detach`, and `uninstall` | `app/Extensions/{ExtensionDependencyGuard,ExtensionManager}.php`, `app/Kernel/Providers/ViewServiceProvider.php`, `tests/Integration/Extensions/ExtensionDependencyGuardIntegrationTest.php`, `docs/ROADMAP.md`, `MEMORY.md` | `HEAD` |
+| 2026-10-24 | Phase 13.4: Add `ExtensionDependencyGuard` and enforce dependency constraints on `install`, `attach`, `detach`, and `uninstall` | `app/Extensions/{ExtensionDependencyGuard,ExtensionManager}.php`, `app/Kernel/Providers/ViewServiceProvider.php`, `tests/Integration/Extensions/ExtensionDependencyGuardIntegrationTest.php`, `docs/ROADMAP.md`, `MEMORY.md` | `f734450` |
+| 2026-10-24 | Phase 13.5: Add `HookName::LAYOUT_SLOT`, `SecurityEvent::EXTENSION_ACTION`, `CacheKey::COMPONENTS`, `TableBlueprint::longText()`, and component/dependency `LangKey` cases (`en`, `tr`) | `app/Enums/{HookName,SecurityEvent,CacheKey,LangKey}.php`, `app/Database/TableBlueprint.php`, `resources/lang/{en,tr}/errors.php`, `tests/Integration/Database/OrmAndMigrationsIntegrationTest.php`, `docs/ROADMAP.md`, `MEMORY.md` | `HEAD` |
 

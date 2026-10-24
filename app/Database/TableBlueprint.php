@@ -62,6 +62,15 @@ final class TableBlueprint
         return $this;
     }
 
+    public function longText(BackedEnum|string $column, bool $nullable = false): self
+    {
+        $type = $this->driver === 'sqlite' ? 'TEXT' : 'LONGTEXT';
+        $nullSql = $nullable ? 'NULL' : 'NOT NULL';
+        $this->definitions[] = $this->col($column) . ' ' . $type . ' ' . $nullSql;
+
+        return $this;
+    }
+
     public function unique(BackedEnum|string $column): self
     {
         $this->constraints[] = 'UNIQUE (' . $this->col($column) . ')';

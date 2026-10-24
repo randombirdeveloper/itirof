@@ -12,6 +12,7 @@ enum CacheKey: string
     case ROUTES = 'routes';
     case TRANSLATIONS = 'translations';
     case VIEW = 'view';
+    case COMPONENTS = 'components';
 
     public function build(string $identifier, string $host = 'localhost', Locale $locale = Locale::EN): string
     {

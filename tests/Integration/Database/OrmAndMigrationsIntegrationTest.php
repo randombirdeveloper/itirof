@@ -249,4 +249,15 @@ final class OrmAndMigrationsIntegrationTest extends TestCase
         self::assertStringContainsString('TABLE_SCHEMA = DATABASE()', $recorder->lastSelectedSql);
         self::assertSame([['users']], $recorder->selectedBindings);
     }
+
+    public function test_table_blueprint_long_text_emits_driver_appropriate_column_definitions(): void
+    {
+        $sqliteBlueprint = new \App\Database\TableBlueprint('sqlite');
+        $sqliteBlueprint->longText('draft_tree')->longText('notes', nullable: true);
+        self::assertSame('draft_tree TEXT NOT NULL, notes TEXT NULL', $sqliteBlueprint->compileColumns());
+
+        $mysqlBlueprint = new \App\Database\TableBlueprint('mysql');
+        $mysqlBlueprint->longText('draft_tree')->longText('notes', nullable: true);
+        self::assertSame('draft_tree LONGTEXT NOT NULL, notes LONGTEXT NULL', $mysqlBlueprint->compileColumns());
+    }
 }
