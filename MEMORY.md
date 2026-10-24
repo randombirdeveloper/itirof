@@ -202,6 +202,7 @@ Supported locales: `en` (default, `Locale::EN`), `tr` (`Locale::TR`).
 | `Tests\Feature\Security\SecurityPipelineFeatureTest` | Feature | Nonce-based CSP & security headers, session cookie, CSRF POST rejection, rate limit 429, `AuthController` routes |
 | `Tests\Feature\Security\RbacAndIdorFeatureTest` | Feature | Default-deny RBAC, cached permissions & invalidation, privilege escalation prevention, `AuthorizationMiddleware`, object-level IDOR protection |
 | `Tests\Feature\Extensions\ExtensionRuntimeBootFeatureTest` | Feature | `ExtensionRuntime::bootAttached()` in fresh container renders attached extension output without DB status writes; failing provider is isolated, flagged `FAILED`, and page renders; child theme activates at boot from `view.active_theme`, overrides parent view, and resolves theme translations |
+| `Tests\Feature\Extensions\ThemePaletteSwitchFeatureTest` | Feature | Switching between fixture themes `alpha` and `beta` changes `ThemeComponentRegistry` palette; detaching an extension unloads its registered components; `app/` contains no pagebuilder/menu domain code |
 | `Tests\Architecture\CodebaseArchitectureTest` | Architecture | `strict_types`, no comments, 300-line limit, no raw SQL/PDO, layer rules, `new RedisCache` restricted to provider, backed enums, middleware attributes, template/JS rules, `docs/EXTENSIONS.md` manifest schema parity |
 
 ---
@@ -231,7 +232,7 @@ Supported locales: `en` (default, `Locale::EN`), `tr` (`Locale::TR`).
 
 ## 14. Open Tasks
 
-- Phase 14 Step 14.6 and Phases 15–19 of `docs/ROADMAP.md` per `docs/PAGEBUILDER.md`.
+- Phases 15–19 of `docs/ROADMAP.md` per `docs/PAGEBUILDER.md`.
 
 ---
 
@@ -258,9 +259,5 @@ Supported locales: `en` (default, `Locale::EN`), `tr` (`Locale::TR`).
 | 2026-10-24 | Complete Phases 0–12 (`v1.0.0`), security/performance hardening, and non-Docker hosting support (`FileCache`, `.env`, `assets:publish`, `deploy/hosting/*`) | `app/*`, `config/*`, `database/*`, `docker/*`, `deploy/hosting/*`, `resources/*`, `tests/*` | `3491372`..`bb6ff63` |
 | 2026-10-24 | Plan Menu and Pagebuilder (`agent.md` §21.1, `docs/EXTENSIONS.md` §11, `docs/PAGEBUILDER.md`, `docs/ROADMAP.md` Phases 13–19) | `agent.md`, `docs/PAGEBUILDER.md`, `docs/EXTENSIONS.md`, `docs/ROADMAP.md`, `MEMORY.md` | `95ebb70`..`7357384` |
 | 2026-10-24 | Phase 13 (Steps 13.1–13.6): Runtime bootstrap (`ExtensionRegistrar`, `ExtensionRuntime::bootAttached()`), theme chain activation at boot, `ExtensionDependencyGuard`, generic core enum/schema/i18n additions, and `docs/EXTENSIONS.md` sync | `app/*`, `config/app.php`, `resources/lang/*`, `docs/*`, `tests/*`, `MEMORY.md` | `14b53b2`..`c87690e` |
-| 2026-10-24 | Phase 14.1: Add `PropType`, `PropDefinition`, `ComponentDefinition`, `ComponentManifestValidator`, `components` in theme manifests, and unit rejection tests | `app/Enums/PropType.php`, `app/Extensions/{PropDefinition,ComponentDefinition,ComponentManifestValidator,ManifestValidator}.php`, `app/Kernel/Providers/ViewServiceProvider.php`, `tests/Unit/Extensions/ComponentManifestValidatorTest.php`, `docs/ROADMAP.md`, `MEMORY.md` | `a542f73` |
-| 2026-10-24 | Phase 14.2: Add `ThemeManager::activeComponents()` and `activeChainSignature()` merging parent-to-child theme component chains | `app/Extensions/ThemeManager.php`, `tests/Integration/Extensions/ThemeComponentChainIntegrationTest.php`, `docs/ROADMAP.md`, `MEMORY.md` | `461c011` |
-| 2026-10-24 | Phase 14.3: Add `ThemeComponentRegistryInterface` and `ThemeComponentRegistry` with precedence, collision logging, `CacheKey::COMPONENTS` cache, and detach cleanup | `app/Contracts/ThemeComponentRegistryInterface.php`, `app/Extensions/{ThemeComponentRegistry,ExtensionRegistrar}.php`, `app/Kernel/Providers/ViewServiceProvider.php`, `tests/Unit/Extensions/ThemeComponentRegistryTest.php`, `docs/ROADMAP.md`, `MEMORY.md` | `0b7030f` |
-| 2026-10-24 | Phase 14.4: Add `PropOptionsSourceInterface` and tagged/direct lookup in `ThemeComponentRegistry` | `app/Contracts/{PropOptionsSourceInterface,ThemeComponentRegistryInterface}.php`, `app/Extensions/ThemeComponentRegistry.php`, `tests/Unit/Extensions/ThemeComponentRegistryTest.php`, `docs/ROADMAP.md`, `MEMORY.md` | `8790205` |
-| 2026-10-24 | Phase 14.5: Add `heading`, `text`, `button`, and `card` components with Twig views and `en`/`tr` labels to `themes/default` | `themes/default/theme.json`, `themes/default/views/components/{heading,text,button,card}.twig`, `themes/default/resources/lang/{en,tr}/theme.php`, `tests/Integration/Extensions/ThemeComponentChainIntegrationTest.php`, `docs/ROADMAP.md`, `MEMORY.md` | `HEAD` |
+| 2026-10-24 | Phase 14 (Steps 14.1–14.6): Theme component contract (`PropType`, `PropDefinition`, `ComponentDefinition`, `ComponentManifestValidator`, `ThemeManager::activeComponents()`, `ThemeComponentRegistry`, `PropOptionsSourceInterface`, `themes/default` components, fixture themes `alpha`/`beta`) | `app/Enums/PropType.php`, `app/Contracts/{ThemeComponentRegistryInterface,PropOptionsSourceInterface}.php`, `app/Extensions/*`, `themes/default/*`, `tests/Fixtures/themes/{alpha,beta}/*`, `tests/*`, `docs/ROADMAP.md`, `MEMORY.md` | `a542f73`..`HEAD` |
 

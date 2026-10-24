@@ -1,0 +1,2 @@
+{% set tone = props.tone in ['info', 'accent'] ? props.tone : 'info' %}
+<aside class="beta-callout beta-callout--{{ tone }}">{{ children ?? '' }}</aside>

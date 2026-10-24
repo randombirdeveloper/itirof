@@ -202,7 +202,7 @@ Detailed steps: `docs/PAGEBUILDER.md` §6.
 - [x] `ThemeComponentRegistry` with extension registration, theme-over-extension precedence, cache under `CacheKey::COMPONENTS`
 - [x] `PropOptionsSourceInterface` for `choice` props
 - [x] `themes/default` components `heading`, `text`, `button`, `card` with views and i18n labels
-- [ ] Fixture themes `alpha` and `beta`
+- [x] Fixture themes `alpha` and `beta`
 
 **Done when:** switching between two fixture themes changes the registry output, with no pagebuilder code in the core.
 

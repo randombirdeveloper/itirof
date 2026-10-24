@@ -1,0 +1,41 @@
+{
+  "name": "vendor/beta-theme",
+  "version": "1.0.0",
+  "type": "theme",
+  "parent": null,
+  "views": "views",
+  "translations": "resources/lang",
+  "hooks_provided": [
+    "head.end",
+    "body.start",
+    "header.before",
+    "header.after",
+    "main.before",
+    "main.after",
+    "sidebar.before",
+    "sidebar.after",
+    "footer.before",
+    "footer.after",
+    "body.end"
+  ],
+  "components": [
+    {
+      "name": "beta_feature",
+      "label": "theme.component.beta_feature",
+      "view": "components/beta-feature.twig",
+      "accepts": [],
+      "props": [
+        {"name": "summary", "type": "text", "label": "theme.prop.summary", "required": true, "translatable": true, "max": 1000}
+      ]
+    },
+    {
+      "name": "beta_callout",
+      "label": "theme.component.beta_callout",
+      "view": "components/beta-callout.twig",
+      "accepts": ["beta_feature"],
+      "props": [
+        {"name": "tone", "type": "enum", "label": "theme.prop.tone", "options": ["info", "accent"], "default": "info"}
+      ]
+    }
+  ]
+}

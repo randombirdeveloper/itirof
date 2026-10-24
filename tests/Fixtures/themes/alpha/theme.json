@@ -1,0 +1,42 @@
+{
+  "name": "vendor/alpha-theme",
+  "version": "1.0.0",
+  "type": "theme",
+  "parent": null,
+  "views": "views",
+  "translations": "resources/lang",
+  "hooks_provided": [
+    "head.end",
+    "body.start",
+    "header.before",
+    "header.after",
+    "main.before",
+    "main.after",
+    "sidebar.before",
+    "sidebar.after",
+    "footer.before",
+    "footer.after",
+    "body.end"
+  ],
+  "components": [
+    {
+      "name": "alpha_cta",
+      "label": "theme.component.alpha_cta",
+      "view": "components/alpha-cta.twig",
+      "accepts": [],
+      "props": [
+        {"name": "caption", "type": "string", "label": "theme.prop.caption", "required": true, "translatable": true, "max": 120},
+        {"name": "url", "type": "url", "label": "theme.prop.url", "required": true, "default": "/"}
+      ]
+    },
+    {
+      "name": "alpha_hero",
+      "label": "theme.component.alpha_hero",
+      "view": "components/alpha-hero.twig",
+      "accepts": ["alpha_cta"],
+      "props": [
+        {"name": "headline", "type": "string", "label": "theme.prop.headline", "required": true, "translatable": true, "max": 200}
+      ]
+    }
+  ]
+}
