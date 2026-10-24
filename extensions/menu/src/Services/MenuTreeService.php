@@ -28,6 +28,7 @@ final readonly class MenuTreeService
         private MenuRepository $menus,
         private MenuItemRepository $items,
         private MenuItemTranslationRepository $translations,
+        private MenuTargetValidator $targetValidator,
     ) {}
 
     public function createMenu(string $slug): Menu
@@ -62,7 +63,9 @@ final readonly class MenuTreeService
 
     public function createItem(int $menuId, ?int $parentId, MenuTargetType $targetType, string $targetValue, array $labels): MenuItem
     {
-        $result = $this->connection->transaction(function () use ($menuId, $parentId, $targetType, $targetValue, $labels): MenuItem {
+        $validatedTarget = $this->targetValidator->validate($targetType, $targetValue);
+
+        $result = $this->connection->transaction(function () use ($menuId, $parentId, $targetType, $validatedTarget, $labels): MenuItem {
             $this->requireMenu($menuId);
             $state = $this->stateFor($menuId);
             if ($parentId !== null) {
@@ -77,7 +80,7 @@ final readonly class MenuTreeService
                 MenuColumn::PARENT_ID->value => $parentId,
                 MenuColumn::POSITION->value => $state->siblingCount($parentId),
                 MenuColumn::TARGET_TYPE->value => $targetType,
-                MenuColumn::TARGET_VALUE->value => $targetValue,
+                MenuColumn::TARGET_VALUE->value => $validatedTarget,
             ]));
             $this->saveLabels($item->id() ?? 0, $labels);
 
@@ -89,11 +92,13 @@ final readonly class MenuTreeService
 
     public function updateItem(int $menuId, int $itemId, MenuTargetType $targetType, string $targetValue, array $labels): MenuItem
     {
-        $result = $this->connection->transaction(function () use ($menuId, $itemId, $targetType, $targetValue, $labels): MenuItem {
+        $validatedTarget = $this->targetValidator->validate($targetType, $targetValue);
+
+        $result = $this->connection->transaction(function () use ($menuId, $itemId, $targetType, $validatedTarget, $labels): MenuItem {
             $item = $this->requireMenuItem($menuId, $itemId);
             $updated = $item->update([
                 MenuColumn::TARGET_TYPE->value => $targetType,
-                MenuColumn::TARGET_VALUE->value => $targetValue,
+                MenuColumn::TARGET_VALUE->value => $validatedTarget,
             ]);
             $this->saveLabels($itemId, $labels);
 

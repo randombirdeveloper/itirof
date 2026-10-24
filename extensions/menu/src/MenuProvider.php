@@ -10,6 +10,7 @@ use App\Contracts\HookDispatcherInterface;
 use Extensions\Menu\Repositories\MenuItemRepository;
 use Extensions\Menu\Repositories\MenuItemTranslationRepository;
 use Extensions\Menu\Repositories\MenuRepository;
+use Extensions\Menu\Services\MenuTargetValidator;
 use Extensions\Menu\Services\MenuTreeService;
 
 final class MenuProvider implements ExtensionProviderInterface
@@ -19,6 +20,7 @@ final class MenuProvider implements ExtensionProviderInterface
         $container->singleton(MenuRepository::class);
         $container->singleton(MenuItemRepository::class);
         $container->singleton(MenuItemTranslationRepository::class);
+        $container->singleton(MenuTargetValidator::class);
         $container->singleton(MenuTreeService::class);
     }
 
