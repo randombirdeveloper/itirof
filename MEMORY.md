@@ -3,8 +3,8 @@
 > Read this file first on every command. Update it after every command. Split into `docs/memory/*.md` once it exceeds 300 lines.
 
 - **Last updated:** 2026-10-24
-- **Current roadmap phase:** Phase 13 complete (Phases 14–19 pending per `docs/PAGEBUILDER.md`)
-- **Last commit:** `fa9cc0e`
+- **Current roadmap phase:** Phase 14 in progress (Step 14.1 complete; Steps 14.2–14.6 and Phases 15–19 pending per `docs/PAGEBUILDER.md`)
+- **Last commit:** `c87690e`
 
 ---
 
@@ -49,7 +49,7 @@ Root namespace: `App\` (PSR-4).
 | `app/View` | `TwigRenderer` | active |
 | `app/Assets` | `AssetLoader` | active |
 | `app/Hooks` | `HookDispatcher`, `HookContext` | active |
-| `app/Extensions` | `ManifestValidator`, `ThemeManager`, `ExtensionRegistrar`, `ExtensionDependencyGuard`, `ExtensionRuntime`, `ExtensionManager` | active |
+| `app/Extensions` | `ManifestValidator`, `ComponentManifestValidator`, `ComponentDefinition`, `PropDefinition`, `ThemeManager`, `ExtensionRegistrar`, `ExtensionDependencyGuard`, `ExtensionRuntime`, `ExtensionManager` | active |
 | `app/Cache` | `RedisCache` (`ext-redis` `SETEX`/`INCR`+`EXPIRE`), `FileCache` (`storage/cache/store` with `flock` atomic `incrementScoped`, TTL, host/locale isolation) | active |
 | `app/Support` | `SupportRegistry`, `Sanitizer`, `LocalizedDate`, `Uploader`, `Seo`, `Slugger`, `Formatter`, `HttpClient` | active |
 | `app/Security` | `SessionManager`, `CsrfGuard`, `RateLimiter`, `RedirectGuard` | active |
@@ -75,7 +75,7 @@ Root namespace: `App\` (PSR-4).
 |---|---|
 | Kernel & Console | `Application`, `Container`, `ProviderRegistry`, `ErrorHandler`, `HttpKernel`, `ConsoleKernel`, `Commands/*`, `CoreServiceProvider`, `HttpServiceProvider`, `DatabaseServiceProvider`, `ViewServiceProvider`, `SupportServiceProvider`, `SecurityServiceProvider` |
 | Config & Cache | `FileConfig`, `FileLoader`, `EnvironmentLoader`, `ConfigRepository`, `RedisCache`, `FileCache` |
-| Http, View, Assets, Hooks & Extensions | `Stream`, `Uri`, `UploadedFile`, `MessageTrait`, `Response`, `ServerRequest`, `HttpFactory`, `RouteDefinition`, `RouteMatch`, `Router`, `MiddlewarePipeline`, `MiddlewareRegistry`, `JsonResponder`, `Translator`, `LocaleResolver`, `TwigRenderer`, `AssetLoader`, `HookDispatcher`, `HookContext`, `ManifestValidator`, `ThemeManager`, `ExtensionRegistrar`, `ExtensionDependencyGuard`, `ExtensionRuntime`, `ExtensionManager` |
+| Http, View, Assets, Hooks & Extensions | `Stream`, `Uri`, `UploadedFile`, `MessageTrait`, `Response`, `ServerRequest`, `HttpFactory`, `RouteDefinition`, `RouteMatch`, `Router`, `MiddlewarePipeline`, `MiddlewareRegistry`, `JsonResponder`, `Translator`, `LocaleResolver`, `TwigRenderer`, `AssetLoader`, `HookDispatcher`, `HookContext`, `ManifestValidator`, `ComponentManifestValidator`, `ComponentDefinition`, `PropDefinition`, `ThemeManager`, `ExtensionRegistrar`, `ExtensionDependencyGuard`, `ExtensionRuntime`, `ExtensionManager` |
 | Database | `ConnectionManager`, `QueryBuilder`, `TableBlueprint`, `SchemaBuilder`, `MigrationRunner`, `SeederRunner` |
 | Support & Security | `SupportRegistry`, `Sanitizer`, `LocalizedDate`, `Uploader`, `Seo`, `Slugger`, `Formatter`, `HttpClient`, `RedirectGuard`, `SessionManager`, `CsrfGuard`, `RateLimiter` |
 | Controllers | `SystemController`, `UserController`, `AuthController` |
@@ -91,7 +91,7 @@ Root namespace: `App\` (PSR-4).
 | Enum | Cases | Used in |
 |---|---|---|
 | `LangKey`, `TranslationParam`, `CommandName` | Translation keys (incl. component & dependency errors), placeholder parameter names, CLI command names | `Translator`, `ConsoleKernel`, Exceptions, Enums, Views |
-| `ViewName`, `ViewKey`, `HookName`, `AllowedFileType` | View templates, context keys, hook points (incl. `HookName::LAYOUT_SLOT`), upload MIME types | `TwigRenderer`, `HookDispatcher`, `Uploader` |
+| `ViewName`, `ViewKey`, `HookName`, `AllowedFileType`, `PropType` | View templates, context keys, hook points (`HookName::LAYOUT_SLOT`), upload MIME types, component prop types (`string`, `text`, `int`, `bool`, `enum`, `url`, `choice`) | `TwigRenderer`, `HookDispatcher`, `Uploader`, `ComponentManifestValidator`, `PropDefinition` |
 | `CacheKey`, `CacheDriver`, `SessionKey`, `SecurityEvent`, `PermissionKey` | Cache scopes (incl. `CacheKey::COMPONENTS`), cache driver (`redis`, `file`), session keys, security audit events (incl. `SecurityEvent::EXTENSION_ACTION`), RBAC permission keys | `RedisCache`, `FileCache`, `SecurityServiceProvider`, `SessionManager`, `CsrfGuard`, `AuditLogger`, `AuthService`, `Authorizer` |
 | `HttpStatus`, `HttpMethod`, `RouteName`, `RouteParam`, `MiddlewareName`, `MiddlewareGroup`, `RuleName` | HTTP and routing enums | `app/Http/*`, `app/Middleware/*`, `app/DTO/*` |
 | `LogChannel`, `ConfigKey`, `Environment`, `Locale` | Kernel and config enums | `app/Logging/*`, `app/Config/*`, `app/Kernel/*` |
@@ -149,9 +149,9 @@ Root namespace: `App\` (PSR-4).
 | `HookDispatcher` | Core Hook System | active | All `HookName` cases |
 | `themes/default` | Sample Theme (`vendor/default-theme`) | active | Provides all standard layout hook points |
 | `extensions/example` | Sample Extension (`vendor/example`) | available | Hooks `header.after` via `HeaderBadge` |
-| `ExtensionRegistrar`, `ExtensionRuntime` | Core (Phase 13.1–13.2) | active | Shared extension registration; runtime boot of `ATTACHED` extensions with failure isolation (`FAILED`) and zero DB writes |
-| `ExtensionDependencyGuard` | Core (Phase 13.4) | active | Enforces dependency constraints on `install`, `attach`, `detach`, and `uninstall` |
-| `ThemeComponentRegistry` | Core contract (Phase 14) | planned | Reads `theme.json` `components`; see `docs/EXTENSIONS.md` §11 |
+| `ExtensionRegistrar`, `ExtensionRuntime`, `ExtensionDependencyGuard` | Core (Phase 13) | active | Shared extension registration, runtime boot of `ATTACHED` extensions with failure isolation (`FAILED`), dependency enforcement on lifecycle actions |
+| `PropType`, `PropDefinition`, `ComponentDefinition`, `ComponentManifestValidator` | Core (Phase 14.1) | active | Typed component schema and manifest validation (`components` in `theme.json`) |
+| `ThemeComponentRegistry` | Core contract (Phase 14.2–14.4) | planned | Reads `theme.json` `components`; see `docs/EXTENSIONS.md` §11 |
 | `extensions/menu` | Extension (Phase 15) | planned | Registers `menu` component; permissions `menu.view`, `menu.manage` |
 | `extensions/pagebuilder` | Extension (Phases 16–18) | planned | `dependencies` includes `vendor/menu`; action `layout.slot` via Twig `hook()`; permissions `pagebuilder.view`, `pagebuilder.edit`, `pagebuilder.publish`; primitives `container`, `row`, `column`, `section` |
 
@@ -190,6 +190,7 @@ Supported locales: `en` (default, `Locale::EN`), `tr` (`Locale::TR`).
 | `Tests\Unit\Security\SecurityCoreUnitTest` | Unit | `RedisCache` & `FileCache` isolation/TTL/atomic `incrementScoped`, `CacheDriver` binding, `SessionManager` strict mode/regeneration/timeouts, `CsrfGuard`, `AuthService` Argon2id/uniform errors, `PasswordResetService`, `EmailVerificationService`, `AuditLogger`, `RateLimiter` |
 | `Tests\Unit\Hooks\HookDispatcherTest` | Unit | Action/filter priorities, failure isolation, extension listener removal, Twig `hook()` function rendering |
 | `Tests\Unit\Assets\AssetLoaderTest` | Unit | Topological dependency sorting, SRI `sha384`, versioning, conditional loading, circular dependency detection |
+| `Tests\Unit\Extensions\ComponentManifestValidatorTest` | Unit | `PropType`, `PropDefinition`, `ComponentDefinition` roundtrip, and `ComponentManifestValidator` rejection matrix (unknown keys, regex/duplicate names, `accepts`, view paths, prop types/options/sources/defaults/max, locale label parity) |
 | `Tests\Integration\Database\OrmAndMigrationsIntegrationTest` | Integration | Migrations up/down, seeders, chainable Entity API, soft deletes, optimistic lock, mass assignment, relations + N+1 query counter, `TableBlueprint::longText()` |
 | `Tests\Integration\Extensions\ExtensionAndThemeLifecycleTest` | Integration | `ManifestValidator`, package SHA-256/HMAC verification, `ThemeManager` activation, `ExtensionManager` install/attach/detach/uninstall |
 | `Tests\Integration\Extensions\ExtensionDependencyGuardIntegrationTest` | Integration | `ExtensionDependencyGuard` blocks install when dependency missing, blocks attach when dependency unattached, and blocks detach/uninstall while dependent is attached |
@@ -228,7 +229,7 @@ Supported locales: `en` (default, `Locale::EN`), `tr` (`Locale::TR`).
 
 ## 14. Open Tasks
 
-- Phases 14–19 of `docs/ROADMAP.md` per `docs/PAGEBUILDER.md`.
+- Phase 14 Steps 14.2–14.6 and Phases 15–19 of `docs/ROADMAP.md` per `docs/PAGEBUILDER.md`.
 
 ---
 
@@ -254,10 +255,6 @@ Supported locales: `en` (default, `Locale::EN`), `tr` (`Locale::TR`).
 |---|---|---|---|
 | 2026-10-24 | Complete Phases 0–12 (`v1.0.0`), security/performance hardening, and non-Docker hosting support (`FileCache`, `.env`, `assets:publish`, `deploy/hosting/*`) | `app/*`, `config/*`, `database/*`, `docker/*`, `deploy/hosting/*`, `resources/*`, `tests/*` | `3491372`..`bb6ff63` |
 | 2026-10-24 | Plan Menu and Pagebuilder (`agent.md` §21.1, `docs/EXTENSIONS.md` §11, `docs/PAGEBUILDER.md`, `docs/ROADMAP.md` Phases 13–19) | `agent.md`, `docs/PAGEBUILDER.md`, `docs/EXTENSIONS.md`, `docs/ROADMAP.md`, `MEMORY.md` | `95ebb70`..`7357384` |
-| 2026-10-24 | Phase 13.1: Extract `ExtensionRegistrar` from `ExtensionManager` and delegate manifest loading, `attach`, and `detach` registration | `app/Extensions/{ExtensionRegistrar,ExtensionManager}.php`, `app/Kernel/Providers/ViewServiceProvider.php`, `docs/ROADMAP.md`, `MEMORY.md` | `14b53b2` |
-| 2026-10-24 | Phase 13.2: Add `ExtensionRuntime::bootAttached()` called during kernel boot with dependency sorting, failure isolation (`FAILED`), and feature test | `app/Extensions/{ExtensionRegistrar,ExtensionRuntime}.php`, `app/Kernel/{Application,Providers/ViewServiceProvider}.php`, `tests/Feature/Extensions/ExtensionRuntimeBootFeatureTest.php`, `docs/ROADMAP.md`, `MEMORY.md` | `32eacb5` |
-| 2026-10-24 | Phase 13.3: Activate theme chain at boot from `ConfigKey::VIEW_ACTIVE_THEME`, remove duplicated single-dir logic in `TwigRenderer`, resolve theme translations | `app/View/TwigRenderer.php`, `app/Extensions/ThemeManager.php`, `app/I18n/Translator.php`, `app/Kernel/Providers/ViewServiceProvider.php`, `config/app.php`, `tests/Feature/Extensions/ExtensionRuntimeBootFeatureTest.php`, `docs/ROADMAP.md`, `MEMORY.md` | `b411bb2` |
-| 2026-10-24 | Phase 13.4: Add `ExtensionDependencyGuard` and enforce dependency constraints on `install`, `attach`, `detach`, and `uninstall` | `app/Extensions/{ExtensionDependencyGuard,ExtensionManager}.php`, `app/Kernel/Providers/ViewServiceProvider.php`, `tests/Integration/Extensions/ExtensionDependencyGuardIntegrationTest.php`, `docs/ROADMAP.md`, `MEMORY.md` | `f734450` |
-| 2026-10-24 | Phase 13.5: Add `HookName::LAYOUT_SLOT`, `SecurityEvent::EXTENSION_ACTION`, `CacheKey::COMPONENTS`, `TableBlueprint::longText()`, and component/dependency `LangKey` cases (`en`, `tr`) | `app/Enums/{HookName,SecurityEvent,CacheKey,LangKey}.php`, `app/Database/TableBlueprint.php`, `resources/lang/{en,tr}/errors.php`, `tests/Integration/Database/OrmAndMigrationsIntegrationTest.php`, `docs/ROADMAP.md`, `MEMORY.md` | `fa9cc0e` |
-| 2026-10-24 | Phase 13.6: Sync `docs/EXTENSIONS.md` §3 and §6 manifest examples with `ManifestValidator` and verify via `CodebaseArchitectureTest` | `docs/EXTENSIONS.md`, `tests/Architecture/CodebaseArchitectureTest.php`, `docs/ROADMAP.md`, `MEMORY.md` | `HEAD` |
+| 2026-10-24 | Phase 13 (Steps 13.1–13.6): Runtime bootstrap (`ExtensionRegistrar`, `ExtensionRuntime::bootAttached()`), theme chain activation at boot, `ExtensionDependencyGuard`, generic core enum/schema/i18n additions, and `docs/EXTENSIONS.md` sync | `app/*`, `config/app.php`, `resources/lang/*`, `docs/*`, `tests/*`, `MEMORY.md` | `14b53b2`..`c87690e` |
+| 2026-10-24 | Phase 14.1: Add `PropType`, `PropDefinition`, `ComponentDefinition`, `ComponentManifestValidator`, `components` in theme manifests, and unit rejection tests | `app/Enums/PropType.php`, `app/Extensions/{PropDefinition,ComponentDefinition,ComponentManifestValidator,ManifestValidator}.php`, `app/Kernel/Providers/ViewServiceProvider.php`, `tests/Unit/Extensions/ComponentManifestValidatorTest.php`, `docs/ROADMAP.md`, `MEMORY.md` | `HEAD` |
 

@@ -39,6 +39,7 @@ final readonly class ManifestValidator
         'assets',
         'translations',
         'hooks_provided',
+        'components',
     ];
 
     private const array REQUIRED_THEME_HOOKS = [
@@ -52,6 +53,10 @@ final readonly class ManifestValidator
         HookName::FOOTER_AFTER,
         HookName::BODY_END,
     ];
+
+    public function __construct(
+        private ComponentManifestValidator $componentValidator = new ComponentManifestValidator(),
+    ) {}
 
     public function validateExtension(array $manifest): void
     {
@@ -107,8 +112,12 @@ final readonly class ManifestValidator
         }
     }
 
-    public function validateTheme(array $manifest): void
-    {
+    public function validateTheme(
+        array $manifest,
+        array $viewDirectories = [],
+        ?\App\Contracts\TranslatorInterface $translator = null,
+        array $knownComponentNames = [],
+    ): void {
         $this->assertAllowedKeys($manifest, self::THEME_KEYS);
 
         $type = $manifest['type'] ?? null;
@@ -142,6 +151,18 @@ final readonly class ManifestValidator
             if (!in_array($requiredHook->value, $providedStrings, true)) {
                 throw new ExtensionException(LangKey::ERROR_EXTENSION_INVALID, parameters: ['hook' => $requiredHook->value]);
             }
+        }
+
+        if (array_key_exists('components', $manifest)) {
+            if (!is_array($manifest['components'])) {
+                throw new ExtensionException(LangKey::ERROR_COMPONENT_INVALID, parameters: ['field' => 'components']);
+            }
+            $this->componentValidator->validateComponents(
+                $manifest['components'],
+                $viewDirectories,
+                $translator,
+                $knownComponentNames,
+            );
         }
     }
 

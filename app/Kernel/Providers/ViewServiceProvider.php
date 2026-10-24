@@ -27,6 +27,7 @@ use App\Enums\HttpMethod;
 use App\Enums\LangKey;
 use App\Enums\MiddlewareGroup;
 use App\Enums\RouteName;
+use App\Extensions\ComponentManifestValidator;
 use App\Extensions\ExtensionDependencyGuard;
 use App\Extensions\ExtensionManager;
 use App\Extensions\ExtensionRegistrar;
@@ -88,6 +89,7 @@ final class ViewServiceProvider implements ServiceProviderInterface
         $container->singleton(TwigRenderer::class);
         $container->singleton(ViewRendererInterface::class, TwigRenderer::class);
 
+        $container->singleton(ComponentManifestValidator::class);
         $container->singleton(ManifestValidator::class);
         $container->singleton(ThemeManager::class);
         $container->singleton(ExtensionRegistrar::class);

@@ -197,7 +197,7 @@ Detailed steps: `docs/PAGEBUILDER.md` §6.
 
 ## Phase 14 — Theme Component Contract (Core)
 
-- [ ] `PropType`, `ComponentDefinition`, `PropDefinition`, `ComponentManifestValidator`, `components` in theme manifests
+- [x] `PropType`, `ComponentDefinition`, `PropDefinition`, `ComponentManifestValidator`, `components` in theme manifests
 - [ ] `ThemeManager::activeComponents()` merges the parent chain
 - [ ] `ThemeComponentRegistry` with extension registration, theme-over-extension precedence, cache under `CacheKey::COMPONENTS`
 - [ ] `PropOptionsSourceInterface` for `choice` props
