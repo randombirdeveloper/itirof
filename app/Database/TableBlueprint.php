@@ -71,9 +71,18 @@ final class TableBlueprint
         return $this;
     }
 
-    public function unique(BackedEnum|string $column): self
+    public function unique(BackedEnum|string ...$columns): self
     {
-        $this->constraints[] = 'UNIQUE (' . $this->col($column) . ')';
+        $names = [];
+        foreach ($columns as $column) {
+            $col = $this->col($column);
+            if ($col !== '') {
+                $names[] = $col;
+            }
+        }
+        if ($names !== []) {
+            $this->constraints[] = 'UNIQUE (' . implode(', ', $names) . ')';
+        }
 
         return $this;
     }

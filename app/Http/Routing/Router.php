@@ -10,6 +10,7 @@ use App\Config\FileLoader;
 use App\Contracts\ConfigInterface;
 use App\Contracts\FileLoaderInterface;
 use App\Contracts\RouterInterface;
+use App\Contracts\TranslatorInterface;
 use App\Enums\ConfigKey;
 use App\Enums\HttpMethod;
 use App\Enums\LangKey;
@@ -22,13 +23,22 @@ final class Router implements RouterInterface
     private array $routes = [];
     private array $localeSlugs = [];
     private ?array $compiled = null;
+    private ?TranslatorInterface $translator = null;
 
     public function __construct(
         private readonly ConfigInterface $config = new ConfigRepository(),
         private readonly FileConfig $fileConfig = new FileConfig(),
         private readonly FileLoaderInterface $fileLoader = new FileLoader(),
+        ?TranslatorInterface $translator = null,
     ) {
+        $this->translator = $translator;
         $this->loadDefaultLocaleSlugs();
+    }
+
+    public function setTranslator(TranslatorInterface $translator): void
+    {
+        $this->translator = $translator;
+        $this->compiled = null;
     }
 
     public function add(RouteDefinition $route): void
@@ -213,6 +223,10 @@ final class Router implements RouterInterface
             if (isset($localeMap[$slugKey]) && is_string($localeMap[$slugKey])) {
                 return $localeMap[$slugKey];
             }
+        }
+
+        if ($this->translator !== null && $this->translator->has($slugKey, $locale)) {
+            return $this->translator->get($slugKey, locale: $locale);
         }
 
         return str_replace('.', '/', $shortKey);

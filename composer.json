@@ -26,13 +26,17 @@
   "autoload": {
     "psr-4": {
       "App\\": "app/",
-      "Extensions\\Example\\": "extensions/example/src/"
+      "Extensions\\Example\\": "extensions/example/src/",
+      "Extensions\\Menu\\": "extensions/menu/src/",
+      "Extensions\\Pagebuilder\\": "extensions/pagebuilder/src/"
     }
   },
   "autoload-dev": {
     "psr-4": {
       "Tests\\": "tests/",
-      "Extensions\\Example\\Tests\\": "extensions/example/tests/"
+      "Extensions\\Example\\Tests\\": "extensions/example/tests/",
+      "Extensions\\Menu\\Tests\\": "extensions/menu/tests/",
+      "Extensions\\Pagebuilder\\Tests\\": "extensions/pagebuilder/tests/"
     }
   },
   "scripts": {

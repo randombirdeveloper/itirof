@@ -9,6 +9,7 @@ use PhpCsFixer\Runner\Parallel\ParallelConfigFactory;
 $finder = Finder::create()
     ->in([
         __DIR__ . '/app',
+        __DIR__ . '/extensions',
         __DIR__ . '/tests',
     ])
     ->name('*.php');

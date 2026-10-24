@@ -162,6 +162,7 @@ final class ExtensionManager
 
     private function runMigrations(string $slug, array $manifest, bool $rollback): void
     {
+        $this->registrar->registerAutoloader($slug, $this->strField($manifest, 'namespace'));
         $rel = $this->strField($manifest, 'migrations');
         $dir = $rel !== '' ? $this->fileConfig->path(FileConfig::EXTENSIONS, $slug . '/' . $rel) : '';
         if ($dir !== '' && is_dir($dir)) {

@@ -142,6 +142,13 @@ final class ViewServiceProvider implements ServiceProviderInterface
             return;
         }
 
+        if ($router instanceof Router && $container->has(TranslatorInterface::class)) {
+            $translator = $container->get(TranslatorInterface::class);
+            if ($translator instanceof TranslatorInterface) {
+                $router->setTranslator($translator);
+            }
+        }
+
         $router->add(new RouteDefinition(
             name: RouteName::HOME,
             method: HttpMethod::GET,

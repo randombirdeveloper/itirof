@@ -7,7 +7,6 @@ namespace App\Database;
 use App\Contracts\ConnectionInterface;
 use App\Enums\SortDirection;
 use App\Enums\SqlOperator;
-use App\Enums\TableName;
 use BackedEnum;
 
 final class QueryBuilder
@@ -21,9 +20,9 @@ final class QueryBuilder
 
     public function __construct(
         private readonly ConnectionInterface $connection,
-        TableName|string $table,
+        BackedEnum|string $table,
     ) {
-        $this->tableName = $this->sanitizeIdentifier($table instanceof TableName ? $table->value : $table);
+        $this->tableName = $this->sanitizeIdentifier($table instanceof BackedEnum ? (string) $table->value : $table);
     }
 
     public function select(BackedEnum|string ...$columns): self

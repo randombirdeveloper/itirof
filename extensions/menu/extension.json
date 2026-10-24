@@ -1,0 +1,29 @@
+{
+  "name": "vendor/menu",
+  "version": "1.0.0",
+  "description_key": "ext.menu.ui.title",
+  "type": "extension",
+  "namespace": "Extensions\\Menu",
+  "provider": "Extensions\\Menu\\MenuProvider",
+  "requires": {
+    "php": "^8.4",
+    "core": "^1.0"
+  },
+  "dependencies": {},
+  "permissions": [
+    "menu.view",
+    "menu.manage"
+  ],
+  "hooks": {
+    "actions": {},
+    "filters": {}
+  },
+  "migrations": "database/migrations",
+  "middleware": [],
+  "assets": {
+    "css": [],
+    "js": []
+  },
+  "translations": "resources/lang",
+  "views": "resources/views"
+}

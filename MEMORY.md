@@ -203,6 +203,7 @@ Supported locales: `en` (default, `Locale::EN`), `tr` (`Locale::TR`).
 | `Tests\Feature\Security\RbacAndIdorFeatureTest` | Feature | Default-deny RBAC, cached permissions & invalidation, privilege escalation prevention, `AuthorizationMiddleware`, object-level IDOR protection |
 | `Tests\Feature\Extensions\ExtensionRuntimeBootFeatureTest` | Feature | `ExtensionRuntime::bootAttached()` in fresh container renders attached extension output without DB status writes; failing provider is isolated, flagged `FAILED`, and page renders; child theme activates at boot from `view.active_theme`, overrides parent view, and resolves theme translations |
 | `Tests\Feature\Extensions\ThemePaletteSwitchFeatureTest` | Feature | Switching between fixture themes `alpha` and `beta` changes `ThemeComponentRegistry` palette; detaching an extension unloads its registered components; `app/` contains no pagebuilder/menu domain code |
+| `Extensions\Menu\Tests\Integration\MenuLifecycleIntegrationTest` | Integration | `extensions/menu` migration `up`/`down` and `install`/`attach`/`detach`/`uninstall` lifecycle without residue |
 | `Tests\Architecture\CodebaseArchitectureTest` | Architecture | `strict_types`, no comments, 300-line limit, no raw SQL/PDO, layer rules, `new RedisCache` restricted to provider, backed enums, middleware attributes, template/JS rules, `docs/EXTENSIONS.md` manifest schema parity |
 
 ---
@@ -232,7 +233,7 @@ Supported locales: `en` (default, `Locale::EN`), `tr` (`Locale::TR`).
 
 ## 14. Open Tasks
 
-- Phases 15–19 of `docs/ROADMAP.md` per `docs/PAGEBUILDER.md`.
+- Phase 15 Steps 15.2–15.6 and Phases 16–19 of `docs/ROADMAP.md` per `docs/PAGEBUILDER.md`.
 
 ---
 
@@ -259,5 +260,6 @@ Supported locales: `en` (default, `Locale::EN`), `tr` (`Locale::TR`).
 | 2026-10-24 | Complete Phases 0–12 (`v1.0.0`), security/performance hardening, and non-Docker hosting support (`FileCache`, `.env`, `assets:publish`, `deploy/hosting/*`) | `app/*`, `config/*`, `database/*`, `docker/*`, `deploy/hosting/*`, `resources/*`, `tests/*` | `3491372`..`bb6ff63` |
 | 2026-10-24 | Plan Menu and Pagebuilder (`agent.md` §21.1, `docs/EXTENSIONS.md` §11, `docs/PAGEBUILDER.md`, `docs/ROADMAP.md` Phases 13–19) | `agent.md`, `docs/PAGEBUILDER.md`, `docs/EXTENSIONS.md`, `docs/ROADMAP.md`, `MEMORY.md` | `95ebb70`..`7357384` |
 | 2026-10-24 | Phase 13 (Steps 13.1–13.6): Runtime bootstrap (`ExtensionRegistrar`, `ExtensionRuntime::bootAttached()`), theme chain activation at boot, `ExtensionDependencyGuard`, generic core enum/schema/i18n additions, and `docs/EXTENSIONS.md` sync | `app/*`, `config/app.php`, `resources/lang/*`, `docs/*`, `tests/*`, `MEMORY.md` | `14b53b2`..`c87690e` |
-| 2026-10-24 | Phase 14 (Steps 14.1–14.6): Theme component contract (`PropType`, `PropDefinition`, `ComponentDefinition`, `ComponentManifestValidator`, `ThemeManager::activeComponents()`, `ThemeComponentRegistry`, `PropOptionsSourceInterface`, `themes/default` components, fixture themes `alpha`/`beta`) | `app/Enums/PropType.php`, `app/Contracts/{ThemeComponentRegistryInterface,PropOptionsSourceInterface}.php`, `app/Extensions/*`, `themes/default/*`, `tests/Fixtures/themes/{alpha,beta}/*`, `tests/*`, `docs/ROADMAP.md`, `MEMORY.md` | `a542f73`..`HEAD` |
+| 2026-10-24 | Phase 14 (Steps 14.1–14.6): Theme component contract (`PropType`, `PropDefinition`, `ComponentDefinition`, `ComponentManifestValidator`, `ThemeManager::activeComponents()`, `ThemeComponentRegistry`, `PropOptionsSourceInterface`, `themes/default` components, fixture themes `alpha`/`beta`) | `app/Enums/PropType.php`, `app/Contracts/{ThemeComponentRegistryInterface,PropOptionsSourceInterface}.php`, `app/Extensions/*`, `themes/default/*`, `tests/Fixtures/themes/{alpha,beta}/*`, `tests/*`, `docs/ROADMAP.md`, `MEMORY.md` | `a542f73`..`a14ea8c` |
+| 2026-10-24 | Phase 15.1: Add `extensions/menu` skeleton (`extension.json`, `MenuProvider`, enums, migration, `en`/`tr` lang, and lifecycle integration test) | `extensions/menu/*`, `app/Attributes/Table.php`, `app/Database/{SchemaBuilder,QueryBuilder,TableBlueprint}.php`, `app/Extensions/{ExtensionManager,ExtensionRegistrar}.php`, `app/Http/Routing/Router.php`, `app/Kernel/Providers/ViewServiceProvider.php`, `composer.json`, `phpstan.neon`, `.php-cs-fixer.dist.php`, `phpunit.xml`, `MEMORY.md` | `HEAD` |
 

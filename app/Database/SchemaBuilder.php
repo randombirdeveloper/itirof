@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Database;
 
 use App\Contracts\ConnectionInterface;
-use App\Enums\TableName;
+use BackedEnum;
 
 final readonly class SchemaBuilder
 {
@@ -13,9 +13,9 @@ final readonly class SchemaBuilder
         private ConnectionInterface $connection,
     ) {}
 
-    public function create(TableName|string $table, callable $callback): void
+    public function create(BackedEnum|string $table, callable $callback): void
     {
-        $tableName = $this->sanitize($table instanceof TableName ? $table->value : $table);
+        $tableName = $this->sanitize($table instanceof BackedEnum ? (string) $table->value : $table);
         $blueprint = new TableBlueprint($this->connection->driver());
         $callback($blueprint);
 
@@ -26,15 +26,15 @@ final readonly class SchemaBuilder
         $this->connection->execute($sql);
     }
 
-    public function dropIfExists(TableName|string $table): void
+    public function dropIfExists(BackedEnum|string $table): void
     {
-        $tableName = $this->sanitize($table instanceof TableName ? $table->value : $table);
+        $tableName = $this->sanitize($table instanceof BackedEnum ? (string) $table->value : $table);
         $this->connection->execute('DROP TABLE IF EXISTS ' . $tableName);
     }
 
-    public function hasTable(TableName|string $table): bool
+    public function hasTable(BackedEnum|string $table): bool
     {
-        $tableName = $this->sanitize($table instanceof TableName ? $table->value : $table);
+        $tableName = $this->sanitize($table instanceof BackedEnum ? (string) $table->value : $table);
         if ($this->connection->driver() === 'sqlite') {
             $rows = $this->connection->select(
                 'SELECT name FROM sqlite_master WHERE type = ? AND name = ?',

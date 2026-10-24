@@ -206,7 +206,7 @@ final class ExtensionRegistrar
         }
     }
 
-    private function registerAutoloader(string $slug, string $namespace): void
+    public function registerAutoloader(string $slug, string $namespace): void
     {
         if ($namespace === '' || isset($this->registeredAutoloaders[$namespace])) {
             return;
