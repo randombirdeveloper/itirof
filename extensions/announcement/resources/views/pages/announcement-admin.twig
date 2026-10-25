@@ -1,0 +1,141 @@
+{% extends 'components/admin/shell.twig' %}
+
+{% block title %}{{ page_title }}{% endblock %}
+
+{% block admin_content %}
+<div class="feed-col-stack">
+    <section class="card">
+        <div class="section-header">
+            <div>
+                <h1 class="section-title">{{ t('ext.announcement.admin.title', {}, 'vendor/announcement') }}</h1>
+                <p class="section-subtitle">{{ t('ext.announcement.admin.subtitle', {}, 'vendor/announcement') }}</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="card">
+        <h2 class="section-title">{{ t('ext.announcement.admin.create_title', {}, 'vendor/announcement') }}</h2>
+        <form method="post" action="{{ announcement_store_url|default('') }}" class="composer-form-side">
+            {{ csrf() }}
+            <div class="form-grid-2">
+                <div class="form-field">
+                    <label>{{ t('ext.announcement.admin.title_tr', {}, 'vendor/announcement') }}</label>
+                    {{ ui_input({name: 'title_tr', required: true, maxlength: 220}) }}
+                </div>
+                <div class="form-field">
+                    <label>{{ t('ext.announcement.admin.title_en', {}, 'vendor/announcement') }}</label>
+                    {{ ui_input({name: 'title_en', required: true, maxlength: 220}) }}
+                </div>
+            </div>
+            <div class="form-grid-2">
+                <div class="form-field">
+                    <label>{{ t('ext.announcement.admin.body_tr', {}, 'vendor/announcement') }}</label>
+                    {{ ui_textarea({name: 'body_tr', rows: 3, required: true, maxlength: 600}) }}
+                </div>
+                <div class="form-field">
+                    <label>{{ t('ext.announcement.admin.body_en', {}, 'vendor/announcement') }}</label>
+                    {{ ui_textarea({name: 'body_en', rows: 3, required: true, maxlength: 600}) }}
+                </div>
+            </div>
+            <div class="form-grid-2">
+                <div class="form-field">
+                    <label>{{ t('ext.announcement.admin.badge_tr', {}, 'vendor/announcement') }}</label>
+                    {{ ui_input({name: 'badge_tr', value: 'DUYURU', maxlength: 64}) }}
+                </div>
+                <div class="form-field">
+                    <label>{{ t('ext.announcement.admin.badge_en', {}, 'vendor/announcement') }}</label>
+                    {{ ui_input({name: 'badge_en', value: 'NOTICE', maxlength: 64}) }}
+                </div>
+            </div>
+            <div class="form-grid-2">
+                <div class="form-field">
+                    <label>{{ t('ext.announcement.admin.cta_label_tr', {}, 'vendor/announcement') }}</label>
+                    {{ ui_input({name: 'cta_label_tr', maxlength: 80}) }}
+                </div>
+                <div class="form-field">
+                    <label>{{ t('ext.announcement.admin.cta_url_tr', {}, 'vendor/announcement') }}</label>
+                    {{ ui_input({name: 'cta_url_tr', maxlength: 255}) }}
+                </div>
+            </div>
+            <div class="form-grid-2">
+                <div class="form-field">
+                    <label>{{ t('ext.announcement.admin.cta_label_en', {}, 'vendor/announcement') }}</label>
+                    {{ ui_input({name: 'cta_label_en', maxlength: 80}) }}
+                </div>
+                <div class="form-field">
+                    <label>{{ t('ext.announcement.admin.cta_url_en', {}, 'vendor/announcement') }}</label>
+                    {{ ui_input({name: 'cta_url_en', maxlength: 255}) }}
+                </div>
+            </div>
+            <div class="form-grid-2">
+                <div class="form-field">
+                    <label>{{ t('ext.announcement.admin.variant', {}, 'vendor/announcement') }}</label>
+                    {{ ui_select({name: 'variant', options: variants, selected: 'primary'}) }}
+                </div>
+                <div class="form-field">
+                    <label>{{ t('ext.announcement.admin.placement', {}, 'vendor/announcement') }}</label>
+                    {{ ui_select({name: 'placement', options: placements, selected: 'both'}) }}
+                </div>
+            </div>
+            <div class="form-grid-2">
+                <div class="form-field">
+                    <label>{{ t('ext.announcement.admin.page_scope', {}, 'vendor/announcement') }}</label>
+                    {{ ui_select({name: 'page_scope', options: scopes, selected: 'all'}) }}
+                </div>
+                <div class="form-field">
+                    <label>{{ t('ext.announcement.admin.status', {}, 'vendor/announcement') }}</label>
+                    {{ ui_select({name: 'status', options: statuses, selected: 'active'}) }}
+                </div>
+            </div>
+            <div class="form-grid-2">
+                <div class="form-field">
+                    <label class="checkbox-row">
+                        {{ ui_checkbox({name: 'is_pinned', value: '1', checked: false}) }}
+                        <span>{{ t('ext.announcement.admin.is_pinned', {}, 'vendor/announcement') }}</span>
+                    </label>
+                </div>
+                <div class="form-field">
+                    <label class="checkbox-row">
+                        {{ ui_checkbox({name: 'is_dismissible', value: '1', checked: true}) }}
+                        <span>{{ t('ext.announcement.admin.is_dismissible', {}, 'vendor/announcement') }}</span>
+                    </label>
+                </div>
+            </div>
+            <div>
+                {{ ui_button({type: 'submit', variant: 'primary', icon: 'fa-solid fa-plus', label: t('ext.announcement.admin.create_btn', {}, 'vendor/announcement')}) }}
+            </div>
+        </form>
+    </section>
+
+    <section class="card">
+        <h2 class="section-title">{{ t('ext.announcement.admin.list_title', {}, 'vendor/announcement') }}</h2>
+        <div class="feed-col-stack">
+            {% for item in announcements|default([]) %}
+                <div class="confession-card" data-admin-announcement-id="{{ item.id }}">
+                    <div class="card-meta">
+                        <span class="serial-badge">{{ item.slug }}</span>
+                        <span class="status-badge">{{ item.variant }}</span>
+                        <span class="status-badge">{{ item.placement }}</span>
+                        <span class="status-badge">{{ item.page_scope }}</span>
+                    </div>
+                    <p class="card-excerpt"><strong>{{ item.title }}</strong> — {{ item.body }}</p>
+                    <form method="post" action="{{ announcement_status_url|default('') }}" class="composer-meta-row">
+                        {{ csrf() }}
+                        {{ ui_input({type: 'hidden', name: 'announcement_id', value: item.id}) }}
+                        {{ ui_select({name: 'variant', options: variants, selected: item.variant}) }}
+                        {{ ui_select({name: 'placement', options: placements, selected: item.placement}) }}
+                        {{ ui_select({name: 'page_scope', options: scopes, selected: item.page_scope}) }}
+                        {{ ui_select({name: 'status', options: statuses, selected: item.status}) }}
+                        {{ ui_button({type: 'submit', variant: 'secondary', icon: 'fa-solid fa-check', label: t('ext.announcement.admin.save_btn', {}, 'vendor/announcement')}) }}
+                    </form>
+                    <form method="post" action="{{ announcement_delete_url|default('') }}">
+                        {{ csrf() }}
+                        {{ ui_input({type: 'hidden', name: 'announcement_id', value: item.id}) }}
+                        {{ ui_button({type: 'submit', variant: 'ghost', icon: 'fa-solid fa-trash', label: t('ext.announcement.admin.delete_btn', {}, 'vendor/announcement')}) }}
+                    </form>
+                </div>
+            {% endfor %}
+        </div>
+    </section>
+</div>
+{% endblock %}

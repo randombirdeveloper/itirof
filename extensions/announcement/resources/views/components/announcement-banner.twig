@@ -1,0 +1,43 @@
+{% set list = data.announcements|default([]) %}
+{% set allow_dismiss = props.dismissible is defined ? props.dismissible : true %}
+
+{% if list is not empty %}
+<section class="an-banner-stack" data-module="AnnouncementBar">
+    {% for item in list %}
+    <article class="an-banner an-banner--{{ item.variant|default('primary') }}" data-announcement-item="{{ item.slug }}">
+        <div class="an-banner__icon" aria-hidden="true">
+            <i class="{{ item.icon_class|default('fa-solid fa-bullhorn') }}"></i>
+        </div>
+        <div class="an-banner__content">
+            <div class="an-banner__meta">
+                <span class="an-badge">{{ item.badge_label }}</span>
+                {% if item.is_pinned %}
+                    <span class="an-pinned-tag">
+                        <i class="fa-solid fa-thumbtack" aria-hidden="true"></i>
+                        {{ t('ext.announcement.ui.pinned', {}, 'vendor/announcement') }}
+                    </span>
+                {% endif %}
+            </div>
+            <h3 class="an-banner__title">{{ item.title }}</h3>
+            <p class="an-banner__body">{{ item.body }}</p>
+        </div>
+        <div class="an-banner__actions">
+            {% if item.cta_label and item.cta_url %}
+                <a href="{{ item.cta_url }}" class="btn btn--primary btn--sm an-banner__cta">
+                    <span>{{ item.cta_label }}</span>
+                    <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                </a>
+            {% endif %}
+            {% if allow_dismiss and item.is_dismissible %}
+                <button type="button"
+                        class="an-banner__dismiss"
+                        data-announcement-dismiss="{{ item.slug }}"
+                        aria-label="{{ t('ext.announcement.ui.dismiss', {}, 'vendor/announcement') }}">
+                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                </button>
+            {% endif %}
+        </div>
+    </article>
+    {% endfor %}
+</section>
+{% endif %}

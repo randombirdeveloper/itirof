@@ -3,7 +3,7 @@
 > Read this file first on every command. Update it after every command. Detailed split sections live in `docs/memory/inventory.md` and `docs/memory/testing.md`.
 
 - **Last updated:** 2026-10-25
-- **Current roadmap phase:** Phase 41 complete (`extensions/confession` dedicated Submit page & expanded 15-field Appeal Petition form; Phases 42–43 in progress)
+- **Current roadmap phase:** Phase 43 complete (all phases 0–43 complete; dedicated Submit Confession page, expanded 15-field Appeal Petition form, `extensions/poll`, and `extensions/announcement` with Pagebuilder slot & page-scope integration)
 - **Last commit:** `HEAD`
 
 ---
@@ -24,7 +24,7 @@ Domain-agnostic PHP framework (`app/framework`, root namespace `App\`). No fixed
 | Twig | `v3.30.0` | autoescape on |
 | phpMyAdmin | `5.2.1` | `dev` profile only |
 | Composer | `2.10.3` | `composer audit` in CI |
-| PHPUnit | `12.5.40` | Unit, Integration, Feature, Architecture (`121` tests) |
+| PHPUnit | `12.5.40` | Unit, Integration, Feature, Architecture (`125` tests) |
 | PHPStan | `2.3.1` | `level: max` |
 | PHP-CS-Fixer | `v3.75.0` | `@PER-CS2.0` |
 
@@ -54,7 +54,7 @@ Root namespace: `App\` (PSR-4). Extension namespaces (`Extensions\*`) are regist
 | `app/Support` | `SupportRegistry`, `Sanitizer`, `LocalizedDate`, `Uploader`, `Seo`, `Slugger`, `Formatter`, `HttpClient` | active |
 | `app/Security` | `SessionManager`, `CsrfGuard`, `RateLimiter`, `RedirectGuard` | active |
 | `app/Controllers`, `app/Services`, `app/Repositories`, `app/Entities`, `app/DTO`, `app/Mappers`, `app/Enums`, `app/Middleware` | Core HTTP/ORM/Security/Admin pipeline (`AdminDashboardController`, `AdminExtensionController`, `AdminThemeController`, `AdminAccessController`, `AdminDashboardService`, `AdminAccessService`) | active |
-| `extensions/`, `themes/` | `extensions/{example,auth,menu,pagebuilder,confession}`, `themes/{default,admin-default,admin-ocean}` | active |
+| `extensions/`, `themes/` | `extensions/{example,auth,menu,pagebuilder,confession,poll,announcement}`, `themes/{default,admin-default,admin-ocean}` | active |
 | `docs/memory/` | Split memory tables (`docs/memory/inventory.md`, `docs/memory/testing.md`, `docs/memory/decisions.md`) | active |
 
 ---
@@ -82,8 +82,10 @@ See [`docs/memory/inventory.md`](docs/memory/inventory.md) for the full Layer Ma
 | `extensions/example` | Sample Extension (`vendor/example`) | available | Hooks `header.after` via `HeaderBadge`; `ExampleItem` entity & `ExampleItemRepository` |
 | `extensions/auth` | Auth Portal Plugin (`vendor/auth`, Phase 30) | available | Ready-to-attach authentication portal (`auth-card` component, 3 localized GET views + 6 POST endpoints wrapping `UserService`, `AuthServiceInterface`, `PasswordResetService`, `EmailVerificationService`) |
 | `extensions/menu` | Extension (`vendor/menu`, Phases 15 & 34) | active | Registers `menu` component, `menu.slugs` option source, `menu.render` + `header.after` + `footer.before` hooks, 9 admin child routes (`MenuRoute::ADMIN_*`), and `AdminNavItem` (`ext.menu`) |
-| `extensions/pagebuilder` | Extension (`vendor/pagebuilder`, Phases 16–20 & 34) | active | `dependencies: {"vendor/menu": "^1.0"}`; primitives `container`, `row`, `column`, `section`; hooks `layout.slot`, 12 admin child routes (`PagebuilderRoute::ADMIN_*`), and `AdminNavItem` (`ext.pagebuilder`) |
-| `extensions/confession` | Extension (`vendor/confession`, Phases 21–29 & 34) | active | `dependencies: {"vendor/menu": "^1.0", "vendor/pagebuilder": "^1.0"}`; 16 fluent `cf_*` tables + 16 entities + 16 repositories, 14 manifest components + 2 partials + 7 assets, 5 admin child routes (`ConfessionRoute::ADMIN_*`), and `AdminNavItem` (`ext.confession`) |
+| `extensions/pagebuilder` | Extension (`vendor/pagebuilder`, Phases 16–20 & 34) | active | `dependencies: {"vendor/menu": "^1.0"}`; primitives `container`, `row`, `column`, `section`; `LayoutService::ensureSlotNode()`; hooks `layout.slot`, 12 admin child routes (`PagebuilderRoute::ADMIN_*`), and `AdminNavItem` (`ext.pagebuilder`) |
+| `extensions/confession` | Extension (`vendor/confession`, Phases 21–29, 34 & 41) | active | `dependencies: {"vendor/menu": "^1.0", "vendor/pagebuilder": "^1.0"}`; 16 fluent `cf_*` tables + 16 entities + 16 repositories, dedicated Submit Confession page (`ConfessionRoute::SUBMIT`, `/tr/itiraf-et`, `/en/write-confession`), expanded 15-field Appeal Petition form, 14 manifest components + 2 partials + 7 assets, 5 admin child routes (`ConfessionRoute::ADMIN_*`), and `AdminNavItem` (`ext.confession`) |
+| `extensions/poll` | Extension (`vendor/poll`, Phase 42) | active | `dependencies: {"vendor/pagebuilder": "^1.0"}`; 5 fluent `pl_*` tables + 5 entities + 5 repositories, Pagebuilder components `sidebar-poll-card` & `forum-poll-board` with `page_scope` visibility (`all`, `home`, `submit`, `detail`, `appeal`, `kvkk`), confession composer/card/detail poll hooks (`confession.composer.fields`, `confession.created`, `confession.card.poll`, `confession.detail.poll`), `POST /tr/anketler/oy-ver` voting endpoint, 4 admin child routes (`PollRoute::ADMIN_*`), and `AdminNavItem` (`ext.poll`) |
+| `extensions/announcement` | Extension (`vendor/announcement`, Phase 43) | active | `dependencies: {"vendor/pagebuilder": "^1.0"}`; 2 fluent `an_*` tables + 2 entities + 2 repositories, Pagebuilder components `announcement-banner` & `sidebar-announcement-card` strictly using theme design tokens across all 4 surface modes & 5 accent palettes with `page_scope` visibility (`all`, `home`, `submit`, `detail`, `appeal`, `kvkk`), 4 admin child routes (`AnnouncementRoute::ADMIN_*`), and `AdminNavItem` (`ext.announcement`) |
 
 ---
 
@@ -96,7 +98,7 @@ See [`docs/memory/inventory.md`](docs/memory/inventory.md) for the full Layer Ma
 
 ## 12. Test Inventory
 
-See [`docs/memory/testing.md`](docs/memory/testing.md) for the complete Unit, Integration, Feature, and Architecture test inventory (`121` tests, `418,160` assertions).
+See [`docs/memory/testing.md`](docs/memory/testing.md) for the complete Unit, Integration, Feature, and Architecture test inventory (`125` tests, `461,997` assertions).
 
 ---
 
@@ -108,7 +110,7 @@ See [`docs/memory/decisions.md`](docs/memory/decisions.md) for detailed architec
 
 ## 14. Open Tasks
 
-- None. All roadmap phases (Phases 0–40, `v1.5.0`) are complete.
+- None. All roadmap phases (Phases 0–43, `v1.6.0`) are complete.
 
 ---
 

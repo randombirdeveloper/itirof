@@ -15,6 +15,16 @@ Rules for agents:
 
 ---
 
+## [1.6.0] - 2026-10-25
+
+### Added
+
+- Phase 41: Added dedicated "İtiraf Et" (Submit Confession) page (`ConfessionRoute::SUBMIT`, `/tr/itiraf-et`, `/en/write-confession`) with Pagebuilder slots (`confession.submit.top`, `confession.submit.main`, `confession.submit.sidebar`), updated header CTA button links, added poll hook points (`confession.composer.fields`, `confession.created`, `confession.card.poll`, `confession.detail.poll`), and expanded the Appeal Petition (`itiraz-kaldirma`) form to 15 fields (`AppealTargetType`, `AppealUrgency`, `AppealRequestedAction`, `AppealNotificationChannel`, `applicant_full_name`, `contact_phone`, `content_url`, `evidence_reference`, `good_faith_declared`).
+- Phase 42: Created `extensions/poll` (`vendor/poll`) with 5 fluent `SchemaBuilder` tables (`pl_polls`, `pl_poll_translations`, `pl_poll_options`, `pl_poll_option_translations`, `pl_poll_votes`), Pagebuilder components `sidebar-poll-card` and `forum-poll-board` with `page_scope` visibility (`all`, `home`, `submit`, `detail`, `appeal`, `kvkk`), inline confession composer/card/detail poll integration, `POST /tr/anketler/oy-ver` voting endpoint (`PollWidget.js`), `LayoutService::ensureSlotNode()`, and Admin Poll Management panel (`/tr/yonetim/anketler`, `/en/admin/polls`).
+- Phase 43: Created `extensions/announcement` (`vendor/announcement`) with 2 fluent `SchemaBuilder` tables (`an_announcements`, `an_announcement_translations`), Pagebuilder components `announcement-banner` and `sidebar-announcement-card` strictly adhering to the theme color tokens across all 4 surface modes and 5 accent palettes, configurable `placement` (`banner`, `sidebar`, `both`) and `page_scope` (`all`, `home`, `submit`, `detail`, `appeal`, `kvkk`), dismissible banner persistence (`AnnouncementBar.js`), and Admin Announcement Management panel (`/tr/yonetim/duyurular`, `/en/admin/announcements`).
+
+---
+
 ## [1.5.0] - 2026-10-25
 
 ### Added

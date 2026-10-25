@@ -57,6 +57,7 @@ final class PollProvider implements ExtensionProviderInterface
         $container->singleton(PollDatabaseSeeder::class);
 
         $container->tag(PropOptionsSourceInterface::class, [PollOptionsSource::class]);
+        $container->tag(\App\Contracts\SeederInterface::class, [PollDatabaseSeeder::class]);
     }
 
     public function boot(ContainerInterface $container, HookDispatcherInterface $hooks): void

@@ -46,6 +46,8 @@
 | `Menu`, `MenuItem`, `MenuItemTranslation` | `MenuTable::{MENUS,MENU_ITEMS,MENU_ITEM_TRANSLATIONS}` | `items` (`hasMany`), `translations` (`hasMany`), `menu`/`parent`/`children` | Eager in 3 queries via `MenuItemRepository::findByMenuIdWithTranslations` |
 | `Layout`, `LayoutVersion` | `PagebuilderTable::{LAYOUTS,LAYOUT_VERSIONS}` | `versions` (`hasMany`), `layout` (`belongsTo`) | Direct query / eager |
 | `Setting`, `Category`, `AuthorRole`, `Tag`, `Confession`, `Comment`, `Reaction`, `Appeal`, `Faq`, `KvkkMatrixRow` (+ 6 translation/pivot entities) | `ConfessionTable::*` (`16` `cf_*` tables) | `category`, `authorRole`, `tags` (`belongsToMany` via `ConfessionTag::class`), `comments`, `translations` | Eager via `Confession::with([ConfessionRelation::CATEGORY, ConfessionRelation::AUTHOR_ROLE, ConfessionRelation::TAGS])` and 16 repositories |
+| `Poll`, `PollTranslation`, `PollOption`, `PollOptionTranslation`, `PollVote` | `PollTable::*` (`5` `pl_*` tables) | `translations` (`hasMany`), `options` (`hasMany`) | Eager via `PollRepository` (`with([PollRelation::TRANSLATIONS, PollRelation::OPTIONS])`) |
+| `Announcement`, `AnnouncementTranslation` | `AnnouncementTable::*` (`2` `an_*` tables) | `translations` (`hasMany`) | Eager via `AnnouncementRepository` (`with([AnnouncementRelation::TRANSLATIONS])`) |
 
 ---
 
@@ -62,4 +64,6 @@
 | `AuthRoute::*` (9 routes, when `vendor/auth` attached) | `/en/auth/*`, `/tr/giris*`, `/tr/kayit*`, `/tr/sifremi-unuttum`, `/tr/sifre-sifirla/*`, `/tr/eposta-dogrula`, `/tr/cikis` | `null` | `MiddlewareGroup::WEB` | `AuthPortalController` |
 | `MenuRoute::ADMIN_*` (9 routes, `isAdmin: true`) | `/en/admin/menus*`, `/tr/yonetim/menuler*` | `null` | `MiddlewareGroup::WEB` | `MenuAdminController` |
 | `PagebuilderRoute::ADMIN_*` (12 routes, `isAdmin: true`) | `/en/admin/pagebuilder*`, `/tr/yonetim/sayfa-olusturucu*` | `null` | `MiddlewareGroup::WEB` | `PagebuilderAdminController` |
-| `ConfessionRoute::{HOME,DETAIL,APPEAL,KVKK,ACTION_*,ADMIN_*}` (14 routes; 5 `isAdmin: true`) | `/en/confessions*`, `/tr/itiraflar*`, `/en/appeal-removal*`, `/tr/itiraz-kaldirma*`, `/en/privacy-kvkk`, `/tr/kvkk-aydinlatma`, `/en/admin/confessions*`, `/tr/yonetim/itiraflar*` | `null` | `MiddlewareGroup::WEB` | `ConfessionPageController`, `ConfessionActionController`, `ConfessionAdminController` |
+| `ConfessionRoute::{HOME,SUBMIT,DETAIL,APPEAL,KVKK,ACTION_*,ADMIN_*}` (15 routes; 5 `isAdmin: true`) | `/en/confessions*`, `/tr/itiraflar*`, `/en/write-confession`, `/tr/itiraf-et`, `/en/appeal-removal*`, `/tr/itiraz-kaldirma*`, `/en/privacy-kvkk`, `/tr/kvkk-aydinlatma`, `/en/admin/confessions*`, `/tr/yonetim/itiraflar*` | `null` | `MiddlewareGroup::WEB` | `ConfessionPageController`, `ConfessionActionController`, `ConfessionAdminController` |
+| `PollRoute::{VOTE,ADMIN_*}` (5 routes; 4 `isAdmin: true`) | `/en/polls/vote`, `/tr/anketler/oy-ver`, `/en/admin/polls*`, `/tr/yonetim/anketler*` | `null` | `MiddlewareGroup::WEB` | `PollActionController`, `PollAdminController` |
+| `AnnouncementRoute::ADMIN_*` (4 routes, `isAdmin: true`) | `/en/admin/announcements*`, `/tr/yonetim/duyurular*` | `null` | `MiddlewareGroup::WEB` | `AnnouncementAdminController` |

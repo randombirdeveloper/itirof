@@ -1,0 +1,65 @@
+{
+  "name": "vendor/announcement",
+  "version": "1.0.0",
+  "description_key": "ext.announcement.admin.title",
+  "type": "extension",
+  "namespace": "Extensions\\Announcement",
+  "provider": "Extensions\\Announcement\\AnnouncementProvider",
+  "requires": {
+    "php": "^8.4",
+    "core": "^1.0"
+  },
+  "dependencies": {
+    "vendor/pagebuilder": "^1.0"
+  },
+  "permissions": [
+    "announcement.view",
+    "announcement.manage"
+  ],
+  "hooks": {
+    "actions": {},
+    "filters": {
+      "component.data": [
+        "Extensions\\Announcement\\Listeners\\AnnouncementComponentDataListener"
+      ]
+    }
+  },
+  "migrations": "database/migrations",
+  "middleware": [],
+  "assets": {
+    "css": [
+      "css/announcement.css"
+    ],
+    "js": [
+      "modules/AnnouncementBar.js"
+    ]
+  },
+  "translations": "resources/lang",
+  "views": "resources/views",
+  "components": [
+    {
+      "name": "announcement-banner",
+      "label": "theme.component.announcement_banner",
+      "view": "components/announcement-banner.twig",
+      "accepts": [],
+      "props": [
+        {"name": "title", "type": "string", "label": "theme.prop.title", "translatable": true, "max": 160},
+        {"name": "announcement_slug", "type": "choice", "label": "theme.prop.announcement_slug", "source": "announcement.slugs", "default": "latest"},
+        {"name": "page_scope", "type": "enum", "label": "theme.prop.page_scope", "options": ["all", "home", "submit", "detail", "appeal", "kvkk"], "default": "all"},
+        {"name": "dismissible", "type": "bool", "label": "theme.prop.dismissible", "default": true},
+        {"name": "limit", "type": "int", "label": "theme.prop.limit", "default": 2, "max": 5}
+      ]
+    },
+    {
+      "name": "sidebar-announcement-card",
+      "label": "theme.component.sidebar_announcement_card",
+      "view": "components/sidebar-announcement-card.twig",
+      "accepts": [],
+      "props": [
+        {"name": "title", "type": "string", "label": "theme.prop.title", "translatable": true, "max": 120},
+        {"name": "page_scope", "type": "enum", "label": "theme.prop.page_scope", "options": ["all", "home", "submit", "detail", "appeal", "kvkk"], "default": "all"},
+        {"name": "limit", "type": "int", "label": "theme.prop.limit", "default": 3, "max": 6}
+      ]
+    }
+  ]
+}

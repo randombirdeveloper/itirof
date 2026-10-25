@@ -1,0 +1,221 @@
+.an-banner-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin-bottom: 1.25rem;
+}
+
+.an-banner {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    padding: 1rem 1.2rem;
+    border-radius: var(--radius-lg, 14px);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border-accent, var(--color-border));
+    box-shadow: var(--shadow-card);
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.18s ease, border-color 0.18s ease;
+}
+
+.an-banner::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 4px;
+    background: var(--color-primary);
+}
+
+.an-banner--info::before {
+    background: var(--color-primary-hover, var(--color-primary));
+}
+
+.an-banner--emerald::before {
+    background: var(--color-success, var(--color-primary));
+}
+
+.an-banner--amber::before {
+    background: var(--color-warning, var(--color-primary));
+}
+
+.an-banner--crimson::before {
+    background: var(--color-danger, var(--color-primary));
+}
+
+.an-banner__icon {
+    flex-shrink: 0;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 10px;
+    background: var(--color-primary-subtle);
+    color: var(--color-primary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.05rem;
+}
+
+.an-banner__content {
+    flex: 1;
+    min-width: 0;
+}
+
+.an-banner__meta {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.3rem;
+    flex-wrap: wrap;
+}
+
+.an-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.18rem 0.58rem;
+    border-radius: 999px;
+    background: var(--color-primary-subtle);
+    color: var(--color-primary);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.an-pinned-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--color-text-muted);
+}
+
+.an-banner__title {
+    margin: 0 0 0.25rem;
+    font-size: 0.96rem;
+    font-weight: 700;
+    color: var(--color-text);
+    line-height: 1.35;
+}
+
+.an-banner__body {
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--color-text-secondary);
+    line-height: 1.5;
+}
+
+.an-banner__actions {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    flex-shrink: 0;
+}
+
+.an-banner__cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    white-space: nowrap;
+}
+
+.an-banner__dismiss {
+    width: 2rem;
+    height: 2rem;
+    border-radius: 8px;
+    border: 1px solid var(--color-border);
+    background: var(--color-surface-elevated);
+    color: var(--color-text-muted);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.an-banner__dismiss:hover {
+    color: var(--color-primary);
+    border-color: var(--color-primary);
+}
+
+.an-sidebar-card__head {
+    margin-bottom: 0.75rem;
+}
+
+.an-sidebar-card__title {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.an-sidebar-card__icon {
+    color: var(--color-primary);
+}
+
+.an-sidebar-card__list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.an-sidebar-item {
+    padding: 0.85rem 0.95rem;
+    border-radius: 11px;
+    background: var(--color-surface-elevated);
+    border: 1px solid var(--color-border);
+    transition: border-color 0.18s ease;
+}
+
+.an-sidebar-item:hover {
+    border-color: var(--color-border-accent, var(--color-primary));
+}
+
+.an-sidebar-item__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.4rem;
+    margin-bottom: 0.4rem;
+}
+
+.an-sidebar-item__title {
+    margin: 0 0 0.3rem;
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--color-text);
+    line-height: 1.35;
+}
+
+.an-sidebar-item__body {
+    margin: 0 0 0.55rem;
+    font-size: 0.8rem;
+    color: var(--color-text-secondary);
+    line-height: 1.45;
+}
+
+.an-sidebar-item__cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--color-primary);
+    text-decoration: none;
+}
+
+.an-sidebar-item__cta:hover {
+    text-decoration: underline;
+}
+
+@media (max-width: 720px) {
+    .an-banner {
+        flex-direction: column;
+    }
+
+    .an-banner__actions {
+        width: 100%;
+        justify-content: space-between;
+    }
+}

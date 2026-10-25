@@ -14,6 +14,7 @@ use App\Enums\TableName;
 use App\Exceptions\FrameworkException;
 use App\Repositories\BaseRepository;
 use BackedEnum;
+use Extensions\Announcement\Enums\AnnouncementTable;
 use Extensions\Confession\Enums\ConfessionTable;
 use Extensions\Example\Enums\ExampleTable;
 use Extensions\Menu\Enums\MenuTable;
@@ -146,7 +147,7 @@ final class IsolationAndOrmArchitectureTest extends TestCase
             }
         }
 
-        foreach ([TableName::class, ExampleTable::class, MenuTable::class, PagebuilderTable::class, ConfessionTable::class, PollTable::class] as $enumClass) {
+        foreach ([TableName::class, ExampleTable::class, MenuTable::class, PagebuilderTable::class, ConfessionTable::class, PollTable::class, AnnouncementTable::class] as $enumClass) {
             foreach ($enumClass::cases() as $case) {
                 self::assertInstanceOf(BackedEnum::class, $case);
                 $tableName = (string) $case->value;

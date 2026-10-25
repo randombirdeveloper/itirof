@@ -1,0 +1,39 @@
+{% set list = data.announcements|default([]) %}
+{% set card_title = props.title|default(t('ext.announcement.ui.default_sidebar_title', {}, 'vendor/announcement')) %}
+
+{% if list is not empty %}
+<aside class="cf-sidebar-card an-sidebar-card" data-module="AnnouncementBar">
+    <div class="an-sidebar-card__head">
+        <h3 class="cf-sidebar-card__title an-sidebar-card__title">
+            <i class="fa-solid fa-bullhorn an-sidebar-card__icon" aria-hidden="true"></i>
+            <span>{{ card_title }}</span>
+        </h3>
+    </div>
+
+    <div class="an-sidebar-card__list">
+        {% for item in list %}
+        <article class="an-sidebar-item an-sidebar-item--{{ item.variant|default('primary') }}" data-announcement-item="{{ item.slug }}">
+            <div class="an-sidebar-item__top">
+                <span class="an-badge">
+                    <i class="{{ item.icon_class|default('fa-solid fa-bullhorn') }}" aria-hidden="true"></i>
+                    {{ item.badge_label }}
+                </span>
+                {% if item.is_pinned %}
+                    <span class="an-pinned-tag">
+                        <i class="fa-solid fa-thumbtack" aria-hidden="true"></i>
+                    </span>
+                {% endif %}
+            </div>
+            <h4 class="an-sidebar-item__title">{{ item.title }}</h4>
+            <p class="an-sidebar-item__body">{{ item.body }}</p>
+            {% if item.cta_label and item.cta_url %}
+                <a href="{{ item.cta_url }}" class="an-sidebar-item__cta">
+                    <span>{{ item.cta_label }}</span>
+                    <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+                </a>
+            {% endif %}
+        </article>
+        {% endfor %}
+    </div>
+</aside>
+{% endif %}
