@@ -182,12 +182,14 @@ Request → Middleware → Controller → Service → Repository → Entity (Mod
 
 ---
 
-## 14. Twig
+## 14. Twig, Centralized Form Components, and Icons
 
 - No PHP in templates. Controllers/ViewModels prepare **ready-to-render** data.
 - Templates contain only output, simple `if`/`for`, `include`, `extends`.
 - Autoescape stays ON. `|raw` only for sanitized content with a stated reason.
 - Text comes from `{{ t('key') }}`. Template paths resolve through `FileConfig`.
+- **Centralized Form Components (No Raw Form Controls):** Raw `<input>`, `<textarea>`, `<select>`, and `<input type="checkbox">` elements MUST NOT be used directly in any theme, extension, or admin/management panel template. Every `input`, `textarea`, `select`, and `checkbox` control MUST be implemented as a reusable UI component and managed from a single central location so markup, styling, validation attributes, and accessibility are controlled centrally.
+- **Standard Font Awesome Only (No Unicode Icons):** Unicode/emoji icons or CSS Unicode glyph mappings (e.g., `content: "✓"`, `"🔥"`, `"✒"`, or custom `.icon-*` Unicode pseudo-elements) MUST NOT be used anywhere. Standard **Font Awesome** (`fa-solid`, `fa-regular`, `fa-brands`) MUST be used consistently across all themes, extensions, components, and admin panels.
 
 ---
 
@@ -287,10 +289,11 @@ Tables: `roles`, `permissions`, `role_permissions` (bridge), `user_roles` (bridg
 
 ---
 
-## 22. Assets and JavaScript
+## 22. Assets, Icons, and JavaScript
 
 - Layout: `assets/src/{js,css,img,fonts}` and `assets/dist`. Only `dist` is served.
 - A project **Asset Loader** (`AssetLoader` in PHP and `loader.js`) loads JS/CSS with dependency order, versioned cache busting, `defer`/`async`, conditional loading, de-duplication, and SRI.
+- **Icons:** Standard **Font Awesome** (`fa-solid`, `fa-regular`, `fa-brands`, self-hosted and loaded via `AssetLoader`) MUST be used everywhere. Unicode/emoji icon glyphs in templates or CSS `content:` rules are forbidden.
 - JavaScript contains **no hardcoded text, URLs, or selectors**. Values arrive through `data-*` attributes and are read with `dataset`.
 - ES modules, no globals, no unsafe `innerHTML`.
 
@@ -347,7 +350,9 @@ Docker is the primary deployment target; `deploy/hosting/` (cPanel/Plesk/VPS) is
 14. Secrets in code or images
 15. Domain features in the core, calling/importing extensions or plugins in the core, or coupling core runtime to any extension
 16. Bypassing the global error handler (`ErrorHandlerInterface` / `ErrorHandlingMiddleware`) with manual error responses or silent `catch` blocks
-17. Silently breaking a rule
+17. Unicode/emoji icons or CSS Unicode glyph mappings instead of standard Font Awesome (`fa-solid`, `fa-regular`, `fa-brands`)
+18. Raw `<input>`, `<textarea>`, `<select>`, or checkbox elements written directly in theme, extension, or admin templates instead of centralized UI form components
+19. Silently breaking a rule
 
 ---
 
@@ -359,6 +364,8 @@ Docker is the primary deployment target; `deploy/hosting/` (cPanel/Plesk/VPS) is
 - [ ] Nothing hardcoded; enums, i18n keys (all locales), paths (`FileConfig::UPLOAD_DIR`), and URLs (`SITE_URL`, `ASSETS_URL`, `UPLOADS_URL`, `route()`, `asset()`) resolved via config/enums
 - [ ] Layer responsibilities respected
 - [ ] All errors managed by the global error handler (`ErrorHandlerInterface` / `ErrorHandlingMiddleware`); no manual error responses or silent `catch` blocks
+- [ ] Standard Font Awesome icons used everywhere (no Unicode/emoji icons or CSS Unicode glyph mappings)
+- [ ] All `input`, `textarea`, `select`, and `checkbox` controls coded and rendered as centralized UI form components across all themes, extensions, and admin panels
 - [ ] DTOs on input and output
 - [ ] Full typing and `strict_types`
 - [ ] ORM, `QueryBuilder`, and `SchemaBuilder`/`TableBlueprint` only — no raw SQL in migrations or queries, no N+1
