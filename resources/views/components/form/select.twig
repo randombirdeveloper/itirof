@@ -36,7 +36,7 @@
             <option value="{{ opt_val }}"{% if selected is defined and selected is not null and (selected ~ '') == (opt_val ~ '') %} selected{% endif %}>{{ opt_label }}</option>
         {% endfor %}
     </select>
-    <button type="button" class="ui-select-trigger" data-ui-select-trigger role="combobox" aria-haspopup="listbox" aria-expanded="false"{% if aria_label is defined and aria_label %} aria-label="{{ aria_label }}"{% endif %}>
+    <button type="button" class="ui-select-trigger" data-ui-select-trigger role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-label="{{ aria_label|default(placeholder|default(active_label|default(name))) }}">
         <span class="ui-select-trigger-main">
             <i class="{{ icon|default('fa-solid fa-sliders') }} ui-select-lead-icon" aria-hidden="true"></i>
             <span class="ui-select-label" data-ui-select-label>{{ active_label }}</span>

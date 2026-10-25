@@ -78,8 +78,8 @@ return [
         'page_label' => 'Page',
     ],
     'popular' => [
-        'today' => 'This Week',
-        'week' => 'This Month',
+        'today' => 'Today',
+        'week' => 'This Week',
         'month' => 'This Month',
         'all_time' => 'All',
     ],

@@ -177,6 +177,7 @@ final class ThemeManager
     {
         $assets = is_array($manifest['assets'] ?? null) ? $manifest['assets'] : [];
         $assetNs = 'theme.' . $slug;
+        $condition = $isAdmin ? 'admin' : null;
         if ($isAdmin) {
             $this->registeredAdminAssetNamespaces[] = $assetNs;
         } else {
@@ -187,7 +188,7 @@ final class ThemeManager
         foreach (is_array($assets['css'] ?? null) ? $assets['css'] : [] as $idx => $cssPath) {
             if (is_string($cssPath) && $cssPath !== '') {
                 $handle = 'theme-' . $slug . '-css-' . $idx;
-                $this->assets->registerStyle($handle, $cssPath, $prevStyle !== null ? [$prevStyle] : [], extensionNamespace: $assetNs);
+                $this->assets->registerStyle($handle, $cssPath, $prevStyle !== null ? [$prevStyle] : [], condition: $condition, extensionNamespace: $assetNs);
                 $prevStyle = $handle;
             }
         }
@@ -196,7 +197,7 @@ final class ThemeManager
         foreach (is_array($assets['js'] ?? null) ? $assets['js'] : [] as $idx => $jsPath) {
             if (is_string($jsPath) && $jsPath !== '') {
                 $handle = 'theme-' . $slug . '-js-' . $idx;
-                $this->assets->registerScript($handle, $jsPath, $prevScript !== null ? [$prevScript] : [], extensionNamespace: $assetNs);
+                $this->assets->registerScript($handle, $jsPath, $prevScript !== null ? [$prevScript] : [], condition: $condition, extensionNamespace: $assetNs);
                 $prevScript = $handle;
             }
         }

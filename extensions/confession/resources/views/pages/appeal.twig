@@ -9,7 +9,7 @@
     </div>
     <div class="content-grid">
         <div class="feed-col-stack">
-            {{ hook('layout.slot', {'slot': 'confession.appeal.main', 'current_page': 'appeal', 'tracking_code': tracking_code|default('')}) }}
+            {{ hook('layout.slot', {'slot': 'confession.appeal.main', 'current_page': 'appeal', 'tracking_code': tracking_code|default(''), 'prefill_ref': prefill_ref|default('')}) }}
         </div>
         <div class="sidebar-stack">
             {{ hook('layout.slot', {'slot': 'confession.appeal.sidebar', 'current_page': 'appeal'}) }}

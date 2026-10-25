@@ -1,5 +1,5 @@
 {% set items = data.items|default([]) %}
-<section class="faq-section" data-module="FaqAccordion" data-accordion-single="true">
+<section id="faq" class="faq-section" data-module="FaqAccordion" data-accordion-single="true">
     <div class="section-header">
         <h2 class="section-title">{{ props.title|default(t('theme.component.faq_accordion')) }}</h2>
         {% if props.subtitle is defined and props.subtitle %}

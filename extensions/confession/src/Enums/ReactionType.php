@@ -8,6 +8,7 @@ enum ReactionType: string
 {
     case UPVOTE = 'upvote';
     case HELPFUL = 'helpful';
+    case BOOKMARK = 'bookmark';
 
     public function label(): string
     {

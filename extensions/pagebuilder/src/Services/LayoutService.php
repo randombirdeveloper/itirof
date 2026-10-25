@@ -96,6 +96,7 @@ final readonly class LayoutService
             PagebuilderColumn::NOTE->value => $note,
         ]));
         $this->layouts->save($layout->set(PagebuilderColumn::PUBLISHED_VERSION_ID, $version->id()));
+        $this->cache->deleteScoped(CacheKey::VIEW, self::SLOT_VERSION_CACHE_PREFIX . $slot);
     }
 
     public function ensureSlotNode(string $slot, array $node, bool $prepend = false): void

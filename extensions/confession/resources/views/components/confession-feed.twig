@@ -7,7 +7,7 @@
     <div class="feed-filter-bar">
         <div class="feed-filter-head">
             <h2 class="section-title">{{ props.title|default(t('theme.component.confession_feed')) }}</h2>
-            <span class="section-subtitle">({{ feed.total|default(feed.items|default([])|length) }})</span>
+            <span class="section-subtitle" data-feed-count>({{ feed.total|default(feed.items|default([])|length) }})</span>
         </div>
         <div class="filter-group" role="toolbar" aria-label="{{ t('theme.confession.filter_aria') }}">
             <button type="button" class="btn btn-ghost btn-sm{% if active_category == 'all' %} is-active{% endif %}" data-filter-category="all" aria-pressed="{{ active_category == 'all' ? 'true' : 'false' }}">
@@ -29,12 +29,11 @@
         </div>
     {% endif %}
     <div class="feed-stream">
-        {% for item in feed.items|default([]) %}
+        {% set feed_items = feed.items|default([]) %}
+        {% for item in feed_items %}
             {% include 'partials/confession-card.twig' with {'item': item} %}
-        {% else %}
-            <div class="feed-empty-state">{{ t('theme.confession.empty_feed') }}</div>
         {% endfor %}
-        <div class="feed-empty-state" data-feed-empty hidden>{{ t('theme.confession.empty_feed') }}</div>
+        <div class="feed-empty-state" data-feed-empty{% if feed_items|length > 0 %} hidden{% endif %}>{{ t('theme.confession.empty_feed') }}</div>
     </div>
     {% if feed.last_page|default(1) > 1 %}
         <nav class="feed-pagination" aria-label="{{ t('theme.confession.page_label') }}" data-current-page="{{ feed.current_page|default(1) }}" data-last-page="{{ feed.last_page|default(1) }}">

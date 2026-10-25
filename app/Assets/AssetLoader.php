@@ -70,9 +70,13 @@ final class AssetLoader implements AssetLoaderInterface
         ];
     }
 
-    public function enableCondition(string $condition): void
+    public function enableCondition(string $condition, bool $enabled = true): void
     {
-        $this->activeConditions[$condition] = true;
+        if ($enabled) {
+            $this->activeConditions[$condition] = true;
+        } else {
+            unset($this->activeConditions[$condition]);
+        }
     }
 
     public function removeByExtension(string $extensionNamespace): void

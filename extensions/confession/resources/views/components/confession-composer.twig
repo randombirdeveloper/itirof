@@ -28,10 +28,10 @@
             {{ ui_input({name: 'title', required: true, minlength: 5, maxlength: 255, placeholder: t('theme.confession.title_placeholder')}) }}
             {{ ui_input({name: 'tags', maxlength: 255, placeholder: t('theme.confession.tags_placeholder')}) }}
         </div>
-        {{ ui_textarea({name: 'body', required: true, minlength: 15, maxlength: 5000, placeholder: props.placeholder|default(t('theme.confession.body_placeholder')), data: {'char-input': true, 'char-counter': 'composer'}}) }}
+        {{ ui_textarea({name: 'body', required: true, minlength: 15, maxlength: 5000, placeholder: props.placeholder|default(t('theme.confession.body_placeholder'))}) }}
         {{ hook('confession.composer.fields', {'locale': locale|default('en')}) }}
         <div class="composer-bottom-row">
-            <span class="char-counter" data-counter-id="composer">0 / 5000</span>
+            <span class="section-subtitle">{{ t('theme.confession.anonymous_notice') }}</span>
             {{ ui_button({type: 'submit', variant: 'primary', icon: 'fa-solid fa-paper-plane', label: props.submit_label|default(t('theme.confession.submit_button'))}) }}
         </div>
     </form>

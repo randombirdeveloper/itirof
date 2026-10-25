@@ -4,7 +4,7 @@
 <section id="comments" class="comments-panel">
     <div class="comments-panel-header">
         <h2 class="section-title">{{ props.title|default(t('theme.component.comment_thread')) }}</h2>
-        <span class="section-subtitle">{{ comments|length }}</span>
+        <span class="section-subtitle">{{ item.comment_count|default(comments|length) }}</span>
     </div>
     {% if item.id is defined and action_url %}
         <form method="post" action="{{ action_url }}" class="comment-composer-inline">

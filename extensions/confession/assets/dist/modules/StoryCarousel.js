@@ -10,12 +10,14 @@ export function init(element) {
   const prevBtns = Array.from(element.querySelectorAll("[data-story-prev]"));
   const nextBtns = Array.from(element.querySelectorAll("[data-story-next]"));
   const pauseBtn = element.querySelector("[data-story-pause]");
+  const fullscreenBtn = element.querySelector("[data-story-fullscreen]");
   const stepCounter = element.querySelector("[data-story-counter]");
   const bodyArea = element.querySelector("[data-story-body]");
   const avatarEl = element.querySelector("[data-story-avatar]");
   const aliasEl = element.querySelector("[data-story-alias]");
   const roleEl = element.querySelector("[data-story-role]");
   const subEl = element.querySelector("[data-story-sub]");
+  const playlistTitleEl = element.querySelector("[data-story-playlist-title]");
   const upvotesEl = element.querySelector("[data-story-upvotes-el]");
   const commentsEl = element.querySelector("[data-story-comments-el]");
   const likeBtn = element.querySelector("[data-story-like-btn]");
@@ -29,7 +31,21 @@ export function init(element) {
 
   let currentIndex = 0;
   let isPaused = false;
+  let isHoldPaused = false;
   let timerId = null;
+
+  const isStoryLiked = (storyId, slide) => {
+    if (slide && slide.dataset.storyLiked !== undefined) {
+      return slide.dataset.storyLiked === "1";
+    }
+    try {
+      const raw = window.localStorage.getItem("cf_reactions_v1");
+      const parsed = raw ? JSON.parse(raw) : {};
+      return Boolean(parsed && parsed[`confession:${storyId}:upvote`]);
+    } catch {
+      return false;
+    }
+  };
 
   const showSlide = (nextIdx) => {
     const total = slides.length;
@@ -57,6 +73,9 @@ export function init(element) {
         if (subEl && slide.dataset.storySub) {
           subEl.textContent = slide.dataset.storySub;
         }
+        if (playlistTitleEl && slide.dataset.storyDayTitle) {
+          playlistTitleEl.textContent = slide.dataset.storyDayTitle;
+        }
         if (upvotesEl && slide.dataset.storyUpvotes) {
           upvotesEl.textContent = slide.dataset.storyUpvotes;
         }
@@ -65,12 +84,16 @@ export function init(element) {
         }
         if (likeBtn && slide.dataset.storyId) {
           likeBtn.dataset.targetId = slide.dataset.storyId;
+          const liked = isStoryLiked(slide.dataset.storyId, slide);
+          likeBtn.classList.toggle("is-liked", liked);
+          likeBtn.setAttribute("aria-pressed", liked ? "true" : "false");
         }
         if (commentLink && slide.dataset.storyUrl) {
-          commentLink.setAttribute("href", slide.dataset.storyUrl);
+          commentLink.setAttribute("href", `${slide.dataset.storyUrl}#comments`);
         }
         if (shareLink && slide.dataset.storyUrl) {
           shareLink.setAttribute("href", slide.dataset.storyUrl);
+          shareLink.dataset.shareUrl = slide.dataset.storyUrl;
         }
       }
     });
@@ -97,7 +120,7 @@ export function init(element) {
     }
     if (durationMs > 0) {
       timerId = window.setInterval(() => {
-        if (!isPaused) {
+        if (!isPaused && !isHoldPaused) {
           showSlide(currentIndex + 1);
         }
       }, durationMs);
@@ -137,6 +160,36 @@ export function init(element) {
     pauseBtn.addEventListener("click", () => {
       isPaused = !isPaused;
       pauseBtn.setAttribute("aria-pressed", isPaused ? "true" : "false");
+      const icon = pauseBtn.querySelector("i");
+      if (icon) {
+        icon.classList.toggle("fa-pause", !isPaused);
+        icon.classList.toggle("fa-play", isPaused);
+      }
+    });
+  }
+
+  if (bodyArea) {
+    const startHold = () => {
+      isHoldPaused = true;
+    };
+    const endHold = () => {
+      isHoldPaused = false;
+    };
+    bodyArea.addEventListener("pointerdown", startHold);
+    bodyArea.addEventListener("pointerup", endHold);
+    bodyArea.addEventListener("pointerleave", endHold);
+    bodyArea.addEventListener("pointercancel", endHold);
+  }
+
+  if (fullscreenBtn) {
+    fullscreenBtn.addEventListener("click", () => {
+      const active = element.classList.toggle("is-fullscreen");
+      fullscreenBtn.setAttribute("aria-pressed", active ? "true" : "false");
+      const icon = fullscreenBtn.querySelector("i");
+      if (icon) {
+        icon.classList.toggle("fa-expand", !active);
+        icon.classList.toggle("fa-compress", active);
+      }
     });
   }
 

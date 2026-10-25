@@ -36,7 +36,7 @@ final readonly class AuthPortalController
     {
         return $this->view->renderResponse(
             AuthView::LOGIN->value,
-            $this->sharedViewData($this->translator->get(AuthLang::PAGE_LOGIN_TITLE->value)),
+            $this->sharedViewData($this->translator->get(AuthLang::PAGE_LOGIN_TITLE->value), AuthRoute::LOGIN_PAGE->value),
         );
     }
 
@@ -44,7 +44,7 @@ final readonly class AuthPortalController
     {
         return $this->view->renderResponse(
             AuthView::REGISTER->value,
-            $this->sharedViewData($this->translator->get(AuthLang::PAGE_REGISTER_TITLE->value)),
+            $this->sharedViewData($this->translator->get(AuthLang::PAGE_REGISTER_TITLE->value), AuthRoute::REGISTER_PAGE->value),
         );
     }
 
@@ -52,7 +52,7 @@ final readonly class AuthPortalController
     {
         return $this->view->renderResponse(
             AuthView::FORGOT->value,
-            $this->sharedViewData($this->translator->get(AuthLang::PAGE_FORGOT_TITLE->value)),
+            $this->sharedViewData($this->translator->get(AuthLang::PAGE_FORGOT_TITLE->value), AuthRoute::FORGOT_PAGE->value),
         );
     }
 
@@ -128,8 +128,11 @@ final readonly class AuthPortalController
         return $this->responder->respond($dto, HttpStatus::OK);
     }
 
-    private function sharedViewData(string $pageTitle): array
+    private function sharedViewData(string $pageTitle, string $currentRoute = AuthRoute::LOGIN_PAGE->value): array
     {
+        $activeLocale = $this->translator->locale();
+        $targetLocale = $activeLocale === \App\Enums\Locale::EN ? \App\Enums\Locale::TR : \App\Enums\Locale::EN;
+
         return [
             'page_title' => $pageTitle,
             'current_user' => $this->portal->currentUserSummary(),
@@ -142,16 +145,18 @@ final readonly class AuthPortalController
             'reset_link_action_url' => $this->url(AuthRoute::ACTION_PASSWORD_RESET_LINK->value),
             'reset_confirm_action_url' => $this->url(AuthRoute::ACTION_PASSWORD_RESET_CONFIRM->value),
             'verify_email_action_url' => $this->url(AuthRoute::ACTION_VERIFY_EMAIL->value),
+            'switch_locale_url' => $this->url($currentRoute, [], $targetLocale),
+            'switch_locale_label' => strtoupper($targetLocale->value),
         ];
     }
 
-    private function url(string $routeName, array $params = []): string
+    private function url(string $routeName, array $params = [], ?\App\Enums\Locale $locale = null): string
     {
         if ($this->router === null || !isset($this->router->routes()[$routeName])) {
             return '';
         }
 
-        return $this->router->url($routeName, $params);
+        return $this->router->url($routeName, $params, $locale ?? $this->translator->locale());
     }
 
     private function clientIp(ServerRequestInterface $request): ?string

@@ -55,6 +55,10 @@ export function init(element) {
         if (emptyState) {
           emptyState.hidden = visibleCount > 0;
         }
+        const countBadge = document.querySelector("[data-feed-count]");
+        if (countBadge) {
+          countBadge.textContent = `(${visibleCount})`;
+        }
       });
     });
   }

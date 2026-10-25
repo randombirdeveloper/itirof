@@ -84,9 +84,9 @@
         {"name": "title", "type": "string", "label": "theme.prop.title", "required": true, "translatable": true, "max": 240},
         {"name": "description", "type": "text", "label": "theme.prop.description", "translatable": true, "max": 600},
         {"name": "primary_label", "type": "string", "label": "theme.prop.primary_label", "translatable": true, "max": 80},
-        {"name": "primary_href", "type": "string", "label": "theme.prop.primary_href", "default": "#", "max": 200},
+        {"name": "primary_href", "type": "string", "label": "theme.prop.primary_href", "default": "#", "translatable": true, "max": 200},
         {"name": "secondary_label", "type": "string", "label": "theme.prop.secondary_label", "translatable": true, "max": 80},
-        {"name": "secondary_href", "type": "string", "label": "theme.prop.secondary_href", "default": "#", "max": 200}
+        {"name": "secondary_href", "type": "string", "label": "theme.prop.secondary_href", "default": "#", "translatable": true, "max": 200}
       ]
     },
     {
@@ -125,7 +125,7 @@
         {"name": "title", "type": "string", "label": "theme.prop.title", "translatable": true, "max": 160},
         {"name": "body", "type": "text", "label": "theme.prop.body", "translatable": true, "max": 500},
         {"name": "cta_label", "type": "string", "label": "theme.prop.cta_label", "translatable": true, "max": 80},
-        {"name": "cta_href", "type": "string", "label": "theme.prop.cta_href", "default": "/", "max": 200}
+        {"name": "cta_href", "type": "string", "label": "theme.prop.cta_href", "default": "/", "translatable": true, "max": 200}
       ]
     }
   ]

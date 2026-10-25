@@ -50,7 +50,10 @@ final readonly class FaqService
                     'id' => $row->id() ?? 0,
                     'data_category' => $fields['data_category'],
                     'purpose' => $fields['purpose'],
+                    'processing_purpose' => $fields['purpose'],
                     'legal_basis' => $fields['legal_basis'],
+                    'status_badge' => $fields['legal_basis'],
+                    'is_safe_badge' => true,
                     'retention_period' => $fields['retention_period'],
                 ];
             }

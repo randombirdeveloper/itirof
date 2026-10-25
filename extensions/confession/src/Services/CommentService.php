@@ -95,10 +95,17 @@ final readonly class CommentService
                 }
             }
 
+            $rawBody = $comment->body();
+            if (mb_strlen($rawBody) > 95) {
+                $cut = mb_substr($rawBody, 0, 95);
+                $lastSpace = mb_strrpos($cut, ' ');
+                $rawBody = ($lastSpace !== false && $lastSpace > 50 ? mb_substr($cut, 0, $lastSpace) : $cut) . '…';
+            }
+
             $items[] = [
                 'id' => $comment->id() ?? 0,
                 'author_alias' => $comment->authorAlias(),
-                'excerpt' => mb_substr($comment->body(), 0, 95),
+                'excerpt' => $rawBody,
                 'confession_serial' => $serial,
                 'confession_url' => $detailUrl,
             ];

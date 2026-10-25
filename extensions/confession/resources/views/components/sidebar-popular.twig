@@ -15,7 +15,7 @@
                 <a href="{{ item.detail_url|default('#') }}" class="sidebar-popular-item">
                     <span class="pop-num">{{ '%02d'|format(loop.index) }}</span>
                     <div class="pop-body">
-                        <p class="pop-item-excerpt">{{ item.excerpt|default(item.title) }}</p>
+                        <p class="pop-item-excerpt">{{ item.title|default(item.excerpt) }}</p>
                         <div class="pop-item-foot">
                             <span class="meta-tag">{{ item.category_name|default(item.serial_code) }}</span>
                             <span><i class="fa-solid fa-heart" aria-hidden="true"></i> {{ item.upvote_count }}</span>

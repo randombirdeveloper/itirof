@@ -1,3 +1,22 @@
+const STORAGE_KEY = "cf_reactions_v1";
+
+const loadReactionStore = () => {
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) || {} : {};
+  } catch {
+    return {};
+  }
+};
+
+const saveReactionStore = (store) => {
+  try {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+  } catch {
+    return;
+  }
+};
+
 export function init(element) {
   if (!element) {
     return;
@@ -6,6 +25,7 @@ export function init(element) {
   const activeClass = element.dataset.activeClass || "is-liked";
   const csrfToken = element.dataset.csrfToken || "";
   const reactionEndpoint = element.dataset.reactionEndpoint || "";
+  const store = loadReactionStore();
 
   element.querySelectorAll("[data-char-input]").forEach((textarea) => {
     const counterId = textarea.dataset.charCounter || "";
@@ -24,11 +44,117 @@ export function init(element) {
       const box = targetId ? element.querySelector(`[data-reply-box="${targetId}"]`) : null;
       if (box) {
         box.hidden = !box.hidden;
+        if (!box.hidden) {
+          const bodyInput = box.querySelector('input[name="body"]');
+          if (bodyInput) {
+            bodyInput.focus();
+          }
+        }
       }
     });
   });
 
+  element.querySelectorAll("form").forEach((form) => {
+    const roleSelect = form.querySelector('select[name="author_role_id"]');
+    const aliasInput = form.querySelector('input[name="author_alias"]');
+    if (roleSelect && aliasInput) {
+      aliasInput.addEventListener("input", (event) => {
+        if (event.isTrusted) {
+          aliasInput.dataset.userEdited = "1";
+        }
+      });
+      roleSelect.addEventListener("change", () => {
+        if (aliasInput.dataset.userEdited === "1") {
+          return;
+        }
+        const selectedOpt = roleSelect.options[roleSelect.selectedIndex];
+        if (selectedOpt && selectedOpt.text) {
+          aliasInput.value = selectedOpt.text.trim().toLocaleLowerCase("tr-TR");
+          aliasInput.dispatchEvent(new Event("input", { bubbles: true }));
+        }
+      });
+    }
+  });
+
+  element.querySelectorAll("[data-share-url]").forEach((btn) => {
+    btn.addEventListener("click", async (event) => {
+      event.preventDefault();
+      const rawUrl = btn.dataset.shareUrl || btn.getAttribute("href") || window.location.href;
+      const fullUrl = new URL(rawUrl, window.location.origin).href;
+      try {
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+          await navigator.clipboard.writeText(fullUrl);
+        }
+      } catch {
+        return;
+      }
+      const labelEl = btn.querySelector("[data-share-label]");
+      const prevText = labelEl ? labelEl.textContent : "";
+      const isEn = document.documentElement.lang === "en";
+      btn.classList.add(activeClass);
+      if (labelEl) {
+        labelEl.textContent = isEn ? "Copied" : "Kopyalandı";
+      }
+      window.setTimeout(() => {
+        btn.classList.remove(activeClass);
+        if (labelEl && prevText) {
+          labelEl.textContent = prevText;
+        }
+      }, 1600);
+    });
+  });
+
+  const syncReactionState = (targetType, targetId, reactionType, isActive, newCount) => {
+    const key = `${targetType}:${targetId}:${reactionType}`;
+    if (isActive) {
+      store[key] = 1;
+    } else {
+      delete store[key];
+    }
+    saveReactionStore(store);
+
+    const selector = `[data-reaction-btn][data-target-type="${targetType}"][data-target-id="${targetId}"][data-reaction-type="${reactionType}"]`;
+    element.querySelectorAll(selector).forEach((matchingBtn) => {
+      matchingBtn.classList.toggle(activeClass, isActive);
+      matchingBtn.setAttribute("aria-pressed", isActive ? "true" : "false");
+      if (typeof newCount === "number" && reactionType !== "bookmark") {
+        const countNode = matchingBtn.querySelector("[data-reaction-count]");
+        if (countNode) {
+          countNode.textContent = String(newCount);
+        }
+      }
+    });
+
+    if (targetType === "confession" && reactionType === "upvote") {
+      element.querySelectorAll(`[data-story-slide][data-story-id="${targetId}"]`).forEach((slide) => {
+        slide.dataset.storyLiked = isActive ? "1" : "0";
+        if (typeof newCount === "number") {
+          slide.dataset.storyUpvotes = String(newCount);
+        }
+      });
+      if (typeof newCount === "number") {
+        element.querySelectorAll(`[data-story-playlist-upvotes="${targetId}"]`).forEach((node) => {
+          node.textContent = String(newCount);
+        });
+      }
+    }
+  };
+
+  element.querySelectorAll("[data-story-slide]").forEach((slide) => {
+    const sid = slide.dataset.storyId || "";
+    if (sid && store[`confession:${sid}:upvote`]) {
+      slide.dataset.storyLiked = "1";
+    }
+  });
+
   element.querySelectorAll("[data-reaction-btn]").forEach((btn) => {
+    const initType = btn.dataset.targetType || "confession";
+    const initId = Number(btn.dataset.targetId || "0");
+    const initReaction = btn.dataset.reactionType || "upvote";
+    const initActive = Boolean(store[`${initType}:${initId}:${initReaction}`]);
+    btn.classList.toggle(activeClass, initActive);
+    btn.setAttribute("aria-pressed", initActive ? "true" : "false");
+
     btn.addEventListener("click", async () => {
       const targetType = btn.dataset.targetType || "confession";
       const targetId = Number(btn.dataset.targetId || "0");
@@ -36,11 +162,10 @@ export function init(element) {
       const countEl = btn.querySelector("[data-reaction-count]");
 
       if (!reactionEndpoint || targetId <= 0) {
-        const isActive = btn.classList.toggle(activeClass);
-        if (countEl) {
-          const cur = Number(countEl.textContent || "0");
-          countEl.textContent = String(Math.max(0, cur + (isActive ? 1 : -1)));
-        }
+        const nextActive = !btn.classList.contains(activeClass);
+        const cur = countEl ? Number(countEl.textContent || "0") : undefined;
+        const nextCount = typeof cur === "number" ? Math.max(0, cur + (nextActive ? 1 : -1)) : undefined;
+        syncReactionState(targetType, targetId, reactionType, nextActive, nextCount);
         return;
       }
 
@@ -64,14 +189,93 @@ export function init(element) {
         }
         const payload = await response.json();
         const data = payload && payload.data ? payload.data : payload;
-        if (data && typeof data.count === "number" && countEl) {
-          countEl.textContent = String(data.count);
-        }
-        if (data && typeof data.active === "boolean") {
-          btn.classList.toggle(activeClass, data.active);
-        }
+        const nextActive = data && typeof data.active === "boolean" ? data.active : !btn.classList.contains(activeClass);
+        const nextCount = data && typeof data.count === "number" ? data.count : undefined;
+        syncReactionState(targetType, targetId, reactionType, nextActive, nextCount);
       } catch {
         return;
+      }
+    });
+  });
+
+  element.querySelectorAll('form[method="post"]').forEach((form) => {
+    if (csrfToken) {
+      form.querySelectorAll('input[name="_csrf"]').forEach((csrfInput) => {
+        csrfInput.value = csrfToken;
+      });
+    }
+    form.addEventListener("submit", async (event) => {
+      const action = form.getAttribute("action") || "";
+      if (!action || action === "#") {
+        return;
+      }
+      event.preventDefault();
+
+      const submitBtn = form.querySelector('button[type="submit"]');
+      if (submitBtn) {
+        submitBtn.disabled = true;
+      }
+
+      let banner = form.querySelector("[data-form-feedback]");
+      if (!banner) {
+        banner = document.createElement("div");
+        banner.dataset.formFeedback = "1";
+        banner.setAttribute("role", "status");
+        form.prepend(banner);
+      }
+
+      try {
+        const formData = new FormData(form);
+        if (csrfToken) {
+          formData.set("_csrf", csrfToken);
+        }
+        const response = await window.fetch(action, {
+          method: "POST",
+          headers: {
+            "Accept": "application/json",
+            "X-CSRF-Token": csrfToken
+          },
+          body: formData
+        });
+        const payload = await response.json();
+        const data = payload && payload.data ? payload.data : {};
+        const msg = (payload && payload.message) || "";
+
+        if (response.ok) {
+          banner.className = "callout-banner variant-emerald";
+          banner.textContent = msg;
+
+          if (data && data.tracking_code) {
+            const lookupInput = element.querySelector('[data-appeal-lookup] input[name="tracking_code"]');
+            if (lookupInput) {
+              lookupInput.value = data.tracking_code;
+              lookupInput.dispatchEvent(new Event("input", { bubbles: true }));
+            }
+            form.reset();
+          } else {
+            form.reset();
+            window.setTimeout(() => {
+              window.location.reload();
+            }, 600);
+          }
+        } else {
+          let errText = msg;
+          if (payload && payload.errors && typeof payload.errors === "object") {
+            const firstErr = Object.values(payload.errors).flat()[0];
+            if (typeof firstErr === "string" && firstErr) {
+              errText = `${msg} (${firstErr})`;
+            }
+          }
+          banner.className = "callout-banner variant-crimson";
+          banner.textContent = errText;
+        }
+      } catch {
+        banner.className = "callout-banner variant-crimson";
+        banner.textContent = document.documentElement.lang === "en" ? "Request failed." : "İşlem sırasında bir hata oluştu.";
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+        }
       }
     });
   });

@@ -61,8 +61,11 @@ final readonly class ConfessionService
         $cleanTag = is_string($tagSlug) ? trim($tagSlug, "# \t\n\r\0\x0B") : '';
         $tagIds = null;
         if ($cleanTag !== '') {
-            $tag = $this->tags->findBySlug($this->slugger->slugify($cleanTag)) ?? $this->tags->findBySlug($cleanTag);
-            $tagIds = $tag?->id() !== null ? $this->tags->findConfessionIdsByTagId($tag->id()) : [];
+            $sluggedTag = $this->slugger->slugify($cleanTag);
+            $tag = $this->tags->findBySlug($sluggedTag) ?? $this->tags->findBySlug($cleanTag);
+            $byTag = $tag?->id() !== null ? $this->tags->findConfessionIdsByTagId($tag->id()) : [];
+            $byKeyword = $this->confessions->findMatchingKeywordIds($cleanTag, $sluggedTag);
+            $tagIds = array_values(array_unique(array_filter(array_merge($byTag, $byKeyword), 'is_int')));
         }
 
         $paginated = $this->confessions->findPublishedFeed($categoryId, $limit, max(1, $page), $tagIds);

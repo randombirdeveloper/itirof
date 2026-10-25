@@ -49,9 +49,10 @@ final readonly class CsrfGuard implements CsrfGuardInterface
             ? $parsedBody['_csrf']
             : '';
         $headerToken = $request->getHeaderLine('X-CSRF-Token');
-        $candidate = $bodyToken !== '' ? $bodyToken : $headerToken;
+        $validBody = $bodyToken !== '' && hash_equals($expected, $bodyToken);
+        $validHeader = $headerToken !== '' && hash_equals($expected, $headerToken);
 
-        if ($candidate === '' || !hash_equals($expected, $candidate)) {
+        if (!$validBody && !$validHeader) {
             throw new CsrfException(LangKey::ERROR_CSRF_INVALID);
         }
     }

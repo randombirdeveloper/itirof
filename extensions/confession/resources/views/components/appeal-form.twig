@@ -20,7 +20,7 @@
             </div>
             <div class="form-field">
                 <label for="appeal-ref">{{ t('theme.appeal.confession_ref') }}</label>
-                {{ ui_input({id: 'appeal-ref', name: 'confession_ref', required: true, minlength: 2, maxlength: 64, placeholder: t('theme.appeal.ref_placeholder')}) }}
+                {{ ui_input({id: 'appeal-ref', name: 'confession_ref', value: data.prefill_ref|default(''), required: true, minlength: 2, maxlength: 64, placeholder: t('theme.appeal.ref_placeholder')}) }}
             </div>
         </div>
         <div class="form-grid-2">
@@ -89,12 +89,12 @@
             {{ ui_button({type: 'submit', variant: 'btn-primary', label: props.submit_label|default(t('theme.appeal.submit_button')), icon: 'fa-solid fa-paper-plane'}) }}
         </div>
     </form>
-    <div class="appeal-lookup-card" data-appeal-lookup>
+    <div id="appeal-lookup" class="appeal-lookup-card" data-appeal-lookup>
         <h3 class="section-title">{{ t('theme.appeal.lookup_title') }}</h3>
-        <form method="get" action="{{ data.appeal_page_url|default('') }}" class="appeal-lookup-form">
+        <form method="get" action="{{ data.appeal_page_url|default('') }}#appeal-lookup" class="appeal-lookup-form">
             <div class="form-grid-2">
                 <div class="form-field">
-                    {{ ui_input({name: 'tracking_code', value: data.lookup_tracking_code|default(''), required: true, minlength: 6, maxlength: 64, placeholder: t('theme.appeal.lookup_placeholder')}) }}
+                    {{ ui_input({name: 'tracking_code', value: data.lookup_tracking_code|default(''), aria_label: t('theme.appeal.lookup_title'), required: true, minlength: 6, maxlength: 64, placeholder: t('theme.appeal.lookup_placeholder')}) }}
                 </div>
                 <div>
                     {{ ui_button({type: 'submit', variant: 'btn-ghost', label: t('theme.appeal.lookup_button'), icon: 'fa-solid fa-magnifying-glass'}) }}

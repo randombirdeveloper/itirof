@@ -15,6 +15,17 @@ Rules for agents:
 
 ---
 
+## [1.6.1] - 2026-10-25
+
+### Fixed
+
+- Resolved duplicate ES module network requests in `assets/src/js/loader.js` by matching loaded `<script type="module" src="...">` URLs with `?v=` query parameters, and scoped admin theme CSS/JS assets (`ThemeManager::activateAdmin()`) to `condition: 'admin'` (`HttpKernel::dispatchRoute()`).
+- Normalized `variant` and `size` classes in `resources/views/components/form/button.twig` (`btn-primary`, `btn-ghost`, `btn-sm`), added accessible `aria-label` attributes to custom combobox triggers (`resources/views/components/form/select.twig` & `UiSelect.js`) and password toggles (`UiInput.js`), and added missing Font Awesome 6 Free glyph variables (`.fa-bullhorn`, `.fa-thumbtack`, `.fa-globe`, `.fa-bell`, `.fa-compress`, `.fa-circle-question`, `.fa-check-to-slot`, `.fa-chart-pie`, `.fa-square-poll-vertical`, `.fa-square-poll-horizontal`) to `themes/default/assets/dist/css/icons.css`.
+- Added `ReactionType::BOOKMARK` (`ReactionService::toggle()`) so bookmarking no longer alters `upvote_count`, persisted reaction states across reloads and components (`ConfessionActions.js`, `StoryCarousel.js`), added full UTF-8 Turkish keyword search (`ConfessionRepository::findMatchingKeywordIds()`), and implemented AJAX form submission with inline feedback banners and CSRF token synchronization (`ConfessionActions.js`, `CsrfGuard::verifyRequest()`).
+- Fixed mobile header overlap, locale switcher (`TR`/`EN`), `Ctrl+K` search shortcut (`DialogModal.js`), dynamic category tab feed counter (`WidgetTabs.js`), Story Stage pause/play/fullscreen/hold controls (`StoryCarousel.js`), KVKK Data Matrix purpose/status badge columns (`FaqService::getKvkkMatrixRows()`), localized error messages (`ErrorHandlingMiddleware`), `RedisCache::clear()` fallback when `FLUSHDB` is disabled, and `AuthPortalController` localized route URLs.
+
+---
+
 ## [1.6.0] - 2026-10-25
 
 ### Added

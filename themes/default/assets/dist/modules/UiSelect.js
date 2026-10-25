@@ -15,6 +15,20 @@ export function init(element) {
     return;
   }
 
+  if (nativeSelect.id && typeof CSS !== "undefined" && typeof CSS.escape === "function") {
+    const associatedLabel = document.querySelector(`label[for="${CSS.escape(nativeSelect.id)}"]`);
+    if (associatedLabel) {
+      const labelText = (associatedLabel.textContent || "").trim();
+      if (labelText) {
+        trigger.setAttribute("aria-label", labelText);
+      }
+      associatedLabel.addEventListener("click", (event) => {
+        event.preventDefault();
+        trigger.focus();
+      });
+    }
+  }
+
   const closePopover = () => {
     element.classList.remove("is-open");
     trigger.setAttribute("aria-expanded", "false");

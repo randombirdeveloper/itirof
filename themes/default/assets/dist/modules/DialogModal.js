@@ -31,6 +31,10 @@ export function init(element) {
       panel.setAttribute("aria-hidden", shouldOpen ? "false" : "true");
       if (shouldOpen) {
         opened = true;
+        const firstInput = panel.querySelector('input[type="search"], input[type="text"]');
+        if (firstInput) {
+          setTimeout(() => firstInput.focus(), 10);
+        }
       }
     });
 
@@ -68,6 +72,10 @@ export function init(element) {
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape") {
       closeAll();
+    } else if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+      event.preventDefault();
+      const searchTrigger = triggers.find((t) => t.dataset.dialogOpen === "searchWidget");
+      openPanel("searchWidget", searchTrigger || null);
     }
   });
 }

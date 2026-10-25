@@ -159,10 +159,16 @@ final class RedisCache implements CacheStoreInterface
     public function clear(): bool
     {
         $client = $this->resolveClient();
-        if ($client !== null && method_exists($client, 'flushDB')) {
-            return (bool) $client->flushDB();
-        }
+        if ($client !== null) {
+            $flushed = method_exists($client, 'flushDB') && $client->flushDB() === true;
+            if (!$flushed && method_exists($client, 'keys') && method_exists($client, 'del')) {
+                $keys = $client->keys('*');
+                is_array($keys) && $keys !== [] && $client->del($keys);
+                $flushed = true;
+            }
 
+            return $flushed;
+        }
         $prefix = $this->namespacePrefix();
         foreach (array_keys(self::$sharedValues) as $slot) {
             if (is_string($slot) && str_starts_with($slot, $prefix)) {

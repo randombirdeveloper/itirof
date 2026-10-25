@@ -174,6 +174,39 @@ final class ConfessionRepository extends BaseRepository
         return $query->limit(max(1, $limit))->findAll();
     }
 
+    public function findMatchingKeywordIds(string $keyword, string $slugKeyword = ''): array
+    {
+        $needle = mb_strtolower(trim($keyword), 'UTF-8');
+        if ($needle === '') {
+            return [];
+        }
+        $slugNeedle = strtolower(trim($slugKeyword));
+        $items = $this->query()
+            ->where(ConfessionColumn::STATUS, ConfessionStatus::PUBLISHED->value)
+            ->findAll();
+
+        $matched = [];
+        foreach ($items as $item) {
+            if (!$item instanceof Confession || $item->id() === null) {
+                continue;
+            }
+            $haystack = mb_strtolower(implode(' ', [
+                $item->serialCode(),
+                $item->slug(),
+                $item->title(),
+                $item->excerpt(),
+                $item->body(),
+                $item->authorAlias(),
+            ]), 'UTF-8');
+
+            if (mb_strpos($haystack, $needle, 0, 'UTF-8') !== false || ($slugNeedle !== '' && str_contains($haystack, $slugNeedle))) {
+                $matched[] = $item->id();
+            }
+        }
+
+        return $matched;
+    }
+
     public function save(Confession $confession): Confession
     {
         return $confession->save();

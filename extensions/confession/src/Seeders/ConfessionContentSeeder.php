@@ -75,7 +75,7 @@ final class ConfessionContentSeeder
             [
                 '#2397', 'itiraf-2397-yagmurda-semsiyesini-paylasan-meslektas', $catLove, $roleIntern, 'intörn',
                 'Sabah yağmurunda metro çıkışında şemsiyesini paylaşan mavi yağmurluklu meslektaşım',
-                'intörn: Gece 03:40’ta acil müşahadede bütün ekip yorgunluktan bitmişken termosla sıcak çay getiren hasta yakını teyze, iyi ki varsınız.',
+                'intörn: Mavi yağmurluklu olan bendim, yarın sabah yine aynı saatte metro çıkışındayım kahve ısmarlama sırası sende.',
                 'Sabah yağmurunda kampüs metro çıkışında şemsiyesini paylaşıp hastane girişine kadar eşlik eden mavi yağmurluklu meslektaşım, acil servise kuru yetişmemi sağladın ama heyecandan adını bile soramadım.',
                 1, StoryMood::LAVENDER->value, 'fa-solid fa-heart', 0, 1, PopularPeriod::TODAY->value, 1180, 198, 19, 14,
                 ['kampusmetro', 'gecenobeti'],
@@ -99,7 +99,7 @@ final class ConfessionContentSeeder
             [
                 '#2404', 'itiraf-2404-biyokimya-dersinde-filtre-kahve-cevabi', $catCampus, $roleY1, 'dönem 1',
                 'Biyokimya dersinde hız kısıtlayıcı basamağa uykulu halde filtre kahve hocam dedim',
-                'dönem 2: Yemekhane kuyruğunda kart bakiyem yetersiz çıkınca komite haftası hepimiz kardeşiz diyen üst dönem arkadaşa borcum olsun.',
+                'dönem 1: O derste ön sıradaydım, hoca bile gülmemek için kürsüye eğildi efsane anlardı.',
                 'Biyokimya dersinde arka sırada uyuyakalıp hoca bu reaksiyonun hız kısıtlayıcı basamağı nedir diye sorduğunda uykulu halde filtre kahve hocam dedim. Amfideki kahkaha sesini unutamıyorum.',
                 1, StoryMood::PLUM->value, 'fa-solid fa-mug-hot', 0, 0, PopularPeriod::ALL->value, 1650, 269, 41, 28,
                 ['amfi2', 'yemekhane'],

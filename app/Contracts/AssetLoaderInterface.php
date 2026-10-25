@@ -28,7 +28,7 @@ interface AssetLoaderInterface
         ?string $extensionNamespace = null,
     ): void;
 
-    public function enableCondition(string $condition): void;
+    public function enableCondition(string $condition, bool $enabled = true): void;
 
     public function removeByExtension(string $extensionNamespace): void;
 

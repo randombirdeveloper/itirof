@@ -3,7 +3,7 @@
 > Read this file first on every command. Update it after every command. Detailed split sections live in `docs/memory/inventory.md` and `docs/memory/testing.md`.
 
 - **Last updated:** 2026-10-25
-- **Current roadmap phase:** Phase 43 complete (all phases 0–43 complete; dedicated Submit Confession page, expanded 15-field Appeal Petition form, `extensions/poll`, and `extensions/announcement` with Pagebuilder slot & page-scope integration)
+- **Current roadmap phase:** Phase 44 complete (all phases 0–44 complete; full live UI/UX, accessibility, asset loading, and functional QA remediation verified end-to-end on `http://localhost:8081/`)
 - **Last commit:** `HEAD`
 
 ---
@@ -110,7 +110,7 @@ See [`docs/memory/decisions.md`](docs/memory/decisions.md) for detailed architec
 
 ## 14. Open Tasks
 
-- None. All roadmap phases (Phases 0–43, `v1.6.0`) are complete.
+- None. All roadmap phases (Phases 0–44, `v1.6.1`) are complete.
 
 ---
 
@@ -136,6 +136,6 @@ See [`docs/memory/decisions.md`](docs/memory/decisions.md) for detailed architec
 | 2026-10-25 | Complete Phases 28–30 (`v1.3.0`): Confession collision-safe serials, view counter, dynamic `?category=&tag=&page=` feed filtering, appeal tracking code lookup (`TRK-YYYY-XXXXXX`), `ConfessionAdminService`/`ConfessionAdminController` moderation panel (`confession.view`/`moderate`/`settings`), and ready-to-attach `extensions/auth` (`vendor/auth`) portal plugin | `extensions/confession/*`, `extensions/auth/*`, `CHANGELOG.md`, `MEMORY.md`, `docs/*` | `1a96574`..`c852e69` |
 | 2026-10-25 | Complete Phases 31–36 (`v1.4.0`): Separate `routes.php` files, `FileConfig::ADMIN_DIR` child routing, `AdminNavigationRegistry` + `AdminSidebarRenderer` (3-state `expanded`/`icons`/`collapsed` icon sidebar, RBAC filtering, `pageName` active matching), `themes/admin-default` (`"parent": "default"`, 16 `components/admin/*.twig` + 5 `components/form/*.twig`), core admin controllers/services (`dashboard`, `extensions`, `themes`, `users`, `roles`, `audit-logs`), dynamic extension admin attachment (`menu`, `pagebuilder`, `confession`), and pluggable `themes/admin-ocean` | `app/*`, `resources/*`, `themes/{admin-default,admin-ocean}/*`, `extensions/{menu,pagebuilder,confession}/*`, `tests/*`, `docs/*`, `CHANGELOG.md`, `MEMORY.md` | `39b6679`..`f8666ff` |
 | 2026-10-25 | Complete Phases 37–40 (`v1.5.0`): Unified Custom UI Component Library (`docs/UI_COMPONENTS.md`, custom `.ui-select-shell` + `UiSelect.js`, `.ui-input-shell` + `UiInput.js`, `.ui-textarea-shell` + `UiTextarea.js`, `.ui-check-shell`, `.btn.ui-btn`, `ui-controls.css`), `HttpFactory::fromGlobals()` host/scheme resolution, `UiComponentLibraryFeatureTest`, and live Chromium E2E browser verification | `resources/views/components/form/*`, `themes/default/*`, `themes/admin-default/*`, `extensions/confession/*`, `app/Http/Message/HttpFactory.php`, `tests/*`, `docs/*`, `CHANGELOG.md`, `MEMORY.md` | `322481f` |
-| 2026-10-25 | Complete Phase 41: Dedicated Submit Confession page (`ConfessionRoute::SUBMIT`, `/tr/itiraf-et`, `/en/write-confession`) with `confession.submit.{top,main,sidebar}` Pagebuilder slots, poll extension hook points (`confession.composer.fields`, `confession.card.poll`, `confession.detail.poll`, `confession.created`), `current_page` slot context across all public views, and expanded 15-field Appeal Petition form (`AppealTargetType`, `AppealUrgency`, `AppealRequestedAction`, `AppealNotificationChannel`) | `extensions/confession/*`, `themes/default/views/partials/header.twig`, `MEMORY.md` | `HEAD` |
+| 2026-10-25 | Complete Phases 41–44 (`v1.6.1`): Dedicated Submit Confession page, 15-field Appeal Petition form, `extensions/poll`, `extensions/announcement`, and full live browser UI/UX & functional QA audit remediation (`loader.js` versioned module deduplication, admin asset condition scoping, `ui_button`/`ui_select`/`ui_input` normalization & accessibility, independent `ReactionType::BOOKMARK`, UTF-8 Turkish keyword search, AJAX form feedback with CSRF sync, `StoryCarousel.js` controls, KVKK matrix badges, and missing Font Awesome glyphs) | `app/*`, `assets/*`, `resources/*`, `themes/default/*`, `extensions/{confession,pagebuilder,auth,poll,announcement}/*`, `CHANGELOG.md`, `MEMORY.md` | `HEAD` |
 
 

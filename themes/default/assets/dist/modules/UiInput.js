@@ -12,6 +12,12 @@ export function init(element) {
   const pwdBtn = element.querySelector("[data-ui-password-toggle]");
   const eyeIcon = element.querySelector("[data-ui-eye-icon]");
   if (pwdBtn && eyeIcon) {
+    if (inputEl.id) {
+      const assocLabel = document.querySelector(`label[for="${CSS.escape(inputEl.id)}"]`);
+      if (assocLabel && assocLabel.textContent && assocLabel.textContent.trim() !== "") {
+        pwdBtn.setAttribute("aria-label", assocLabel.textContent.trim());
+      }
+    }
     pwdBtn.addEventListener("click", () => {
       const isPassword = inputEl.type === "password";
       inputEl.type = isPassword ? "text" : "password";

@@ -1,7 +1,7 @@
 <header class="site-header">
     <div class="container header-inner">
         <div class="header-left">
-            <a href="{{ home_url|default(route('home')) }}" class="brand-link">
+            <a href="{{ home_url|default('/') }}" class="brand-link">
                 <span class="anim-fa-brand"><i class="fa-solid fa-pen-nib" aria-hidden="true"></i></span>
                 <span class="brand-name">{{ settings['site.brand_name']|default(t('theme.shell.brand_name')) }}</span>
             </a>
@@ -10,16 +10,20 @@
             </nav>
         </div>
         <div class="header-actions">
-            <button type="button" class="btn btn-ghost" data-dialog-open="searchWidget" aria-expanded="false">
+            <button type="button" class="btn btn-ghost" data-dialog-open="searchWidget" aria-label="{{ t('theme.shell.search_placeholder') }}" aria-expanded="false">
                 <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
-                <span class="search-trigger-label">{{ t('theme.shell.search_placeholder') }}</span>
+                <span class="search-trigger-label hide-mobile">{{ t('theme.shell.search_placeholder') }}</span>
                 <kbd class="kbd-hint">{{ t('theme.shell.search_shortcut') }}</kbd>
             </button>
-            <button type="button" class="btn btn-ghost" data-dialog-open="themeWidget" aria-expanded="false">
+            <button type="button" class="btn btn-ghost" data-dialog-open="themeWidget" aria-label="{{ t('theme.shell.appearance') }}" aria-expanded="false">
                 <span class="theme-dot" aria-hidden="true"></span>
                 <span class="hide-mobile">{{ t('theme.shell.appearance') }}</span>
             </button>
-            <a href="{{ submit_url|default(settings['site.cta_href']|default('#main-form')) }}" class="btn btn-primary hide-mobile">
+            <a href="{{ switch_locale_url|default(locale == 'en' ? '/tr' : '/en') }}" class="btn btn-ghost btn-sm hide-mobile" aria-label="{{ switch_locale_label|default(locale == 'en' ? 'TR' : 'EN') }}">
+                <i class="fa-solid fa-globe" aria-hidden="true"></i>
+                <span>{{ switch_locale_label|default(locale == 'en' ? 'TR' : 'EN') }}</span>
+            </a>
+            <a href="{{ submit_url|default(settings['site.cta_href']|default('/')) }}" class="btn btn-primary hide-mobile">
                 <i class="fa-solid fa-pen-nib" aria-hidden="true"></i>
                 <span>{{ settings['site.cta_label']|default(t('theme.shell.cta_write')) }}</span>
             </a>
@@ -120,15 +124,15 @@
 </aside>
 
 <aside class="floating-widget search-widget-box" data-dialog-panel="searchWidget" aria-hidden="true">
-    <form action="{{ home_url|default(route('home')) }}" method="get" class="search-input-wrap">
-        {{ ui_input({type: 'search', name: 'tag', placeholder: t('theme.shell.search_placeholder'), aria_label: t('theme.shell.quick_search')}) }}
+    <form action="{{ search_action_url|default(home_url|default('/')) }}" method="get" class="search-input-wrap">
+        {{ ui_input({type: 'search', name: 'tag', placeholder: t('theme.shell.search_placeholder'), aria_label: t('theme.shell.search_placeholder')}) }}
         <button type="button" class="btn btn-ghost btn-sm" data-dialog-close>{{ t('theme.shell.esc') }}</button>
     </form>
-    <span class="widget-sublabel">{{ t('theme.shell.search_hint') }}</span>
+    <span class="widget-sublabel">{{ t('theme.shell.quick_search') }}</span>
     {% if trending_tags is defined and trending_tags is not empty %}
         <div class="tag-cloud">
             {% for tag in trending_tags %}
-                <a href="{{ home_url|default(route('home')) }}?tag={{ tag.slug }}" class="tag-chip">{{ tag.name }}</a>
+                <a href="{{ home_url|default('/') }}?tag={{ tag.slug }}" class="tag-chip">{{ tag.name }}</a>
             {% endfor %}
         </div>
     {% endif %}
@@ -137,9 +141,15 @@
 <aside class="mobile-drawer" data-dialog-panel="mobileDrawer" aria-hidden="true">
     <div class="widget-header">
         <span class="widget-title">{{ settings['site.brand_name']|default(t('theme.shell.brand_name')) }}</span>
-        <button type="button" class="btn btn-ghost btn-icon btn-sm" data-dialog-close aria-label="{{ t('theme.shell.close') }}">
-            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
-        </button>
+        <div class="cluster-row">
+            <a href="{{ switch_locale_url|default(locale == 'en' ? '/tr' : '/en') }}" class="btn btn-ghost btn-sm" aria-label="{{ switch_locale_label|default(locale == 'en' ? 'TR' : 'EN') }}">
+                <i class="fa-solid fa-globe" aria-hidden="true"></i>
+                <span>{{ switch_locale_label|default(locale == 'en' ? 'TR' : 'EN') }}</span>
+            </a>
+            <button type="button" class="btn btn-ghost btn-icon btn-sm" data-dialog-close aria-label="{{ t('theme.shell.close') }}">
+                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+            </button>
+        </div>
     </div>
     <nav class="mobile-drawer-links drawer-nav" aria-label="{{ t('theme.shell.mobile_nav_aria') }}">
         {{ hook('header.after', {'location': 'mobile', 'orientation': 'vertical'}) }}
@@ -147,7 +157,7 @@
 </aside>
 
 <nav class="mobile-bottom-bar" aria-label="{{ t('theme.shell.mobile_nav_aria') }}">
-    <a href="{{ home_url|default(route('home')) }}" class="mobile-nav-btn is-active">
+    <a href="{{ home_url|default('/') }}" class="mobile-nav-btn{% if current_page|default('home') == 'home' %} is-active{% endif %}">
         <i class="fa-solid fa-house" aria-hidden="true"></i>
         <span>{{ t('theme.shell.mobile_home') }}</span>
     </a>
@@ -155,7 +165,7 @@
         <i class="fa-solid fa-fire" aria-hidden="true"></i>
         <span>{{ t('theme.shell.mobile_showcase') }}</span>
     </a>
-    <a href="{{ submit_url|default(settings['site.cta_href']|default('#main-form')) }}" class="mobile-nav-btn" aria-label="{{ t('theme.shell.mobile_write') }}">
+    <a href="{{ submit_url|default(settings['site.cta_href']|default('/')) }}" class="mobile-nav-btn{% if current_page|default('') == 'submit' %} is-active{% endif %}" aria-label="{{ t('theme.shell.mobile_write') }}">
         <span class="mobile-fab"><i class="fa-solid fa-plus" aria-hidden="true"></i></span>
     </a>
     <button type="button" class="mobile-nav-btn" data-dialog-open="searchWidget">

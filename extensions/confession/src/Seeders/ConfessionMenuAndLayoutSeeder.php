@@ -154,7 +154,7 @@ final class ConfessionMenuAndLayoutSeeder
                     'title' => $this->t('Anonimlik ve Moderasyon İlkeleri', 'Anonymity & Moderation Principles'),
                     'body' => $this->t('Paylaşımlarda açık isim, telefon numarası veya hasta mahremiyetini ihlal eden bilgiler yer alamaz.', 'Posts must not include full names, phone numbers, or patient-identifying clinical details.'),
                     'cta_label' => $this->t('KVKK Metnini Oku', 'Read KVKK Notice'),
-                    'cta_href' => '#faq',
+                    'cta_href' => $this->t('/tr/kvkk-aydinlatma#kvkk-matrix', '/en/privacy-kvkk#kvkk-matrix'),
                 ]),
                 $this->node('n_500000000005', 'sidebar-categories', ['title' => $this->t('Kategoriler', 'Categories')]),
                 $this->node('n_500000000006', 'sidebar-tags', ['title' => $this->t('Popüler Etiketler', 'Popular Tags'), 'limit' => 8]),
@@ -229,7 +229,7 @@ final class ConfessionMenuAndLayoutSeeder
                     'primary_label' => $this->t('Veri Tablosunu Gör', 'Inspect Data Matrix'),
                     'primary_href' => '#kvkk-matrix',
                     'secondary_label' => $this->t('Kaldırma / Başvuru Formu', 'Content Removal Request'),
-                    'secondary_href' => '#faq',
+                    'secondary_href' => $this->t('/tr/itiraz-kaldirma#appeal-form', '/en/appeal-removal#appeal-form'),
                 ]),
             ],
             'confession.kvkk.main' => [
@@ -254,7 +254,7 @@ final class ConfessionMenuAndLayoutSeeder
                     'title' => $this->t('İçerik Kaldırma veya Veri Silme', 'Content Removal or Data Deletion'),
                     'body' => $this->t('Bir itirafta kişisel verinizin yer aldığını düşünüyorsanız 24 saat içinde işlem yapılan başvuru ekranımızı kullanın.', 'If you believe personal data appears in a confession, use our 24-hour appeal form.'),
                     'cta_label' => $this->t('Başvuru Merkezi', 'Appeal Center'),
-                    'cta_href' => '#kvkk-matrix',
+                    'cta_href' => $this->t('/tr/itiraz-kaldirma#appeal-form', '/en/appeal-removal#appeal-form'),
                 ]),
             ],
         ];

@@ -131,6 +131,7 @@ final readonly class ConfessionComponentDataListener implements FilterListenerIn
                 'appeal_page_url' => $this->safeUrl(ConfessionRoute::APPEAL, [], $locale),
                 'appeal_status_url' => $this->safeUrl(ConfessionRoute::ACTION_APPEAL_STATUS, [], $locale),
                 'lookup_tracking_code' => $trackingCode,
+                'prefill_ref' => $this->strProp($slotContext, 'prefill_ref', ''),
                 'appeal_lookup' => ($trackingCode !== '' && $this->appeals !== null)
                     ? $this->appeals->findStatusByTrackingCode($trackingCode, $locale)
                     : null,

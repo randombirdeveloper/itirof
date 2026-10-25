@@ -32,23 +32,24 @@
     {% endif %}
     {{ hook('confession.card.poll', {'confession_id': item.id, 'locale': locale|default('en')}) }}
     <div class="entry-actions">
-        <button type="button" class="ig-action-btn" data-reaction-btn data-target-type="confession" data-target-id="{{ item.id }}" data-reaction-type="upvote">
+        <button type="button" class="ig-action-btn" data-reaction-btn data-target-type="confession" data-target-id="{{ item.id }}" data-reaction-type="upvote" aria-pressed="false">
             <i class="fa-solid fa-heart" aria-hidden="true"></i>
             <span data-reaction-count>{{ item.upvote_count|default(0) }}</span>
         </button>
-        <a href="{{ item.detail_url|default('#') }}" class="ig-action-btn">
+        <a href="{{ item.detail_url|default('#') }}#comments" class="ig-action-btn">
             <i class="fa-solid fa-comment" aria-hidden="true"></i>
             <span>{{ item.comment_count|default(0) }} {{ t('theme.confession.comments_label') }}</span>
         </a>
-        <a href="{{ item.detail_url|default('#') }}" class="ig-action-btn">
+        <a href="{{ item.detail_url|default('#') }}" class="ig-action-btn" data-share-url="{{ item.detail_url|default('#') }}">
             <i class="fa-solid fa-paper-plane" aria-hidden="true"></i>
-            <span>{{ t('theme.confession.share_action') }}</span>
+            <span data-share-label>{{ t('theme.confession.share_action') }}</span>
         </a>
-        <a href="{{ data.appeal_url|default(appeal_url|default('#')) }}" class="ig-action-btn action-report">
+        {% set base_appeal_url = data.appeal_url|default(appeal_url|default('#')) %}
+        <a href="{{ base_appeal_url != '#' ? base_appeal_url ~ '?ref=' ~ (item.serial_code|url_encode) ~ '#appeal-form' : '#' }}" class="ig-action-btn action-report">
             <i class="fa-solid fa-flag" aria-hidden="true"></i>
             <span>{{ t('theme.confession.report_action') }}</span>
         </a>
-        <button type="button" class="ig-action-btn action-bookmark" data-reaction-btn data-target-type="confession" data-target-id="{{ item.id }}" data-reaction-type="bookmark" aria-label="{{ item.serial_code }}">
+        <button type="button" class="ig-action-btn action-bookmark" data-reaction-btn data-target-type="confession" data-target-id="{{ item.id }}" data-reaction-type="bookmark" aria-label="{{ item.serial_code }}" aria-pressed="false">
             <i class="fa-solid fa-bookmark" aria-hidden="true"></i>
         </button>
     </div>

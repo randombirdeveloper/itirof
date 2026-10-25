@@ -6,11 +6,11 @@
                 <span class="op-pill">{{ comment.author_badge|default('OP') }}</span>
             {% endif %}
         </span>
-        <span class="section-subtitle">{{ comment.created_at }}</span>
+        <time class="section-subtitle" datetime="{{ comment.created_at }}">{{ comment.created_at ? localized_date(comment.created_at) : '' }}</time>
     </div>
     <p class="comment-body-text">{{ comment.body }}</p>
     <div class="comment-foot-actions">
-        <button type="button" class="ig-action-btn" data-reaction-btn data-target-type="comment" data-target-id="{{ comment.id }}" data-reaction-type="upvote">
+        <button type="button" class="ig-action-btn" data-reaction-btn data-target-type="comment" data-target-id="{{ comment.id }}" data-reaction-type="upvote" aria-pressed="false">
             <i class="fa-solid fa-heart" aria-hidden="true"></i>
             <span data-reaction-count>{{ comment.upvote_count|default(0) }}</span>
         </button>
@@ -25,8 +25,8 @@
         <form method="post" action="{{ comment_action_url }}" class="reply-box-inline" data-reply-box="reply-{{ comment.id }}" hidden>
             {{ csrf() }}
             {{ ui_input({type: 'hidden', name: 'parent_id', value: comment.id}) }}
-            {{ ui_input({type: 'hidden', name: 'author_alias', value: t('theme.confession.default_alias')}) }}
             {{ ui_input({type: 'hidden', name: 'is_op_reply', value: '0'}) }}
+            {{ ui_input({name: 'author_alias', required: true, minlength: 2, maxlength: 128, value: t('theme.confession.default_alias'), placeholder: t('theme.confession.alias_placeholder')}) }}
             {{ ui_input({name: 'body', required: true, minlength: 3, maxlength: 2000, placeholder: t('theme.confession.reply_placeholder')}) }}
             {{ ui_button({type: 'submit', variant: 'btn-primary', size: 'btn-sm', label: t('theme.confession.send_reply'), icon: 'fa-solid fa-paper-plane'}) }}
         </form>

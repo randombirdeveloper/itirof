@@ -6,12 +6,14 @@ namespace App\Middleware;
 
 use App\Attributes\MiddlewareMeta;
 use App\Contracts\ErrorHandlerInterface;
+use App\Contracts\TranslatorInterface;
 use App\DTO\Response\ErrorResponse;
 use App\Enums\MiddlewareGroup;
 use App\Enums\MiddlewareName;
 use App\Exceptions\RateLimitException;
 use App\Exceptions\ValidationException;
 use App\Http\JsonResponder;
+use App\I18n\Translator;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\MiddlewareInterface;
@@ -24,6 +26,7 @@ final readonly class ErrorHandlingMiddleware implements MiddlewareInterface
     public function __construct(
         private ErrorHandlerInterface $errorHandler,
         private JsonResponder $responder = new JsonResponder(),
+        private TranslatorInterface $translator = new Translator(),
     ) {}
 
     public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
@@ -36,7 +39,7 @@ final readonly class ErrorHandlingMiddleware implements MiddlewareInterface
 
             $status = $this->errorHandler->resolveStatus($exception);
             $langKey = $this->errorHandler->resolveLangKey($exception);
-            $translator = $request->getAttribute('translator');
+            $translator = $request->getAttribute('translator') ?? $this->translator;
             $translated = is_object($translator) && method_exists($translator, 'get')
                 ? $translator->get($langKey)
                 : null;

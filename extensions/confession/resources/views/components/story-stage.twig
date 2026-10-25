@@ -10,10 +10,10 @@
                 <p class="section-subtitle">{{ props.subtitle }}</p>
             {% endif %}
         </div>
-        <a href="#confession-feed" class="btn btn-ghost btn-sm">
+        <button type="button" class="btn btn-ghost btn-sm" data-story-fullscreen aria-pressed="false">
             <i class="fa-solid fa-expand" aria-hidden="true"></i>
             <span>{{ t('theme.story.expand') }}</span>
-        </a>
+        </button>
     </div>
     {% if stories|length > 0 %}
         {% set first = stories[0] %}
@@ -25,7 +25,7 @@
                         <span class="day-ring-inner">{{ '%02d'|format(loop.index) }}</span>
                     </span>
                     <span class="day-label-wrap">
-                        <span class="day-label">{{ day_labels[loop.index0]|default(story.category_name) }}</span>
+                        <span class="day-label">{{ day_labels[loop.index0]|default(story.serial_code) }}</span>
                         <span class="day-count">{{ story.category_name|default(story.serial_code) }}</span>
                     </span>
                 </button>
@@ -48,12 +48,12 @@
                                 <span data-story-alias>{{ first.author_alias }}</span>
                                 <span class="meta-faculty" data-story-role>{{ first.category_name|default(first.author_role_name) }}</span>
                             </div>
-                            <span class="story-meta-sub" data-story-sub>{{ t('theme.story.playlist_title') }} · {{ first.author_role_name }}</span>
+                            <span class="story-meta-sub" data-story-sub>{{ day_labels[0]|default(t('theme.story.playlist_title')) }} · {{ first.author_role_name }}</span>
                         </div>
                     </div>
                     <div class="story-controls">
                         <span class="story-step-text" data-story-counter>1/{{ stories|length }}</span>
-                        <button type="button" class="btn btn-ghost btn-icon btn-sm" data-story-pause aria-label="{{ t('theme.story.pause') }}">
+                        <button type="button" class="btn btn-ghost btn-icon btn-sm" data-story-pause aria-label="{{ t('theme.story.pause') }}" aria-pressed="false">
                             <i class="fa-solid fa-pause" aria-hidden="true"></i>
                         </button>
                         <button type="button" class="btn btn-ghost btn-icon btn-sm" data-story-prev aria-label="{{ t('theme.story.prev') }}">
@@ -68,7 +68,8 @@
                     <button type="button" class="story-tap-zone tap-prev" data-story-prev aria-label="{{ t('theme.story.prev') }}"></button>
                     <button type="button" class="story-tap-zone tap-next" data-story-next aria-label="{{ t('theme.story.next') }}"></button>
                     {% for story in stories %}
-                        <div class="story-content-inner{% if loop.first %} is-active{% endif %}" data-story-slide data-story-mood="{{ story.story_mood|default('warm') }}" data-story-serial="{{ story.serial_code }}" data-story-alias="{{ story.author_alias }}" data-story-role="{{ story.category_name|default(story.author_role_name) }}" data-story-sub="{{ t('theme.story.playlist_title') }} · {{ story.author_role_name }}" data-story-upvotes="{{ story.upvote_count|default(0) }}" data-story-comments="{{ story.comment_count|default(0) }}" data-story-url="{{ story.detail_url|default('#') }}" data-story-id="{{ story.id }}"{% if not loop.first %} hidden{% endif %}>
+                        {% set slide_day = day_labels[loop.index0]|default(story.category_name|default(t('theme.story.playlist_title'))) %}
+                        <div class="story-content-inner{% if loop.first %} is-active{% endif %}" data-story-slide data-story-mood="{{ story.story_mood|default('warm') }}" data-story-serial="{{ story.serial_code }}" data-story-alias="{{ story.author_alias }}" data-story-role="{{ story.category_name|default(story.author_role_name) }}" data-story-sub="{{ slide_day }} · {{ story.author_role_name }}" data-story-day-title="{{ slide_day }}" data-story-upvotes="{{ story.upvote_count|default(0) }}" data-story-comments="{{ story.comment_count|default(0) }}" data-story-url="{{ story.detail_url|default('#') }}" data-story-id="{{ story.id }}"{% if not loop.first %} hidden{% endif %}>
                             <div class="story-kicker-row">
                                 {% if story.tags is defined and story.tags|length > 0 %}
                                     <span class="meta-tag">{{ story.tags[0].name }}</span>
@@ -86,7 +87,7 @@
                 <div class="story-footer">
                     <span class="story-footer-hint">{{ t('theme.story.hint') }}</span>
                     <div class="story-footer-actions">
-                        <button type="button" class="ig-action-btn" data-reaction-btn data-target-type="confession" data-target-id="{{ first.id }}" data-reaction-type="upvote" data-story-like-btn>
+                        <button type="button" class="ig-action-btn" data-reaction-btn data-target-type="confession" data-target-id="{{ first.id }}" data-reaction-type="upvote" data-story-like-btn aria-pressed="false">
                             <i class="fa-solid fa-heart" aria-hidden="true"></i>
                             <span data-reaction-count data-story-upvotes-el>{{ first.upvote_count|default(0) }}</span>
                         </button>
@@ -94,7 +95,7 @@
                             <i class="fa-solid fa-comment" aria-hidden="true"></i>
                             <span data-story-comments-el>{{ first.comment_count|default(0) }}</span>
                         </a>
-                        <a href="{{ first.detail_url|default('#') }}" class="ig-action-btn" data-story-share-link>
+                        <a href="{{ first.detail_url|default('#') }}" class="ig-action-btn" data-story-share-link data-share-url="{{ first.detail_url|default('#') }}" aria-label="{{ t('theme.confession.share_action') }}">
                             <i class="fa-solid fa-paper-plane" aria-hidden="true"></i>
                         </a>
                     </div>
@@ -103,7 +104,7 @@
             <aside class="surface-card story-day-playlist">
                 <div>
                     <div class="playlist-top">
-                        <h3>{{ props.playlist_title|default(t('theme.story.playlist_title')) }}</h3>
+                        <h3 data-story-playlist-title>{{ props.playlist_title|default(t('theme.story.playlist_title')) }}</h3>
                         <span class="meta-tag">{{ stories|length }}</span>
                     </div>
                     <div class="playlist-items">
@@ -112,7 +113,7 @@
                                 <span class="playlist-num">{{ '%02d'|format(loop.index) }}</span>
                                 <span class="playlist-text">
                                     <span class="playlist-title">{{ story.title }}</span>
-                                    <span class="playlist-sub">{{ story.category_name }} · {{ story.author_alias }} · <i class="fa-solid fa-heart" aria-hidden="true"></i> {{ story.upvote_count }}</span>
+                                    <span class="playlist-sub">{{ story.category_name }} · {{ story.author_alias }} · <i class="fa-solid fa-heart" aria-hidden="true"></i> <span data-story-playlist-upvotes="{{ story.id }}">{{ story.upvote_count }}</span></span>
                                 </span>
                             </button>
                         {% endfor %}

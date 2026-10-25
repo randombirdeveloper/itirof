@@ -275,6 +275,8 @@
 .reply-box-inline {
   margin-top: 10px;
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   gap: 8px;
 }
 
@@ -282,13 +284,8 @@
   display: none;
 }
 
-.reply-box-inline input {
-  flex: 1;
-  height: 34px;
-  padding: 0 12px;
-  border-radius: var(--radius-sm);
-  background: var(--color-bg-sunken);
-  border: 1px solid var(--color-border-strong);
-  font-size: 0.82rem;
+.reply-box-inline .ui-input-shell {
+  flex: 1 1 180px;
+  min-width: 140px;
 }
 

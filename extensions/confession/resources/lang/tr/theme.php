@@ -78,8 +78,8 @@ return [
         'page_label' => 'Sayfa',
     ],
     'popular' => [
-        'today' => 'Bu Hafta',
-        'week' => 'Bu Ay',
+        'today' => 'Bugün',
+        'week' => 'Bu Hafta',
         'month' => 'Bu Ay',
         'all_time' => 'Tümü',
     ],

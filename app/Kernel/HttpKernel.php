@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Kernel;
 
+use App\Contracts\AssetLoaderInterface;
 use App\Contracts\ContainerInterface;
 use App\Contracts\HttpKernelInterface;
 use App\Contracts\RouterInterface;
@@ -45,6 +46,13 @@ final readonly class HttpKernel implements HttpKernelInterface
     {
         $method = HttpMethod::tryFrom(strtoupper($request->getMethod())) ?? HttpMethod::GET;
         $match = $this->router->match($method, $request->getUri()->getPath());
+
+        if ($this->container->has(AssetLoaderInterface::class)) {
+            $assets = $this->container->get(AssetLoaderInterface::class);
+            if ($assets instanceof AssetLoaderInterface) {
+                $assets->enableCondition('admin', $match->route->isAdmin);
+            }
+        }
 
         $request = $request
             ->withAttribute('route_match', $match)

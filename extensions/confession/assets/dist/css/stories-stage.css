@@ -195,3 +195,12 @@
   color: var(--color-text-secondary);
 }
 
+.story-stage-section.is-fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  background: var(--color-bg);
+  padding: 20px clamp(16px, 4vw, 40px);
+  overflow-y: auto;
+}
+

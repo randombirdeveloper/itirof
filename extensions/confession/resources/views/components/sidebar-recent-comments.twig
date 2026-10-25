@@ -7,7 +7,7 @@
         {% for item in comments %}
             <div class="sidebar-comment-item">
                 <div class="comment-item-top">
-                    <span class="comment-author"><i class="fa-solid fa-check" aria-hidden="true"></i> {{ item.author_alias }}</span>
+                    <span class="comment-author"><i class="fa-solid fa-user-secret" aria-hidden="true"></i> {{ item.author_alias }}</span>
                     <span class="comment-time">{{ item.author_badge|default('') }}</span>
                 </div>
                 <p class="comment-text">"{{ item.excerpt }}"</p>
