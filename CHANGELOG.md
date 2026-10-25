@@ -15,6 +15,24 @@ Rules for agents:
 
 ---
 
+## [1.3.0] - 2026-10-25
+
+### Added
+
+- Phase 28: Dynamic confession feed filtering (`?category=`, `?tag=`, `?page=`), collision-safe `serial_code`/`slug` generation across soft deletes (`ConfessionRepository::nextSerialNumber()`), detail view counter (`ConfessionRepository::incrementViewCount()`), `SettingService::flushViewCache()` invalidation on domain writes, and appeal status lookup by `TRK-YYYY-XXXXXX` tracking code (`GET /appeal-removal?tracking_code=...` and `POST /appeal-removal/status`).
+- Phase 29: Confession Moderation & Admin Panel (`ConfessionAdminService`, `ConfessionAdminController`, `pages/admin.twig`, `ModerateConfessionRequest`, `ModerateCommentRequest`, `ResolveAppealRequest`, `UpdateConfessionSettingRequest`) with 5 permission-gated localized routes (`confession.view`, `confession.moderate`, `confession.settings`), `moderation.require_approval` queue toggle, and `SecurityEvent::EXTENSION_ACTION` audit logs.
+- Phase 30: Ready-to-attach `extensions/auth` (`vendor/auth`) authentication portal plugin (status: `available`, inactive by default) wrapping core `UserService`, `AuthServiceInterface`, `PasswordResetService`, and `EmailVerificationService` with `auth-card` component, 3 localized GET views (`login`, `register`, `forgot-password`), and 6 POST action endpoints.
+
+---
+
+## [1.2.1] - 2026-10-25
+
+### Changed
+
+- Phase 27: Enforced strict core, default-theme, and cross-extension isolation (`ExtensionRegistrar` dynamic PSR-4/component/asset registration, `IsolationAndOrmArchitectureTest`) and 100% 1:1 Table-Entity-Repository ORM discipline across all 31 tables.
+
+---
+
 ## [1.2.0] - 2026-10-25
 
 ### Added

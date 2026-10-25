@@ -104,3 +104,30 @@ The core stays domain-agnostic. Domain products are built as separate extensions
 - [x] Full `composer test`, `composer analyse`, `composer style`, query budget verification, and `CHANGELOG.md` / `MEMORY.md` sync
 
 **Done when:** all quality gates are 100% green and `MEMORY.md` matches the repository state.
+
+---
+
+## Phase 27 — Strict Core & Default Theme Isolation + 100% ORM & Repository Enforcement (`v1.2.1`)
+
+- [x] Move all confession domain CSS/JS and components into `extensions/confession` and enforce zero extension references in `app/`, `database/`, `resources/`, `themes/default/`, and `composer.json`
+- [x] Enforce 1:1 `TableEnum` -> `BaseEntity` -> `BaseRepository` discipline across all 31 tables and `IsolationAndOrmArchitectureTest`
+
+---
+
+## Phase 28 — Confession Data Consistency, Dynamic Feed Filtering & Appeal Lookup (`extensions/confession`)
+
+- [x] Collision-safe `serial_code`/`slug` generation across soft-deleted confessions (`ConfessionRepository::nextSerialNumber()`), view counter increment on detail page, and `CacheKey::VIEW` invalidation on mutations
+- [x] Dynamic feed query filtering (`?category=`, `?tag=`, `?page=`) and appeal status lookup (`TRK-YYYY-XXXXXX` via GET query and `POST /appeal-removal/status`)
+
+---
+
+## Phase 29 — Confession Moderation & Admin Panel (`extensions/confession`)
+
+- [x] `ConfessionAdminService`, `ConfessionAdminController`, `pages/admin.twig`, and 5 localized routes gated by `ConfessionPermission` (`confession.view`, `confession.moderate`, `confession.settings`)
+- [x] Support `moderation.require_approval` setting for confession/comment moderation queues and `SecurityEvent::EXTENSION_ACTION` audit logging
+
+---
+
+## Phase 30 — Ready-to-Attach Auth Portal Plugin (`extensions/auth` — `vendor/auth`, `v1.3.0`)
+
+- [x] Self-contained `extensions/auth` (`vendor/auth`) plugin kept `available` (inactive by default) with `AuthExtensionProvider`, `AuthPortalService`, `AuthPortalController`, localized `en`/`tr` views (`login`, `register`, `forgot-password`, `auth-card`), and `AuthExtensionFeatureTest`

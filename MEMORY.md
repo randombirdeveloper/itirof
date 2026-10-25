@@ -3,7 +3,7 @@
 > Read this file first on every command. Update it after every command. Detailed split sections live in `docs/memory/inventory.md` and `docs/memory/testing.md`.
 
 - **Last updated:** 2026-10-25
-- **Current roadmap phase:** Phase 27 complete (`v1.2.1` — Strict Core & Default Theme Isolation + 100% ORM & Repository Enforcement)
+- **Current roadmap phase:** Phase 30 complete (`v1.3.0` — Confession Dynamic Feed/Appeal Lookup, Admin Moderation Panel, and Ready-to-Attach `vendor/auth` Plugin)
 - **Last commit:** `HEAD`
 
 ---
@@ -24,7 +24,7 @@ Domain-agnostic PHP framework (`app/framework`, root namespace `App\`). No fixed
 | Twig | `v3.30.0` | autoescape on |
 | phpMyAdmin | `5.2.1` | `dev` profile only |
 | Composer | `2.10.3` | `composer audit` in CI |
-| PHPUnit | `12.5.40` | Unit, Integration, Feature, Architecture (`110` tests) |
+| PHPUnit | `12.5.40` | Unit, Integration, Feature, Architecture (`114` tests) |
 | PHPStan | `2.3.1` | `level: max` |
 | PHP-CS-Fixer | `v3.75.0` | `@PER-CS2.0` |
 
@@ -54,7 +54,7 @@ Root namespace: `App\` (PSR-4). Extension namespaces (`Extensions\*`) are regist
 | `app/Support` | `SupportRegistry`, `Sanitizer`, `LocalizedDate`, `Uploader`, `Seo`, `Slugger`, `Formatter`, `HttpClient` | active |
 | `app/Security` | `SessionManager`, `CsrfGuard`, `RateLimiter`, `RedirectGuard` | active |
 | `app/Controllers`, `app/Services`, `app/Repositories`, `app/Entities`, `app/DTO`, `app/Mappers`, `app/Enums`, `app/Middleware` | Core HTTP/ORM/Security pipeline | active |
-| `extensions/`, `themes/` | `extensions/example`, `extensions/menu`, `extensions/pagebuilder`, `extensions/confession`, `themes/default` | active |
+| `extensions/`, `themes/` | `extensions/example`, `extensions/auth`, `extensions/menu`, `extensions/pagebuilder`, `extensions/confession`, `themes/default` | active |
 | `docs/memory/` | Split memory tables (`docs/memory/inventory.md`, `docs/memory/testing.md`, `docs/memory/decisions.md`) | active |
 
 ---
@@ -78,9 +78,10 @@ See [`docs/memory/inventory.md`](docs/memory/inventory.md) for the full Layer Ma
 | `HookDispatcher` | Core Hook System | active | All `HookName` cases (`HookName::LAYOUT_SLOT`, `HookName::HEADER_AFTER`, `HookName::FOOTER_BEFORE`, etc.) |
 | `themes/default` | Default Theme (`vendor/default-theme`) | active | 100% domain-agnostic layout hook points (`header.after`, `footer.before`, `layout.slot`), 9 modular CSS + 3 ES module JS via `ThemeManager` + `AssetLoader`, 8 generic Pagebuilder components |
 | `extensions/example` | Sample Extension (`vendor/example`) | available | Hooks `header.after` via `HeaderBadge`; `ExampleItem` entity & `ExampleItemRepository` |
+| `extensions/auth` | Auth Portal Plugin (`vendor/auth`, Phase 30) | available | Ready-to-attach authentication portal (`auth-card` component, 3 localized GET views + 6 POST endpoints wrapping `UserService`, `AuthServiceInterface`, `PasswordResetService`, `EmailVerificationService`) |
 | `extensions/menu` | Extension (`vendor/menu`, Phase 15) | active | Registers `menu` component, `menu.slugs` option source, `menu.render` + `header.after` + `footer.before` hooks, and 9 admin routes |
 | `extensions/pagebuilder` | Extension (`vendor/pagebuilder`, Phases 16–20) | active | `dependencies: {"vendor/menu": "^1.0"}`; primitives `container`, `row`, `column`, `section`; hooks `layout.slot` via `LayoutSlotListener` and filters component context via `PagebuilderHook::COMPONENT_DATA` |
-| `extensions/confession` | Extension (`vendor/confession`, Phases 21–27) | active | `dependencies: {"vendor/menu": "^1.0", "vendor/pagebuilder": "^1.0"}`; 16 fluent `cf_*` tables + 16 entities + 16 repositories, 14 manifest components + 2 partials + 7 assets (`cards-feed.css`, `detail-comments.css`, `stories-stage.css`, `composer-legal.css`, `ConfessionActions.js`, `StoryCarousel.js`, `FaqAccordion.js`), 2 option sources, `ConfessionComponentDataListener`, 4 page routes + 4 JSON action routes |
+| `extensions/confession` | Extension (`vendor/confession`, Phases 21–29) | active | `dependencies: {"vendor/menu": "^1.0", "vendor/pagebuilder": "^1.0"}`; 16 fluent `cf_*` tables + 16 entities + 16 repositories, 14 manifest components + 2 partials + 7 assets, dynamic feed (`?category=`, `?tag=`, `?page=`), view counter, collision-safe serials, appeal tracking lookup, and 5 permission-gated admin moderation routes |
 
 ---
 
@@ -93,7 +94,7 @@ See [`docs/memory/inventory.md`](docs/memory/inventory.md) for the full Layer Ma
 
 ## 12. Test Inventory
 
-See [`docs/memory/testing.md`](docs/memory/testing.md) for the complete Unit, Integration, Feature, and Architecture test inventory (`110` tests, `358,395` assertions).
+See [`docs/memory/testing.md`](docs/memory/testing.md) for the complete Unit, Integration, Feature, and Architecture test inventory (`114` tests, `376,542` assertions).
 
 ---
 
@@ -105,7 +106,7 @@ See [`docs/memory/decisions.md`](docs/memory/decisions.md) for detailed architec
 
 ## 14. Open Tasks
 
-- None (`Phases 0–27` complete).
+- None (`Phases 0–30` complete).
 
 ---
 
@@ -127,5 +128,5 @@ See [`docs/memory/decisions.md`](docs/memory/decisions.md) for detailed architec
 | Date | Summary | Files | Commit |
 |---|---|---|---|
 | 2026-10-24 | Complete Phases 0–20 (`v1.0.0` core + `v1.1.0` Runtime Bootstrap, Theme Component Contract, Menu Extension, Pagebuilder Backend/Form/DnD/Hardening, Fluent `SchemaBuilder`, `ThemeManager` assets, `PagebuilderHook::COMPONENT_DATA`) | `app/*`, `extensions/{menu,pagebuilder}/*`, `themes/default/*`, `tests/*`, `docs/*` | `3491372`..`79ad342` |
-| 2026-10-25 | Complete Phases 21–26 (`v1.2.0` `extensions/confession` 16 tables, services, `themes/default` modular CSS/JS, Pagebuilder components, controllers, seeders, and feature tests) | `extensions/confession/*`, `themes/default/*`, `CHANGELOG.md`, `MEMORY.md`, `docs/*` | `ce232cf`..`7aeada3` |
-| 2026-10-25 | Phase 27 (`v1.2.1`): Zero-exception Core, Default Theme & Cross-Extension Isolation (`PagebuilderHook::COMPONENT_DATA`, `header.after`/`footer.before` menu hooks, `StoryCarousel.js`/`FaqAccordion.js` & domain CSS moved to `extensions/confession`, service-contract seeding via `MenuTreeService`/`LayoutService`), 100% ORM & Repository enforcement (`SchemaBuilder` fluent `hasTable()`, SQL `limit`/`groupBy`/`countByGroup` in `EntityQuery` & repositories, `BaseRepository::find/findBy/paginate`), 100% `label(): string` enum coverage, and hardened `IsolationAndOrmArchitectureTest` | `app/*`, `database/*`, `resources/lang/*`, `themes/default/*`, `extensions/{example,menu,pagebuilder,confession}/*`, `tests/*`, `composer.json`, `phpunit.xml`, `phpstan.neon`, `docs/*`, `MEMORY.md` | `HEAD` |
+| 2026-10-25 | Complete Phases 21–27 (`v1.2.0` `extensions/confession` + `v1.2.1` Strict Core & Default Theme Isolation + 100% ORM & Repository Enforcement) | `app/*`, `extensions/*`, `themes/default/*`, `tests/*`, `docs/*` | `ce232cf`..`6cc3cae` |
+| 2026-10-25 | Complete Phases 28–30 (`v1.3.0`): Confession collision-safe serials, view counter, dynamic `?category=&tag=&page=` feed filtering, appeal tracking code lookup (`TRK-YYYY-XXXXXX`), `ConfessionAdminService`/`ConfessionAdminController` moderation panel (`confession.view`/`moderate`/`settings`) with `moderation.require_approval` workflow, and ready-to-attach `extensions/auth` (`vendor/auth`, status: `available`) portal plugin | `extensions/confession/*`, `extensions/auth/*`, `CHANGELOG.md`, `MEMORY.md`, `docs/*` | `1a96574`..`HEAD` |
