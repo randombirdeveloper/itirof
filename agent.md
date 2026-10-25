@@ -22,7 +22,7 @@ This repository is a **domain-agnostic PHP framework**. It has no fixed orientat
 - The core MUST NOT contain domain features (posts, comments, products, topics, etc.).
 - **Strict core isolation:** The core (`app/`) MUST NOT reference, import, or call any extension/plugin or theme directly, and the system's bootability or runtime operation MUST NOT depend on any extension or plugin being installed or active.
 - Every domain feature MUST be built as an **extension**. Visual output MUST be built as a **theme**.
-- The core only provides: kernel, container, config, router, middleware pipeline, ORM, DTO base, validation, i18n, view layer, auth, RBAC, hook system, extension/theme manager, asset loader, support services, CLI.
+- The core only provides: kernel, container, config, router, middleware pipeline, global error handler, ORM, DTO base, validation, i18n, view layer, auth, RBAC, hook system, extension/theme manager, asset loader, support services, CLI.
 - Decisions that would lock the framework into one domain MUST NOT be taken.
 
 ---
@@ -121,9 +121,9 @@ Request → Middleware → Controller → Service → Repository → Entity (Mod
 
 | Layer | Responsibility | Must not |
 |---|---|---|
-| Controller | Receive request, build Request DTO, call Service, prepare view data or Response DTO | Business rules, queries, validation logic |
-| Service | Business rules, transactions, hook dispatch | HTTP details, Twig, direct queries |
-| Repository | Queries, persistence, eager/lazy decisions | Business rules, HTTP |
+| Controller | Receive request, build Request DTO, call Service, prepare view data or Response DTO | Business rules, queries, validation logic, manual error responses, catching exceptions to bypass the global error handler |
+| Service | Business rules, transactions, hook dispatch, throwing typed `FrameworkException` subclasses | HTTP details, Twig, direct queries, swallowing exceptions |
+| Repository | Queries, persistence, eager/lazy decisions | Business rules, HTTP, swallowing database exceptions |
 | Model/Entity | Table representation, ORM chain, relations; delegates to its own Repository | Business rules, HTTP, views |
 | View | Twig rendering of prepared data | PHP logic, queries |
 
@@ -219,12 +219,17 @@ Sanitize, localized date, upload, SEO, slug, and format helpers are **namespaced
 
 ---
 
-## 18. Middleware
+## 18. Middleware and Global Error Handling
 
 - PSR-15 middleware in `app/Middleware/`, discovered by **automatic directory scan** through `#[MiddlewareMeta(name, priority, group)]`.
 - Only **active** middleware (per config/database) joins the pipeline, ordered by priority.
 - Mandatory core set: security headers, CSRF, session, authentication, RBAC authorization, rate limiting, locale resolution, error handling, logging.
 - A middleware has one responsibility and no business rules.
+- **Global Error Handler (`ErrorHandlerInterface` / `ErrorHandler` + `ErrorHandlingMiddleware`):**
+  - **All errors MUST be managed by the global error handler.** Every domain, validation, authentication, authorization, CSRF, rate-limit, not-found, database, file, extension, and runtime failure MUST be raised as a typed `FrameworkException` subclass carrying a `LangKey` and `HttpStatus` (never raw strings) and bubble up to the global error handler (`ErrorHandlingMiddleware` in HTTP and `ErrorHandlerInterface` across the kernel/CLI).
+  - Controllers, Services, Repositories, and other Middleware MUST NOT catch exceptions to build manual/ad-hoc error responses, return raw error arrays, or silently swallow `Throwable`s (`catch (Throwable) {}`) to bypass `ErrorHandlerInterface`.
+  - When a lower-level boundary catches a technical exception (e.g., `PDOException` in `ConnectionManager` or untrusted hook/extension isolation), it MUST either wrap and rethrow it as a typed `FrameworkException` or report it through `ErrorHandlerInterface::report()`.
+  - HTTP status mapping (`HttpStatus`), i18n translation (`LangKey`), safe response shaping (`ErrorResponse` DTO), and channel logging (`LogChannel::ERROR` / `LogChannel::SECURITY`) MUST happen exclusively inside the global error handler; stack traces and internal exception details MUST NEVER reach the client in production.
 
 ---
 
@@ -340,7 +345,8 @@ Docker is the primary deployment target; `deploy/hosting/` (cPanel/Plesk/VPS) is
 13. Delivering without the security checklist
 14. Secrets in code or images
 15. Domain features in the core, calling/importing extensions or plugins in the core, or coupling core runtime to any extension
-16. Silently breaking a rule
+16. Bypassing the global error handler (`ErrorHandlerInterface` / `ErrorHandlingMiddleware`) with manual error responses or silent `catch` blocks
+17. Silently breaking a rule
 
 ---
 
@@ -351,6 +357,7 @@ Docker is the primary deployment target; `deploy/hosting/` (cPanel/Plesk/VPS) is
 - [ ] Core isolation preserved (no extension/plugin referenced in `app/`; system runs independently of extensions)
 - [ ] Nothing hardcoded; enums and i18n keys added in all locales
 - [ ] Layer responsibilities respected
+- [ ] All errors managed by the global error handler (`ErrorHandlerInterface` / `ErrorHandlingMiddleware`); no manual error responses or silent `catch` blocks
 - [ ] DTOs on input and output
 - [ ] Full typing and `strict_types`
 - [ ] ORM, `QueryBuilder`, and `SchemaBuilder`/`TableBlueprint` only — no raw SQL in migrations or queries, no N+1
