@@ -7,6 +7,7 @@ use App\Entities\Permission;
 use App\Entities\Role;
 use App\Enums\LangKey;
 use App\Enums\PermissionColumn;
+use App\Enums\PermissionKey;
 use App\Enums\RoleColumn;
 use App\Repositories\PermissionRepository;
 use App\Repositories\RoleRepository;
@@ -29,13 +30,16 @@ return new class implements SeederInterface {
             RoleColumn::NAME_KEY->value => LangKey::COMMON_STATUS_OK->value,
         ]));
 
-        $perm = $this->permissions->save((new Permission())->fill([
-            PermissionColumn::KEY_NAME->value => 'user.view',
-            PermissionColumn::EXTENSION->value => null,
-        ]));
+        foreach (PermissionKey::cases() as $permKey) {
+            $existing = $this->permissions->findByKey($permKey->value);
+            $perm = $existing ?? $this->permissions->save((new Permission())->fill([
+                PermissionColumn::KEY_NAME->value => $permKey->value,
+                PermissionColumn::EXTENSION->value => null,
+            ]));
 
-        if ($adminRole->id() !== null && $perm->id() !== null) {
-            $this->roles->grantPermission($adminRole->id(), $perm->id());
+            if ($adminRole->id() !== null && $perm->id() !== null) {
+                $this->roles->grantPermission($adminRole->id(), $perm->id());
+            }
         }
     }
 };

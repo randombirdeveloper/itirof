@@ -40,6 +40,7 @@ final class TwigRenderer implements ViewRendererInterface
     private ?Closure $assetResolver = null;
     private ?Closure $stylesRenderer = null;
     private ?Closure $scriptsRenderer = null;
+    private ?Closure $adminSidebarRenderer = null;
 
     public function __construct(
         private readonly ConfigInterface $config = new ConfigRepository(),
@@ -78,6 +79,11 @@ final class TwigRenderer implements ViewRendererInterface
     public function setScriptsRenderer(Closure $renderer): void
     {
         $this->scriptsRenderer = $renderer;
+    }
+
+    public function setAdminSidebarRenderer(Closure $renderer): void
+    {
+        $this->adminSidebarRenderer = $renderer;
     }
 
     public function addPath(string $directory, bool $prepend = false): void
@@ -254,11 +260,20 @@ final class TwigRenderer implements ViewRendererInterface
             'format_number',
             fn(int|float $number, int $decimals = 0): string => $this->formatter->number($number, $decimals),
         ));
+        $env->addFunction(new TwigFunction(
+            'admin_sidebar',
+            function (string $activePageName = '', string $sidebarState = 'expanded'): Markup {
+                $output = $this->adminSidebarRenderer !== null ? ($this->adminSidebarRenderer)($activePageName, $sidebarState) : '';
+
+                return new Markup(is_string($output) ? $output : '', 'UTF-8');
+            },
+        ));
         foreach ([
             'ui_input' => ViewName::FORM_INPUT,
             'ui_textarea' => ViewName::FORM_TEXTAREA,
             'ui_select' => ViewName::FORM_SELECT,
             'ui_checkbox' => ViewName::FORM_CHECKBOX,
+            'ui_button' => ViewName::FORM_BUTTON,
         ] as $fnName => $viewEnum) {
             $env->addFunction(new TwigFunction(
                 $fnName,

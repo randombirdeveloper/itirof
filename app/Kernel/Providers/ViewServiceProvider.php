@@ -8,6 +8,8 @@ use App\Assets\AssetLoader;
 use App\Config\ConfigRepository;
 use App\Config\FileConfig;
 use App\Config\FileLoader;
+use App\Contracts\AdminNavigationRegistryInterface;
+use App\Contracts\AdminSidebarRendererInterface;
 use App\Contracts\AssetLoaderInterface;
 use App\Contracts\ConfigInterface;
 use App\Contracts\ContainerInterface;
@@ -28,6 +30,7 @@ use App\Enums\HttpMethod;
 use App\Enums\LangKey;
 use App\Enums\MiddlewareGroup;
 use App\Enums\RouteName;
+use App\Extensions\AdminNavigationRegistry;
 use App\Extensions\ComponentManifestValidator;
 use App\Extensions\ExtensionDependencyGuard;
 use App\Extensions\ExtensionManager;
@@ -44,6 +47,7 @@ use App\I18n\Translator;
 use App\Logging\LoggerFactory;
 use App\Support\Formatter;
 use App\Support\LocalizedDate;
+use App\View\Admin\AdminSidebarRenderer;
 use App\View\TwigRenderer;
 
 final class ViewServiceProvider implements ServiceProviderInterface
@@ -91,6 +95,11 @@ final class ViewServiceProvider implements ServiceProviderInterface
         $container->singleton(TwigRenderer::class);
         $container->singleton(ViewRendererInterface::class, TwigRenderer::class);
 
+        $container->singleton(AdminNavigationRegistry::class);
+        $container->singleton(AdminNavigationRegistryInterface::class, AdminNavigationRegistry::class);
+        $container->singleton(AdminSidebarRenderer::class);
+        $container->singleton(AdminSidebarRendererInterface::class, AdminSidebarRenderer::class);
+
         $container->singleton(ComponentManifestValidator::class);
         $container->singleton(ManifestValidator::class);
         $container->singleton(ThemeManager::class);
@@ -126,6 +135,14 @@ final class ViewServiceProvider implements ServiceProviderInterface
                         );
                         $twig->setScriptsRenderer(
                             static fn(?string $nonce = null): string => $assets->renderScripts($nonce),
+                        );
+                    }
+                }
+                if ($container->has(AdminSidebarRendererInterface::class)) {
+                    $sidebar = $container->get(AdminSidebarRendererInterface::class);
+                    if ($sidebar instanceof AdminSidebarRendererInterface) {
+                        $twig->setAdminSidebarRenderer(
+                            static fn(string $activePage = '', string $state = 'expanded'): string => $sidebar->render($activePage, $state),
                         );
                     }
                 }

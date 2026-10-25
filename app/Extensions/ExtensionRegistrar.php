@@ -7,6 +7,7 @@ namespace App\Extensions;
 use App\Assets\AssetLoader;
 use App\Config\FileConfig;
 use App\Config\FileLoader;
+use App\Contracts\AdminNavigationRegistryInterface;
 use App\Contracts\AssetLoaderInterface;
 use App\Contracts\ContainerInterface;
 use App\Contracts\ErrorHandlerInterface;
@@ -46,6 +47,7 @@ final class ExtensionRegistrar
         private readonly AssetLoaderInterface $assets = new AssetLoader(),
         private readonly ComponentManifestValidator $componentValidator = new ComponentManifestValidator(),
         private readonly ?ErrorHandlerInterface $errorHandler = null,
+        private readonly AdminNavigationRegistryInterface $adminNavigation = new AdminNavigationRegistry(),
     ) {}
 
     public function loadManifest(string $slug): array
@@ -186,6 +188,7 @@ final class ExtensionRegistrar
         $this->router->removeByExtension($namespace);
         $this->components->removeByExtension($namespace);
         $this->assets->removeByExtension($namespace);
+        $this->adminNavigation->removeByExtension($namespace);
 
         $viewsDir = $this->fileConfig->path(FileConfig::EXTENSIONS, $slug . '/' . $this->strField($manifest, 'views', 'resources/views'));
         $this->twig->removePath($viewsDir);

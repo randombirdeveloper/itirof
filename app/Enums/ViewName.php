@@ -13,6 +13,15 @@ enum ViewName: string
     case FORM_TEXTAREA = 'components/form/textarea.twig';
     case FORM_SELECT = 'components/form/select.twig';
     case FORM_CHECKBOX = 'components/form/checkbox.twig';
+    case FORM_BUTTON = 'components/form/button.twig';
+    case ADMIN_SHELL = 'components/admin/shell.twig';
+    case ADMIN_SIDEBAR = 'components/admin/sidebar.twig';
+    case ADMIN_DASHBOARD = 'admin/dashboard.twig';
+    case ADMIN_EXTENSIONS = 'admin/extensions.twig';
+    case ADMIN_THEMES = 'admin/themes.twig';
+    case ADMIN_USERS = 'admin/users.twig';
+    case ADMIN_ROLES = 'admin/roles.twig';
+    case ADMIN_AUDIT_LOGS = 'admin/audit_logs.twig';
 
     public function label(): string
     {

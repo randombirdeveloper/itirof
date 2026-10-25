@@ -87,6 +87,22 @@ enum LangKey: string
     case EXTENSION_STATUS_DETACHED = 'enums.extension_status.detached';
     case EXTENSION_STATUS_FAILED = 'enums.extension_status.failed';
 
+    case ADMIN_SIDEBAR_EXPANDED = 'enums.admin_sidebar_state.expanded';
+    case ADMIN_SIDEBAR_ICONS = 'enums.admin_sidebar_state.icons';
+    case ADMIN_SIDEBAR_COLLAPSED = 'enums.admin_sidebar_state.collapsed';
+
+    case ADMIN_NAV_GROUP_OVERVIEW = 'enums.admin_nav_group.overview';
+    case ADMIN_NAV_GROUP_CONTENT = 'enums.admin_nav_group.content';
+    case ADMIN_NAV_GROUP_EXTENSIONS = 'enums.admin_nav_group.extensions';
+    case ADMIN_NAV_GROUP_ACCESS = 'enums.admin_nav_group.access';
+
+    case ADMIN_PAGE_DASHBOARD = 'enums.admin_page_name.dashboard';
+    case ADMIN_PAGE_EXTENSIONS = 'enums.admin_page_name.extensions';
+    case ADMIN_PAGE_THEMES = 'enums.admin_page_name.themes';
+    case ADMIN_PAGE_USERS = 'enums.admin_page_name.users';
+    case ADMIN_PAGE_ROLES = 'enums.admin_page_name.roles';
+    case ADMIN_PAGE_AUDIT_LOGS = 'enums.admin_page_name.audit_logs';
+
     case AUTH_LOGIN_FAILED = 'auth.login.failed';
     case AUTH_LOGIN_LOCKED = 'auth.login.locked';
     case AUTH_LOGOUT_DONE = 'auth.logout.done';
@@ -106,6 +122,16 @@ enum LangKey: string
 
     case ROUTE_HOME = 'routes.home';
     case ROUTE_ADMIN = 'routes.admin';
+    case ROUTE_ADMIN_DASHBOARD = 'routes.admin.dashboard';
+    case ROUTE_ADMIN_EXTENSIONS = 'routes.admin.extensions';
+    case ROUTE_ADMIN_EXTENSION_ACTION = 'routes.admin.extensions.action';
+    case ROUTE_ADMIN_THEMES = 'routes.admin.themes';
+    case ROUTE_ADMIN_THEME_ACTIVATE = 'routes.admin.themes.activate';
+    case ROUTE_ADMIN_USERS = 'routes.admin.users';
+    case ROUTE_ADMIN_USER_STATUS = 'routes.admin.users.status';
+    case ROUTE_ADMIN_ROLES = 'routes.admin.roles';
+    case ROUTE_ADMIN_ROLE_PERMISSIONS = 'routes.admin.roles.permissions';
+    case ROUTE_ADMIN_AUDIT_LOGS = 'routes.admin.audit_logs';
     case ROUTE_ABOUT = 'routes.about';
     case ROUTE_HEALTH = 'routes.health';
     case ROUTE_USER_PROFILE = 'routes.user.profile';
@@ -118,6 +144,24 @@ enum LangKey: string
     case COMMON_STATUS_OK = 'common.status.ok';
     case COMMON_CONFIRM_DELETE = 'common.confirm_delete';
     case COMMON_DELETE = 'common.delete';
+    case ADMIN_TITLE = 'common.admin.title';
+    case ADMIN_SUBTITLE = 'common.admin.subtitle';
+    case ADMIN_SIDEBAR_TOGGLE = 'common.admin.sidebar_toggle';
+    case ADMIN_VIEW_SITE = 'common.admin.view_site';
+    case ADMIN_EMPTY_STATE = 'common.admin.empty_state';
+    case ADMIN_ACTION_DONE = 'common.admin.action_done';
+    case ADMIN_STAT_USERS = 'common.admin.stat_users';
+    case ADMIN_STAT_ROLES = 'common.admin.stat_roles';
+    case ADMIN_STAT_EXTENSIONS = 'common.admin.stat_extensions';
+    case ADMIN_STAT_AUDIT = 'common.admin.stat_audit';
+    case ADMIN_EXT_ATTACH = 'common.admin.ext_attach';
+    case ADMIN_EXT_DETACH = 'common.admin.ext_detach';
+    case ADMIN_EXT_INSTALL = 'common.admin.ext_install';
+    case ADMIN_EXT_UNINSTALL = 'common.admin.ext_uninstall';
+    case ADMIN_THEME_ACTIVATE = 'common.admin.theme_activate';
+    case ADMIN_THEME_ACTIVE = 'common.admin.theme_active';
+    case ADMIN_SAVE = 'common.admin.save';
+    case ADMIN_FILTER = 'common.admin.filter';
 
     case CLI_MIGRATE_DONE = 'cli.migrate.done';
     case CLI_ROLLBACK_DONE = 'cli.rollback.done';

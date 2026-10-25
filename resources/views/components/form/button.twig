@@ -1,0 +1,4 @@
+{% set btn_type = type|default('button') %}
+{% set btn_variant = variant is defined and variant ? ' btn-' ~ variant : '' %}
+{% set btn_class = 'btn' ~ btn_variant ~ (class is defined and class ? ' ' ~ class : '') %}
+<button type="{{ btn_type }}"{% if id is defined and id %} id="{{ id }}"{% endif %} class="{{ btn_class }}"{% if aria_label is defined and aria_label %} aria-label="{{ aria_label }}"{% endif %}{% if disabled|default(false) %} disabled{% endif %}{% if data is defined and data is iterable %}{% for k, v in data %}{% if v is same as(true) %} data-{{ k }}{% elseif v is not same as(false) and v is not null %} data-{{ k }}="{{ v }}"{% endif %}{% endfor %}{% endif %}>{% if icon is defined and icon %}<i class="{{ icon }}" aria-hidden="true"></i>{% endif %}{% if label is defined and label %}<span>{{ label }}</span>{% endif %}</button>

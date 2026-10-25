@@ -1,0 +1,8 @@
+<section class="admin-sidebar-group" data-admin-nav-group="{{ group.key }}">
+    <h2 class="admin-sidebar-group-title">{{ group.label }}</h2>
+    <ul class="admin-sidebar-list" role="list">
+        {% for item in group.items %}
+            {% include 'components/admin/sidebar-item.twig' with { item: item } only %}
+        {% endfor %}
+    </ul>
+</section>
