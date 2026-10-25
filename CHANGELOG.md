@@ -15,6 +15,19 @@ Rules for agents:
 
 ---
 
+## [1.7.0] - 2026-10-25
+
+### Added
+
+- Phase 45: Added core content screening pipeline (`ScreeningDecision`, `ContentScreeningSubject`, `ContentScreeningResult`, `HookName::CONTENT_SCREEN`, `ContentScreenerInterface`, `ContentScreener`) and SSRF-guarded JSON POST client (`HttpClientInterface::postJson()`, `HttpClient::allowHost()`).
+- Phase 46: Integrated `ContentScreenerInterface` into `ConfessionService::create()` and `CommentService::create()` (`REJECTED` -> `422` localized feedback, `FLAGGED` -> `PENDING`), added action hook points (`confession.card.actions`, `confession.detail.actions`, `comment.item.actions`), and added `ConfessionReportTargetListener` (`report.target.resolve`, `report.target.moderate`).
+- Phase 47: Created Banned Word Filter extension (`extensions/wordfilter` — `vendor/wordfilter`) with 3 fluent `wf_*` tables (`wf_terms`, `wf_settings`, `wf_hits`), Turkish/diacritic/leet/separator `TermNormalizer`, `WordfilterScreenListener` (`HookName::CONTENT_SCREEN` priority `10`), and localized Admin Panel (`/tr/yonetim/yasakli-kelimeler*`, `/en/admin/word-filter*`).
+- Phase 48: Created Multi-Provider AI Moderation extension (`extensions/aimoderation` — `vendor/aimoderation`) with 3 fluent `am_*` tables (`am_settings`, `am_verdicts`, `am_usage`), 6 AI provider adapters (`DeepSeek`, `OpenAI`, `xAI Grok`, `Mistral`, `Anthropic Claude`, `Google Gemini`), environment-only API keys (`AI_MODERATION_*_API_KEY`), verdict caching, daily cap & failure policy (`allow`/`flag`/`reject`), and localized Admin Panel (`/tr/yonetim/yapay-zeka-moderasyonu*`, `/en/admin/ai-moderation*`).
+- Phase 49: Created Content Reporting extension (`extensions/report` — `vendor/report`) with 5 fluent `rp_*` tables (`rp_categories`, `rp_category_translations`, `rp_cases`, `rp_entries`, `rp_settings`), decoupled `report.target.resolve`/`report.target.moderate` filter hooks, report trigger buttons & modal (`ReportActionHookListener`, `ReportModalHookListener`, `ReportDialog.js`), auto-hide threshold, and localized Admin Panel (`/tr/yonetim/raporlar*`, `/en/admin/reports*`).
+- Phase 50: Created Curated Name Ship extension (`extensions/ship` — `vendor/ship`) with 4 fluent `sh_*` tables (`sh_names`, `sh_ships`, `sh_votes`, `sh_settings`), 1,000 popular male + 1,000 popular female curated first-name catalogs (`ShipMaleNamesCatalog`, `ShipFemaleNamesCatalog`, strictly forbidding surnames and free-text names), public Ship page (`/tr/shipler`, `/en/ships`), Pagebuilder components (`ship-board`, `sidebar-ship-card`), `ShipActions.js`, `ShipReportTargetListener`, and localized Admin Panel (`/tr/yonetim/shipler*`, `/en/admin/ships*`).
+
+---
+
 ## [1.6.1] - 2026-10-25
 
 ### Fixed

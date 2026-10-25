@@ -51,6 +51,7 @@
 | `WordfilterTerm`, `WordfilterSetting`, `WordfilterHit` | `WordfilterTable::*` (`3` `wf_*` tables) | — | Direct ORM via `WordfilterTermRepository`, `WordfilterSettingRepository`, `WordfilterHitRepository` |
 | `AimoderationSetting`, `AimoderationVerdict`, `AimoderationUsage` | `AimoderationTable::*` (`3` `am_*` tables) | — | Direct ORM via `AimoderationSettingRepository`, `AimoderationVerdictRepository`, `AimoderationUsageRepository` |
 | `ReportCategory`, `ReportCategoryTranslation`, `ReportCase`, `ReportEntry`, `ReportSetting` | `ReportTable::*` (`5` `rp_*` tables) | `translations` (`hasMany`), `entries` (`hasMany`) | Eager via `ReportCategoryRepository` and `ReportCaseRepository` |
+| `ShipName`, `ShipPair`, `ShipVote`, `ShipSetting` | `ShipTable::*` (`4` `sh_*` tables) | — | Direct ORM via `ShipNameRepository`, `ShipPairRepository`, `ShipVoteRepository`, `ShipSettingRepository` |
 
 ---
 
@@ -66,10 +67,11 @@
 | `RouteName::ADMIN_*` (10 routes, `isAdmin: true` under `ADMIN_DIR`) | `/en/admin`, `/en/admin/{extensions,themes,users,roles,audit-logs}*`, `/tr/yonetim`, `/tr/yonetim/{eklentiler,temalar,kullanicilar,roller,denetim-kayitlari}*` | `null` | `MiddlewareGroup::WEB` | `AdminDashboardController`, `AdminExtensionController`, `AdminThemeController`, `AdminAccessController` |
 | `AuthRoute::*` (9 routes, when `vendor/auth` attached) | `/en/auth/*`, `/tr/giris*`, `/tr/kayit*`, `/tr/sifremi-unuttum`, `/tr/sifre-sifirla/*`, `/tr/eposta-dogrula`, `/tr/cikis` | `null` | `MiddlewareGroup::WEB` | `AuthPortalController` |
 | `MenuRoute::ADMIN_*` (9 routes, `isAdmin: true`) | `/en/admin/menus*`, `/tr/yonetim/menuler*` | `null` | `MiddlewareGroup::WEB` | `MenuAdminController` |
-| `PagebuilderRoute::ADMIN_*` (12 routes, `isAdmin: true`) | `/en/admin/pagebuilder*`, `/tr/yonetim/sayfa-olusturucu*` | `null` | `MiddlewareGroup::WEB` | `PagebuilderAdminController` |
+| `PagebuilderRoute::ADMIN_*` (12 routes, `isAdmin: true`) | `/en/admin/pagebuilder*`, `/tr/yonetim/sayfa-olustucu*` | `null` | `MiddlewareGroup::WEB` | `PagebuilderAdminController` |
 | `ConfessionRoute::{HOME,SUBMIT,DETAIL,APPEAL,KVKK,ACTION_*,ADMIN_*}` (15 routes; 5 `isAdmin: true`) | `/en/confessions*`, `/tr/itiraflar*`, `/en/write-confession`, `/tr/itiraf-et`, `/en/appeal-removal*`, `/tr/itiraz-kaldirma*`, `/en/privacy-kvkk`, `/tr/kvkk-aydinlatma`, `/en/admin/confessions*`, `/tr/yonetim/itiraflar*` | `null` | `MiddlewareGroup::WEB` | `ConfessionPageController`, `ConfessionActionController`, `ConfessionAdminController` |
 | `PollRoute::{VOTE,ADMIN_*}` (5 routes; 4 `isAdmin: true`) | `/en/polls/vote`, `/tr/anketler/oy-ver`, `/en/admin/polls*`, `/tr/yonetim/anketler*` | `null` | `MiddlewareGroup::WEB` | `PollActionController`, `PollAdminController` |
 | `AnnouncementRoute::ADMIN_*` (4 routes, `isAdmin: true`) | `/en/admin/announcements*`, `/tr/yonetim/duyurular*` | `null` | `MiddlewareGroup::WEB` | `AnnouncementAdminController` |
 | `WordfilterRoute::ADMIN_*` (5 routes, `isAdmin: true`) | `/en/admin/word-filter*`, `/tr/yonetim/yasakli-kelimeler*` | `null` | `MiddlewareGroup::WEB` | `WordfilterAdminController` |
 | `AimoderationRoute::ADMIN_*` (3 routes, `isAdmin: true`) | `/en/admin/ai-moderation*`, `/tr/yonetim/yapay-zeka-moderasyonu*` | `null` | `MiddlewareGroup::WEB` | `AimoderationAdminController` |
 | `ReportRoute::{SUBMIT,ADMIN_*}` (7 routes; 6 `isAdmin: true`) | `/en/actions/report`, `/tr/islem/bildir`, `/en/admin/reports*`, `/tr/yonetim/raporlar*` | `null` | `MiddlewareGroup::WEB` | `ReportActionController`, `ReportAdminController` |
+| `ShipRoute::{INDEX,CREATE,VOTE,ADMIN_*}` (7 routes; 4 `isAdmin: true`) | `/en/ships*`, `/tr/shipler*`, `/en/admin/ships*`, `/tr/yonetim/shipler*` | `null` | `MiddlewareGroup::WEB` | `ShipPageController`, `ShipActionController`, `ShipAdminController` |

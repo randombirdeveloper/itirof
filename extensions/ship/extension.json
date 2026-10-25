@@ -1,0 +1,65 @@
+{
+  "name": "vendor/ship",
+  "version": "1.0.0",
+  "description_key": "ext.ship.admin.title",
+  "type": "extension",
+  "namespace": "Extensions\\Ship",
+  "provider": "Extensions\\Ship\\ShipProvider",
+  "requires": {
+    "php": "^8.4",
+    "core": "^1.0"
+  },
+  "dependencies": {
+    "vendor/pagebuilder": "^1.0"
+  },
+  "permissions": [
+    "ship.view",
+    "ship.moderate",
+    "ship.settings"
+  ],
+  "hooks": {
+    "actions": {},
+    "filters": {
+      "component.data": [
+        "Extensions\\Ship\\Listeners\\ShipComponentDataListener"
+      ]
+    }
+  },
+  "migrations": "database/migrations",
+  "middleware": [],
+  "assets": {
+    "css": [
+      "css/ship.css"
+    ],
+    "js": [
+      "modules/ShipActions.js"
+    ]
+  },
+  "translations": "resources/lang",
+  "views": "resources/views",
+  "components": [
+    {
+      "name": "ship-board",
+      "label": "ext.ship.component.ship_board",
+      "view": "components/ship-board.twig",
+      "accepts": [],
+      "props": [
+        {"name": "title", "type": "string", "label": "theme.prop.title", "translatable": true, "max": 120},
+        {"name": "subtitle", "type": "string", "label": "theme.prop.subtitle", "translatable": true, "max": 220},
+        {"name": "limit", "type": "int", "label": "ext.ship.prop.limit", "default": 12, "max": 50},
+        {"name": "page_scope", "type": "enum", "label": "ext.ship.prop.page_scope", "options": ["all", "home", "submit", "detail", "appeal", "kvkk"], "default": "all"}
+      ]
+    },
+    {
+      "name": "sidebar-ship-card",
+      "label": "ext.ship.component.sidebar_ship_card",
+      "view": "components/sidebar-ship-card.twig",
+      "accepts": [],
+      "props": [
+        {"name": "title", "type": "string", "label": "theme.prop.title", "translatable": true, "max": 120},
+        {"name": "limit", "type": "int", "label": "ext.ship.prop.limit", "default": 5, "max": 15},
+        {"name": "page_scope", "type": "enum", "label": "ext.ship.prop.page_scope", "options": ["all", "home", "submit", "detail", "appeal", "kvkk"], "default": "all"}
+      ]
+    }
+  ]
+}

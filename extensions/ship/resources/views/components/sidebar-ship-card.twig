@@ -1,0 +1,37 @@
+{% set ships = data.ships|default([]) %}
+{% set index_url = data.ship_index_url|default('') %}
+{% set vote_url = data.ship_vote_url|default('') %}
+
+{% if ships is not empty %}
+<aside class="card sidebar-ship-widget" data-ext="vendor/ship" data-module="ShipActions" data-csrf-token="{{ csrf_token() }}" data-vote-endpoint="{{ vote_url }}">
+    <div class="section-header">
+        <h3 class="section-title"><i class="fa-solid fa-heart-pulse" aria-hidden="true"></i> {{ props.title|default(t('ext.ship.public.title', {}, 'vendor/ship')) }}</h3>
+    </div>
+    <div class="feed-col-stack">
+        {% for item in ships %}
+            <div class="ship-mini-row" data-ship-id="{{ item.id }}">
+                <div>
+                    <strong>{{ item.male_name }} &amp; {{ item.female_name }}</strong>
+                    <span class="serial-badge">{{ item.ship_nickname }} · %{{ item.compatibility_score }}</span>
+                </div>
+                {{ ui_button({
+                    type: 'button',
+                    variant: 'ghost',
+                    size: 'sm',
+                    icon: 'fa-solid fa-heart',
+                    label: item.vote_count,
+                    data: {
+                        'ship-vote-btn': '1',
+                        'ship-id': item.id
+                    }
+                }) }}
+            </div>
+        {% endfor %}
+    </div>
+    {% if index_url %}
+        <div>
+            <a href="{{ index_url }}" class="btn btn-secondary btn-sm"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i> <span>{{ t('ext.ship.public.view_all', {}, 'vendor/ship') }}</span></a>
+        </div>
+    {% endif %}
+</aside>
+{% endif %}

@@ -1,0 +1,15 @@
+{% extends 'layout.twig' %}
+
+{% block title %}{{ page_title }}{% endblock %}
+
+{% block content %}
+<div class="container">
+    {% include 'components/ship-board.twig' with {
+        'ships': ships,
+        'male_options': male_options,
+        'female_options': female_options,
+        'ship_create_url': ship_create_url,
+        'ship_vote_url': ship_vote_url
+    } %}
+</div>
+{% endblock %}

@@ -1,0 +1,72 @@
+{% set ships = data.ships|default(ships|default([])) %}
+{% set male_options = data.male_options|default(male_options|default([])) %}
+{% set female_options = data.female_options|default(female_options|default([])) %}
+{% set create_url = data.ship_create_url|default(ship_create_url|default('')) %}
+{% set vote_url = data.ship_vote_url|default(ship_vote_url|default('')) %}
+
+<section class="ship-board-section" data-ext="vendor/ship" data-module="ShipActions" data-csrf-token="{{ csrf_token() }}" data-vote-endpoint="{{ vote_url }}">
+    <div class="card">
+        <div class="section-header">
+            <div>
+                <h2 class="section-title">{{ props.title|default(t('ext.ship.public.title', {}, 'vendor/ship')) }}</h2>
+                <p class="section-subtitle">{{ props.subtitle|default(t('ext.ship.public.subtitle', {}, 'vendor/ship')) }}</p>
+            </div>
+            <span class="serial-badge"><i class="fa-solid fa-heart-pulse" aria-hidden="true"></i> {{ male_options|length }} x {{ female_options|length }}</span>
+        </div>
+
+        <div class="callout-banner variant-amber">
+            <i class="fa-solid fa-user-shield" aria-hidden="true"></i>
+            <span>{{ t('ext.ship.public.privacy_notice', {}, 'vendor/ship') }}</span>
+        </div>
+
+        <form method="post" action="{{ create_url }}" class="composer-form-side" data-ship-create-form="1">
+            {{ csrf() }}
+            <div class="form-grid-2">
+                <div class="form-field">
+                    <label>{{ t('ext.ship.public.male_label', {}, 'vendor/ship') }}</label>
+                    {{ ui_select({name: 'male_name_id', options: male_options, searchable: true, required: true}) }}
+                </div>
+                <div class="form-field">
+                    <label>{{ t('ext.ship.public.female_label', {}, 'vendor/ship') }}</label>
+                    {{ ui_select({name: 'female_name_id', options: female_options, searchable: true, required: true}) }}
+                </div>
+            </div>
+            <div class="form-field">
+                <label>{{ t('ext.ship.public.note_label', {}, 'vendor/ship') }}</label>
+                {{ ui_input({name: 'note', maxlength: 160, placeholder: t('ext.ship.public.note_placeholder', {}, 'vendor/ship')}) }}
+            </div>
+            <div>
+                {{ ui_button({type: 'submit', variant: 'primary', icon: 'fa-solid fa-heart', label: t('ext.ship.public.create_btn', {}, 'vendor/ship')}) }}
+            </div>
+        </form>
+    </div>
+
+    <div class="ship-grid">
+        {% for item in ships %}
+            <article class="card ship-card" data-ship-id="{{ item.id }}">
+                <div class="card-meta">
+                    <span class="serial-badge"><i class="fa-solid fa-heart" aria-hidden="true"></i> {{ item.ship_nickname }}</span>
+                    <span class="status-badge"><i class="fa-solid fa-fire-flame-curved" aria-hidden="true"></i> %{{ item.compatibility_score }}</span>
+                </div>
+                <h3 class="section-title">{{ item.male_name }} &amp; {{ item.female_name }}</h3>
+                {% if item.note %}
+                    <p class="card-body">{{ item.note }}</p>
+                {% endif %}
+                <div class="entry-actions">
+                    {{ ui_button({
+                        type: 'button',
+                        variant: 'secondary',
+                        size: 'sm',
+                        icon: 'fa-solid fa-heart',
+                        label: item.vote_count ~ ' ' ~ t('ext.ship.public.vote_btn', {}, 'vendor/ship'),
+                        data: {
+                            'ship-vote-btn': '1',
+                            'ship-id': item.id
+                        }
+                    }) }}
+                    {{ hook('ship.card.actions', {'ship_id': item.id, 'locale': locale|default('tr')}) }}
+                </div>
+            </article>
+        {% endfor %}
+    </div>
+</section>
