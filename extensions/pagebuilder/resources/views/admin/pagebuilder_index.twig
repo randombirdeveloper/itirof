@@ -10,7 +10,7 @@
                 <span>{{ t('ext.pagebuilder.ui.slot') }}</span>
                 {{ ui_input({name: 'slot', required: true, maxlength: 64}) }}
             </label>
-            <button type="submit" class="btn btn-primary">{{ t('ext.pagebuilder.ui.create_slot') }}</button>
+            {{ ui_button({type: 'submit', variant: 'btn-primary', label: t('ext.pagebuilder.ui.create_slot'), icon: 'fa-solid fa-plus'}) }}
         </form>
         {% if layouts is iterable and layouts|length > 0 %}
             <ul class="pb-layout-list">

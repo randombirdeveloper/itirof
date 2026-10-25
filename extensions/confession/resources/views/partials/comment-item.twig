@@ -28,7 +28,7 @@
             {{ ui_input({type: 'hidden', name: 'author_alias', value: t('theme.confession.default_alias')}) }}
             {{ ui_input({type: 'hidden', name: 'is_op_reply', value: '0'}) }}
             {{ ui_input({name: 'body', required: true, minlength: 3, maxlength: 2000, placeholder: t('theme.confession.reply_placeholder')}) }}
-            <button type="submit" class="btn btn-primary btn-sm">{{ t('theme.confession.send_reply') }}</button>
+            {{ ui_button({type: 'submit', variant: 'btn-primary', size: 'btn-sm', label: t('theme.confession.send_reply'), icon: 'fa-solid fa-paper-plane'}) }}
         </form>
     {% endif %}
     {% if comment.replies is defined and comment.replies is iterable and comment.replies|length > 0 %}

@@ -20,7 +20,7 @@
         <div class="composer-footer-side">
             <a class="tag-pill" href="{{ forgot_page_url|default('#') }}">{{ t('ext.auth.page.forgot_title', {}, 'vendor/auth') }}</a>
             <a class="tag-pill" href="{{ register_page_url|default('#') }}">{{ t('ext.auth.page.register_title', {}, 'vendor/auth') }}</a>
-            <button type="submit" class="btn btn-primary">{{ t('ext.auth.form.login_button', {}, 'vendor/auth') }}</button>
+            {{ ui_button({type: 'submit', variant: 'btn-primary', label: t('ext.auth.form.login_button', {}, 'vendor/auth'), icon: 'fa-solid fa-arrow-right'}) }}
         </div>
     </form>
 </section>

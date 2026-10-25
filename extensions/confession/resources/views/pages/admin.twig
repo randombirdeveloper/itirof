@@ -16,7 +16,7 @@
             <div class="form-row">
                 <label class="form-label" for="require-approval-select">{{ t('theme.admin.require_approval_label', {}, 'vendor/confession') }}</label>
                 {{ ui_select({id: 'require-approval-select', class: 'form-select', name: 'value_text', options: {'0': '0', '1': '1'}, selected: require_approval ? '1' : '0'}) }}
-                <button type="submit" class="btn btn-primary">{{ t('theme.admin.save_setting_button', {}, 'vendor/confession') }}</button>
+                {{ ui_button({type: 'submit', variant: 'btn-primary', label: t('theme.admin.save_setting_button', {}, 'vendor/confession'), icon: 'fa-solid fa-floppy-disk'}) }}
             </div>
         </form>
     </section>
@@ -39,7 +39,7 @@
                         {{ csrf() }}
                         {{ ui_input({type: 'hidden', name: 'id', value: item.id}) }}
                         {{ ui_select({class: 'form-select', name: 'status', options: confession_statuses, selected: item.status}) }}
-                        <button type="submit" class="btn btn-secondary">{{ t('theme.admin.update_button', {}, 'vendor/confession') }}</button>
+                        {{ ui_button({type: 'submit', variant: 'btn-secondary', label: t('theme.admin.update_button', {}, 'vendor/confession'), icon: 'fa-solid fa-check'}) }}
                     </form>
                 </div>
                 {% endfor %}
@@ -65,7 +65,7 @@
                         {{ csrf() }}
                         {{ ui_input({type: 'hidden', name: 'id', value: comment.id}) }}
                         {{ ui_select({class: 'form-select', name: 'status', options: comment_statuses, selected: comment.status}) }}
-                        <button type="submit" class="btn btn-secondary">{{ t('theme.admin.update_button', {}, 'vendor/confession') }}</button>
+                        {{ ui_button({type: 'submit', variant: 'btn-secondary', label: t('theme.admin.update_button', {}, 'vendor/confession'), icon: 'fa-solid fa-check'}) }}
                     </form>
                 </div>
                 {% endfor %}
@@ -91,7 +91,7 @@
                         {{ csrf() }}
                         {{ ui_input({type: 'hidden', name: 'id', value: appeal.id}) }}
                         {{ ui_select({class: 'form-select', name: 'status', options: appeal_statuses, selected: appeal.status}) }}
-                        <button type="submit" class="btn btn-secondary">{{ t('theme.admin.update_button', {}, 'vendor/confession') }}</button>
+                        {{ ui_button({type: 'submit', variant: 'btn-secondary', label: t('theme.admin.update_button', {}, 'vendor/confession'), icon: 'fa-solid fa-check'}) }}
                     </form>
                 </div>
                 {% endfor %}

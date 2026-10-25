@@ -218,7 +218,7 @@ final class CodebaseArchitectureTest extends TestCase
                     self::assertStringNotContainsString('{#', $content, $file);
                     self::assertStringNotContainsString('<!--', $content, $file);
                     if (!str_starts_with($file, $formDir)) {
-                        self::assertDoesNotMatchRegularExpression('/<(?:input|textarea|select)\b/i', $content, 'Raw form tag outside components/form in ' . $file);
+                        self::assertDoesNotMatchRegularExpression('/<(?:input|textarea|select)\b|<button[^>]*\btype=["\']submit["\']/i', $content, 'Raw form tag outside components/form in ' . $file);
                     }
                 }
                 if (str_ends_with($file, '.js')) {

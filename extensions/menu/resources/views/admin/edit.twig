@@ -12,19 +12,19 @@
                         {% for loc in locales %}
                             {{ ui_input({name: 'labels[' ~ loc ~ ']', value: item.labels[loc]|default(''), maxlength: 255}) }}
                         {% endfor %}
-                        <button type="submit" class="btn btn-secondary btn-sm">{{ t('ext.menu.ui.save_item_button', {}, 'vendor/menu') }}</button>
+                        {{ ui_button({type: 'submit', variant: 'btn-secondary', size: 'btn-sm', label: t('ext.menu.ui.save_item_button', {}, 'vendor/menu'), icon: 'fa-solid fa-floppy-disk'}) }}
                     </form>
                     <div class="menu-item-actions">
                         {% for dir in ['up', 'down', 'in', 'out'] %}
                             <form method="post" action="{{ route('ext.menu.admin.item.move', {id: menu_id, item_id: item.id}) }}">
                                 {{ csrf() }}
                                 {{ ui_input({type: 'hidden', name: 'direction', value: dir}) }}
-                                <button type="submit" class="btn btn-ghost btn-sm">{{ t('ext.menu.ui.move_' ~ dir, {}, 'vendor/menu') }}</button>
+                                {{ ui_button({type: 'submit', variant: 'btn-ghost', size: 'btn-sm', label: t('ext.menu.ui.move_' ~ dir, {}, 'vendor/menu')}) }}
                             </form>
                         {% endfor %}
                         <form method="post" action="{{ route('ext.menu.admin.item.delete', {id: menu_id, item_id: item.id}) }}">
                             {{ csrf() }}
-                            <button type="submit" class="btn btn-ghost btn-sm">{{ t('ext.menu.ui.delete_button', {}, 'vendor/menu') }}</button>
+                            {{ ui_button({type: 'submit', variant: 'btn-ghost', size: 'btn-sm', label: t('ext.menu.ui.delete_button', {}, 'vendor/menu'), icon: 'fa-solid fa-trash'}) }}
                         </form>
                     </div>
                     {{ _self.render_editor_items(item.children, menu_id, locales, target_types, level + 1) }}
@@ -41,11 +41,11 @@
         <form method="post" action="{{ route('ext.menu.admin.rename', {id: menu.id}) }}" class="menu-rename-form">
             {{ csrf() }}
             {{ ui_input({name: 'slug', value: menu.slug, required: true, maxlength: 64}) }}
-            <button type="submit" class="btn btn-secondary btn-sm">{{ t('ext.menu.ui.rename_button', {}, 'vendor/menu') }}</button>
+            {{ ui_button({type: 'submit', variant: 'btn-secondary', size: 'btn-sm', label: t('ext.menu.ui.rename_button', {}, 'vendor/menu'), icon: 'fa-solid fa-floppy-disk'}) }}
         </form>
         <form method="post" action="{{ route('ext.menu.admin.delete', {id: menu.id}) }}" class="menu-delete-form">
             {{ csrf() }}
-            <button type="submit" class="btn btn-ghost btn-sm">{{ t('ext.menu.ui.delete_button', {}, 'vendor/menu') }}</button>
+            {{ ui_button({type: 'submit', variant: 'btn-ghost', size: 'btn-sm', label: t('ext.menu.ui.delete_button', {}, 'vendor/menu'), icon: 'fa-solid fa-trash'}) }}
         </form>
         <form method="post" action="{{ route('ext.menu.admin.item.store', {id: menu.id}) }}" class="menu-item-add-form">
             {{ csrf() }}
@@ -55,7 +55,7 @@
             {% for loc in locales %}
                 {{ ui_input({name: 'labels[' ~ loc ~ ']', maxlength: 255}) }}
             {% endfor %}
-            <button type="submit" class="btn btn-primary btn-sm">{{ t('ext.menu.ui.add_item_button', {}, 'vendor/menu') }}</button>
+            {{ ui_button({type: 'submit', variant: 'btn-primary', size: 'btn-sm', label: t('ext.menu.ui.add_item_button', {}, 'vendor/menu'), icon: 'fa-solid fa-plus'}) }}
         </form>
         {{ _self.render_editor_items(items, menu.id, locales, target_types, 1) }}
     </div>

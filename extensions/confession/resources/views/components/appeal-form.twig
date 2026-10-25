@@ -38,7 +38,7 @@
             <span>{{ t('theme.appeal.consent_label') }}</span>
         </label>
         <div>
-            <button type="submit" class="btn btn-primary">{{ props.submit_label|default(t('theme.appeal.submit_button')) }}</button>
+            {{ ui_button({type: 'submit', variant: 'btn-primary', label: props.submit_label|default(t('theme.appeal.submit_button')), icon: 'fa-solid fa-paper-plane'}) }}
         </div>
     </form>
     <div class="appeal-lookup-card" data-appeal-lookup>
@@ -49,7 +49,7 @@
                     {{ ui_input({name: 'tracking_code', value: data.lookup_tracking_code|default(''), required: true, minlength: 6, maxlength: 64, placeholder: t('theme.appeal.lookup_placeholder')}) }}
                 </div>
                 <div>
-                    <button type="submit" class="btn btn-ghost">{{ t('theme.appeal.lookup_button') }}</button>
+                    {{ ui_button({type: 'submit', variant: 'btn-ghost', label: t('theme.appeal.lookup_button'), icon: 'fa-solid fa-magnifying-glass'}) }}
                 </div>
             </div>
         </form>

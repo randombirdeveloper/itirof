@@ -24,7 +24,7 @@
         </div>
         <div class="composer-footer-side">
             <a class="tag-pill" href="{{ login_page_url|default('#') }}">{{ t('ext.auth.page.login_title', {}, 'vendor/auth') }}</a>
-            <button type="submit" class="btn btn-primary">{{ t('ext.auth.form.register_button', {}, 'vendor/auth') }}</button>
+            {{ ui_button({type: 'submit', variant: 'btn-primary', label: t('ext.auth.form.register_button', {}, 'vendor/auth'), icon: 'fa-solid fa-user-check'}) }}
         </div>
     </form>
 </section>

@@ -4,7 +4,7 @@
         <p class="sidebar-note">{{ current_user.email }}</p>
         <form method="post" action="{{ logout_action_url|default('') }}">
             {{ csrf() }}
-            <button type="submit" class="btn btn-secondary">{{ t('ext.auth.form.logout_button', {}, 'vendor/auth') }}</button>
+            {{ ui_button({type: 'submit', variant: 'btn-secondary', label: t('ext.auth.form.logout_button', {}, 'vendor/auth'), icon: 'fa-solid fa-arrow-left'}) }}
         </form>
     {% else %}
         <div class="tag-cloud">

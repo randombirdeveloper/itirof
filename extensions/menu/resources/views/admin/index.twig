@@ -10,7 +10,7 @@
                 <span>{{ t('ext.menu.ui.slug_label', {}, 'vendor/menu') }}</span>
                 {{ ui_input({name: 'slug', required: true, maxlength: 64}) }}
             </label>
-            <button type="submit" class="btn btn-primary">{{ t('ext.menu.ui.create_button', {}, 'vendor/menu') }}</button>
+            {{ ui_button({type: 'submit', variant: 'btn-primary', label: t('ext.menu.ui.create_button', {}, 'vendor/menu'), icon: 'fa-solid fa-plus'}) }}
         </form>
         {% if menus is iterable and menus|length > 0 %}
             <ul class="menu-admin-list">

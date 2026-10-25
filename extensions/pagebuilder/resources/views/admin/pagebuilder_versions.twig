@@ -12,7 +12,7 @@
                         <form method="post" action="{{ route('ext.pagebuilder.admin.rollback', {id: layout.id}) }}" class="pb-rollback-form">
                             {{ csrf() }}
                             {{ ui_input({type: 'hidden', name: 'version_id', value: ver.id}) }}
-                            <button type="submit" class="btn btn-secondary btn-sm">{{ t('ext.pagebuilder.ui.rollback') }}</button>
+                            {{ ui_button({type: 'submit', variant: 'btn-secondary', size: 'btn-sm', label: t('ext.pagebuilder.ui.rollback'), icon: 'fa-solid fa-rotate-left'}) }}
                         </form>
                     </li>
                 {% endfor %}

@@ -20,7 +20,7 @@
                                     locales: locales
                                 } only %}
                             {% endfor %}
-                            <button type="submit" class="btn btn-secondary btn-sm">{{ t('ext.pagebuilder.ui.update_props') }}</button>
+                            {{ ui_button({type: 'submit', variant: 'btn-secondary', size: 'btn-sm', label: t('ext.pagebuilder.ui.update_props'), icon: 'fa-solid fa-floppy-disk'}) }}
                         </form>
                     {% endif %}
                     <form method="post" action="{{ route('ext.pagebuilder.admin.node.move', {id: layout.id}) }}" class="pb-node-move-form">
@@ -29,12 +29,12 @@
                         {{ ui_input({type: 'hidden', name: 'node', value: node.id}) }}
                         {{ ui_input({name: 'parent', value: parent_id}) }}
                         {{ ui_input({type: 'number', name: 'index', value: loop.index0, min: 0}) }}
-                        <button type="submit" class="btn btn-ghost btn-sm">{{ t('ext.pagebuilder.ui.move_node') }}</button>
+                        {{ ui_button({type: 'submit', variant: 'btn-ghost', size: 'btn-sm', label: t('ext.pagebuilder.ui.move_node')}) }}
                     </form>
                     <form method="post" action="{{ route('ext.pagebuilder.admin.node.delete', {id: layout.id, nodeId: node.id}) }}" class="pb-node-delete-form">
                         {{ csrf() }}
                         {{ ui_input({type: 'hidden', name: 'version', value: layout.version, data: {'version-input': true}}) }}
-                        <button type="submit" class="btn btn-ghost btn-sm">{{ t('ext.pagebuilder.ui.delete_node') }}</button>
+                        {{ ui_button({type: 'submit', variant: 'btn-ghost', size: 'btn-sm', label: t('ext.pagebuilder.ui.delete_node'), icon: 'fa-solid fa-trash'}) }}
                     </form>
                     {% if comp and comp.accepts|length > 0 %}
                         {{ _self.render_nodes(node.children|default([]), node.id, layout, components_by_name, locales, depth + 1) }}
@@ -84,7 +84,7 @@
                             locales: locales
                         } only %}
                     {% endfor %}
-                    <button type="submit" class="btn btn-primary btn-sm">{{ t('ext.pagebuilder.ui.add_node') }}</button>
+                    {{ ui_button({type: 'submit', variant: 'btn-primary', size: 'btn-sm', label: t('ext.pagebuilder.ui.add_node'), icon: 'fa-solid fa-plus'}) }}
                 </form>
             {% endfor %}
         </aside>
@@ -95,12 +95,12 @@
             {{ csrf() }}
             {{ ui_input({type: 'hidden', name: 'version', value: layout.version, data: {'version-input': true}}) }}
             {{ ui_textarea({name: 'tree_json', value: layout.draft_tree_json}) }}
-            <button type="submit" class="btn btn-secondary btn-sm">{{ t('ext.pagebuilder.ui.save_draft') }}</button>
+            {{ ui_button({type: 'submit', variant: 'btn-secondary', size: 'btn-sm', label: t('ext.pagebuilder.ui.save_draft'), icon: 'fa-solid fa-floppy-disk'}) }}
         </form>
         <form method="post" action="{{ route('ext.pagebuilder.admin.publish', {id: layout.id}) }}" class="pb-publish-form">
             {{ csrf() }}
             {{ ui_input({name: 'note', maxlength: 255, placeholder: t('ext.pagebuilder.ui.note')}) }}
-            <button type="submit" class="btn btn-primary btn-sm">{{ t('ext.pagebuilder.ui.publish') }}</button>
+            {{ ui_button({type: 'submit', variant: 'btn-primary', size: 'btn-sm', label: t('ext.pagebuilder.ui.publish'), icon: 'fa-solid fa-paper-plane'}) }}
         </form>
         <nav class="pb-editor-links">
             <a href="{{ route('ext.pagebuilder.admin.versions', {id: layout.id}) }}">{{ t('ext.pagebuilder.ui.versions') }}</a>

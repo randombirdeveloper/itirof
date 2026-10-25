@@ -17,7 +17,7 @@
             {{ ui_textarea({name: 'body', required: true, minlength: 3, maxlength: 2000, placeholder: props.placeholder|default(t('theme.confession.comment_placeholder'))}) }}
             <div class="composer-bottom-row">
                 <span class="section-subtitle">{{ t('theme.confession.anonymous_notice') }}</span>
-                <button type="submit" class="btn btn-primary btn-sm">{{ props.submit_label|default(t('theme.confession.submit_comment')) }}</button>
+                {{ ui_button({type: 'submit', variant: 'btn-primary', size: 'btn-sm', label: props.submit_label|default(t('theme.confession.submit_comment')), icon: 'fa-solid fa-paper-plane'}) }}
             </div>
         </form>
     {% endif %}
