@@ -98,6 +98,34 @@ final readonly class LayoutService
         $this->layouts->save($layout->set(PagebuilderColumn::PUBLISHED_VERSION_ID, $version->id()));
     }
 
+    public function ensureSlotNode(string $slot, array $node, bool $prepend = false): void
+    {
+        $existing = $this->layouts->findBySlot($slot);
+        if ($existing === null) {
+            $this->seedPublishedSlotIfAbsent($slot, [$node], 'Extension widget slot seed');
+
+            return;
+        }
+        $tree = $this->decodeDraftTree($existing);
+        $nodeId = is_string($node['id'] ?? null) ? $node['id'] : '';
+        foreach ($tree as $item) {
+            if (is_array($item) && ($item['id'] ?? null) === $nodeId) {
+                return;
+            }
+        }
+        $tree = $prepend ? array_merge([$node], $tree) : array_merge($tree, [$node]);
+        $encoded = (string) json_encode($tree, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        $this->layouts->save($existing->set(PagebuilderColumn::DRAFT_TREE, $encoded));
+        if ($existing->id() !== null && $existing->publishedVersionId() !== null) {
+            $version = $this->versions->findForLayout($existing->id(), $existing->publishedVersionId());
+            if ($version !== null) {
+                $this->versions->save($version->set(PagebuilderColumn::TREE, $encoded));
+            }
+        }
+        $this->cache->deleteScoped(CacheKey::VIEW, self::SLOT_VERSION_CACHE_PREFIX . $slot);
+        $this->cache->clear();
+    }
+
     public function saveDraft(
         int $layoutId,
         array $tree,

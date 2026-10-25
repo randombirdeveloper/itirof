@@ -1,0 +1,37 @@
+<?php
+
+declare(strict_types=1);
+
+return [
+    'ext.poll.ui.title' => 'Community Polls & Sidebar Surveys',
+    'ext.poll.ui.subtitle' => 'Interactive forum polls, confession composer surveys, and Pagebuilder sidebar poll widgets.',
+    'ext.poll.tables.polls' => 'Polls',
+    'ext.poll.tables.poll_translations' => 'Poll Translations',
+    'ext.poll.tables.poll_options' => 'Poll Options',
+    'ext.poll.tables.poll_option_translations' => 'Poll Option Translations',
+    'ext.poll.tables.poll_votes' => 'Poll Votes',
+    'ext.poll.placement.sidebar' => 'Sidebar Card Only',
+    'ext.poll.placement.forum' => 'Forum & Confession Feed',
+    'ext.poll.placement.both' => 'Both Sidebar & Forum Board',
+    'ext.poll.scope.all' => 'All Pages',
+    'ext.poll.scope.home' => 'Homepage Only',
+    'ext.poll.scope.submit' => 'Submit Confession Page Only',
+    'ext.poll.scope.detail' => 'Confession Detail Page Only',
+    'ext.poll.scope.appeal' => 'Appeal & Takedown Page Only',
+    'ext.poll.scope.kvkk' => 'KVKK Privacy Page Only',
+    'ext.poll.status.active' => 'Active (Open for Voting)',
+    'ext.poll.status.closed' => 'Closed (Results Only)',
+    'ext.poll.status.draft' => 'Draft (Hidden)',
+    'ext.poll.permissions.view' => 'View Polls & Results',
+    'ext.poll.permissions.manage' => 'Create, Edit, and Delete Polls',
+    'ext.poll.options.latest' => 'Latest Active Sidebar Poll',
+    'ext.poll.errors.not_found' => 'The requested poll could not be found.',
+    'ext.poll.errors.closed' => 'This poll is closed to new votes.',
+    'ext.poll.errors.invalid_option' => 'The selected poll option is invalid.',
+    'ext.poll.errors.already_voted' => 'You have already voted in this poll.',
+    'ext.poll.errors.insufficient_options' => 'Please provide at least two poll options in both languages.',
+    'ext.poll.messages.vote_recorded' => 'Your anonymous vote has been recorded.',
+    'ext.poll.messages.poll_created' => 'New poll created and published.',
+    'ext.poll.messages.poll_updated' => 'Poll status and visibility updated.',
+    'ext.poll.messages.poll_deleted' => 'Poll permanently deleted.',
+];

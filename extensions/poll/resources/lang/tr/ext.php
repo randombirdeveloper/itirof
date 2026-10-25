@@ -1,0 +1,37 @@
+<?php
+
+declare(strict_types=1);
+
+return [
+    'ext.poll.ui.title' => 'Topluluk Anketleri & Sidebar Oylamaları',
+    'ext.poll.ui.subtitle' => 'Forum içi anketler, itiraf gönderim formu anketleri ve Pagebuilder sidebar anket kartları.',
+    'ext.poll.tables.polls' => 'Anketler',
+    'ext.poll.tables.poll_translations' => 'Anket Çevirileri',
+    'ext.poll.tables.poll_options' => 'Anket Seçenekleri',
+    'ext.poll.tables.poll_option_translations' => 'Anket Seçenek Çevirileri',
+    'ext.poll.tables.poll_votes' => 'Anket Oyları',
+    'ext.poll.placement.sidebar' => 'Sadece Sidebar Kartı',
+    'ext.poll.placement.forum' => 'Forum & İtiraf Akışı',
+    'ext.poll.placement.both' => 'Hem Sidebar Hem Forum Panosu',
+    'ext.poll.scope.all' => 'Tüm Sayfalar',
+    'ext.poll.scope.home' => 'Sadece Anasayfa',
+    'ext.poll.scope.submit' => 'Sadece İtiraf Et Sayfası',
+    'ext.poll.scope.detail' => 'Sadece İtiraf Detay Sayfası',
+    'ext.poll.scope.appeal' => 'Sadece İtiraz & Kaldırma Sayfası',
+    'ext.poll.scope.kvkk' => 'Sadece KVKK Aydınlatma Sayfası',
+    'ext.poll.status.active' => 'Aktif (Oylamaya Açık)',
+    'ext.poll.status.closed' => 'Kapalı (Sadece Sonuçlar)',
+    'ext.poll.status.draft' => 'Taslak (Gizli)',
+    'ext.poll.permissions.view' => 'Anketleri ve Sonuçları Görüntüle',
+    'ext.poll.permissions.manage' => 'Anket Oluştur, Düzenle ve Sil',
+    'ext.poll.options.latest' => 'En Güncel Aktif Sidebar Anketi',
+    'ext.poll.errors.not_found' => 'İstenen anket bulunamadı.',
+    'ext.poll.errors.closed' => 'Bu anket yeni oylamalara kapatılmıştır.',
+    'ext.poll.errors.invalid_option' => 'Seçilen anket şıkkı geçersiz.',
+    'ext.poll.errors.already_voted' => 'Bu ankette daha önce oy kullandınız.',
+    'ext.poll.errors.insufficient_options' => 'Lütfen her iki dilde en az iki anket seçeneği girin.',
+    'ext.poll.messages.vote_recorded' => 'Anonim oyunuz başarıyla kaydedildi.',
+    'ext.poll.messages.poll_created' => 'Yeni anket oluşturuldu ve yayınlandı.',
+    'ext.poll.messages.poll_updated' => 'Anket durumu ve sayfa görünürlüğü güncellendi.',
+    'ext.poll.messages.poll_deleted' => 'Anket kalıcı olarak silindi.',
+];

@@ -1,0 +1,230 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Extensions\Poll\Services;
+
+use App\Contracts\AuditLoggerInterface;
+use App\Contracts\CacheStoreInterface;
+use App\Contracts\SanitizerInterface;
+use App\Contracts\SluggerInterface;
+use App\Contracts\TranslatorInterface;
+use App\Enums\Locale;
+use App\Enums\SecurityEvent;
+use App\Exceptions\ValidationException;
+use Extensions\Poll\DTO\Request\CreatePollRequest;
+use Extensions\Poll\DTO\Request\DeletePollRequest;
+use Extensions\Poll\DTO\Request\UpdatePollStatusRequest;
+use Extensions\Poll\Entities\Poll;
+use Extensions\Poll\Entities\PollOption;
+use Extensions\Poll\Enums\PollColumn;
+use Extensions\Poll\Enums\PollLang;
+use Extensions\Poll\Enums\PollPageScope;
+use Extensions\Poll\Enums\PollPlacement;
+use Extensions\Poll\Enums\PollStatus;
+use Extensions\Poll\PollProvider;
+use Extensions\Poll\Repositories\PollOptionRepository;
+use Extensions\Poll\Repositories\PollOptionTranslationRepository;
+use Extensions\Poll\Repositories\PollRepository;
+use Extensions\Poll\Repositories\PollTranslationRepository;
+use Extensions\Poll\Repositories\PollVoteRepository;
+
+final readonly class PollAdminService
+{
+    public function __construct(
+        private PollRepository $polls,
+        private PollTranslationRepository $pollTranslations,
+        private PollOptionRepository $options,
+        private PollOptionTranslationRepository $optionTranslations,
+        private PollVoteRepository $votes,
+        private PollService $pollService,
+        private SanitizerInterface $sanitizer,
+        private SluggerInterface $slugger,
+        private TranslatorInterface $translator,
+        private AuditLoggerInterface $audit,
+        private ?CacheStoreInterface $cache = null,
+    ) {}
+
+    public function dashboardData(?Locale $locale = null): array
+    {
+        $activeLocale = $locale ?? $this->translator->locale();
+        $items = [];
+        $activeCount = 0;
+        $sidebarCount = 0;
+        $forumCount = 0;
+        $totalVotesSum = 0;
+
+        foreach ($this->polls->findAllOrdered() as $poll) {
+            if ($poll instanceof Poll) {
+                $formatted = $this->pollService->formatPoll($poll, $activeLocale);
+                $items[] = $formatted;
+                $totalVotesSum += $poll->totalVotes();
+                if ($poll->status() === PollStatus::ACTIVE) {
+                    ++$activeCount;
+                }
+                if (in_array($poll->placement(), [PollPlacement::SIDEBAR, PollPlacement::BOTH], true)) {
+                    ++$sidebarCount;
+                }
+                if (in_array($poll->placement(), [PollPlacement::FORUM, PollPlacement::BOTH], true)) {
+                    ++$forumCount;
+                }
+            }
+        }
+
+        return [
+            'polls' => $items,
+            'stats' => [
+                'total_polls' => count($items),
+                'active_polls' => $activeCount,
+                'sidebar_polls' => $sidebarCount,
+                'forum_polls' => $forumCount,
+                'total_votes' => $totalVotesSum,
+            ],
+            'placements' => $this->enumOptions(PollPlacement::cases(), $activeLocale),
+            'page_scopes' => $this->enumOptions(PollPageScope::cases(), $activeLocale),
+            'statuses' => $this->enumOptions(PollStatus::cases(), $activeLocale),
+        ];
+    }
+
+    public function createPoll(CreatePollRequest $dto, ?int $userId = null, ?string $ip = null): Poll
+    {
+        $placement = PollPlacement::tryFrom($dto->placement) ?? PollPlacement::SIDEBAR;
+        $scope = PollPageScope::tryFrom($dto->page_scope) ?? PollPageScope::ALL;
+        $status = PollStatus::tryFrom($dto->status) ?? PollStatus::ACTIVE;
+
+        $optionPairs = [
+            [$this->sanitizer->cleanText($dto->option_1_tr), $this->sanitizer->cleanText($dto->option_1_en)],
+            [$this->sanitizer->cleanText($dto->option_2_tr), $this->sanitizer->cleanText($dto->option_2_en)],
+            [$this->sanitizer->cleanText($dto->option_3_tr), $this->sanitizer->cleanText($dto->option_3_en)],
+            [$this->sanitizer->cleanText($dto->option_4_tr), $this->sanitizer->cleanText($dto->option_4_en)],
+        ];
+
+        $validPairs = array_values(array_filter($optionPairs, static fn(array $pair): bool => $pair[0] !== '' && $pair[1] !== ''));
+        if (count($validPairs) < 2) {
+            throw new ValidationException(['option_1_tr' => [PollLang::ERROR_INSUFFICIENT_OPTIONS->value]]);
+        }
+
+        $qTr = $this->sanitizer->cleanText($dto->question_tr);
+        $qEn = $this->sanitizer->cleanText($dto->question_en);
+        $slugBase = $this->slugger->slugify(mb_substr($qEn !== '' ? $qEn : $qTr, 0, 56));
+        $slug = ($slugBase !== '' ? $slugBase : 'poll') . '-' . substr(bin2hex(random_bytes(2)), 0, 4);
+
+        $poll = $this->polls->save(new Poll([
+            PollColumn::SLUG->value => $slug,
+            PollColumn::CONFESSION_ID->value => $dto->confession_id > 0 ? $dto->confession_id : null,
+            PollColumn::PLACEMENT->value => $placement->value,
+            PollColumn::PAGE_SCOPE->value => $scope->value,
+            PollColumn::STATUS->value => $status->value,
+            PollColumn::ALLOW_MULTIPLE->value => $dto->allow_multiple === 1 ? 1 : 0,
+            PollColumn::IS_PINNED->value => $dto->is_pinned === 1 ? 1 : 0,
+            PollColumn::TOTAL_VOTES->value => 0,
+            PollColumn::SORT_ORDER->value => $dto->is_pinned === 1 ? 1 : 10,
+            PollColumn::VERSION->value => 1,
+        ]));
+
+        $pollId = $poll->id() ?? 0;
+        $this->pollTranslations->saveTranslation($pollId, Locale::TR, $qTr, $this->sanitizer->cleanText($dto->description_tr), $this->sanitizer->cleanText($dto->badge_tr));
+        $this->pollTranslations->saveTranslation($pollId, Locale::EN, $qEn, $this->sanitizer->cleanText($dto->description_en), $this->sanitizer->cleanText($dto->badge_en));
+
+        foreach ($validPairs as $idx => $pair) {
+            $opt = $this->options->save(new PollOption([
+                PollColumn::POLL_ID->value => $pollId,
+                PollColumn::VOTE_COUNT->value => 0,
+                PollColumn::SORT_ORDER->value => $idx + 1,
+                PollColumn::VERSION->value => 1,
+            ]));
+            $optId = $opt->id() ?? 0;
+            $this->optionTranslations->saveTranslation($optId, Locale::TR, $pair[0]);
+            $this->optionTranslations->saveTranslation($optId, Locale::EN, $pair[1]);
+        }
+
+        $this->cache?->clear();
+        $this->audit->record(
+            SecurityEvent::EXTENSION_ACTION,
+            $userId,
+            ['extension' => PollProvider::VENDOR_NAMESPACE, 'action' => 'poll.create', 'poll_id' => $pollId, 'slug' => $slug],
+            $ip,
+        );
+
+        return $this->polls->findById($pollId) ?? $poll;
+    }
+
+    public function updateStatus(UpdatePollStatusRequest $dto, ?int $userId = null, ?string $ip = null): Poll
+    {
+        $poll = $this->polls->findById($dto->poll_id);
+        if (!$poll instanceof Poll) {
+            throw new ValidationException(['poll_id' => [PollLang::ERROR_POLL_NOT_FOUND->value]]);
+        }
+        $status = PollStatus::tryFrom($dto->status);
+        if ($status === null) {
+            throw new ValidationException(['status' => [PollLang::ERROR_POLL_NOT_FOUND->value]]);
+        }
+
+        $updates = [PollColumn::STATUS->value => $status->value];
+        $placement = PollPlacement::tryFrom($dto->placement);
+        if ($placement !== null) {
+            $updates[PollColumn::PLACEMENT->value] = $placement->value;
+        }
+        $scope = PollPageScope::tryFrom($dto->page_scope);
+        if ($scope !== null) {
+            $updates[PollColumn::PAGE_SCOPE->value] = $scope->value;
+        }
+
+        $poll->fill($updates);
+        $saved = $this->polls->save($poll);
+        $this->cache?->clear();
+        $this->audit->record(
+            SecurityEvent::EXTENSION_ACTION,
+            $userId,
+            ['extension' => PollProvider::VENDOR_NAMESPACE, 'action' => 'poll.update', 'poll_id' => $poll->id() ?? 0, 'status' => $status->value],
+            $ip,
+        );
+
+        return $saved;
+    }
+
+    public function deletePoll(DeletePollRequest $dto, ?int $userId = null, ?string $ip = null): void
+    {
+        $poll = $this->polls->findById($dto->poll_id);
+        if (!$poll instanceof Poll) {
+            throw new ValidationException(['poll_id' => [PollLang::ERROR_POLL_NOT_FOUND->value]]);
+        }
+        $pollId = $poll->id() ?? 0;
+        $optionIds = [];
+        foreach ($this->options->findByPollIdOrdered($pollId) as $opt) {
+            if ($opt instanceof PollOption && $opt->id() !== null) {
+                $optionIds[] = $opt->id();
+            }
+        }
+        $this->optionTranslations->deleteByOptionIds($optionIds);
+        $this->options->deleteByPollId($pollId);
+        $this->votes->deleteByPollId($pollId);
+        $this->pollTranslations->deleteByPollId($pollId);
+        $this->polls->deleteById($pollId);
+        $this->cache?->clear();
+
+        $this->audit->record(
+            SecurityEvent::EXTENSION_ACTION,
+            $userId,
+            ['extension' => PollProvider::VENDOR_NAMESPACE, 'action' => 'poll.delete', 'poll_id' => $pollId],
+            $ip,
+        );
+    }
+
+    private function enumOptions(array $cases, Locale $locale): array
+    {
+        $list = [];
+        foreach ($cases as $case) {
+            if ($case instanceof \BackedEnum && method_exists($case, 'label')) {
+                $rawLabel = $case->label();
+                $key = is_string($rawLabel) ? $rawLabel : (string) $case->value;
+                $list[] = [
+                    'value' => (string) $case->value,
+                    'label' => $this->translator->get($key, [], $locale, PollProvider::VENDOR_NAMESPACE),
+                ];
+            }
+        }
+
+        return $list;
+    }
+}

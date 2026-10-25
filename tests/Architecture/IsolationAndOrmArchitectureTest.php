@@ -18,6 +18,7 @@ use Extensions\Confession\Enums\ConfessionTable;
 use Extensions\Example\Enums\ExampleTable;
 use Extensions\Menu\Enums\MenuTable;
 use Extensions\Pagebuilder\Enums\PagebuilderTable;
+use Extensions\Poll\Enums\PollTable;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
@@ -145,7 +146,7 @@ final class IsolationAndOrmArchitectureTest extends TestCase
             }
         }
 
-        foreach ([TableName::class, ExampleTable::class, MenuTable::class, PagebuilderTable::class, ConfessionTable::class] as $enumClass) {
+        foreach ([TableName::class, ExampleTable::class, MenuTable::class, PagebuilderTable::class, ConfessionTable::class, PollTable::class] as $enumClass) {
             foreach ($enumClass::cases() as $case) {
                 self::assertInstanceOf(BackedEnum::class, $case);
                 $tableName = (string) $case->value;

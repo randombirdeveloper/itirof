@@ -1,0 +1,157 @@
+{% extends 'components/admin/shell.twig' %}
+
+{% block title %}{{ page_title }}{% endblock %}
+
+{% block admin_content %}
+<div class="feed-col-stack" data-module="PollWidget">
+    <section class="card">
+        <div class="section-header">
+            <div>
+                <h1 class="section-title">{{ t('theme.poll.admin_title', {}, 'vendor/poll') }}</h1>
+                <p class="section-subtitle">{{ t('theme.poll.admin_subtitle', {}, 'vendor/poll') }}</p>
+            </div>
+        </div>
+        <div class="composer-trust-badges">
+            <span class="status-pill pill-safe"><i class="fa-solid fa-square-poll-vertical" aria-hidden="true"></i> {{ stats.total_polls|default(0) }}</span>
+            <span class="status-pill"><i class="fa-solid fa-bolt" aria-hidden="true"></i> {{ stats.active_polls|default(0) }}</span>
+            <span class="status-pill"><i class="fa-solid fa-check-to-slot" aria-hidden="true"></i> {{ stats.total_votes|default(0) }} {{ t('theme.poll.total_votes_label', {}, 'vendor/poll') }}</span>
+        </div>
+    </section>
+
+    <section class="card">
+        <h2 class="section-title">{{ t('theme.poll.create_heading', {}, 'vendor/poll') }}</h2>
+        <form method="post" action="{{ poll_store_url|default('') }}" class="composer-form-side" data-poll-admin-create>
+            {{ csrf() }}
+            <div class="form-grid-2">
+                <div class="form-field">
+                    <label>{{ t('theme.poll.question_tr_label', {}, 'vendor/poll') }}</label>
+                    {{ ui_input({name: 'question_tr', required: true, minlength: 5, maxlength: 240}) }}
+                </div>
+                <div class="form-field">
+                    <label>{{ t('theme.poll.question_en_label', {}, 'vendor/poll') }}</label>
+                    {{ ui_input({name: 'question_en', required: true, minlength: 5, maxlength: 240}) }}
+                </div>
+            </div>
+            <div class="form-grid-2">
+                <div class="form-field">
+                    <label>{{ t('theme.poll.desc_tr_label', {}, 'vendor/poll') }}</label>
+                    {{ ui_input({name: 'description_tr', maxlength: 400}) }}
+                </div>
+                <div class="form-field">
+                    <label>{{ t('theme.poll.desc_en_label', {}, 'vendor/poll') }}</label>
+                    {{ ui_input({name: 'description_en', maxlength: 400}) }}
+                </div>
+            </div>
+            <div class="form-grid-2">
+                <div class="form-field">
+                    <label>{{ t('theme.poll.badge_tr_label', {}, 'vendor/poll') }}</label>
+                    {{ ui_input({name: 'badge_tr', maxlength: 64, value: 'TOPLULUK ANKETİ'}) }}
+                </div>
+                <div class="form-field">
+                    <label>{{ t('theme.poll.badge_en_label', {}, 'vendor/poll') }}</label>
+                    {{ ui_input({name: 'badge_en', maxlength: 64, value: 'COMMUNITY POLL'}) }}
+                </div>
+            </div>
+            <div class="form-grid-2">
+                <div class="form-field">
+                    <label>{{ t('theme.poll.opt1_tr_label', {}, 'vendor/poll') }}</label>
+                    {{ ui_input({name: 'option_1_tr', required: true, maxlength: 160}) }}
+                </div>
+                <div class="form-field">
+                    <label>{{ t('theme.poll.opt1_en_label', {}, 'vendor/poll') }}</label>
+                    {{ ui_input({name: 'option_1_en', required: true, maxlength: 160}) }}
+                </div>
+            </div>
+            <div class="form-grid-2">
+                <div class="form-field">
+                    <label>{{ t('theme.poll.opt2_tr_label', {}, 'vendor/poll') }}</label>
+                    {{ ui_input({name: 'option_2_tr', required: true, maxlength: 160}) }}
+                </div>
+                <div class="form-field">
+                    <label>{{ t('theme.poll.opt2_en_label', {}, 'vendor/poll') }}</label>
+                    {{ ui_input({name: 'option_2_en', required: true, maxlength: 160}) }}
+                </div>
+            </div>
+            <div class="form-grid-2">
+                <div class="form-field">
+                    <label>{{ t('theme.poll.opt3_tr_label', {}, 'vendor/poll') }}</label>
+                    {{ ui_input({name: 'option_3_tr', maxlength: 160}) }}
+                </div>
+                <div class="form-field">
+                    <label>{{ t('theme.poll.opt3_en_label', {}, 'vendor/poll') }}</label>
+                    {{ ui_input({name: 'option_3_en', maxlength: 160}) }}
+                </div>
+            </div>
+            <div class="form-grid-2">
+                <div class="form-field">
+                    <label>{{ t('theme.poll.opt4_tr_label', {}, 'vendor/poll') }}</label>
+                    {{ ui_input({name: 'option_4_tr', maxlength: 160}) }}
+                </div>
+                <div class="form-field">
+                    <label>{{ t('theme.poll.opt4_en_label', {}, 'vendor/poll') }}</label>
+                    {{ ui_input({name: 'option_4_en', maxlength: 160}) }}
+                </div>
+            </div>
+            <div class="form-grid-2">
+                <div class="form-field">
+                    <label>{{ t('theme.poll.placement_label', {}, 'vendor/poll') }}</label>
+                    {{ ui_select({name: 'placement', options: placements, selected: 'sidebar'}) }}
+                </div>
+                <div class="form-field">
+                    <label>{{ t('theme.poll.page_scope_label', {}, 'vendor/poll') }}</label>
+                    {{ ui_select({name: 'page_scope', options: page_scopes, selected: 'all'}) }}
+                </div>
+            </div>
+            <div class="form-grid-2">
+                <div class="form-field">
+                    <label>{{ t('theme.poll.status_label', {}, 'vendor/poll') }}</label>
+                    {{ ui_select({name: 'status', options: statuses, selected: 'active'}) }}
+                </div>
+                <div class="form-field">
+                    <label class="checkbox-row">
+                        {{ ui_checkbox({name: 'is_pinned', value: '1', checked: false}) }}
+                        <span>{{ t('theme.poll.pinned_label', {}, 'vendor/poll') }}</span>
+                    </label>
+                    <label class="checkbox-row">
+                        {{ ui_checkbox({name: 'allow_multiple', value: '1', checked: false}) }}
+                        <span>{{ t('theme.poll.multiple_label', {}, 'vendor/poll') }}</span>
+                    </label>
+                </div>
+            </div>
+            <div>
+                {{ ui_button({type: 'submit', variant: 'primary', icon: 'fa-solid fa-plus', label: t('theme.poll.create_button', {}, 'vendor/poll')}) }}
+            </div>
+        </form>
+    </section>
+
+    <section class="card">
+        <h2 class="section-title">{{ t('theme.poll.list_heading', {}, 'vendor/poll') }}</h2>
+        <div class="feed-col-stack">
+            {% for poll in polls %}
+                <div class="confession-card" data-admin-poll-id="{{ poll.id }}">
+                    <div class="card-meta">
+                        <span class="serial-badge">{{ poll.slug }}</span>
+                        <span class="status-badge">{{ poll.placement }}</span>
+                        <span class="status-badge">{{ poll.page_scope }}</span>
+                        <span class="status-badge">{{ poll.total_votes }} {{ t('theme.poll.total_votes_label', {}, 'vendor/poll') }}</span>
+                    </div>
+                    <p class="card-excerpt"><strong>{{ poll.question }}</strong></p>
+                    <form method="post" action="{{ poll_status_url|default('') }}" class="composer-meta-row" data-poll-admin-update>
+                        {{ csrf() }}
+                        {{ ui_input({type: 'hidden', name: 'poll_id', value: poll.id}) }}
+                        {{ ui_select({name: 'status', options: statuses, selected: poll.status}) }}
+                        {{ ui_select({name: 'placement', options: placements, selected: poll.placement}) }}
+                        {{ ui_select({name: 'page_scope', options: page_scopes, selected: poll.page_scope}) }}
+                        {{ ui_button({type: 'submit', variant: 'secondary', icon: 'fa-solid fa-check', label: t('theme.poll.update_button', {}, 'vendor/poll')}) }}
+                    </form>
+                    <form method="post" action="{{ poll_delete_url|default('') }}" data-poll-admin-delete>
+                        {{ csrf() }}
+                        {{ ui_input({type: 'hidden', name: 'poll_id', value: poll.id}) }}
+                        {{ ui_button({type: 'submit', variant: 'ghost', icon: 'fa-solid fa-trash', label: t('theme.poll.delete_button', {}, 'vendor/poll')}) }}
+                    </form>
+                </div>
+            {% endfor %}
+        </div>
+    </section>
+</div>
+{% endblock %}

@@ -1,0 +1,66 @@
+{
+  "name": "vendor/poll",
+  "version": "1.0.0",
+  "description_key": "ext.poll.ui.title",
+  "type": "extension",
+  "namespace": "Extensions\\Poll",
+  "provider": "Extensions\\Poll\\PollProvider",
+  "requires": {
+    "php": "^8.4",
+    "core": "^1.0"
+  },
+  "dependencies": {
+    "vendor/pagebuilder": "^1.0"
+  },
+  "permissions": [
+    "poll.view",
+    "poll.manage"
+  ],
+  "hooks": {
+    "actions": {},
+    "filters": {
+      "component.data": [
+        "Extensions\\Poll\\Listeners\\PollComponentDataListener"
+      ]
+    }
+  },
+  "migrations": "database/migrations",
+  "middleware": [],
+  "assets": {
+    "css": [
+      "css/poll.css"
+    ],
+    "js": [
+      "modules/PollWidget.js"
+    ]
+  },
+  "translations": "resources/lang",
+  "views": "resources/views",
+  "components": [
+    {
+      "name": "sidebar-poll-card",
+      "label": "theme.component.sidebar_poll_card",
+      "view": "components/sidebar-poll-card.twig",
+      "accepts": [],
+      "props": [
+        {"name": "title", "type": "string", "label": "theme.prop.title", "translatable": true, "max": 120},
+        {"name": "badge_label", "type": "string", "label": "theme.prop.badge_label", "translatable": true, "max": 64},
+        {"name": "poll_slug", "type": "choice", "label": "theme.prop.poll_slug", "source": "poll.slugs", "default": "latest"},
+        {"name": "page_scope", "type": "enum", "label": "theme.prop.page_scope", "options": ["all", "home", "submit", "detail", "appeal", "kvkk"], "default": "all"},
+        {"name": "show_results", "type": "bool", "label": "theme.prop.show_results", "default": true}
+      ]
+    },
+    {
+      "name": "forum-poll-board",
+      "label": "theme.component.forum_poll_board",
+      "view": "components/forum-poll-board.twig",
+      "accepts": [],
+      "props": [
+        {"name": "title", "type": "string", "label": "theme.prop.title", "translatable": true, "max": 160},
+        {"name": "subtitle", "type": "string", "label": "theme.prop.subtitle", "translatable": true, "max": 220},
+        {"name": "page_scope", "type": "enum", "label": "theme.prop.page_scope", "options": ["all", "home", "submit", "detail", "appeal", "kvkk"], "default": "all"},
+        {"name": "limit", "type": "int", "label": "theme.prop.limit", "default": 4, "max": 12}
+      ]
+    }
+  ]
+}

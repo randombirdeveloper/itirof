@@ -1,0 +1,33 @@
+{% if poll is defined and poll %}
+<div class="poll-inline-card" data-module="PollWidget" data-poll-card="{{ poll.id }}" data-poll-slug="{{ poll.slug }}" data-vote-endpoint="{{ poll.vote_url }}" data-csrf-token="{{ csrf_token() }}">
+    <div class="poll-card-head">
+        <span class="status-pill pill-safe">
+            <i class="fa-solid fa-square-poll-vertical" aria-hidden="true"></i>
+            <span>{{ poll.badge_label|default(t('theme.poll.default_badge')) }}</span>
+        </span>
+        <span class="poll-vote-total">
+            <i class="fa-solid fa-check-to-slot" aria-hidden="true"></i>
+            <span data-poll-total-count>{{ poll.total_votes|default(0) }}</span> {{ t('theme.poll.total_votes_label') }}
+        </span>
+    </div>
+    <h4 class="poll-question-title">{{ poll.question }}</h4>
+    <div class="poll-options-list" role="group" aria-label="{{ poll.question }}">
+        {% for opt in poll.options|default([]) %}
+            <button type="button" class="poll-option-btn{% if opt.is_voted %} is-voted{% endif %}" data-poll-vote-btn data-poll-id="{{ poll.id }}" data-option-id="{{ opt.id }}" {% if poll.status != 'active' %}disabled{% endif %}>
+                <span class="poll-option-row">
+                    <span class="poll-option-label">
+                        <i class="fa-solid {% if opt.is_voted %}fa-circle-check{% else %}fa-circle-dot{% endif %}" aria-hidden="true"></i>
+                        <span>{{ opt.label }}</span>
+                    </span>
+                    <span class="poll-option-stats">
+                        <strong data-option-percent>{{ opt.percentage }}%</strong>
+                        <small>(<span data-option-votes>{{ opt.vote_count }}</span>)</small>
+                    </span>
+                </span>
+                <progress class="poll-progress-bar" max="100" value="{{ opt.percentage }}" data-option-progress></progress>
+            </button>
+        {% endfor %}
+    </div>
+    <p class="poll-feedback-msg" data-poll-feedback hidden></p>
+</div>
+{% endif %}
