@@ -25,6 +25,7 @@ return [
     ConfigKey::UPLOADS_URL->value => $env->get('UPLOADS_URL', FileConfig::UPLOADS_URL),
     ConfigKey::UPLOAD_DIR->value => $env->get('UPLOAD_DIR', FileConfig::UPLOAD_DIR),
     ConfigKey::ADMIN_DIR->value => $env->get('ADMIN_DIR', FileConfig::ADMIN_DIR),
+    ConfigKey::TRUSTED_HOSTS->value => array_values(array_filter(array_map('trim', explode(',', $env->get('TRUSTED_HOSTS', 'localhost,127.0.0.1,*.localhost'))))),
     ConfigKey::APP_LOCALE->value => $env->get('APP_LOCALE', Locale::EN->value),
     ConfigKey::APP_FALLBACK_LOCALE->value => $env->get('APP_FALLBACK_LOCALE', Locale::EN->value),
     ConfigKey::APP_SUPPORTED_LOCALES->value => [Locale::EN->value, Locale::TR->value],

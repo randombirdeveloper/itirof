@@ -18,6 +18,7 @@ use App\Contracts\CsrfGuardInterface;
 use App\Contracts\RateLimiterInterface;
 use App\Contracts\ServiceProviderInterface;
 use App\Contracts\SessionInterface;
+use App\Contracts\SiteContextInterface;
 use App\Enums\CacheDriver;
 use App\Enums\ConfigKey;
 use App\Enums\Environment;
@@ -41,14 +42,25 @@ final class SecurityServiceProvider implements ServiceProviderInterface
     {
         $container->singleton(RedisCache::class, static function (ContainerInterface $c): RedisCache {
             $config = $c->get(ConfigInterface::class);
+            $siteContext = $c->has(SiteContextInterface::class) ? $c->get(SiteContextInterface::class) : null;
 
-            return new RedisCache($config instanceof ConfigInterface ? $config : new ConfigRepository());
+            return new RedisCache(
+                $config instanceof ConfigInterface ? $config : new ConfigRepository(),
+                null,
+                null,
+                $siteContext instanceof SiteContextInterface ? $siteContext : null,
+            );
         });
 
         $container->singleton(FileCache::class, static function (ContainerInterface $c): FileCache {
             $fileConfig = $c->get(FileConfig::class);
+            $siteContext = $c->has(SiteContextInterface::class) ? $c->get(SiteContextInterface::class) : null;
 
-            return new FileCache($fileConfig instanceof FileConfig ? $fileConfig : new FileConfig());
+            return new FileCache(
+                $fileConfig instanceof FileConfig ? $fileConfig : new FileConfig(),
+                null,
+                $siteContext instanceof SiteContextInterface ? $siteContext : null,
+            );
         });
 
         $container->singleton(CacheStoreInterface::class, static function (ContainerInterface $c): CacheStoreInterface {

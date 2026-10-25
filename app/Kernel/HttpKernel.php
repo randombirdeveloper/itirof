@@ -6,9 +6,12 @@ namespace App\Kernel;
 
 use App\Contracts\AssetLoaderInterface;
 use App\Contracts\ContainerInterface;
+use App\Contracts\HookDispatcherInterface;
 use App\Contracts\HttpKernelInterface;
 use App\Contracts\RouterInterface;
+use App\Contracts\SiteContextInterface;
 use App\DTO\Request\RequestDtoFactory;
+use App\Enums\HookName;
 use App\Enums\HttpMethod;
 use App\Enums\LangKey;
 use App\Exceptions\NotFoundException;
@@ -30,6 +33,11 @@ final readonly class HttpKernel implements HttpKernelInterface
 
     public function handle(ServerRequestInterface $request): ResponseInterface
     {
+        $earlyResponse = $this->resolveSiteForRequest($request);
+        if ($earlyResponse instanceof ResponseInterface) {
+            return $earlyResponse;
+        }
+
         $dispatcher = new class ($this) implements RequestHandlerInterface {
             public function __construct(private readonly HttpKernel $kernel) {}
 
@@ -40,6 +48,42 @@ final readonly class HttpKernel implements HttpKernelInterface
         };
 
         return $this->middlewareRegistry->buildPipeline($dispatcher)->handle($request);
+    }
+
+    private function resolveSiteForRequest(ServerRequestInterface $request): ?ResponseInterface
+    {
+        $uriHost = $request->getUri()->getHost();
+        $headerHost = $request->getHeaderLine('Host');
+        $rawHost = $uriHost !== '' ? $uriHost : $headerHost;
+        $host = strtolower((string) preg_replace('/:\d+$/', '', trim($rawHost)));
+        $host = $host !== '' ? $host : 'localhost';
+
+        $siteContext = $this->container->has(SiteContextInterface::class)
+            ? $this->container->get(SiteContextInterface::class)
+            : null;
+        if ($siteContext instanceof SiteContextInterface) {
+            $siteContext->resetToPrimary($host);
+        }
+
+        if (!$this->container->has(HookDispatcherInterface::class)) {
+            return null;
+        }
+        $hooks = $this->container->get(HookDispatcherInterface::class);
+        if (!$hooks instanceof HookDispatcherInterface) {
+            return null;
+        }
+
+        $result = $hooks->filter(HookName::SITE_RESOLVE, [
+            'host' => $host,
+            'request' => $request,
+            'site_context' => $siteContext,
+        ]);
+
+        if (is_array($result) && ($result['abort_response'] ?? null) instanceof ResponseInterface) {
+            return $result['abort_response'];
+        }
+
+        return null;
     }
 
     public function dispatchRoute(ServerRequestInterface $request): ResponseInterface

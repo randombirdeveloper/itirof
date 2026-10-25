@@ -5,17 +5,19 @@ declare(strict_types=1);
 namespace App\Database;
 
 use App\Contracts\ConnectionInterface;
+use App\Contracts\SiteContextInterface;
 use BackedEnum;
 
 final readonly class SchemaBuilder
 {
     public function __construct(
         private ConnectionInterface $connection = new ConnectionManager(),
+        private ?SiteContextInterface $siteContext = null,
     ) {}
 
     public function create(BackedEnum|string $table, ?callable $callback = null): TableBlueprint
     {
-        $tableName = $this->sanitize($table instanceof BackedEnum ? (string) $table->value : $table);
+        $tableName = $this->resolveTableName($table);
         $blueprint = new TableBlueprint(
             $this->connection->driver(),
             $tableName,
@@ -34,13 +36,13 @@ final readonly class SchemaBuilder
 
     public function dropIfExists(BackedEnum|string $table): void
     {
-        $tableName = $this->sanitize($table instanceof BackedEnum ? (string) $table->value : $table);
+        $tableName = $this->resolveTableName($table);
         $this->connection->execute('DROP TABLE IF EXISTS ' . $tableName);
     }
 
     public function hasTable(BackedEnum|string $table): bool
     {
-        $tableName = $this->sanitize($table instanceof BackedEnum ? (string) $table->value : $table);
+        $tableName = $this->resolveTableName($table);
         if ($this->connection->driver() === 'sqlite') {
             return $this->connection->table('sqlite_master')
                 ->select('name')
@@ -69,6 +71,15 @@ final readonly class SchemaBuilder
                 $this->connection->execute($indexSql);
             }
         }
+    }
+
+    private function resolveTableName(BackedEnum|string $table): string
+    {
+        $raw = $table instanceof BackedEnum ? (string) $table->value : $table;
+        $ctx = $this->siteContext ?? ($this->connection instanceof ConnectionManager ? $this->connection->siteContext() : null);
+        $prefixed = $ctx !== null ? $ctx->prefixTable($raw) : $raw;
+
+        return $this->sanitize($prefixed);
     }
 
     private function sanitize(string $name): string

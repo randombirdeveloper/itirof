@@ -7,6 +7,7 @@ namespace App\Database;
 use App\Config\ConfigRepository;
 use App\Contracts\ConfigInterface;
 use App\Contracts\ConnectionInterface;
+use App\Contracts\SiteContextInterface;
 use App\Enums\ConfigKey;
 use App\Enums\HttpStatus;
 use App\Enums\LangKey;
@@ -23,7 +24,18 @@ final class ConnectionManager implements ConnectionInterface
 
     public function __construct(
         private readonly ConfigInterface $config = new ConfigRepository(),
+        private ?SiteContextInterface $siteContext = null,
     ) {}
+
+    public function setSiteContext(?SiteContextInterface $siteContext): void
+    {
+        $this->siteContext = $siteContext;
+    }
+
+    public function siteContext(): ?SiteContextInterface
+    {
+        return $this->siteContext;
+    }
 
     public function driver(): string
     {
@@ -96,7 +108,10 @@ final class ConnectionManager implements ConnectionInterface
 
     public function table(TableName|string $table): QueryBuilder
     {
-        return new QueryBuilder($this, $table);
+        $raw = $table instanceof TableName ? $table->value : $table;
+        $resolved = $this->siteContext !== null ? $this->siteContext->prefixTable($raw) : $raw;
+
+        return new QueryBuilder($this, $resolved);
     }
 
     private function pdo(): PDO

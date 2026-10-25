@@ -6,6 +6,7 @@ namespace App\Cache;
 
 use App\Config\FileConfig;
 use App\Contracts\CacheStoreInterface;
+use App\Contracts\SiteContextInterface;
 use App\Enums\CacheKey;
 use App\Enums\LangKey;
 use App\Enums\Locale;
@@ -23,6 +24,7 @@ final class FileCache implements CacheStoreInterface
     public function __construct(
         private readonly FileConfig $fileConfig = new FileConfig(),
         private readonly ?Closure $clock = null,
+        private readonly ?SiteContextInterface $siteContext = null,
     ) {}
 
     public function setContext(string $host, Locale $locale): void
@@ -221,7 +223,10 @@ final class FileCache implements CacheStoreInterface
 
     private function storeDirectory(): string
     {
-        return $this->fileConfig->path(FileConfig::STORAGE_CACHE_STORE);
+        $base = $this->fileConfig->path(FileConfig::STORAGE_CACHE_STORE);
+        $ns = $this->siteContext !== null ? $this->siteContext->cacheNamespace() : 'default';
+
+        return $ns !== '' && $ns !== 'default' ? $base . DIRECTORY_SEPARATOR . $ns : $base;
     }
 
     private function ensureStoreDirectory(): void

@@ -8,6 +8,7 @@ use App\Config\ConfigRepository;
 use App\Contracts\CacheStoreInterface;
 use App\Contracts\ConfigInterface;
 use App\Contracts\ErrorHandlerInterface;
+use App\Contracts\SiteContextInterface;
 use App\Enums\CacheKey;
 use App\Enums\ConfigKey;
 use App\Enums\Environment;
@@ -32,6 +33,7 @@ final class RedisCache implements CacheStoreInterface
         private readonly ConfigInterface $config = new ConfigRepository(),
         ?object $client = null,
         private readonly ?ErrorHandlerInterface $errorHandler = null,
+        private readonly ?SiteContextInterface $siteContext = null,
     ) {
         $this->connection = $client;
     }
@@ -62,22 +64,17 @@ final class RedisCache implements CacheStoreInterface
     {
         $key = $prefix->build($identifier, $this->host, $this->locale);
         $this->assertValidKey($key);
-
         $client = $this->resolveClient();
         if ($client !== null && method_exists($client, 'incr')) {
             $incrResult = $client->incr($key);
             $next = is_numeric($incrResult) ? (int) $incrResult : 1;
             if ($ttlSeconds > 0 && method_exists($client, 'expire')) {
                 $ttlRes = method_exists($client, 'ttl') ? $client->ttl($key) : -1;
-                $ttl = is_numeric($ttlRes) ? (int) $ttlRes : -1;
-                if ($next === 1 || $ttl < 0) {
-                    $client->expire($key, $ttlSeconds);
-                }
+                ($next === 1 || (is_numeric($ttlRes) ? (int) $ttlRes : -1) < 0) && $client->expire($key, $ttlSeconds);
             }
 
             return $next;
         }
-
         $slot = $this->slotKey($key);
         $this->evictIfExpired($slot);
         $raw = self::$sharedValues[$slot] ?? null;
@@ -99,15 +96,12 @@ final class RedisCache implements CacheStoreInterface
 
             return is_string($raw) ? $this->decode($raw, $default) : (is_int($raw) ? $raw : $default);
         }
-
         $slot = $this->slotKey($key);
         if ($this->evictIfExpired($slot) || !isset(self::$sharedValues[$slot])) {
             return $default;
         }
 
-        $raw = self::$sharedValues[$slot];
-
-        return is_string($raw) ? $this->decode($raw, $default) : $default;
+        return is_string(self::$sharedValues[$slot]) ? $this->decode(self::$sharedValues[$slot], $default) : $default;
     }
 
     public function set(string $key, mixed $value, null|int|DateInterval $ttl = null): bool
@@ -117,7 +111,6 @@ final class RedisCache implements CacheStoreInterface
         if ($seconds !== null && $seconds <= 0) {
             return $this->delete($key);
         }
-
         $payload = json_encode(['v' => $value], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);
         $client = $this->resolveClient();
         if ($client !== null) {
@@ -128,7 +121,6 @@ final class RedisCache implements CacheStoreInterface
                 return (bool) $client->set($key, $payload);
             }
         }
-
         $slot = $this->slotKey($key);
         self::$sharedValues[$slot] = $payload;
         if ($seconds !== null) {
@@ -149,7 +141,6 @@ final class RedisCache implements CacheStoreInterface
 
             return true;
         }
-
         $slot = $this->slotKey($key);
         unset(self::$sharedValues[$slot], self::$sharedExpires[$slot]);
 
@@ -216,7 +207,6 @@ final class RedisCache implements CacheStoreInterface
 
             return is_bool($exists) ? $exists : (is_numeric($exists) && (int) $exists > 0);
         }
-
         $slot = $this->slotKey($key);
 
         return !$this->evictIfExpired($slot) && isset(self::$sharedValues[$slot]);
@@ -255,7 +245,9 @@ final class RedisCache implements CacheStoreInterface
 
     private function namespacePrefix(): string
     {
-        return $this->config->getString(ConfigKey::REDIS_HOST, 'redis') . ':' . $this->config->getInt(ConfigKey::REDIS_PORT, 6379) . ':' . $this->config->getInt(ConfigKey::REDIS_DATABASE, 0) . '|';
+        $siteNs = $this->siteContext !== null ? $this->siteContext->cacheNamespace() : 'default';
+
+        return $this->config->getString(ConfigKey::REDIS_HOST, 'redis') . ':' . $this->config->getInt(ConfigKey::REDIS_PORT, 6379) . ':' . $this->config->getInt(ConfigKey::REDIS_DATABASE, 0) . ':' . $siteNs . '|';
     }
 
     private function slotKey(string $key): string
@@ -280,7 +272,6 @@ final class RedisCache implements CacheStoreInterface
         if (preg_match('/^-?\d+$/', $raw) === 1) {
             return (int) $raw;
         }
-
         $decoded = json_decode($raw, true, 512);
 
         return json_last_error() === JSON_ERROR_NONE && is_array($decoded) && array_key_exists('v', $decoded) ? $decoded['v'] : $default;

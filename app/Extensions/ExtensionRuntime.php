@@ -6,10 +6,13 @@ namespace App\Extensions;
 
 use App\Contracts\ErrorHandlerInterface;
 use App\Contracts\ExtensionRepositoryInterface;
+use App\Contracts\HookDispatcherInterface;
 use App\Contracts\LoggerFactoryInterface;
+use App\Contracts\SiteContextInterface;
 use App\Database\SchemaBuilder;
 use App\Entities\ExtensionRecord;
 use App\Enums\ExtensionStatus;
+use App\Enums\HookName;
 use App\Enums\LangKey;
 use App\Enums\LogChannel;
 use App\Enums\TableName;
@@ -30,6 +33,8 @@ final class ExtensionRuntime
         private readonly SchemaBuilder $schema = new SchemaBuilder(),
         ?LoggerFactoryInterface $loggerFactory = null,
         private readonly ?ErrorHandlerInterface $errorHandler = null,
+        private readonly ?HookDispatcherInterface $hooks = null,
+        private readonly ?SiteContextInterface $siteContext = null,
     ) {
         $this->logger = ($loggerFactory ?? new LoggerFactory(persistToFile: false))->channel(LogChannel::APP);
     }
@@ -75,10 +80,38 @@ final class ExtensionRuntime
             }
         }
 
-        foreach ($this->sortByDependencies($entries) as $entry) {
-            if (is_array($entry)) {
-                $this->bootEntry($entry);
+        $sorted = $this->sortByDependencies($entries);
+        $platformEntries = [];
+        $siteEntries = [];
+        foreach ($sorted as $entry) {
+            if (!is_array($entry)) {
+                continue;
             }
+            $scope = is_array($entry['manifest'] ?? null) && is_string($entry['manifest']['scope'] ?? null)
+                ? $entry['manifest']['scope']
+                : 'site';
+            if ($scope === 'platform') {
+                $platformEntries[] = $entry;
+            } else {
+                $siteEntries[] = $entry;
+            }
+        }
+
+        foreach ($platformEntries as $entry) {
+            $this->bootEntry($entry);
+        }
+
+        if ($platformEntries !== [] && $this->hooks !== null) {
+            $host = is_string($_SERVER['HTTP_HOST'] ?? null) ? $_SERVER['HTTP_HOST'] : 'localhost';
+            $cleanHost = strtolower((string) preg_replace('/:\d+$/', '', trim($host)));
+            $this->hooks->filter(HookName::SITE_RESOLVE, [
+                'host' => $cleanHost !== '' ? $cleanHost : 'localhost',
+                'site_context' => $this->siteContext,
+            ]);
+        }
+
+        foreach ($siteEntries as $entry) {
+            $this->bootEntry($entry);
         }
     }
 

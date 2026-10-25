@@ -3,7 +3,7 @@
 > Read this file first on every command. Update it after every command. Detailed split sections live in `docs/memory/inventory.md` and `docs/memory/testing.md`.
 
 - **Last updated:** 2026-10-25
-- **Current roadmap phase:** Phase 51 complete (`v1.7.0` — `wordfilter`, `aimoderation`, `report`, and `ship` extensions implemented and verified)
+- **Current roadmap phase:** Phase 52 complete (Core `SiteContext` multisite infrastructure & two-stage extension boot implemented and verified)
 - **Last commit:** `HEAD`
 
 ---
@@ -24,7 +24,7 @@ Domain-agnostic PHP framework (`app/framework`, root namespace `App\`). No fixed
 | Twig | `v3.30.0` | autoescape on |
 | phpMyAdmin | `5.2.1` | `dev` profile only |
 | Composer | `2.10.3` | `composer audit` in CI |
-| PHPUnit | `12.5.40` | Unit, Integration, Feature, Architecture (`134` tests) |
+| PHPUnit | `12.5.40` | Unit, Integration, Feature, Architecture (`138` tests) |
 | PHPStan | `2.3.1` | `level: max` |
 | PHP-CS-Fixer | `v3.75.0` | `@PER-CS2.0` |
 
@@ -36,22 +36,22 @@ Root namespace: `App\` (PSR-4). Extension namespaces (`Extensions\*`) are regist
 
 | Path | Responsibility | Status |
 |---|---|---|
-| `app/Kernel` | `Application`, `Container`, `ProviderRegistry`, `ErrorHandler`, `HttpKernel`, `Providers/*` | active |
+| `app/Kernel` | `Application`, `Container`, `ProviderRegistry`, `ErrorHandler`, `HttpKernel` (`HookName::SITE_RESOLVE`), `Providers/*` | active |
 | `app/Console` | `ConsoleKernel`, `Commands/*`, `bin/console` | active |
 | `app/Config` | `FileConfig`, `FileLoader`, `EnvironmentLoader`, `ConfigRepository` | active |
-| `app/Contracts` | Layer and service interfaces (including `AdminNavigationRegistryInterface`, `AdminSidebarRendererInterface`, `ContentScreenerInterface`) | active |
+| `app/Contracts` | Layer and service interfaces (including `AdminNavigationRegistryInterface`, `AdminSidebarRendererInterface`, `ContentScreenerInterface`, `SiteContextInterface`) | active |
 | `app/Attributes` | `MiddlewareMeta`, `Rule`, `Table`, `Fillable`, `Hidden` | active |
 | `app/Exceptions` | Typed exceptions carrying `LangKey` and `HttpStatus` | active |
 | `app/Logging` | PSR-3 `Logger` and `LoggerFactory` with secret masking | active |
 | `app/Http` | PSR-7/17 messages (`Message/*`), `Routing/*`, `MiddlewarePipeline`, `MiddlewareRegistry`, `JsonResponder` | active |
-| `app/Database` | `ConnectionManager`, `QueryBuilder` (`whereCurrentDatabase`, `groupBy`, `countByGroup`), `TableBlueprint` (chainable `create()->...->build()`), `SchemaBuilder` (zero raw `SELECT`), `MigrationRunner`, `SeederRunner` | active |
+| `app/Database` | `ConnectionManager` (table prefixing via `SiteContextInterface`), `QueryBuilder` (`whereCurrentDatabase`, `groupBy`, `countByGroup`), `TableBlueprint` (chainable `create()->...->build()`), `SchemaBuilder` (zero raw `SELECT`, `SiteContextInterface`-aware), `MigrationRunner`, `SeederRunner` | active |
 | `app/I18n` | `Translator`, `LocaleResolver` | active |
 | `app/View` | `TwigRenderer` (`t`, `route`, `csrf`, `asset`, `asset_styles`, `asset_scripts`, `hook`, `admin_sidebar`, `ui_input`, `ui_textarea`, `ui_select`, `ui_checkbox`, `ui_button`), `Admin\AdminSidebarRenderer` | active |
 | `app/Assets` | `AssetLoader` (supports `removeByPrefix()` on extension detach) | active |
 | `app/Hooks` | `HookDispatcher`, `HookContext` | active |
-| `app/Extensions` | `ManifestValidator`, `ComponentManifestValidator`, `ComponentDefinition`, `PropDefinition`, `ThemeManager` (`activate`, `activateAdmin`, `discoverThemes`), `ThemeComponentRegistry`, `AdminNavItem`, `AdminNavigationRegistry`, `ExtensionRegistrar`, `ExtensionDependencyGuard`, `ExtensionRuntime`, `ExtensionManager` | active |
-| `app/Cache` | `RedisCache`, `FileCache` | active |
-| `app/Support` | `SupportRegistry`, `Sanitizer`, `LocalizedDate`, `Uploader`, `Seo`, `Slugger`, `Formatter`, `HttpClient` (`get`, `postJson`, `allowHost`) | active |
+| `app/Extensions` | `ManifestValidator` (`scope: platform|site`), `ComponentManifestValidator`, `ComponentDefinition`, `PropDefinition`, `ThemeManager` (`activate`, `activateAdmin`, `discoverThemes`), `ThemeComponentRegistry`, `AdminNavItem`, `AdminNavigationRegistry`, `ExtensionRegistrar`, `ExtensionDependencyGuard`, `ExtensionRuntime` (two-stage boot), `ExtensionManager` | active |
+| `app/Cache` | `RedisCache`, `FileCache` (`SiteContextInterface::cacheNamespace()` scoped) | active |
+| `app/Support` | `SupportRegistry`, `Sanitizer`, `LocalizedDate`, `Uploader` (`SiteContextInterface::uploadSubdir()`), `Seo`, `Slugger`, `Formatter`, `HttpClient` (`get`, `postJson`, `allowHost`), `SiteContext` | active |
 | `app/Security` | `SessionManager`, `CsrfGuard`, `RateLimiter`, `RedirectGuard` | active |
 | `app/Controllers`, `app/Services`, `app/Repositories`, `app/Entities`, `app/DTO`, `app/Mappers`, `app/Enums`, `app/Middleware` | Core HTTP/ORM/Security/Admin pipeline (`AdminDashboardController`, `AdminExtensionController`, `AdminThemeController`, `AdminAccessController`, `AdminDashboardService`, `AdminAccessService`, `ContentScreener`) | active |
 | `extensions/`, `themes/` | `extensions/{example,auth,menu,pagebuilder,confession,poll,announcement,wordfilter,aimoderation,report,ship}`, `themes/{default,admin-default,admin-ocean}` | active |

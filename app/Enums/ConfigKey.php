@@ -15,6 +15,7 @@ enum ConfigKey: string
     case UPLOADS_URL = 'app.uploads_url';
     case UPLOAD_DIR = 'app.upload_dir';
     case ADMIN_DIR = 'app.admin_dir';
+    case TRUSTED_HOSTS = 'app.trusted_hosts';
     case APP_LOCALE = 'app.locale';
     case APP_FALLBACK_LOCALE = 'app.fallback_locale';
     case APP_SUPPORTED_LOCALES = 'app.supported_locales';

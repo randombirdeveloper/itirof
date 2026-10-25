@@ -23,6 +23,7 @@ enum HookName: string
     case PAGE_TITLE = 'page.title';
     case LAYOUT_SLOT = 'layout.slot';
     case CONTENT_SCREEN = 'content.screen';
+    case SITE_RESOLVE = 'site.resolve';
 
     public function label(): string
     {

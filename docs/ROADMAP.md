@@ -198,8 +198,8 @@ The core stays domain-agnostic. Domain products are built as separate extensions
 
 ## Multisite Subdomain Franchise Network (`v1.8.0` — `docs/MULTISITE.md`)
 
-- [ ] **Phase 52 — Domain-Free Core Site Context & Two-Stage Extension Boot (`app/`):**
-  - [ ] Add `SiteContextInterface`/`SiteContext` (table prefixing in `ConnectionManager`/`SchemaBuilder`, cache namespace scoping, upload subdir), `ConfigKey::TRUSTED_HOSTS`, `HookName::SITE_RESOLVE`, and `"scope": "platform"|"site"` two-stage boot in `ExtensionRuntime`
+- [x] **Phase 52 — Domain-Free Core Site Context & Two-Stage Extension Boot (`app/`):**
+  - [x] Add `SiteContextInterface`/`SiteContext` (table prefixing in `ConnectionManager`/`SchemaBuilder`, cache namespace scoping, upload subdir), `ConfigKey::TRUSTED_HOSTS`, `HookName::SITE_RESOLVE`, and `"scope": "platform"|"site"` two-stage boot in `ExtensionRuntime`
 - [ ] **Phase 53 — Franchise Extension Schema, Host Resolution & Master Admin (`extensions/franchise` — `vendor/franchise`):**
   - [ ] 4 unprefixed `fr_*` master tables + entities + repositories, `SiteResolveListener` on `HookName::SITE_RESOLVE`, subdomain validation & reservation guard, and master admin panel (`/tr/yonetim/bayilik*`, `/en/admin/franchises*`)
 - [ ] **Phase 54 — Setup Mode Prompt, Subdomain Applications & Idempotent Provisioning:**

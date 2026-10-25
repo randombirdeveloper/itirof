@@ -14,6 +14,7 @@ use App\Contracts\PasswordResetRepositoryInterface;
 use App\Contracts\PermissionRepositoryInterface;
 use App\Contracts\RoleRepositoryInterface;
 use App\Contracts\ServiceProviderInterface;
+use App\Contracts\SiteContextInterface;
 use App\Contracts\UserRepositoryInterface;
 use App\Database\ConnectionManager;
 use App\Database\MigrationRunner;
@@ -36,8 +37,12 @@ final class DatabaseServiceProvider implements ServiceProviderInterface
     {
         $container->singleton(ConnectionManager::class, static function (ContainerInterface $c): ConnectionManager {
             $config = $c->get(ConfigInterface::class);
+            $siteContext = $c->has(SiteContextInterface::class) ? $c->get(SiteContextInterface::class) : null;
 
-            return new ConnectionManager($config instanceof ConfigInterface ? $config : new ConfigRepository());
+            return new ConnectionManager(
+                $config instanceof ConfigInterface ? $config : new ConfigRepository(),
+                $siteContext instanceof SiteContextInterface ? $siteContext : null,
+            );
         });
         $container->singleton(ConnectionInterface::class, ConnectionManager::class);
 

@@ -15,10 +15,12 @@ use App\Contracts\ErrorHandlerInterface;
 use App\Contracts\FileLoaderInterface;
 use App\Contracts\LoggerFactoryInterface;
 use App\Contracts\ServiceProviderInterface;
+use App\Contracts\SiteContextInterface;
 use App\Enums\Environment;
 use App\Enums\LogChannel;
 use App\Kernel\ErrorHandler;
 use App\Logging\LoggerFactory;
+use App\Support\SiteContext;
 use Psr\Log\LoggerInterface;
 
 final class CoreServiceProvider implements ServiceProviderInterface
@@ -26,6 +28,8 @@ final class CoreServiceProvider implements ServiceProviderInterface
     public function register(ContainerInterface $container): void
     {
         $container->singleton(FileConfig::class, static fn(): FileConfig => new FileConfig());
+        $container->singleton(SiteContext::class, static fn(): SiteContext => new SiteContext());
+        $container->singleton(SiteContextInterface::class, SiteContext::class);
 
         $container->singleton(FileLoaderInterface::class, static function (ContainerInterface $c): FileLoader {
             $fileConfig = $c->get(FileConfig::class);

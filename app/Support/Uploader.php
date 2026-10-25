@@ -7,6 +7,7 @@ namespace App\Support;
 use App\Config\FileConfig;
 use App\Config\FileLoader;
 use App\Contracts\FileLoaderInterface;
+use App\Contracts\SiteContextInterface;
 use App\Contracts\UploaderInterface;
 use App\Enums\AllowedFileType;
 use App\Enums\HttpStatus;
@@ -22,6 +23,7 @@ final readonly class Uploader implements UploaderInterface
     public function __construct(
         private FileConfig $fileConfig = new FileConfig(),
         private FileLoaderInterface $fileLoader = new FileLoader(),
+        private ?SiteContextInterface $siteContext = null,
     ) {}
 
     public function store(UploadedFileInterface $file, ?int $maxBytes = null): array
@@ -58,11 +60,13 @@ final readonly class Uploader implements UploaderInterface
         }
 
         $randomName = bin2hex(random_bytes(16)) . '.' . $allowedType->extension();
-        $destination = $this->fileConfig->path(FileConfig::UPLOAD_DIR, $randomName);
+        $subdir = $this->siteContext !== null ? trim($this->siteContext->uploadSubdir(), '/') : '';
+        $relativePath = $subdir !== '' ? $subdir . '/' . $randomName : $randomName;
+        $destination = $this->fileConfig->path(FileConfig::UPLOAD_DIR, $relativePath);
         $this->fileLoader->writeFile($destination, $contents);
 
         return [
-            'filename' => $randomName,
+            'filename' => $relativePath,
             'mime' => $allowedType->value,
             'size' => strlen($contents),
         ];

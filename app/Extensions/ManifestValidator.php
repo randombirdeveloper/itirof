@@ -15,6 +15,7 @@ final readonly class ManifestValidator
         'version',
         'description_key',
         'type',
+        'scope',
         'namespace',
         'provider',
         'requires',
@@ -71,6 +72,10 @@ final readonly class ManifestValidator
 
         if ($type !== 'extension' || !is_string($name) || !is_string($version) || !is_string($namespace) || !is_string($provider)) {
             throw new ExtensionException(LangKey::ERROR_EXTENSION_INVALID);
+        }
+
+        if (isset($manifest['scope']) && (!is_string($manifest['scope']) || !in_array($manifest['scope'], ['platform', 'site'], true))) {
+            throw new ExtensionException(LangKey::ERROR_EXTENSION_INVALID, parameters: ['field' => 'scope']);
         }
 
         if (preg_match('/^[a-z0-9_-]+(\/[a-z0-9_-]+)?$/', $name) !== 1) {
