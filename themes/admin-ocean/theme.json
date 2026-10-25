@@ -1,0 +1,27 @@
+{
+    "name": "vendor/admin-ocean-theme",
+    "version": "1.0.0",
+    "type": "theme",
+    "parent": "admin-default",
+    "views": "views",
+    "translations": "resources/lang",
+    "assets": {
+        "css": [
+            "css/admin-ocean.css"
+        ],
+        "js": []
+    },
+    "hooks_provided": [
+        "head.end",
+        "body.start",
+        "header.before",
+        "header.after",
+        "main.before",
+        "main.after",
+        "footer.before",
+        "footer.after",
+        "body.end",
+        "layout.slot"
+    ],
+    "components": []
+}
