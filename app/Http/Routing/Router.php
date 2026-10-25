@@ -123,6 +123,14 @@ final class Router implements RouterInterface
 
     public function match(HttpMethod $method, string $path): RouteMatch
     {
+        $normalized = '/' . trim($path, '/');
+
+        return $this->matchOrNull($method, $path)
+            ?? throw new NotFoundException(LangKey::ERROR_NOT_FOUND, ['path' => $normalized !== '/' ? rtrim($normalized, '/') : '/']);
+    }
+
+    public function matchOrNull(HttpMethod $method, string $path): ?RouteMatch
+    {
         $normalizedPath = '/' . trim($path, '/');
         if ($normalizedPath !== '/') {
             $normalizedPath = rtrim($normalizedPath, '/');
@@ -171,7 +179,7 @@ final class Router implements RouterInterface
             }
         }
 
-        throw new NotFoundException(LangKey::ERROR_NOT_FOUND, ['path' => $normalizedPath]);
+        return null;
     }
 
     public function url(RouteName|string $name, array $params = [], ?Locale $locale = null): string

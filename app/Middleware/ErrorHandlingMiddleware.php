@@ -22,6 +22,7 @@ use App\Enums\ViewName;
 use App\Exceptions\RateLimitException;
 use App\Exceptions\ValidationException;
 use App\Http\JsonResponder;
+use App\Http\Routing\RouteDefinition;
 use App\Http\Routing\Router;
 use App\I18n\LocaleResolver;
 use App\I18n\Translator;
@@ -47,11 +48,16 @@ final readonly class ErrorHandlingMiddleware implements MiddlewareInterface
 
     public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
     {
+        $requestId = $request->getAttribute('request_id');
+        if (!is_string($requestId) || $requestId === '') {
+            $requestId = bin2hex(random_bytes(8));
+            $request = $request->withAttribute('request_id', $requestId);
+        }
+
         try {
             return $handler->handle($request);
         } catch (Throwable $exception) {
-            $requestId = $request->getAttribute('request_id');
-            $this->errorHandler->report($exception, is_string($requestId) ? $requestId : '');
+            $this->errorHandler->report($exception, $requestId);
 
             $status = $this->errorHandler->resolveStatus($exception);
             $langKey = $this->errorHandler->resolveLangKey($exception);
@@ -118,10 +124,17 @@ final readonly class ErrorHandlingMiddleware implements MiddlewareInterface
             ? $this->router->url(RouteName::HOME, [], $otherLocale)
             : '/' . $otherLocale->value;
         $isAdminPath = preg_match('#^/(?:[a-z]{2}/)?(?:admin|yonetim)(?:/|$)#i', $requestPath) === 1;
+        $publicLoginRoute = null;
+        foreach ($routes as $rName => $rDef) {
+            if (is_string($rName) && $rDef instanceof RouteDefinition && $rName !== RouteName::ADMIN_LOGIN->value && str_ends_with($rName, '.login') && $rDef->method->value === 'GET') {
+                $publicLoginRoute = $rName;
+                break;
+            }
+        }
         if ($isAdminPath && isset($routes[RouteName::ADMIN_LOGIN->value])) {
             $loginUrl = $this->router->url(RouteName::ADMIN_LOGIN, [], $locale);
-        } elseif (isset($routes['ext.auth.login'])) {
-            $loginUrl = $this->router->url('ext.auth.login', [], $locale);
+        } elseif ($publicLoginRoute !== null) {
+            $loginUrl = $this->router->url($publicLoginRoute, [], $locale);
         } elseif (isset($routes[RouteName::ADMIN_LOGIN->value])) {
             $loginUrl = $this->router->url(RouteName::ADMIN_LOGIN, [], $locale);
         } else {

@@ -22,6 +22,8 @@ interface RouterInterface
 
     public function match(HttpMethod $method, string $path): RouteMatch;
 
+    public function matchOrNull(HttpMethod $method, string $path): ?RouteMatch;
+
     public function url(RouteName|string $name, array $params = [], ?Locale $locale = null): string;
 
     public function routes(): array;

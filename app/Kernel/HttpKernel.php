@@ -16,6 +16,7 @@ use App\Enums\HttpMethod;
 use App\Enums\LangKey;
 use App\Exceptions\NotFoundException;
 use App\Http\MiddlewareRegistry;
+use App\Http\Routing\RouteMatch;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\RequestHandlerInterface;
@@ -38,6 +39,15 @@ final readonly class HttpKernel implements HttpKernelInterface
             return $earlyResponse;
         }
 
+        $method = HttpMethod::tryFrom(strtoupper($request->getMethod()));
+        $match = $method !== null ? $this->router->matchOrNull($method, $request->getUri()->getPath()) : null;
+        if ($match instanceof RouteMatch) {
+            $request = $request
+                ->withAttribute('route_match', $match)
+                ->withAttribute('route_params', $match->parameters)
+                ->withAttribute('route_locale', $match->locale);
+        }
+
         $dispatcher = new class ($this) implements RequestHandlerInterface {
             public function __construct(private readonly HttpKernel $kernel) {}
 
@@ -47,7 +57,7 @@ final readonly class HttpKernel implements HttpKernelInterface
             }
         };
 
-        return $this->middlewareRegistry->buildPipeline($dispatcher)->handle($request);
+        return $this->middlewareRegistry->buildPipeline($dispatcher, $match?->route->group)->handle($request);
     }
 
     private function resolveSiteForRequest(ServerRequestInterface $request): ?ResponseInterface
@@ -92,7 +102,10 @@ final readonly class HttpKernel implements HttpKernelInterface
         if ($method === null) {
             throw new NotFoundException(LangKey::ERROR_NOT_FOUND);
         }
-        $match = $this->router->match($method, $request->getUri()->getPath());
+        $existingMatch = $request->getAttribute('route_match');
+        $match = $existingMatch instanceof RouteMatch
+            ? $existingMatch
+            : $this->router->match($method, $request->getUri()->getPath());
 
         if ($this->container->has(AssetLoaderInterface::class)) {
             $assets = $this->container->get(AssetLoaderInterface::class);

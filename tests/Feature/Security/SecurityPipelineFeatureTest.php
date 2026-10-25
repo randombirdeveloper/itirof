@@ -116,6 +116,36 @@ final class SecurityPipelineFeatureTest extends TestCase
         );
         $otherResponse = $app->handle($otherClient);
         self::assertNotSame(HttpStatus::TOO_MANY_REQUESTS->value, $otherResponse->getStatusCode());
+
+        $adminFirst = new ServerRequest(
+            'POST',
+            new Uri('http://localhost/en/admin/sign-in/submit'),
+            ['X-Forwarded-For' => '198.51.100.77', 'X-Forwarded-Proto' => 'https'],
+            null,
+            ['REMOTE_ADDR' => '10.0.0.1'],
+        );
+        $adminFirstRes = $app->handle($adminFirst);
+        self::assertNotSame(HttpStatus::TOO_MANY_REQUESTS->value, $adminFirstRes->getStatusCode());
+
+        $adminSecond = new ServerRequest(
+            'POST',
+            new Uri('http://localhost/en/admin/sign-in/submit'),
+            ['X-Forwarded-For' => '198.51.100.77', 'X-Forwarded-Proto' => 'https'],
+            null,
+            ['REMOTE_ADDR' => '10.0.0.1'],
+        );
+        $adminSecondRes = $app->handle($adminSecond);
+        self::assertSame(HttpStatus::TOO_MANY_REQUESTS->value, $adminSecondRes->getStatusCode());
+
+        $proxiedHttpsGet = new ServerRequest(
+            'GET',
+            new Uri('http://localhost/en/home'),
+            ['X-Forwarded-For' => '198.51.100.88', 'X-Forwarded-Proto' => 'https'],
+            null,
+            ['REMOTE_ADDR' => '10.0.0.1'],
+        );
+        $proxiedHttpsRes = $app->handle($proxiedHttpsGet);
+        self::assertSame('max-age=31536000; includeSubDomains', $proxiedHttpsRes->getHeaderLine('Strict-Transport-Security'));
     }
 
     public function test_auth_controller_register_login_and_logout_routes(): void

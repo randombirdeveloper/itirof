@@ -4,11 +4,16 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Http;
 
+use App\Contracts\RouterInterface;
+use App\Controllers\SystemController;
+use App\Enums\HttpMethod;
 use App\Enums\HttpStatus;
 use App\Enums\LangKey;
+use App\Enums\MiddlewareGroup;
 use App\Enums\MiddlewareName;
 use App\Http\Message\ServerRequest;
 use App\Http\MiddlewareRegistry;
+use App\Http\Routing\RouteDefinition;
 use App\Kernel\Application;
 use PHPUnit\Framework\TestCase;
 
@@ -30,6 +35,21 @@ final class HttpPipelineFeatureTest extends TestCase
         self::assertSame(LangKey::COMMON_STATUS_OK->value, $payload['status']);
         self::assertSame('testing', $payload['environment']);
         self::assertSame('tr', $payload['locale']);
+
+        $router = $app->container()->get(RouterInterface::class);
+        self::assertInstanceOf(RouterInterface::class, $router);
+        $router->add(new RouteDefinition(
+            name: 'api.ping',
+            method: HttpMethod::POST,
+            slugKey: 'api/ping',
+            controller: SystemController::class,
+            action: 'health',
+            group: MiddlewareGroup::API,
+            localized: false,
+        ));
+
+        $apiPostResponse = $app->handle(new ServerRequest('POST', '/api/ping'));
+        self::assertSame(HttpStatus::OK->value, $apiPostResponse->getStatusCode());
     }
 
     public function test_rejects_unknown_query_fields_and_returns_422_error_response(): void

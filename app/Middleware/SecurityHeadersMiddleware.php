@@ -30,6 +30,10 @@ final readonly class SecurityHeadersMiddleware implements MiddlewareInterface
     {
         $this->assertAllowedHost($request);
 
+        if ($this->isFromTrustedProxy($request) && strtolower(trim($request->getHeaderLine('X-Forwarded-Proto'))) === 'https') {
+            $request = $request->withUri($request->getUri()->withScheme('https'), true);
+        }
+
         $nonce = bin2hex(random_bytes(16));
         $requestWithNonce = $request->withAttribute('csp_nonce', $nonce);
 
@@ -58,6 +62,20 @@ final readonly class SecurityHeadersMiddleware implements MiddlewareInterface
         }
 
         return $response;
+    }
+
+    private function isFromTrustedProxy(ServerRequestInterface $request): bool
+    {
+        $serverParams = $request->getServerParams();
+        $remoteAddr = is_string($serverParams['REMOTE_ADDR'] ?? null) && $serverParams['REMOTE_ADDR'] !== ''
+            ? trim($serverParams['REMOTE_ADDR'])
+            : '127.0.0.1';
+        $trustedProxies = array_map(
+            static fn(mixed $p): string => is_string($p) ? trim($p) : '',
+            $this->config->getArray(ConfigKey::SECURITY_TRUSTED_PROXIES),
+        );
+
+        return $trustedProxies !== [] && in_array($remoteAddr, $trustedProxies, true);
     }
 
     private function assertAllowedHost(ServerRequestInterface $request): void

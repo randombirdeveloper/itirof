@@ -6,10 +6,14 @@ namespace App\Middleware;
 
 use App\Attributes\MiddlewareMeta;
 use App\Contracts\AuthServiceInterface;
+use App\Contracts\LocaleResolverInterface;
+use App\Contracts\TranslatorInterface;
 use App\Enums\LangKey;
 use App\Enums\MiddlewareGroup;
 use App\Enums\MiddlewareName;
+use App\Enums\RouteParam;
 use App\Exceptions\AuthenticationException;
+use App\I18n\LocaleResolver;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\MiddlewareInterface;
@@ -20,6 +24,7 @@ final readonly class AuthenticationMiddleware implements MiddlewareInterface
 {
     public function __construct(
         private AuthServiceInterface $auth,
+        private LocaleResolverInterface $localeResolver = new LocaleResolver(),
     ) {}
 
     public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
@@ -30,6 +35,12 @@ final readonly class AuthenticationMiddleware implements MiddlewareInterface
                 ->withAttribute('auth_user', $user)
                 ->withAttribute('user_id', $user->id())
                 ->withAttribute('user_locale', $user->locale()->value);
+            $locale = $this->localeResolver->resolve($request);
+            $request = $request->withAttribute(RouteParam::LOCALE->value, $locale->value);
+            $translator = $request->getAttribute('translator');
+            if ($translator instanceof TranslatorInterface) {
+                $translator->setLocale($locale);
+            }
         } else {
             $request = $request
                 ->withoutAttribute('auth_user')

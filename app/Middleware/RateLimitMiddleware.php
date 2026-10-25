@@ -11,6 +11,8 @@ use App\Contracts\RateLimiterInterface;
 use App\Enums\ConfigKey;
 use App\Enums\MiddlewareGroup;
 use App\Enums\MiddlewareName;
+use App\Enums\RouteName;
+use App\Http\Routing\RouteMatch;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\MiddlewareInterface;
@@ -19,6 +21,13 @@ use Psr\Http\Server\RequestHandlerInterface;
 #[MiddlewareMeta(name: MiddlewareName::RATE_LIMIT, priority: 50, group: MiddlewareGroup::GLOBAL)]
 final readonly class RateLimitMiddleware implements MiddlewareInterface
 {
+    private const array AUTH_ROUTE_NAMES = [
+        RouteName::AUTH_LOGIN->value,
+        RouteName::AUTH_REGISTER->value,
+        RouteName::AUTH_LOGOUT->value,
+        RouteName::ADMIN_LOGIN_ACTION->value,
+    ];
+
     public function __construct(
         private RateLimiterInterface $limiter,
         private ConfigInterface $config = new ConfigRepository(),
@@ -32,7 +41,7 @@ final readonly class RateLimitMiddleware implements MiddlewareInterface
             $request = $request->withUri($request->getUri()->withScheme('https'), true);
         }
 
-        $isAuth = $this->isAuthRoute($request->getUri()->getPath());
+        $isAuth = $this->isAuthRoute($request);
         $bucket = $isAuth ? 'auth:' . $ip : $ip . ':' . strtoupper($request->getMethod());
         $limit = $isAuth
             ? $this->config->getInt(ConfigKey::SECURITY_AUTH_RATE_LIMIT, 5)
@@ -92,12 +101,23 @@ final readonly class RateLimitMiddleware implements MiddlewareInterface
         return filter_var($remoteAddr, FILTER_VALIDATE_IP) !== false ? $remoteAddr : '127.0.0.1';
     }
 
-    private function isAuthRoute(string $path): bool
+    private function isAuthRoute(ServerRequestInterface $request): bool
     {
-        $trimmed = strtolower(trim($path, '/'));
+        $match = $request->getAttribute('route_match');
+        if ($match instanceof RouteMatch) {
+            $routeName = $match->route->routeName;
+            if (
+                in_array($routeName, self::AUTH_ROUTE_NAMES, true)
+                || (strtoupper($request->getMethod()) === 'POST' && preg_match('/\.(?:login(?:\.submit|\.action)?|register(?:\.submit)?|forgot|reset(?:\.request|\.confirm)?|verify)$/', $routeName) === 1)
+            ) {
+                return true;
+            }
+        }
+
+        $trimmed = strtolower(trim($request->getUri()->getPath(), '/'));
 
         return preg_match(
-            '#^(?:[a-z]{2}/)?(?:login|giris|register|kayit|logout|cikis|auth/(?:login(?:/submit)?|register(?:/submit)?|password-reset(?:/request|/confirm)?|verify-email|logout)|giris/onay|kayit/olustur|sifre-sifirla(?:/talep|/onay)?|eposta-dogrula)$#',
+            '#^(?:[a-z]{2}/)?(?:login|giris|register|kayit|logout|cikis|(?:admin|yonetim)/(?:sign-in/submit|oturum-ac/onay)|auth/(?:login(?:/submit)?|register(?:/submit)?|password-reset(?:/request|/confirm)?|verify-email|logout)|giris/onay|kayit/olustur|sifre-sifirla(?:/talep|/onay)?|eposta-dogrula)$#',
             $trimmed,
         ) === 1;
     }
