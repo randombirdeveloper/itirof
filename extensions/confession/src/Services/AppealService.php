@@ -6,6 +6,8 @@ namespace Extensions\Confession\Services;
 
 use App\Contracts\AuditLoggerInterface;
 use App\Contracts\SanitizerInterface;
+use App\Contracts\TranslatorInterface;
+use App\Enums\Locale;
 use App\Enums\SecurityEvent;
 use App\Exceptions\ValidationException;
 use Extensions\Confession\ConfessionProvider;
@@ -24,6 +26,7 @@ final readonly class AppealService
         private AppealRepository $appeals,
         private SanitizerInterface $sanitizer,
         private AuditLoggerInterface $audit,
+        private ?TranslatorInterface $translator = null,
     ) {}
 
     public function create(CreateAppealRequest $dto, ?int $userId = null, ?string $ip = null): Appeal
@@ -68,5 +71,34 @@ final readonly class AppealService
         );
 
         return $appeal;
+    }
+
+    public function findStatusByTrackingCode(string $trackingCode, ?Locale $locale = null): ?array
+    {
+        $clean = strtoupper(trim($trackingCode));
+        if ($clean === '' || preg_match('/^TRK-[0-9]{4}-[A-F0-9]{6}$/', $clean) !== 1) {
+            return null;
+        }
+
+        $appeal = $this->appeals->findByTrackingCode($clean);
+        if ($appeal === null) {
+            return null;
+        }
+
+        $activeLocale = $locale ?? ($this->translator?->locale() ?? Locale::EN);
+        $statusLabel = $this->translator !== null
+            ? $this->translator->get($appeal->status()->label(), [], $activeLocale, ConfessionProvider::VENDOR_NAMESPACE)
+            : $appeal->status()->value;
+        $createdAt = $appeal->get(ConfessionColumn::CREATED_AT);
+        $updatedAt = $appeal->get(ConfessionColumn::UPDATED_AT);
+
+        return [
+            'tracking_code' => $appeal->trackingCode(),
+            'confession_ref' => $appeal->confessionRef(),
+            'status' => $appeal->status()->value,
+            'status_label' => $statusLabel,
+            'created_at' => is_string($createdAt) ? $createdAt : '',
+            'updated_at' => is_string($updatedAt) ? $updatedAt : '',
+        ];
     }
 }

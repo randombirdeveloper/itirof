@@ -40,8 +40,22 @@ final class ConfessionRepository extends BaseRepository
         return $entity instanceof Confession ? $entity : null;
     }
 
-    public function findPublishedFeed(?int $categoryId = null, int $limit = 10, int $page = 1): array
-    {
+    public function findPublishedFeed(
+        ?int $categoryId = null,
+        int $limit = 10,
+        int $page = 1,
+        ?array $confessionIds = null,
+    ): array {
+        if ($confessionIds === []) {
+            return [
+                'items' => new EntityCollection([]),
+                'total' => 0,
+                'per_page' => max(1, $limit),
+                'current_page' => max(1, $page),
+                'last_page' => 1,
+            ];
+        }
+
         $query = $this->query()
             ->where(ConfessionColumn::STATUS, ConfessionStatus::PUBLISHED->value)
             ->orderBy(ConfessionColumn::IS_FEATURED, SortDirection::DESC)
@@ -50,6 +64,9 @@ final class ConfessionRepository extends BaseRepository
 
         if ($categoryId !== null && $categoryId > 0) {
             $query->where(ConfessionColumn::CATEGORY_ID, $categoryId);
+        }
+        if ($confessionIds !== null) {
+            $query->whereIn(ConfessionColumn::ID, $confessionIds);
         }
 
         return $query->paginate($limit, $page);
@@ -110,6 +127,51 @@ final class ConfessionRepository extends BaseRepository
         return $this->query()
             ->where(ConfessionColumn::STATUS, ConfessionStatus::PUBLISHED->value)
             ->countByGroup(ConfessionColumn::CATEGORY_ID);
+    }
+
+    public function nextSerialNumber(int $baseNumber = 8500): int
+    {
+        $latest = $this->query()
+            ->withTrashed()
+            ->orderBy(ConfessionColumn::ID, SortDirection::DESC)
+            ->first();
+
+        $maxId = $latest instanceof Confession ? ($latest->id() ?? 0) : 0;
+        $totalWithTrashed = $this->query()->withTrashed()->count();
+        $candidate = $baseNumber + max($maxId, $totalWithTrashed) + 1;
+
+        for ($attempt = 0; $attempt < 20; $attempt++) {
+            $exists = $this->query()
+                ->withTrashed()
+                ->where(ConfessionColumn::SERIAL_CODE, '#' . $candidate)
+                ->first();
+            if ($exists === null) {
+                return $candidate;
+            }
+            $candidate++;
+        }
+
+        return $candidate;
+    }
+
+    public function incrementViewCount(Confession $confession): Confession
+    {
+        $confession->set(ConfessionColumn::VIEW_COUNT, $confession->viewCount() + 1);
+
+        return $confession->save();
+    }
+
+    public function findRecentForAdmin(int $limit = 50, ?ConfessionStatus $status = null): EntityCollection
+    {
+        $query = $this->query()
+            ->orderBy(ConfessionColumn::ID, SortDirection::DESC)
+            ->with([ConfessionRelation::CATEGORY, ConfessionRelation::AUTHOR_ROLE, ConfessionRelation::TAGS]);
+
+        if ($status !== null) {
+            $query->where(ConfessionColumn::STATUS, $status->value);
+        }
+
+        return $query->limit(max(1, $limit))->findAll();
     }
 
     public function save(Confession $confession): Confession

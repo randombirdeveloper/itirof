@@ -170,6 +170,31 @@ final class ConfessionServicesAndComponentDataTest extends TestCase
             '127.0.0.1',
         );
         self::assertStringStartsWith('TRK-', $appeal->trackingCode());
+
+        $lookup = $appeals->findStatusByTrackingCode($appeal->trackingCode(), Locale::TR);
+        self::assertIsArray($lookup);
+        self::assertSame($appeal->trackingCode(), $lookup['tracking_code'] ?? null);
+        self::assertSame('pending', $lookup['status'] ?? null);
+        self::assertNull($appeals->findStatusByTrackingCode('TRK-2026-000000', Locale::TR));
+
+        $created->delete();
+        $secondCreated = $confessions->create(
+            new CreateConfessionRequest(
+                category_id: $firstCategoryId,
+                author_role_id: $firstRoleId,
+                author_alias: 'Anonim #9101',
+                title: 'Silme Sonrası Çakışmasız İtiraf',
+                body: 'Soft delete sonrasında seri kod çakışması yaşanmamalıdır.',
+                tags: 'iade',
+            ),
+            null,
+            '127.0.0.1',
+        );
+        self::assertNotSame($created->serialCode(), $secondCreated->serialCode());
+
+        $tagFiltered = $confessions->getFeed('all', 10, 1, Locale::TR, 'iade');
+        self::assertGreaterThanOrEqual(1, $tagFiltered['total'] ?? 0);
+        self::assertSame('iade', $tagFiltered['active_tag'] ?? '');
     }
 
     public function test_option_sources_and_component_data_hook_inject_localized_payloads(): void

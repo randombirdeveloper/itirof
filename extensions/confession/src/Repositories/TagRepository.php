@@ -50,6 +50,18 @@ final class TagRepository extends BaseRepository
         ]))->save();
     }
 
+    public function findBySlug(string $slug): ?Tag
+    {
+        $entity = $this->query()->where(ConfessionColumn::SLUG, $slug)->first();
+
+        return $entity instanceof Tag ? $entity : null;
+    }
+
+    public function findConfessionIdsByTagId(int $tagId): array
+    {
+        return $this->confessionTags->findConfessionIdsByTagId($tagId);
+    }
+
     public function attachToConfession(int $confessionId, int $tagId): ConfessionTag
     {
         return $this->confessionTags->attach($confessionId, $tagId);

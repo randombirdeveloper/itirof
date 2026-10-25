@@ -1,6 +1,9 @@
-{% set feed = data.feed|default({'items': [], 'total': 0}) %}
+{% set feed = data.feed|default({'items': [], 'total': 0, 'current_page': 1, 'last_page': 1}) %}
 {% set categories = data.categories|default([]) %}
-<section id="confession-feed" class="confession-feed-section" data-module="WidgetTabs">
+{% set active_category = data.active_category|default('all') %}
+{% set active_tag = data.active_tag|default('') %}
+{% set home_url = data.home_url|default('') %}
+<section id="confession-feed" class="confession-feed-section" data-module="WidgetTabs" data-active-category="{{ active_category }}" data-active-tag="{{ active_tag }}">
     <div class="section-header">
         <h2 class="section-title">{{ props.title|default(t('theme.component.confession_feed')) }}</h2>
         {% if props.subtitle is defined and props.subtitle %}
@@ -9,16 +12,24 @@
     </div>
     <div class="feed-filter-bar">
         <div class="filter-group" role="toolbar" aria-label="{{ t('theme.confession.filter_aria') }}">
-            <button type="button" class="btn btn-ghost btn-sm is-active" data-filter-category="all" aria-pressed="true">
+            <button type="button" class="btn btn-ghost btn-sm{% if active_category == 'all' %} is-active{% endif %}" data-filter-category="all" aria-pressed="{{ active_category == 'all' ? 'true' : 'false' }}">
                 {{ t('theme.confession.all_categories') }}
             </button>
             {% for cat in categories %}
-                <button type="button" class="btn btn-ghost btn-sm" data-filter-category="{{ cat.slug }}" aria-pressed="false">
+                <button type="button" class="btn btn-ghost btn-sm{% if active_category == cat.slug %} is-active{% endif %}" data-filter-category="{{ cat.slug }}" aria-pressed="{{ active_category == cat.slug ? 'true' : 'false' }}">
                     <i class="{{ cat.icon_class|default('icon-tags') }}" aria-hidden="true"></i>
                     <span>{{ cat.name }}</span>
                 </button>
             {% endfor %}
         </div>
+        {% if active_tag %}
+            <div class="active-tag-filter" data-active-tag-badge="{{ active_tag }}">
+                <span>{{ t('theme.confession.active_tag_filter') }} #{{ active_tag }}</span>
+                {% if home_url %}
+                    <a href="{{ home_url }}" class="btn btn-ghost btn-sm">{{ t('theme.confession.clear_filter') }}</a>
+                {% endif %}
+            </div>
+        {% endif %}
     </div>
     <div class="feed-stream">
         {% for item in feed.items|default([]) %}
@@ -28,4 +39,15 @@
         {% endfor %}
         <div class="feed-empty-state" data-feed-empty hidden>{{ t('theme.confession.empty_feed') }}</div>
     </div>
+    {% if feed.last_page|default(1) > 1 %}
+        <nav class="feed-pagination" aria-label="{{ t('theme.confession.page_label') }}" data-current-page="{{ feed.current_page|default(1) }}" data-last-page="{{ feed.last_page|default(1) }}">
+            {% if feed.current_page|default(1) > 1 %}
+                <a href="{{ home_url }}?page={{ feed.current_page - 1 }}{% if active_category != 'all' %}&amp;category={{ active_category }}{% endif %}{% if active_tag %}&amp;tag={{ active_tag }}{% endif %}" class="btn btn-ghost btn-sm" rel="prev">{{ t('theme.confession.prev_page') }}</a>
+            {% endif %}
+            <span class="pagination-indicator">{{ t('theme.confession.page_label') }} {{ feed.current_page|default(1) }} / {{ feed.last_page|default(1) }}</span>
+            {% if feed.current_page|default(1) < feed.last_page|default(1) %}
+                <a href="{{ home_url }}?page={{ feed.current_page + 1 }}{% if active_category != 'all' %}&amp;category={{ active_category }}{% endif %}{% if active_tag %}&amp;tag={{ active_tag }}{% endif %}" class="btn btn-ghost btn-sm" rel="next">{{ t('theme.confession.next_page') }}</a>
+            {% endif %}
+        </nav>
+    {% endif %}
 </section>

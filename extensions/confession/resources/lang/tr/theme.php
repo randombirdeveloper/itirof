@@ -60,6 +60,11 @@ return [
         'anonymous_notice' => 'Anonim rumuz ile yayınlanır.',
         'submit_comment' => 'Yorumu Gönder',
         'empty_comments' => 'Henüz yorum yapılmamış. İlk katkıyı siz ekleyin.',
+        'active_tag_filter' => 'Etiket filtresi:',
+        'clear_filter' => 'Filtreyi Temizle',
+        'prev_page' => 'Önceki Sayfa',
+        'next_page' => 'Sonraki Sayfa',
+        'page_label' => 'Sayfa',
     ],
     'popular' => [
         'today' => 'Bugün',
@@ -81,6 +86,11 @@ return [
         'details_placeholder' => 'İçeriğin neden KVKK veya kişilik haklarını ihlal ettiğini açıklayın...',
         'consent_label' => 'Başvuruda verdiğim bilgilerin doğruluğunu beyan ederim.',
         'submit_button' => 'Resmi Başvuruyu Gönder',
+        'lookup_title' => 'Takip Kodu ile Başvuru Durumu Sorgula',
+        'lookup_placeholder' => 'TRK-2026-ABCDEF',
+        'lookup_button' => 'Durumu Sorgula',
+        'lookup_not_found' => 'Bu takip koduna ait bir başvuru kaydı bulunamadı.',
+        'lookup_status_label' => 'Güncel Durum:',
     ],
     'kvkk' => [
         'col_category' => 'Veri Kategorisi',

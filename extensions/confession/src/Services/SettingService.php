@@ -8,16 +8,21 @@ use App\Contracts\CacheStoreInterface;
 use App\Contracts\TranslatorInterface;
 use App\Enums\CacheKey;
 use App\Enums\Locale;
+use Extensions\Confession\Entities\Setting;
+use Extensions\Confession\Enums\ConfessionColumn;
 use Extensions\Confession\Repositories\SettingRepository;
+use Extensions\Confession\Repositories\SettingTranslationRepository;
 
 final readonly class SettingService
 {
+    public const string KEY_REQUIRE_APPROVAL = 'moderation.require_approval';
     private const string CACHE_ID_PREFIX = 'cf_settings_map_';
 
     public function __construct(
         private SettingRepository $settings,
         private TranslatorInterface $translator,
         private CacheStoreInterface $cache,
+        private SettingTranslationRepository $translations = new SettingTranslationRepository(),
     ) {}
 
     public function all(?Locale $locale = null): array
@@ -48,5 +53,43 @@ final readonly class SettingService
         $val = $map[$key] ?? null;
 
         return is_string($val) && $val !== '' ? $val : $default;
+    }
+
+    public function isModerationRequired(): bool
+    {
+        return $this->get(self::KEY_REQUIRE_APPROVAL, '0', Locale::EN) === '1';
+    }
+
+    public function set(string $keyName, string $valueText, ?Locale $locale = null, string $groupKey = 'general'): Setting
+    {
+        $setting = $this->settings->findByKeyName($keyName);
+        if ($setting === null) {
+            $setting = $this->settings->save(new Setting([
+                ConfessionColumn::GROUP_KEY->value => $groupKey,
+                ConfessionColumn::KEY_NAME->value => $keyName,
+                ConfessionColumn::VALUE_TYPE->value => 'string',
+                ConfessionColumn::IS_TRANSLATABLE->value => $locale !== null ? 1 : 0,
+            ]));
+        }
+
+        $settingId = $setting->id() ?? 0;
+        if ($settingId > 0) {
+            $locales = $locale !== null ? [$locale] : Locale::cases();
+            foreach ($locales as $loc) {
+                $this->translations->upsertTranslation($settingId, $loc->value, $valueText);
+            }
+        }
+
+        $this->flushViewCache();
+
+        return $setting;
+    }
+
+    public function flushViewCache(): void
+    {
+        foreach (Locale::cases() as $loc) {
+            $this->cache->deleteScoped(CacheKey::VIEW, self::CACHE_ID_PREFIX . $loc->value);
+        }
+        $this->cache->incrementScoped(CacheKey::VIEW, 'cf_data_epoch', 86400);
     }
 }

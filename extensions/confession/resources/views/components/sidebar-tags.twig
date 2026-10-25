@@ -1,11 +1,12 @@
 {% set tags = data.tags|default([]) %}
+{% set home_url = data.home_url|default('') %}
 <aside class="surface-card sidebar-box">
     <div class="sidebar-box-header">
         <h3 class="section-title">{{ props.title|default(t('theme.component.sidebar_tags')) }}</h3>
     </div>
     <div class="sidebar-tags-cloud">
         {% for tag in tags %}
-            <a href="#confession-feed" class="sidebar-tag-chip">
+            <a href="{{ home_url }}?tag={{ tag.slug }}#confession-feed" class="sidebar-tag-chip" data-tag-slug="{{ tag.slug }}">
                 <span>{{ tag.name }}</span>
                 <small>{{ tag.usage_count|default(0) }}</small>
             </a>

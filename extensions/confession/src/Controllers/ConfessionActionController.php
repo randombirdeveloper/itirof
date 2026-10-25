@@ -6,10 +6,13 @@ namespace Extensions\Confession\Controllers;
 
 use App\Contracts\TranslatorInterface;
 use App\Enums\HttpStatus;
+use App\Enums\LangKey;
+use App\Exceptions\NotFoundException;
 use App\Http\JsonResponder;
 use Extensions\Confession\DTO\Request\CreateAppealRequest;
 use Extensions\Confession\DTO\Request\CreateCommentRequest;
 use Extensions\Confession\DTO\Request\CreateConfessionRequest;
+use Extensions\Confession\DTO\Request\LookupAppealRequest;
 use Extensions\Confession\DTO\Request\ToggleReactionRequest;
 use Extensions\Confession\DTO\Response\ConfessionActionResponse;
 use Extensions\Confession\Enums\ConfessionLang;
@@ -41,6 +44,7 @@ final readonly class ConfessionActionController
                 'id' => $confession->id() ?? 0,
                 'serial_code' => $confession->serialCode(),
                 'slug' => $confession->slug(),
+                'status' => $confession->status()->value,
             ],
         );
 
@@ -56,6 +60,7 @@ final readonly class ConfessionActionController
             payload: [
                 'id' => $comment->id() ?? 0,
                 'confession_id' => $comment->confessionId(),
+                'status' => $comment->status()->value,
             ],
         );
 
@@ -88,6 +93,22 @@ final readonly class ConfessionActionController
         );
 
         return $this->responder->respond($dto, HttpStatus::CREATED);
+    }
+
+    public function lookupAppeal(LookupAppealRequest $request): ResponseInterface
+    {
+        $status = $this->appeals->findStatusByTrackingCode($request->tracking_code, $this->translator->locale());
+        if ($status === null) {
+            throw new NotFoundException(LangKey::ERROR_NOT_FOUND);
+        }
+
+        $dto = new ConfessionActionResponse(
+            action: 'appeal.lookup',
+            message: $this->translator->get(ConfessionLang::MSG_APPEAL_STATUS_FOUND->value),
+            payload: $status,
+        );
+
+        return $this->responder->respond($dto, HttpStatus::OK);
     }
 
     private function clientIp(ServerRequestInterface $request): ?string

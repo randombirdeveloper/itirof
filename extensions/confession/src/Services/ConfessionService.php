@@ -42,16 +42,22 @@ final readonly class ConfessionService
         private RouterInterface $router,
         private TranslatorInterface $translator,
         private AuditLoggerInterface $audit,
+        private ?SettingService $settings = null,
     ) {}
 
-    public function getFeed(?string $categorySlug = null, int $limit = 10, int $page = 1, ?Locale $locale = null): array
+    public function getFeed(?string $categorySlug = null, int $limit = 10, int $page = 1, ?Locale $locale = null, ?string $tagSlug = null): array
     {
         $activeLocale = $locale ?? $this->translator->locale();
-        $categoryId = (is_string($categorySlug) && $categorySlug !== '' && $categorySlug !== 'all')
-            ? $this->categories->findBySlug($categorySlug)?->id()
-            : null;
+        $cleanCat = is_string($categorySlug) && $categorySlug !== '' ? $categorySlug : 'all';
+        $categoryId = $cleanCat !== 'all' ? $this->categories->findBySlug($cleanCat)?->id() : null;
+        $cleanTag = is_string($tagSlug) ? trim($tagSlug, "# \t\n\r\0\x0B") : '';
+        $tagIds = null;
+        if ($cleanTag !== '') {
+            $tag = $this->tags->findBySlug($this->slugger->slugify($cleanTag)) ?? $this->tags->findBySlug($cleanTag);
+            $tagIds = $tag?->id() !== null ? $this->tags->findConfessionIdsByTagId($tag->id()) : [];
+        }
 
-        $paginated = $this->confessions->findPublishedFeed($categoryId, $limit, $page);
+        $paginated = $this->confessions->findPublishedFeed($categoryId, $limit, max(1, $page), $tagIds);
         $formatted = $this->formatCollection($paginated['items'] ?? null, $activeLocale);
 
         return [
@@ -59,14 +65,20 @@ final readonly class ConfessionService
             'total' => is_int($paginated['total'] ?? null) ? $paginated['total'] : count($formatted),
             'current_page' => is_int($paginated['current_page'] ?? null) ? $paginated['current_page'] : 1,
             'last_page' => is_int($paginated['last_page'] ?? null) ? $paginated['last_page'] : 1,
+            'active_category' => $cleanCat,
+            'active_tag' => $cleanTag,
         ];
     }
 
-    public function findDetailBySlug(string $slug, ?Locale $locale = null): ?array
+    public function findDetailBySlug(string $slug, ?Locale $locale = null, bool $incrementView = false): ?array
     {
         $confession = $this->confessions->findBySlug($slug);
-        if ($confession === null || $confession->status() !== ConfessionStatus::PUBLISHED) {
+        if ($confession === null || !in_array($confession->status(), [ConfessionStatus::PUBLISHED, ConfessionStatus::FEATURED], true)) {
             return null;
+        }
+        if ($incrementView) {
+            $confession = $this->confessions->incrementViewCount($confession);
+            $this->settings?->flushViewCache();
         }
 
         return $this->formatConfession($confession, $locale ?? $this->translator->locale());
@@ -77,10 +89,7 @@ final readonly class ConfessionService
         $activeLocale = $locale ?? $this->translator->locale();
         $result = [];
         foreach (PopularPeriod::cases() as $period) {
-            $result[$period->value] = $this->formatCollection(
-                $this->confessions->findPopularByPeriod($period, $limit),
-                $activeLocale,
-            );
+            $result[$period->value] = $this->formatCollection($this->confessions->findPopularByPeriod($period, $limit), $activeLocale);
         }
 
         return $result;
@@ -88,10 +97,7 @@ final readonly class ConfessionService
 
     public function getRelated(int $excludeId, int $categoryId, int $limit = 3, ?Locale $locale = null): array
     {
-        return $this->formatCollection(
-            $this->confessions->findRelated($excludeId, $categoryId, $limit),
-            $locale ?? $this->translator->locale(),
-        );
+        return $this->formatCollection($this->confessions->findRelated($excludeId, $categoryId, $limit), $locale ?? $this->translator->locale());
     }
 
     public function getCategoriesWithCounts(?Locale $locale = null): array
@@ -139,12 +145,7 @@ final readonly class ConfessionService
         $items = [];
         foreach ($this->tags->findTrending($limit) as $tag) {
             if ($tag instanceof Tag) {
-                $items[] = [
-                    'id' => $tag->id() ?? 0,
-                    'slug' => $tag->slug(),
-                    'name' => $tag->name(),
-                    'usage_count' => $tag->usageCount(),
-                ];
+                $items[] = ['id' => $tag->id() ?? 0, 'slug' => $tag->slug(), 'name' => $tag->name(), 'usage_count' => $tag->usageCount()];
             }
         }
 
@@ -157,7 +158,6 @@ final readonly class ConfessionService
         if ($category === null || !$category->isActive()) {
             throw new ValidationException(['category_id' => [ConfessionLang::ERROR_INVALID_CATEGORY->value]]);
         }
-
         $role = $this->roles->findById($dto->author_role_id);
         if ($role === null) {
             throw new ValidationException(['author_role_id' => [ConfessionLang::ERROR_INVALID_ROLE->value]]);
@@ -165,7 +165,9 @@ final readonly class ConfessionService
 
         $cleanTitle = $this->sanitizer->cleanText($dto->title);
         $cleanBody = $this->sanitizer->cleanText($dto->body);
-        $nextNumber = 8500 + $this->confessions->count() + 1;
+        $nextNumber = $this->confessions->nextSerialNumber();
+        $requiresApproval = $this->settings?->isModerationRequired() ?? false;
+        $initialStatus = $requiresApproval ? ConfessionStatus::PENDING : ConfessionStatus::PUBLISHED;
 
         $confession = $this->confessions->save(new Confession([
             ConfessionColumn::SERIAL_CODE->value => '#' . $nextNumber,
@@ -186,13 +188,13 @@ final readonly class ConfessionService
             ConfessionColumn::UPVOTE_COUNT->value => 1,
             ConfessionColumn::COMMENT_COUNT->value => 0,
             ConfessionColumn::SHARE_COUNT->value => 0,
-            ConfessionColumn::STATUS->value => ConfessionStatus::PUBLISHED->value,
-            ConfessionColumn::PUBLISHED_AT->value => gmdate('c'),
+            ConfessionColumn::STATUS->value => $initialStatus->value,
+            ConfessionColumn::PUBLISHED_AT->value => $requiresApproval ? null : gmdate('c'),
             ConfessionColumn::VERSION->value => 1,
         ]));
 
         $this->attachParsedTags($confession->id() ?? 0, $dto->tags);
-
+        $this->settings?->flushViewCache();
         $this->audit->record(
             SecurityEvent::EXTENSION_ACTION,
             $userId,
@@ -208,7 +210,6 @@ final readonly class ConfessionService
         $category = $confession->relation(\Extensions\Confession\Enums\ConfessionRelation::CATEGORY);
         $role = $confession->relation(\Extensions\Confession\Enums\ConfessionRelation::AUTHOR_ROLE);
         $tagsRel = $confession->relation(\Extensions\Confession\Enums\ConfessionRelation::TAGS);
-
         $tagList = [];
         if ($tagsRel instanceof EntityCollection) {
             foreach ($tagsRel as $tag) {
@@ -249,6 +250,7 @@ final readonly class ConfessionService
             'upvote_count' => $confession->upvoteCount(),
             'comment_count' => $confession->commentCount(),
             'share_count' => $confession->shareCount(),
+            'status' => $confession->status()->value,
             'published_at' => $confession->publishedAt() ?? '',
             'tags' => $tagList,
         ];
@@ -278,12 +280,11 @@ final readonly class ConfessionService
         foreach (array_slice($parts, 0, 5) as $part) {
             $clean = ltrim($this->sanitizer->cleanText($part), '#');
             $slug = $clean !== '' ? $this->slugger->slugify($clean) : '';
-            if ($slug === '') {
-                continue;
-            }
-            $tag = $this->tags->findOrCreateBySlugAndName($slug, '#' . $clean);
-            if ($tag->id() !== null) {
-                $this->tags->attachToConfession($confessionId, $tag->id());
+            if ($slug !== '') {
+                $tag = $this->tags->findOrCreateBySlugAndName($slug, '#' . $clean);
+                if ($tag->id() !== null) {
+                    $this->tags->attachToConfession($confessionId, $tag->id());
+                }
             }
         }
     }

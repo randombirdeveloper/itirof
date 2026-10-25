@@ -13,6 +13,7 @@ use Extensions\Confession\ConfessionProvider;
 use Extensions\Confession\Enums\AppealReason;
 use Extensions\Confession\Enums\ApplicantType;
 use Extensions\Confession\Enums\ConfessionRoute;
+use Extensions\Confession\Services\AppealService;
 use Extensions\Confession\Services\CommentService;
 use Extensions\Confession\Services\ConfessionService;
 use Extensions\Confession\Services\FaqService;
@@ -29,6 +30,7 @@ final readonly class ConfessionComponentDataListener implements FilterListenerIn
         private SettingService $settings,
         private TranslatorInterface $translator,
         private RouterInterface $router,
+        private ?AppealService $appeals = null,
     ) {}
 
     public function filter(mixed $value, HookContext $context): mixed
@@ -49,6 +51,11 @@ final readonly class ConfessionComponentDataListener implements FilterListenerIn
 
     private function resolveForComponent(string $component, array $props, array $slotContext, Locale $locale): array
     {
+        $activeCat = $this->strProp($slotContext, 'category', $this->strProp($props, 'category_slug', 'all'));
+        $activeTag = $this->strProp($slotContext, 'tag', '');
+        $activePage = $this->intProp($slotContext, 'page', 1);
+        $trackingCode = $this->strProp($slotContext, 'tracking_code', '');
+
         return match ($component) {
             'editorial-hero' => [
                 'settings' => $this->settings->all($locale),
@@ -58,14 +65,18 @@ final readonly class ConfessionComponentDataListener implements FilterListenerIn
             ],
             'confession-feed' => [
                 'feed' => $this->confessions->getFeed(
-                    $this->strProp($props, 'category_slug', 'all'),
+                    $activeCat,
                     $this->intProp($props, 'per_page', 10),
-                    1,
+                    $activePage,
                     $locale,
+                    $activeTag !== '' ? $activeTag : null,
                 ),
                 'categories' => $this->confessions->getCategoriesWithCounts($locale),
                 'roles' => $this->confessions->getAuthorRoles($locale),
                 'appeal_url' => $this->safeUrl(ConfessionRoute::APPEAL, [], $locale),
+                'home_url' => $this->safeUrl(ConfessionRoute::HOME, [], $locale),
+                'active_category' => $activeCat,
+                'active_tag' => $activeTag,
             ],
             'confession-composer' => [
                 'categories' => $this->confessions->getCategoriesWithCounts($locale),
@@ -84,6 +95,7 @@ final readonly class ConfessionComponentDataListener implements FilterListenerIn
             ],
             'sidebar-tags' => [
                 'tags' => $this->confessions->getTrendingTags($this->intProp($props, 'limit', 8)),
+                'home_url' => $this->safeUrl(ConfessionRoute::HOME, [], $locale),
             ],
             'sidebar-popular' => [
                 'periods' => $this->confessions->getPopularByAllPeriods($this->intProp($props, 'limit', 4), $locale),
@@ -101,6 +113,12 @@ final readonly class ConfessionComponentDataListener implements FilterListenerIn
                 'reasons' => $this->resolveAppealReasons($locale),
                 'applicant_types' => $this->resolveApplicantTypes($locale),
                 'appeal_store_url' => $this->safeUrl(ConfessionRoute::ACTION_APPEAL, [], $locale),
+                'appeal_page_url' => $this->safeUrl(ConfessionRoute::APPEAL, [], $locale),
+                'appeal_status_url' => $this->safeUrl(ConfessionRoute::ACTION_APPEAL_STATUS, [], $locale),
+                'lookup_tracking_code' => $trackingCode,
+                'appeal_lookup' => ($trackingCode !== '' && $this->appeals !== null)
+                    ? $this->appeals->findStatusByTrackingCode($trackingCode, $locale)
+                    : null,
             ],
             'kvkk-data-matrix' => [
                 'rows' => $this->faqs->getKvkkMatrixRows($locale),

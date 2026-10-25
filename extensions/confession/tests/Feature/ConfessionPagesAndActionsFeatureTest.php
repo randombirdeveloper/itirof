@@ -197,13 +197,49 @@ final class ConfessionPagesAndActionsFeatureTest extends TestCase
         $appealData = is_array($appealJson['data'] ?? null) ? $appealJson['data'] : [];
         $trackingCode = is_string($appealData['tracking_code'] ?? null) ? $appealData['tracking_code'] : '';
         self::assertStringStartsWith('TRK-', $trackingCode);
+
+        $lookupResp = $this->dispatchPost('/tr/itiraz-kaldirma/durum', [
+            'tracking_code' => $trackingCode,
+        ]);
+        self::assertSame(HttpStatus::OK->value, $lookupResp->getStatusCode());
+        $lookupJson = json_decode((string) $lookupResp->getBody(), true);
+        self::assertIsArray($lookupJson);
+        $lookupData = is_array($lookupJson['data'] ?? null) ? $lookupJson['data'] : [];
+        self::assertSame('pending', $lookupData['status'] ?? null);
+
+        $appealPageLookup = $this->dispatchGet('/tr/itiraz-kaldirma?tracking_code=' . $trackingCode);
+        self::assertSame(HttpStatus::OK->value, $appealPageLookup->getStatusCode());
+        $appealLookupBody = (string) $appealPageLookup->getBody();
+        self::assertStringContainsString('data-tracking-status="pending"', $appealLookupBody);
+        self::assertStringContainsString($trackingCode, $appealLookupBody);
+
+        $tagFilteredHome = $this->dispatchGet('/tr/itiraflar?tag=yazilim');
+        self::assertSame(HttpStatus::OK->value, $tagFilteredHome->getStatusCode());
+        $tagFilteredBody = (string) $tagFilteredHome->getBody();
+        self::assertStringContainsString('data-active-tag-badge="yazilim"', $tagFilteredBody);
+        self::assertStringContainsString('HTTP Action Test İtiraf Başlığı', $tagFilteredBody);
+
+        $createdConfession = Confession::query()->find($confessionId);
+        self::assertInstanceOf(Confession::class, $createdConfession);
+        $beforeViews = $createdConfession->viewCount();
+
+        $detailResp = $this->dispatchGet('/tr/itiraf/' . $createdConfession->slug());
+        self::assertSame(HttpStatus::OK->value, $detailResp->getStatusCode());
+
+        $reloadedConfession = Confession::query()->find($confessionId);
+        self::assertInstanceOf(Confession::class, $reloadedConfession);
+        self::assertSame($beforeViews + 1, $reloadedConfession->viewCount());
     }
 
     private function dispatchGet(string $path): ResponseInterface
     {
+        $uri = new Uri('http://localhost' . $path);
+        $queryParams = [];
+        parse_str($uri->getQuery(), $queryParams);
         $request = new ServerRequest(
             method: HttpMethod::GET->value,
-            uri: new Uri('http://localhost' . $path),
+            uri: $uri,
+            queryParams: $queryParams,
         );
 
         return $this->httpKernel->dispatchRoute($request);

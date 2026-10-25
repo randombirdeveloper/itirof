@@ -32,11 +32,24 @@ final readonly class ConfessionPageController
         private ?RouterInterface $router = null,
     ) {}
 
-    public function home(): ResponseInterface
+    public function home(?ServerRequestInterface $request = null): ResponseInterface
     {
+        $query = $request?->getQueryParams() ?? [];
+        $page = isset($query['page']) && is_numeric($query['page']) ? max(1, (int) $query['page']) : 1;
+        $category = isset($query['category']) && is_string($query['category'])
+            ? (preg_replace('/[^a-z0-9-]/', '', strtolower(trim($query['category']))) ?: 'all')
+            : 'all';
+        $tag = isset($query['tag']) && is_string($query['tag'])
+            ? (preg_replace('/[^a-z0-9-]/', '', strtolower(trim($query['tag']))) ?: '')
+            : '';
+
         return $this->view->renderResponse(
             self::HOME_VIEW,
-            $this->sharedViewData($this->translator->get(ConfessionLang::PAGE_HOME_TITLE->value)),
+            array_merge($this->sharedViewData($this->translator->get(ConfessionLang::PAGE_HOME_TITLE->value)), [
+                'feed_page' => $page,
+                'feed_category' => $category,
+                'feed_tag' => $tag,
+            ]),
         );
     }
 
@@ -44,7 +57,7 @@ final readonly class ConfessionPageController
     {
         $params = $request->getAttribute('route_params');
         $slug = is_array($params) && is_string($params['slug'] ?? null) ? $params['slug'] : '';
-        $confession = $this->confessions->findDetailBySlug($slug);
+        $confession = $this->confessions->findDetailBySlug($slug, incrementView: true);
         if ($confession === null) {
             throw new NotFoundException(LangKey::ERROR_NOT_FOUND, ['confession' => ConfessionLang::ERROR_NOT_FOUND->value]);
         }
@@ -62,11 +75,17 @@ final readonly class ConfessionPageController
         );
     }
 
-    public function appeal(): ResponseInterface
+    public function appeal(?ServerRequestInterface $request = null): ResponseInterface
     {
+        $query = $request?->getQueryParams() ?? [];
+        $rawCode = isset($query['tracking_code']) && is_string($query['tracking_code']) ? $query['tracking_code'] : '';
+        $trackingCode = preg_replace('/[^A-Z0-9-]/', '', strtoupper(trim($rawCode))) ?: '';
+
         return $this->view->renderResponse(
             self::APPEAL_VIEW,
-            $this->sharedViewData($this->translator->get(ConfessionLang::PAGE_APPEAL_TITLE->value)),
+            array_merge($this->sharedViewData($this->translator->get(ConfessionLang::PAGE_APPEAL_TITLE->value)), [
+                'tracking_code' => $trackingCode,
+            ]),
         );
     }
 

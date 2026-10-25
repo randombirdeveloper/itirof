@@ -49,4 +49,29 @@
             <button type="submit" class="btn btn-primary">{{ props.submit_label|default(t('theme.appeal.submit_button')) }}</button>
         </div>
     </form>
+    <div class="appeal-lookup-card" data-appeal-lookup>
+        <h3 class="section-title">{{ t('theme.appeal.lookup_title') }}</h3>
+        <form method="get" action="{{ data.appeal_page_url|default('') }}" class="appeal-lookup-form">
+            <div class="form-grid-2">
+                <div class="form-field">
+                    <input type="text" name="tracking_code" value="{{ data.lookup_tracking_code|default('') }}" required minlength="6" maxlength="64" placeholder="{{ t('theme.appeal.lookup_placeholder') }}">
+                </div>
+                <div>
+                    <button type="submit" class="btn btn-ghost">{{ t('theme.appeal.lookup_button') }}</button>
+                </div>
+            </div>
+        </form>
+        {% if data.lookup_tracking_code is defined and data.lookup_tracking_code %}
+            {% if data.appeal_lookup is defined and data.appeal_lookup %}
+                <div class="appeal-lookup-result" data-tracking-status="{{ data.appeal_lookup.status }}">
+                    <strong>{{ t('theme.appeal.lookup_status_label') }}</strong>
+                    <span>{{ data.appeal_lookup.tracking_code }} — {{ data.appeal_lookup.status_label }} ({{ data.appeal_lookup.confession_ref }})</span>
+                </div>
+            {% else %}
+                <div class="appeal-lookup-empty" data-tracking-not-found>
+                    <span>{{ t('theme.appeal.lookup_not_found') }}</span>
+                </div>
+            {% endif %}
+        {% endif %}
+    </div>
 </section>

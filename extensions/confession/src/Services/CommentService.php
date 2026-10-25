@@ -30,6 +30,7 @@ final readonly class CommentService
         private RouterInterface $router,
         private TranslatorInterface $translator,
         private AuditLoggerInterface $audit,
+        private ?SettingService $settings = null,
     ) {}
 
     public function getThreadForConfession(int $confessionId): array
@@ -117,6 +118,9 @@ final readonly class CommentService
             }
         }
 
+        $requiresApproval = $this->settings?->isModerationRequired() ?? false;
+        $initialStatus = $requiresApproval ? CommentStatus::PENDING : CommentStatus::PUBLISHED;
+
         $comment = $this->comments->save(new Comment([
             ConfessionColumn::CONFESSION_ID->value => $confessionId,
             ConfessionColumn::PARENT_ID->value => $parentId,
@@ -125,12 +129,15 @@ final readonly class CommentService
             ConfessionColumn::IS_OP_REPLY->value => $dto->is_op_reply > 0 ? 1 : 0,
             ConfessionColumn::BODY->value => $this->sanitizer->cleanText($dto->body),
             ConfessionColumn::UPVOTE_COUNT->value => 1,
-            ConfessionColumn::STATUS->value => CommentStatus::PUBLISHED->value,
+            ConfessionColumn::STATUS->value => $initialStatus->value,
             ConfessionColumn::VERSION->value => 1,
         ]));
 
-        $confession->set(ConfessionColumn::COMMENT_COUNT, $confession->commentCount() + 1);
-        $this->confessions->save($confession);
+        if ($initialStatus === CommentStatus::PUBLISHED) {
+            $confession->set(ConfessionColumn::COMMENT_COUNT, $confession->commentCount() + 1);
+            $this->confessions->save($confession);
+        }
+        $this->settings?->flushViewCache();
 
         $this->audit->record(
             SecurityEvent::EXTENSION_ACTION,

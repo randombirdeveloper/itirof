@@ -31,4 +31,20 @@ final class ConfessionTagRepository extends BaseRepository
             ConfessionColumn::TAG_ID->value => $tagId,
         ]))->save();
     }
+
+    public function findConfessionIdsByTagId(int $tagId): array
+    {
+        $rows = $this->query()
+            ->where(ConfessionColumn::TAG_ID, $tagId)
+            ->findAll();
+
+        $ids = [];
+        foreach ($rows as $row) {
+            if ($row instanceof ConfessionTag && $row->confessionId() > 0) {
+                $ids[] = $row->confessionId();
+            }
+        }
+
+        return array_values(array_unique($ids));
+    }
 }

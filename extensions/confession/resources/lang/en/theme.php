@@ -60,6 +60,11 @@ return [
         'anonymous_notice' => 'Posted with an anonymous alias.',
         'submit_comment' => 'Post Comment',
         'empty_comments' => 'No comments yet. Be the first to contribute.',
+        'active_tag_filter' => 'Filtered by tag:',
+        'clear_filter' => 'Clear Filter',
+        'prev_page' => 'Previous Page',
+        'next_page' => 'Next Page',
+        'page_label' => 'Page',
     ],
     'popular' => [
         'today' => 'Today',
@@ -81,6 +86,11 @@ return [
         'details_placeholder' => 'Explain why this content violates KVKK or personal rights...',
         'consent_label' => 'I declare that the information provided in this request is accurate.',
         'submit_button' => 'Submit Official Appeal',
+        'lookup_title' => 'Check Appeal Status by Tracking Code',
+        'lookup_placeholder' => 'TRK-2026-ABCDEF',
+        'lookup_button' => 'Check Status',
+        'lookup_not_found' => 'No appeal record found for this tracking code.',
+        'lookup_status_label' => 'Current Status:',
     ],
     'kvkk' => [
         'col_category' => 'Data Category',

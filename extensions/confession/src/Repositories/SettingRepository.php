@@ -79,6 +79,16 @@ final class SettingRepository extends BaseRepository
         return $fallback;
     }
 
+    public function findByKeyName(string $keyName): ?Setting
+    {
+        $entity = $this->query()
+            ->where(ConfessionColumn::KEY_NAME, $keyName)
+            ->with([ConfessionRelation::TRANSLATIONS])
+            ->first();
+
+        return $entity instanceof Setting ? $entity : null;
+    }
+
     public function save(Setting $setting): Setting
     {
         return $setting->save();

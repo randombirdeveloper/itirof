@@ -45,6 +45,27 @@ final class CommentRepository extends BaseRepository
             ->findAll();
     }
 
+    public function findRecentForAdmin(int $limit = 50, ?CommentStatus $status = null): EntityCollection
+    {
+        $query = $this->query()
+            ->orderBy(ConfessionColumn::ID, SortDirection::DESC)
+            ->with([ConfessionRelation::CONFESSION]);
+
+        if ($status !== null) {
+            $query->where(ConfessionColumn::STATUS, $status->value);
+        }
+
+        return $query->limit(max(1, $limit))->findAll();
+    }
+
+    public function countPublishedForConfession(int $confessionId): int
+    {
+        return $this->query()
+            ->where(ConfessionColumn::CONFESSION_ID, $confessionId)
+            ->where(ConfessionColumn::STATUS, CommentStatus::PUBLISHED->value)
+            ->count();
+    }
+
     public function save(Comment $comment): Comment
     {
         return $comment->save();

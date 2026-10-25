@@ -129,6 +129,7 @@ final class ConfessionProvider implements ExtensionProviderInterface
         $this->addRoute($router, ConfessionRoute::ACTION_COMMENT, HttpMethod::POST, ConfessionLang::ROUTE_ACTION_COMMENT, ConfessionActionController::class, 'storeComment', ['id' => '[0-9]+']);
         $this->addRoute($router, ConfessionRoute::ACTION_REACT, HttpMethod::POST, ConfessionLang::ROUTE_ACTION_REACT, ConfessionActionController::class, 'toggleReaction');
         $this->addRoute($router, ConfessionRoute::ACTION_APPEAL, HttpMethod::POST, ConfessionLang::ROUTE_ACTION_APPEAL, ConfessionActionController::class, 'storeAppeal');
+        $this->addRoute($router, ConfessionRoute::ACTION_APPEAL_STATUS, HttpMethod::POST, ConfessionLang::ROUTE_ACTION_APPEAL_STATUS, ConfessionActionController::class, 'lookupAppeal');
     }
 
     private function addRoute(

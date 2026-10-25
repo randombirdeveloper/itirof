@@ -21,6 +21,7 @@ final readonly class ReactionService
         private ReactionRepository $reactions,
         private ConfessionRepository $confessions,
         private CommentRepository $comments,
+        private ?SettingService $settings = null,
     ) {}
 
     public function toggle(ToggleReactionRequest $dto, string $actorSeed): array
@@ -61,6 +62,8 @@ final readonly class ReactionService
                 'count' => $newCount,
             ];
         });
+
+        $this->settings?->flushViewCache();
 
         return is_array($result) ? $result : [];
     }
