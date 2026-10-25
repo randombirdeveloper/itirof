@@ -24,7 +24,7 @@ Domain-agnostic PHP framework (`app/framework`, root namespace `App\`). No fixed
 | Twig | `v3.30.0` | autoescape on |
 | phpMyAdmin | `5.2.1` | `dev` profile only |
 | Composer | `2.10.3` | `composer audit` in CI |
-| PHPUnit | `12.5.40` | Unit, Integration, Feature, Architecture (`139` tests) |
+| PHPUnit | `12.5.40` | Unit, Integration, Feature, Architecture (`141` tests, `575,123` assertions) |
 | PHPStan | `2.3.1` | `level: max` |
 | PHP-CS-Fixer | `v3.75.0` | `@PER-CS2.0` |
 
@@ -128,7 +128,7 @@ None — all planned phases (Phases 0–56, `v1.8.0`) are complete.
 ## 16. Assumptions & Security Notes
 
 - Supported locales: `en` and `tr`.
-- Strict CSP (`style-src 'self'; font-src 'self'; script-src 'self' 'nonce-...'`): all theme icons/fonts and styles are self-hosted and free of inline `style` attributes.
+- Strict CSP (`style-src 'self'; font-src 'self'; script-src 'self' 'nonce-...'`): all theme icons/fonts and styles are self-hosted and free of inline `style` attributes, `<style>` tags, inline `<script>` blocks, and `on*` event attributes; dynamic values pass exclusively via `data-*` (`dataset`).
 
 ---
 
@@ -142,6 +142,6 @@ None — all planned phases (Phases 0–56, `v1.8.0`) are complete.
 | 2026-10-25 | Complete Phases 31–36 (`v1.4.0`): Separate `routes.php` files, `FileConfig::ADMIN_DIR` child routing, `AdminNavigationRegistry` + `AdminSidebarRenderer` (3-state `expanded`/`icons`/`collapsed` icon sidebar, RBAC filtering, `pageName` active matching), `themes/admin-default` (`"parent": "default"`, 16 `components/admin/*.twig` + 5 `components/form/*.twig`), core admin controllers/services (`dashboard`, `extensions`, `themes`, `users`, `roles`, `audit-logs`), dynamic extension admin attachment (`menu`, `pagebuilder`, `confession`), and pluggable `themes/admin-ocean` | `app/*`, `resources/*`, `themes/{admin-default,admin-ocean}/*`, `extensions/{menu,pagebuilder,confession}/*`, `tests/*`, `docs/*`, `CHANGELOG.md`, `MEMORY.md` | `39b6679`..`f8666ff` |
 | 2026-10-25 | Complete Phases 37–40 (`v1.5.0`): Unified Custom UI Component Library (`docs/UI_COMPONENTS.md`, custom `.ui-select-shell` + `UiSelect.js`, `.ui-input-shell` + `UiInput.js`, `.ui-textarea-shell` + `UiTextarea.js`, `.ui-check-shell`, `.btn.ui-btn`, `ui-controls.css`), `HttpFactory::fromGlobals()` host/scheme resolution, `UiComponentLibraryFeatureTest`, and live Chromium E2E browser verification | `resources/views/components/form/*`, `themes/default/*`, `themes/admin-default/*`, `extensions/confession/*`, `app/Http/Message/HttpFactory.php`, `tests/*`, `docs/*`, `CHANGELOG.md`, `MEMORY.md` | `322481f` |
 | 2026-10-25 | Complete Phases 41–44 (`v1.6.1`): Dedicated Submit Confession page, 15-field Appeal Petition form, `extensions/poll`, `extensions/announcement`, and full live browser UI/UX & functional QA audit remediation | `app/*`, `assets/*`, `resources/*`, `themes/default/*`, `extensions/{confession,pagebuilder,auth,poll,announcement}/*`, `CHANGELOG.md`, `MEMORY.md` | `8c4a6b2` |
-| 2026-10-25 | Complete Phases 45–51 (`v1.7.0`): Core `ContentScreener` & `HttpClient::postJson`, Confession screening & action/report hooks, `extensions/wordfilter` (`vendor/wordfilter`), `extensions/aimoderation` (`vendor/aimoderation`, 6 AI providers), `extensions/report` (`vendor/report`), and `extensions/ship` (`vendor/ship`, 1,000 male + 1,000 female curated first names) | `app/*`, `extensions/{confession,wordfilter,aimoderation,report,ship}/*`, `tests/*`, `docs/*`, `CHANGELOG.md`, `MEMORY.md` | `HEAD` |
-
-
+| 2026-10-25 | Complete Phases 45–51 (`v1.7.0`): Core `ContentScreener` & `HttpClient::postJson`, Confession screening & action/report hooks, `extensions/wordfilter` (`vendor/wordfilter`), `extensions/aimoderation` (`vendor/aimoderation`, 6 AI providers), `extensions/report` (`vendor/report`), and `extensions/ship` (`vendor/ship`, 1,000 male + 1,000 female curated first names) | `app/*`, `extensions/{confession,wordfilter,aimoderation,report,ship}/*`, `tests/*`, `docs/*`, `CHANGELOG.md`, `MEMORY.md` | `86375ab` |
+| 2026-10-25 | Complete 217-item Security Audit & Remediation (Faz 0–6) + Admin Root Redirect (`RouteName::ADMIN` `/tr/yonetim` -> `/tr/yonetim/panel`, `/en/admin` -> `/en/admin/dashboard`) + Themeable HTML Error Pages (`ViewName::{ERROR_PAGE,ERROR_STATE}`, `themes/default/views/{errors/error.twig,components/error-state.twig}` with `themeWidget` appearance switcher & CSP nonce) | `app/*`, `resources/*`, `themes/default/*`, `extensions/*`, `tests/*`, `MEMORY.md` | `3b64234` |
+| 2026-10-26 | Enforce mandatory rule in `agent.md` (§14, §22, §27, §28) forbidding inline styles (`<style>`, `style=""`) and inline scripts (`<script>`, `on*=""`) across all files and requiring `data-*` (`dataset`) attributes | `agent.md`, `MEMORY.md` | `HEAD` |

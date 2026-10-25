@@ -196,6 +196,7 @@ Request → Middleware → Controller → Service → Repository → Entity (Mod
 - **Full Component Decomposition:** Every UI section across public themes, extensions, and the admin panel (topbar, sidebar, page header, stat cards, panel cards, data tables, badges, pagination, tabs, modals, alerts, empty states) MUST be broken into small, reusable Twig components (`components/admin/*`, `components/form/*`, `components/*`). Monolithic templates are forbidden.
 - **Centralized Custom UI Form Component Library (No Raw or Classic Native Controls):** Raw `<input>`, `<textarea>`, `<select>`, and `<input type="checkbox">` elements MUST NOT be used directly in any theme, extension, or admin/management panel template, and classic native browser dropdowns/inputs/checkboxes MUST NOT be exposed as the visual UI. Every `input` (`ui_input`), `textarea` (`ui_textarea`), `select` (`ui_select`), `checkbox`/`switch` (`ui_checkbox`), and `button` (`ui_button`) MUST be rendered from `resources/views/components/form/*.twig` as a custom-styled, interactive UI component shell (`data-module="UiSelect"`, `data-module="UiInput"`, `data-module="UiTextarea"`) styled by the unified UI library (`themes/default/assets/dist/css/ui-controls.css` and `themes/default/assets/dist/modules/Ui*.js`, inherited by all child/admin themes). Details: `docs/UI_COMPONENTS.md`.
 - **Standard Font Awesome Only (No Unicode Icons):** Unicode/emoji icons or CSS Unicode glyph mappings (e.g., `content: "✓"`, `"🔥"`, `"✒"`, or custom `.icon-*` Unicode pseudo-elements) MUST NOT be used anywhere. Standard **Font Awesome** (`fa-solid`, `fa-regular`, `fa-brands`) MUST be used consistently across all themes, extensions, components, and admin panels.
+- **No Inline Styles or Inline Scripts:** Inline `<style>` tags, inline `<script>` blocks, `style="..."` attributes, and inline `on*="..."` event handlers MUST NOT be used in any file. All styling and scripting MUST live in external CSS/JS files, and any dynamic parameters or state MUST be passed through `data-*` attributes and consumed via `dataset` (or CSS `[data-*]` selectors).
 
 ---
 
@@ -309,6 +310,7 @@ Tables: `roles`, `permissions`, `role_permissions` (bridge), `user_roles` (bridg
 
 - Layout: `assets/src/{js,css,img,fonts}` and `assets/dist`. Only `dist` is served.
 - A project **Asset Loader** (`AssetLoader` in PHP and `loader.js`) loads JS/CSS with dependency order, versioned cache busting, `defer`/`async`, conditional loading, de-duplication, and SRI.
+- **No Inline Styles or Inline Scripts (`<style>`, `<script>`, `style=""`, `on*=""`):** Inline `<style>` tags, inline `<script>` blocks, `style="..."` attributes, and inline `on*="..."` event attributes MUST NOT be used in any file across the codebase. Only external CSS and external ES module JS loaded via `AssetLoader` / `loader.js` are allowed. Any required dynamic values, state, or configuration MUST be passed via HTML `data-*` attributes and read with `dataset` (or targeted via CSS `[data-*]` selectors).
 - **Icons:** Standard **Font Awesome** (`fa-solid`, `fa-regular`, `fa-brands`, self-hosted and loaded via `AssetLoader`) MUST be used everywhere. Unicode/emoji icon glyphs in templates or CSS `content:` rules are forbidden.
 - JavaScript contains **no hardcoded text, URLs, or selectors**. Values arrive through `data-*` attributes and are read with `dataset`.
 - ES modules, no globals, no unsafe `innerHTML`.
@@ -370,7 +372,8 @@ Docker is the primary deployment target; `deploy/hosting/` (cPanel/Plesk/VPS) is
 18. Raw `<input>`, `<textarea>`, `<select>`, or checkbox elements written directly in theme, extension, or admin templates instead of centralized UI form components
 19. Embedding route slugs inside general translation files (`ext.php`, `common.php`, etc.) instead of dedicated `routes.php` files, or hardcoding `admin/` or `yonetim/` prefixes in child admin route slugs instead of mounting them under `FileConfig::ADMIN_DIR` (`isAdmin: true`)
 20. Hardcoding the admin sidebar in Twig templates or checking active sidebar items via static route/URL strings instead of rendering via `AdminSidebarRenderer` and matching the defined `pageName`
-21. Silently breaking a rule
+21. Inline styles (`<style>`, `style=""`) or inline scripts (`<script>`, `on*=""`) in any file instead of external CSS/JS files and `data-*` (`dataset`) attributes
+22. Silently breaking a rule
 
 ---
 
@@ -385,6 +388,7 @@ Docker is the primary deployment target; `deploy/hosting/` (cPanel/Plesk/VPS) is
 - [ ] Layer responsibilities respected
 - [ ] All errors managed by the global error handler (`ErrorHandlerInterface` / `ErrorHandlingMiddleware`); no manual error responses or silent `catch` blocks
 - [ ] Standard Font Awesome icons used everywhere (no Unicode/emoji icons or CSS Unicode glyph mappings)
+- [ ] No inline styles (`<style>`, `style=""`) or inline scripts (`<script>`, `on*=""`) in any file; dynamic values passed via `data-*` (`dataset`)
 - [ ] All UI blocks and `input`, `textarea`, `select`, and `checkbox` controls coded and rendered as reusable centralized Twig components across all themes, extensions, and admin panels
 - [ ] DTOs on input and output
 - [ ] Full typing and `strict_types`
