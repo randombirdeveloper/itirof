@@ -147,10 +147,35 @@ final class FileCache implements CacheStoreInterface
         }
 
         $this->ensureStoreDirectory();
+        if (random_int(1, 100) === 1) {
+            $this->pruneExpired();
+        }
         $expiresAt = $seconds !== null ? $this->now() + $seconds : null;
         $payload = json_encode(['v' => $value, 'e' => $expiresAt], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);
 
         return file_put_contents($this->filePathForKey($key), $payload, LOCK_EX) !== false;
+    }
+
+    public function pruneExpired(): int
+    {
+        $dir = $this->storeDirectory();
+        $files = is_dir($dir) ? glob($dir . DIRECTORY_SEPARATOR . '*.cache') : false;
+        if (!is_array($files)) {
+            return 0;
+        }
+        $now = $this->now();
+        $removed = 0;
+        foreach ($files as $file) {
+            if (!is_file($file)) {
+                continue;
+            }
+            $entry = $this->decodeEntry((string) file_get_contents($file));
+            if ($entry !== null && $this->isExpired($entry['e'], $now) && unlink($file)) {
+                ++$removed;
+            }
+        }
+
+        return $removed;
     }
 
     public function delete(string $key): bool
@@ -167,18 +192,12 @@ final class FileCache implements CacheStoreInterface
     public function clear(): bool
     {
         $dir = $this->storeDirectory();
-        if (!is_dir($dir)) {
-            return true;
-        }
-
-        $files = glob($dir . DIRECTORY_SEPARATOR . '*.cache');
-        if (!is_array($files)) {
-            return true;
-        }
-
-        foreach ($files as $file) {
-            if (is_file($file)) {
-                unlink($file);
+        $files = is_dir($dir) ? glob($dir . DIRECTORY_SEPARATOR . '*.cache') : false;
+        if (is_array($files)) {
+            foreach ($files as $file) {
+                if (is_file($file)) {
+                    unlink($file);
+                }
             }
         }
 
@@ -250,10 +269,7 @@ final class FileCache implements CacheStoreInterface
         }
         $expires = $decoded['e'] ?? null;
 
-        return [
-            'v' => $decoded['v'],
-            'e' => is_int($expires) ? $expires : null,
-        ];
+        return ['v' => $decoded['v'], 'e' => is_int($expires) ? $expires : null];
     }
 
     private function isExpired(mixed $expiresAt, int $now): bool
@@ -263,14 +279,9 @@ final class FileCache implements CacheStoreInterface
 
     private function now(): int
     {
-        if ($this->clock !== null) {
-            $val = ($this->clock)();
-            if (is_int($val)) {
-                return $val;
-            }
-        }
+        $val = $this->clock !== null ? ($this->clock)() : null;
 
-        return time();
+        return is_int($val) ? $val : time();
     }
 
     private function assertValidKey(string $key): void

@@ -64,6 +64,7 @@ jobs:
           DB_PASSWORD: test_db_password
           REDIS_HOST: 127.0.0.1
           REDIS_PORT: "6379"
+          REDIS_LIVE_TESTS: "1"
         run: composer test
       - name: Audit dependencies
         run: composer audit

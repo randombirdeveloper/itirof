@@ -103,6 +103,7 @@ final class SiteContextTest extends TestCase
             $fileCache->set('feed_count', 42);
             self::assertSame(42, $redisCache->get('feed_count'));
             self::assertSame(42, $fileCache->get('feed_count'));
+            $redisCache->clear();
             $fileCache->clear();
         });
 
@@ -110,6 +111,67 @@ final class SiteContextTest extends TestCase
         self::assertSame(10, $fileCache->get('feed_count'));
         $redisCache->clear();
         $fileCache->clear();
+
+        $store = [];
+        $fakeClient = new class ($store) {
+            public function __construct(public array &$data) {}
+
+            public function set(string $key, string $val): bool
+            {
+                $this->data[$key] = $val;
+
+                return true;
+            }
+
+            public function get(string $key): mixed
+            {
+                return $this->data[$key] ?? false;
+            }
+
+            public function keys(string $pattern): array
+            {
+                $prefix = rtrim($pattern, '*');
+
+                return array_values(array_filter(
+                    array_keys($this->data),
+                    static fn(string $k): bool => str_starts_with($k, $prefix),
+                ));
+            }
+
+            public function del(string|array $keys): int
+            {
+                foreach ((array) $keys as $k) {
+                    if (is_string($k)) {
+                        unset($this->data[$k]);
+                    }
+                }
+
+                return 1;
+            }
+        };
+
+        $clientRedis = new RedisCache($config, $fakeClient, null, $ctx);
+        $clientRedis->set('theme_active', 'default');
+        $ctx->withSite(1, 'ege', 's1_', static function () use ($clientRedis): void {
+            self::assertNull($clientRedis->get('theme_active'));
+            $clientRedis->set('theme_active', 'ocean');
+            self::assertSame('ocean', $clientRedis->get('theme_active'));
+            $clientRedis->clear();
+            self::assertNull($clientRedis->get('theme_active'));
+        });
+        self::assertSame('default', $clientRedis->get('theme_active'));
+        $clientRedis->clear();
+
+        $now = 1000;
+        $clockedFileCache = new FileCache(clock: static function () use (&$now): int {
+            return $now;
+        }, siteContext: $ctx);
+        $clockedFileCache->set('short_lived', 'val', 10);
+        $clockedFileCache->set('long_lived', 'keep', 100);
+        $now = 1020;
+        self::assertSame(1, $clockedFileCache->pruneExpired());
+        self::assertSame('keep', $clockedFileCache->get('long_lived'));
+        $clockedFileCache->clear();
     }
 
     public function test_manifest_validator_accepts_platform_and_site_scopes(): void

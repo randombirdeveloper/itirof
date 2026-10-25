@@ -143,7 +143,7 @@ final readonly class FranchiseProvisioner
 
         $email = strtolower(trim($ownerEmail));
         $user = $this->users->findByEmail($email);
-        $rawPassword = trim($ownerPassword) !== '' ? trim($ownerPassword) : 'FranchiseAdmin!2026';
+        $rawPassword = trim($ownerPassword) !== '' ? trim($ownerPassword) : bin2hex(random_bytes(16));
 
         if (!$user instanceof User) {
             $user = $this->users->save(new User([

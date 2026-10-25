@@ -66,11 +66,12 @@ final class RedisCache implements CacheStoreInterface
         $this->assertValidKey($key);
         $client = $this->resolveClient();
         if ($client !== null && method_exists($client, 'incr')) {
-            $incrResult = $client->incr($key);
+            $cKey = $this->clientKey($key);
+            $incrResult = $client->incr($cKey);
             $next = is_numeric($incrResult) ? (int) $incrResult : 1;
             if ($ttlSeconds > 0 && method_exists($client, 'expire')) {
-                $ttlRes = method_exists($client, 'ttl') ? $client->ttl($key) : -1;
-                ($next === 1 || (is_numeric($ttlRes) ? (int) $ttlRes : -1) < 0) && $client->expire($key, $ttlSeconds);
+                $ttlRes = method_exists($client, 'ttl') ? $client->ttl($cKey) : -1;
+                ($next === 1 || (is_numeric($ttlRes) ? (int) $ttlRes : -1) < 0) && $client->expire($cKey, $ttlSeconds);
             }
 
             return $next;
@@ -92,7 +93,7 @@ final class RedisCache implements CacheStoreInterface
         $this->assertValidKey($key);
         $client = $this->resolveClient();
         if ($client !== null && method_exists($client, 'get')) {
-            $raw = $client->get($key);
+            $raw = $client->get($this->clientKey($key));
 
             return is_string($raw) ? $this->decode($raw, $default) : (is_int($raw) ? $raw : $default);
         }
@@ -114,11 +115,12 @@ final class RedisCache implements CacheStoreInterface
         $payload = json_encode(['v' => $value], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);
         $client = $this->resolveClient();
         if ($client !== null) {
+            $cKey = $this->clientKey($key);
             if ($seconds !== null && method_exists($client, 'setex')) {
-                return (bool) $client->setex($key, $seconds, $payload);
+                return (bool) $client->setex($cKey, $seconds, $payload);
             }
             if (method_exists($client, 'set')) {
-                return (bool) $client->set($key, $payload);
+                return (bool) $client->set($cKey, $payload);
             }
         }
         $slot = $this->slotKey($key);
@@ -137,7 +139,7 @@ final class RedisCache implements CacheStoreInterface
         $this->assertValidKey($key);
         $client = $this->resolveClient();
         if ($client !== null && method_exists($client, 'del')) {
-            $client->del($key);
+            $client->del($this->clientKey($key));
 
             return true;
         }
@@ -151,14 +153,18 @@ final class RedisCache implements CacheStoreInterface
     {
         $client = $this->resolveClient();
         if ($client !== null) {
-            $flushed = method_exists($client, 'flushDB') && $client->flushDB() === true;
-            if (!$flushed && method_exists($client, 'keys') && method_exists($client, 'del')) {
-                $keys = $client->keys('*');
+            $pattern = ($this->siteContext !== null && !$this->siteContext->isPrimary()) ? $this->siteContext->cacheNamespace() . '.*' : '*';
+            if ($pattern === '*' && method_exists($client, 'flushDB') && $client->flushDB() === true) {
+                return true;
+            }
+            if (method_exists($client, 'keys') && method_exists($client, 'del')) {
+                $keys = $client->keys($pattern);
                 is_array($keys) && $keys !== [] && $client->del($keys);
-                $flushed = true;
+
+                return true;
             }
 
-            return $flushed;
+            return false;
         }
         $prefix = $this->namespacePrefix();
         foreach (array_keys(self::$sharedValues) as $slot) {
@@ -203,7 +209,7 @@ final class RedisCache implements CacheStoreInterface
         $this->assertValidKey($key);
         $client = $this->resolveClient();
         if ($client !== null && method_exists($client, 'exists')) {
-            $exists = $client->exists($key);
+            $exists = $client->exists($this->clientKey($key));
 
             return is_bool($exists) ? $exists : (is_numeric($exists) && (int) $exists > 0);
         }
@@ -218,17 +224,14 @@ final class RedisCache implements CacheStoreInterface
             return $this->connection;
         }
         $env = $this->config->environment();
-        if ($env === Environment::TESTING || !class_exists(Redis::class)) {
+        if (($env === Environment::TESTING && getenv('REDIS_LIVE_TESTS') !== '1') || !class_exists(Redis::class)) {
             return $env === Environment::PRODUCTION ? throw new CacheException(LangKey::ERROR_INTERNAL) : null;
         }
-
         try {
             $redis = new Redis();
-            $host = $this->config->getString(ConfigKey::REDIS_HOST, 'redis');
-            $port = $this->config->getInt(ConfigKey::REDIS_PORT, 6379);
             $password = $this->config->getString(ConfigKey::REDIS_PASSWORD, '');
             $db = $this->config->getInt(ConfigKey::REDIS_DATABASE, 0);
-            $ok = $redis->connect($host, $port, 1.5) === true
+            $ok = $redis->connect($this->config->getString(ConfigKey::REDIS_HOST, 'redis'), $this->config->getInt(ConfigKey::REDIS_PORT, 6379), 1.5) === true
                 && ($password === '' || $redis->auth($password) === true)
                 && ($db <= 0 || $redis->select($db) === true);
 
@@ -248,6 +251,11 @@ final class RedisCache implements CacheStoreInterface
         $siteNs = $this->siteContext !== null ? $this->siteContext->cacheNamespace() : 'default';
 
         return $this->config->getString(ConfigKey::REDIS_HOST, 'redis') . ':' . $this->config->getInt(ConfigKey::REDIS_PORT, 6379) . ':' . $this->config->getInt(ConfigKey::REDIS_DATABASE, 0) . ':' . $siteNs . '|';
+    }
+
+    private function clientKey(string $key): string
+    {
+        return ($this->siteContext !== null && !$this->siteContext->isPrimary()) ? $this->siteContext->cacheNamespace() . '.' . $key : $key;
     }
 
     private function slotKey(string $key): string
