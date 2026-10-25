@@ -11,13 +11,19 @@ use App\Contracts\FileLoaderInterface;
 use App\Contracts\HttpKernelInterface;
 use App\Contracts\RouterInterface;
 use App\Contracts\ServiceProviderInterface;
+use App\Controllers\Admin\AdminAccessController;
+use App\Controllers\Admin\AdminDashboardController;
+use App\Controllers\Admin\AdminExtensionController;
+use App\Controllers\Admin\AdminThemeController;
 use App\Controllers\AuthController;
 use App\Controllers\SystemController;
 use App\Controllers\UserController;
 use App\DTO\Request\RequestDtoFactory;
+use App\Enums\AdminPageName;
 use App\Enums\HttpMethod;
 use App\Enums\LangKey;
 use App\Enums\MiddlewareGroup;
+use App\Enums\PermissionKey;
 use App\Enums\RouteName;
 use App\Enums\RouteParam;
 use App\Http\JsonResponder;
@@ -82,65 +88,44 @@ final class HttpServiceProvider implements ServiceProviderInterface
             return;
         }
 
-        $router->add(new RouteDefinition(
-            name: RouteName::HEALTH,
-            method: HttpMethod::GET,
-            slugKey: LangKey::ROUTE_HEALTH,
-            controller: SystemController::class,
-            action: 'health',
-            group: MiddlewareGroup::API,
-            localized: false,
-        ));
+        $router->add(new RouteDefinition(RouteName::HEALTH, HttpMethod::GET, LangKey::ROUTE_HEALTH, SystemController::class, 'health', MiddlewareGroup::API, localized: false));
+        $router->add(new RouteDefinition(RouteName::ABOUT, HttpMethod::GET, LangKey::ROUTE_ABOUT, SystemController::class, 'health', MiddlewareGroup::WEB, localized: true));
+        $router->add(new RouteDefinition(RouteName::USER_PROFILE, HttpMethod::GET, LangKey::ROUTE_USER_PROFILE, UserController::class, 'show', MiddlewareGroup::WEB, [RouteParam::ID->value => '[0-9]+'], localized: true));
+        $router->add(new RouteDefinition(RouteName::AUTH_REGISTER, HttpMethod::POST, LangKey::ROUTE_AUTH_REGISTER, AuthController::class, 'register', MiddlewareGroup::WEB, localized: true));
+        $router->add(new RouteDefinition(RouteName::AUTH_LOGIN, HttpMethod::POST, LangKey::ROUTE_AUTH_LOGIN, AuthController::class, 'login', MiddlewareGroup::WEB, localized: true));
+        $router->add(new RouteDefinition(RouteName::AUTH_LOGOUT, HttpMethod::POST, LangKey::ROUTE_AUTH_LOGOUT, AuthController::class, 'logout', MiddlewareGroup::WEB, localized: true));
 
-        $router->add(new RouteDefinition(
-            name: RouteName::ABOUT,
-            method: HttpMethod::GET,
-            slugKey: LangKey::ROUTE_ABOUT,
-            controller: SystemController::class,
-            action: 'health',
-            group: MiddlewareGroup::WEB,
-            localized: true,
-        ));
+        $this->registerAdminRoutes($router);
+    }
 
-        $router->add(new RouteDefinition(
-            name: RouteName::USER_PROFILE,
-            method: HttpMethod::GET,
-            slugKey: LangKey::ROUTE_USER_PROFILE,
-            controller: UserController::class,
-            action: 'show',
-            group: MiddlewareGroup::WEB,
-            constraints: [RouteParam::ID->value => '[0-9]+'],
-            localized: true,
-        ));
+    private function registerAdminRoutes(RouterInterface $router): void
+    {
+        $routes = [
+            [RouteName::ADMIN_DASHBOARD, HttpMethod::GET, LangKey::ROUTE_ADMIN_DASHBOARD, AdminDashboardController::class, 'index', PermissionKey::ADMIN_ACCESS->value, AdminPageName::DASHBOARD->value],
+            [RouteName::ADMIN_EXTENSIONS, HttpMethod::GET, LangKey::ROUTE_ADMIN_EXTENSIONS, AdminExtensionController::class, 'index', PermissionKey::EXTENSION_MANAGE->value, AdminPageName::EXTENSIONS->value],
+            [RouteName::ADMIN_EXTENSION_ACTION, HttpMethod::POST, LangKey::ROUTE_ADMIN_EXTENSION_ACTION, AdminExtensionController::class, 'action', PermissionKey::EXTENSION_MANAGE->value, AdminPageName::EXTENSIONS->value],
+            [RouteName::ADMIN_THEMES, HttpMethod::GET, LangKey::ROUTE_ADMIN_THEMES, AdminThemeController::class, 'index', PermissionKey::THEME_MANAGE->value, AdminPageName::THEMES->value],
+            [RouteName::ADMIN_THEME_ACTIVATE, HttpMethod::POST, LangKey::ROUTE_ADMIN_THEME_ACTIVATE, AdminThemeController::class, 'activate', PermissionKey::THEME_MANAGE->value, AdminPageName::THEMES->value],
+            [RouteName::ADMIN_USERS, HttpMethod::GET, LangKey::ROUTE_ADMIN_USERS, AdminAccessController::class, 'users', PermissionKey::USER_VIEW->value, AdminPageName::USERS->value],
+            [RouteName::ADMIN_USER_STATUS, HttpMethod::POST, LangKey::ROUTE_ADMIN_USER_STATUS, AdminAccessController::class, 'updateUserStatus', PermissionKey::USER_UPDATE->value, AdminPageName::USERS->value],
+            [RouteName::ADMIN_ROLES, HttpMethod::GET, LangKey::ROUTE_ADMIN_ROLES, AdminAccessController::class, 'roles', PermissionKey::ROLE_MANAGE->value, AdminPageName::ROLES->value],
+            [RouteName::ADMIN_ROLE_PERMISSIONS, HttpMethod::POST, LangKey::ROUTE_ADMIN_ROLE_PERMISSIONS, AdminAccessController::class, 'updateRolePermissions', PermissionKey::ROLE_MANAGE->value, AdminPageName::ROLES->value],
+            [RouteName::ADMIN_AUDIT_LOGS, HttpMethod::GET, LangKey::ROUTE_ADMIN_AUDIT_LOGS, AdminAccessController::class, 'auditLogs', PermissionKey::AUDIT_VIEW->value, AdminPageName::AUDIT_LOGS->value],
+        ];
 
-        $router->add(new RouteDefinition(
-            name: RouteName::AUTH_REGISTER,
-            method: HttpMethod::POST,
-            slugKey: LangKey::ROUTE_AUTH_REGISTER,
-            controller: AuthController::class,
-            action: 'register',
-            group: MiddlewareGroup::WEB,
-            localized: true,
-        ));
-
-        $router->add(new RouteDefinition(
-            name: RouteName::AUTH_LOGIN,
-            method: HttpMethod::POST,
-            slugKey: LangKey::ROUTE_AUTH_LOGIN,
-            controller: AuthController::class,
-            action: 'login',
-            group: MiddlewareGroup::WEB,
-            localized: true,
-        ));
-
-        $router->add(new RouteDefinition(
-            name: RouteName::AUTH_LOGOUT,
-            method: HttpMethod::POST,
-            slugKey: LangKey::ROUTE_AUTH_LOGOUT,
-            controller: AuthController::class,
-            action: 'logout',
-            group: MiddlewareGroup::WEB,
-            localized: true,
-        ));
+        foreach ($routes as [$name, $method, $slugKey, $controller, $action, $permission, $pageName]) {
+            $router->add(new RouteDefinition(
+                name: $name,
+                method: $method,
+                slugKey: $slugKey,
+                controller: $controller,
+                action: $action,
+                group: MiddlewareGroup::WEB,
+                localized: true,
+                permission: $permission,
+                isAdmin: true,
+                pageName: $pageName,
+            ));
+        }
     }
 }

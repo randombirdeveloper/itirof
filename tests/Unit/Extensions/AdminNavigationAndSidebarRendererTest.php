@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Extensions;
 
-use App\Contracts\AdminNavigationRegistryInterface;
 use App\Contracts\AuthorizerInterface;
 use App\Contracts\RouterInterface;
 use App\Contracts\SessionInterface;
@@ -125,8 +124,7 @@ final class AdminNavigationAndSidebarRendererTest extends TestCase
             pageName: AdminPageName::ROLES->value,
         ));
 
-        $registry = $app->container()->get(AdminNavigationRegistryInterface::class);
-        self::assertInstanceOf(AdminNavigationRegistryInterface::class, $registry);
+        $registry = new AdminNavigationRegistry();
 
         $registry->register(new AdminNavItem(
             key: 'dashboard',

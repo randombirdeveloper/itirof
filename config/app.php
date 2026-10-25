@@ -49,7 +49,7 @@ return [
     ConfigKey::SECURITY_SESSION_TTL->value => 7200,
     ConfigKey::SECURITY_SESSION_IDLE_TTL->value => 1800,
     ConfigKey::VIEW_ACTIVE_THEME->value => $env->get('VIEW_ACTIVE_THEME', 'default'),
-    ConfigKey::VIEW_ADMIN_THEME->value => $env->get('VIEW_ADMIN_THEME', 'default'),
+    ConfigKey::VIEW_ADMIN_THEME->value => $env->get('VIEW_ADMIN_THEME', 'admin-default'),
     ConfigKey::MIDDLEWARE_ACTIVE->value => [
         'error_handling',
         'security_headers',

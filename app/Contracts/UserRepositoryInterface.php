@@ -26,4 +26,6 @@ interface UserRepositoryInterface
     public function save(User $user): User;
 
     public function assignRole(int $userId, int $roleId): void;
+
+    public function count(): int;
 }

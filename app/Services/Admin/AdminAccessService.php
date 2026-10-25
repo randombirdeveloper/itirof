@@ -1,0 +1,194 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Services\Admin;
+
+use App\Contracts\AuditLoggerInterface;
+use App\Contracts\AuditLogRepositoryInterface;
+use App\Contracts\AuthorizerInterface;
+use App\Contracts\AuthServiceInterface;
+use App\Contracts\PermissionRepositoryInterface;
+use App\Contracts\RoleRepositoryInterface;
+use App\Contracts\TranslatorInterface;
+use App\Contracts\UserRepositoryInterface;
+use App\DTO\Request\Admin\AssignRolePermissionsRequest;
+use App\DTO\Request\Admin\UpdateUserStatusRequest;
+use App\DTO\Response\AdminActionResponse;
+use App\Entities\AuditLog;
+use App\Entities\EntityCollection;
+use App\Entities\Permission;
+use App\Entities\Role;
+use App\Entities\User;
+use App\Enums\AdminPageName;
+use App\Enums\AuditLogColumn;
+use App\Enums\LangKey;
+use App\Enums\PermissionColumn;
+use App\Enums\RoleColumn;
+use App\Enums\RoleRelation;
+use App\Enums\SecurityEvent;
+use App\Enums\UserColumn;
+use App\Enums\UserStatus;
+use App\Exceptions\NotFoundException;
+use App\I18n\Translator;
+use App\Repositories\AuditLogRepository;
+use App\Repositories\PermissionRepository;
+use App\Repositories\RoleRepository;
+use App\Repositories\UserRepository;
+use App\Services\AuditLogger;
+
+final readonly class AdminAccessService
+{
+    public function __construct(
+        private UserRepositoryInterface $users = new UserRepository(),
+        private RoleRepositoryInterface $roles = new RoleRepository(),
+        private PermissionRepositoryInterface $permissions = new PermissionRepository(),
+        private AuditLogRepositoryInterface $auditLogs = new AuditLogRepository(),
+        private AuditLoggerInterface $auditLogger = new AuditLogger(),
+        private TranslatorInterface $translator = new Translator(),
+        private ?AuthServiceInterface $auth = null,
+        private ?AuthorizerInterface $authorizer = null,
+    ) {}
+
+    public function usersViewData(): array
+    {
+        $rows = [];
+        foreach ($this->users->findAllWithRoles() as $user) {
+            if ($user instanceof User && $user->id() !== null) {
+                $rows[] = [
+                    'id' => $user->id(),
+                    'name' => $user->name(),
+                    'email' => $user->email(),
+                    'status' => $user->status()->value,
+                ];
+            }
+        }
+
+        $statusOptions = [];
+        foreach (UserStatus::cases() as $statusCase) {
+            $statusOptions[$statusCase->value] = $this->translator->get($statusCase->label());
+        }
+
+        return [
+            'page_name' => AdminPageName::USERS->value,
+            'page_title' => $this->translator->get(AdminPageName::USERS->label()),
+            'page_icon' => 'fa-solid fa-users',
+            'users' => $rows,
+            'status_options' => $statusOptions,
+        ];
+    }
+
+    public function updateUserStatus(UpdateUserStatusRequest $dto, ?string $ip = null): AdminActionResponse
+    {
+        $user = $this->users->findById($dto->user_id);
+        if (!$user instanceof User || $user->id() === null) {
+            throw new NotFoundException(LangKey::USER_NOT_FOUND);
+        }
+
+        $user->set(UserColumn::STATUS, $dto->status);
+        $this->users->save($user);
+
+        $actorId = $this->auth?->currentUser()?->id();
+        $this->auditLogger->record(
+            SecurityEvent::USER_STATUS_CHANGED,
+            $actorId,
+            ['target_user_id' => $dto->user_id, 'status' => $dto->status->value],
+            $ip,
+        );
+
+        return new AdminActionResponse('user.status', (string) $dto->user_id, $dto->status->value);
+    }
+
+    public function rolesViewData(): array
+    {
+        $roleRows = [];
+        foreach ($this->roles->findAllWithPermissions() as $role) {
+            if (!$role instanceof Role || $role->id() === null) {
+                continue;
+            }
+            $permKeys = [];
+            $perms = $role->relation(RoleRelation::PERMISSIONS);
+            if ($perms instanceof EntityCollection) {
+                foreach ($perms as $perm) {
+                    if ($perm instanceof Permission) {
+                        $k = $perm->get(PermissionColumn::KEY_NAME);
+                        if (is_string($k) && $k !== '') {
+                            $permKeys[] = $k;
+                        }
+                    }
+                }
+            }
+            $rawSlug = $role->get(RoleColumn::SLUG);
+            $roleRows[] = [
+                'id' => $role->id(),
+                'slug' => is_string($rawSlug) ? $rawSlug : '',
+                'permissions' => $permKeys,
+            ];
+        }
+
+        return [
+            'page_name' => AdminPageName::ROLES->value,
+            'page_title' => $this->translator->get(AdminPageName::ROLES->label()),
+            'page_icon' => 'fa-solid fa-user-shield',
+            'roles' => $roleRows,
+            'permission_options' => $this->permissionOptionsMap(),
+        ];
+    }
+
+    public function grantRolePermission(AssignRolePermissionsRequest $dto, ?string $ip = null): AdminActionResponse
+    {
+        $actorId = $this->auth?->currentUser()?->id() ?? 0;
+        if ($this->authorizer !== null && $actorId > 0) {
+            $this->authorizer->assertCan($actorId, $dto->permission_key);
+        }
+
+        $perm = $this->permissions->findByKey($dto->permission_key);
+        if (!$perm instanceof Permission || $perm->id() === null) {
+            throw new NotFoundException(LangKey::ERROR_NOT_FOUND);
+        }
+
+        $this->roles->grantPermission($dto->role_id, $perm->id());
+        $this->auditLogger->record(
+            SecurityEvent::ROLE_ASSIGNED,
+            $actorId > 0 ? $actorId : null,
+            ['role_id' => $dto->role_id, 'permission' => $dto->permission_key],
+            $ip,
+        );
+
+        return new AdminActionResponse('role.permission.grant', (string) $dto->role_id);
+    }
+
+    public function auditLogsViewData(): array
+    {
+        $rows = [];
+        foreach ($this->auditLogs->findRecent(50) as $log) {
+            if ($log instanceof AuditLog && $log->id() !== null) {
+                $rawEvent = $log->get(AuditLogColumn::EVENT);
+                $rawIp = $log->get(AuditLogColumn::IP_ADDRESS);
+                $rows[] = [
+                    'id' => $log->id(),
+                    'event' => is_string($rawEvent) ? $rawEvent : '',
+                    'actor_id' => $log->get(AuditLogColumn::USER_ID),
+                    'ip_address' => is_string($rawIp) ? $rawIp : '',
+                ];
+            }
+        }
+
+        return [
+            'page_name' => AdminPageName::AUDIT_LOGS->value,
+            'page_title' => $this->translator->get(AdminPageName::AUDIT_LOGS->label()),
+            'page_icon' => 'fa-solid fa-clipboard-list',
+            'audit_logs' => $rows,
+        ];
+    }
+
+    private function permissionOptionsMap(): array
+    {
+        $options = [];
+        foreach (\App\Enums\PermissionKey::cases() as $case) {
+            $options[$case->value] = $case->value;
+        }
+
+        return $options;
+    }
+}

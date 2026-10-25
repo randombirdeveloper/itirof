@@ -16,4 +16,6 @@ interface RoleRepositoryInterface
     public function save(Role $role): Role;
 
     public function grantPermission(int $roleId, int $permissionId): void;
+
+    public function count(): int;
 }

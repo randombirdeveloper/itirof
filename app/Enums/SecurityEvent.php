@@ -16,6 +16,7 @@ enum SecurityEvent: string
     case PERMISSION_DENIED = 'rbac.permission.denied';
     case EXTENSION_CHANGED = 'extension.lifecycle.changed';
     case EXTENSION_ACTION = 'security.extension.action';
+    case USER_STATUS_CHANGED = 'user.status_changed';
 
     public function label(): string
     {

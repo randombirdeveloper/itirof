@@ -25,12 +25,16 @@ use App\Contracts\ThemeComponentRegistryInterface;
 use App\Contracts\TranslatorInterface;
 use App\Contracts\ViewRendererInterface;
 use App\Controllers\SystemController;
+use App\Enums\AdminNavGroup;
+use App\Enums\AdminPageName;
 use App\Enums\ConfigKey;
 use App\Enums\HttpMethod;
 use App\Enums\LangKey;
 use App\Enums\MiddlewareGroup;
+use App\Enums\PermissionKey;
 use App\Enums\RouteName;
 use App\Extensions\AdminNavigationRegistry;
+use App\Extensions\AdminNavItem;
 use App\Extensions\ComponentManifestValidator;
 use App\Extensions\ExtensionDependencyGuard;
 use App\Extensions\ExtensionManager;
@@ -164,6 +168,8 @@ final class ViewServiceProvider implements ServiceProviderInterface
             }
         }
 
+        $this->registerCoreAdminNavigation($container);
+
         $router = $container->get(RouterInterface::class);
         if (!$router instanceof RouterInterface) {
             return;
@@ -185,5 +191,23 @@ final class ViewServiceProvider implements ServiceProviderInterface
             group: MiddlewareGroup::WEB,
             localized: true,
         ));
+    }
+
+    private function registerCoreAdminNavigation(ContainerInterface $container): void
+    {
+        if (!$container->has(AdminNavigationRegistryInterface::class)) {
+            return;
+        }
+        $nav = $container->get(AdminNavigationRegistryInterface::class);
+        if (!$nav instanceof AdminNavigationRegistryInterface) {
+            return;
+        }
+
+        $nav->register(new AdminNavItem('core.dashboard', AdminPageName::DASHBOARD, RouteName::ADMIN_DASHBOARD, AdminPageName::DASHBOARD->label(), 'fa-solid fa-gauge-high', AdminNavGroup::OVERVIEW, 10, PermissionKey::ADMIN_ACCESS));
+        $nav->register(new AdminNavItem('core.extensions', AdminPageName::EXTENSIONS, RouteName::ADMIN_EXTENSIONS, AdminPageName::EXTENSIONS->label(), 'fa-solid fa-puzzle-piece', AdminNavGroup::EXTENSIONS, 10, PermissionKey::EXTENSION_MANAGE));
+        $nav->register(new AdminNavItem('core.themes', AdminPageName::THEMES, RouteName::ADMIN_THEMES, AdminPageName::THEMES->label(), 'fa-solid fa-palette', AdminNavGroup::EXTENSIONS, 20, PermissionKey::THEME_MANAGE));
+        $nav->register(new AdminNavItem('core.users', AdminPageName::USERS, RouteName::ADMIN_USERS, AdminPageName::USERS->label(), 'fa-solid fa-users', AdminNavGroup::ACCESS, 10, PermissionKey::USER_VIEW));
+        $nav->register(new AdminNavItem('core.roles', AdminPageName::ROLES, RouteName::ADMIN_ROLES, AdminPageName::ROLES->label(), 'fa-solid fa-user-shield', AdminNavGroup::ACCESS, 20, PermissionKey::ROLE_MANAGE));
+        $nav->register(new AdminNavItem('core.audit_logs', AdminPageName::AUDIT_LOGS, RouteName::ADMIN_AUDIT_LOGS, AdminPageName::AUDIT_LOGS->label(), 'fa-solid fa-clipboard-list', AdminNavGroup::ACCESS, 30, PermissionKey::AUDIT_VIEW));
     }
 }

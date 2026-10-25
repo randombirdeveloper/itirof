@@ -24,6 +24,8 @@ use App\Enums\Environment;
 use App\Security\CsrfGuard;
 use App\Security\RateLimiter;
 use App\Security\SessionManager;
+use App\Services\Admin\AdminAccessService;
+use App\Services\Admin\AdminDashboardService;
 use App\Services\AuditLogger;
 use App\Services\Authorizer;
 use App\Services\AuthService;
@@ -85,6 +87,8 @@ final class SecurityServiceProvider implements ServiceProviderInterface
         $container->singleton(PasswordResetService::class);
         $container->singleton(EmailVerificationService::class);
         $container->singleton(UserService::class);
+        $container->singleton(AdminDashboardService::class);
+        $container->singleton(AdminAccessService::class);
     }
 
     public function boot(ContainerInterface $container): void
