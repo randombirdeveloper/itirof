@@ -16,6 +16,7 @@ use App\Http\Message\HttpFactory;
 use App\Http\Routing\RouteDefinition;
 use App\Http\Routing\Router;
 use PHPUnit\Framework\TestCase;
+use Psr\Http\Message\UploadedFileInterface;
 
 final class Psr7MessageAndRouterTest extends TestCase
 {
@@ -43,6 +44,47 @@ final class Psr7MessageAndRouterTest extends TestCase
         $response = $factory->createResponse(201)->withBody($factory->createStream('created'));
         self::assertSame(201, $response->getStatusCode());
         self::assertSame('created', (string) $response->getBody());
+
+        $tmpFile = tempnam(sys_get_temp_dir(), 'upl_');
+        self::assertIsString($tmpFile);
+        file_put_contents($tmpFile, 'hello-upload');
+        $prevFiles = $_FILES;
+        $_FILES = [
+            'avatar' => [
+                'name' => 'avatar.png',
+                'type' => 'image/png',
+                'tmp_name' => $tmpFile,
+                'error' => UPLOAD_ERR_OK,
+                'size' => 12,
+            ],
+            'gallery' => [
+                'name' => ['first.jpg', 'second.jpg'],
+                'type' => ['image/jpeg', 'image/jpeg'],
+                'tmp_name' => [$tmpFile, ''],
+                'error' => [UPLOAD_ERR_OK, UPLOAD_ERR_NO_FILE],
+                'size' => [12, 0],
+            ],
+        ];
+
+        try {
+            $globalReq = HttpFactory::fromGlobals();
+            $uploaded = $globalReq->getUploadedFiles();
+            self::assertArrayHasKey('avatar', $uploaded);
+            self::assertInstanceOf(UploadedFileInterface::class, $uploaded['avatar']);
+            self::assertSame('avatar.png', $uploaded['avatar']->getClientFilename());
+            self::assertSame('hello-upload', (string) $uploaded['avatar']->getStream());
+            self::assertIsArray($uploaded['gallery']);
+            self::assertCount(2, $uploaded['gallery']);
+            self::assertInstanceOf(UploadedFileInterface::class, $uploaded['gallery'][0]);
+            self::assertInstanceOf(UploadedFileInterface::class, $uploaded['gallery'][1]);
+            self::assertSame('first.jpg', $uploaded['gallery'][0]->getClientFilename());
+            self::assertSame(UPLOAD_ERR_NO_FILE, $uploaded['gallery'][1]->getError());
+        } finally {
+            $_FILES = $prevFiles;
+            if (is_file($tmpFile)) {
+                unlink($tmpFile);
+            }
+        }
     }
 
     public function test_router_compiles_localized_and_locked_routes_and_matches_params(): void

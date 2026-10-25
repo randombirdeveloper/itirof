@@ -118,8 +118,71 @@ final class HttpFactory implements
             $_SERVER,
             $_COOKIE,
             $_GET,
-            [],
+            self::normalizeUploadedFiles($_FILES),
             $parsedBody,
+        );
+    }
+
+    private static function normalizeUploadedFiles(array $files): array
+    {
+        $normalized = [];
+        foreach ($files as $key => $value) {
+            if ($value instanceof UploadedFileInterface) {
+                $normalized[$key] = $value;
+                continue;
+            }
+            if (!is_array($value)) {
+                continue;
+            }
+            if (isset($value['error'])) {
+                $normalized[$key] = self::marshalUploadedFileTree(
+                    $value['tmp_name'] ?? '',
+                    $value['size'] ?? null,
+                    $value['error'],
+                    $value['name'] ?? null,
+                    $value['type'] ?? null,
+                );
+                continue;
+            }
+            $normalized[$key] = self::normalizeUploadedFiles($value);
+        }
+
+        return $normalized;
+    }
+
+    private static function marshalUploadedFileTree(
+        mixed $tmpName,
+        mixed $size,
+        mixed $error,
+        mixed $name,
+        mixed $type,
+    ): UploadedFileInterface|array {
+        if (is_array($error)) {
+            $tree = [];
+            foreach ($error as $subKey => $subError) {
+                $tree[$subKey] = self::marshalUploadedFileTree(
+                    is_array($tmpName) ? ($tmpName[$subKey] ?? '') : '',
+                    is_array($size) ? ($size[$subKey] ?? null) : null,
+                    $subError,
+                    is_array($name) ? ($name[$subKey] ?? null) : null,
+                    is_array($type) ? ($type[$subKey] ?? null) : null,
+                );
+            }
+
+            return $tree;
+        }
+
+        $errorCode = is_int($error) ? $error : (is_numeric($error) ? (int) $error : UPLOAD_ERR_NO_FILE);
+        $content = $errorCode === UPLOAD_ERR_OK && is_string($tmpName) && $tmpName !== '' && is_file($tmpName)
+            ? (string) file_get_contents($tmpName)
+            : '';
+
+        return new UploadedFile(
+            new Stream($content),
+            is_int($size) ? $size : (is_numeric($size) ? (int) $size : null),
+            $errorCode,
+            is_string($name) && $name !== '' ? $name : null,
+            is_string($type) && $type !== '' ? $type : null,
         );
     }
 }

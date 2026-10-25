@@ -3,7 +3,7 @@
 > Read this file first on every command. Update it after every command. Detailed split sections live in `docs/memory/inventory.md`, `docs/memory/testing.md`, and `docs/memory/decisions.md`.
 
 - **Last updated:** 2026-10-26
-- **Current roadmap phase:** Phase 57 complete (`v1.9.0-dev` — Standalone Admin Login Card, Standalone Error Pages, Independent Member Registration/Login Gates, and Full Admin/Default Theme Unification)
+- **Current roadmap phase:** Phase 58 complete (`v1.9.1-dev` — PSR-7 `$_FILES` Normalization in `HttpFactory::fromGlobals` & Nginx Upload Limit Alignment)
 - **Last commit:** `HEAD`
 
 ## 1. Project Summary
@@ -16,7 +16,7 @@ Domain-agnostic PHP framework (`app/framework`, root namespace `App\`). No fixed
 |---|---|---|
 | PHP / MariaDB / Redis | PHP `8.5.11` CLI (`8.4.1-fpm-alpine3.20`), MariaDB `11.4.4`, Redis `7.4.1` | Strict PSR-4 (`App\`) + dynamic `Extensions\*` |
 | Twig / Composer | Twig `v3.30.0` (autoescape on), Composer `2.10.3` | Zero inline styles/scripts (`data-*` only) |
-| QA Suite | PHPUnit `12.5.40` (`144` tests, `585,779` assertions), PHPStan `2.3.1` (`level: max`), PHP-CS-Fixer `v3.75.0` (`@PER-CS2.0`) | Zero errors, zero warnings |
+| QA Suite | PHPUnit `12.5.40` (`144` tests, `587,787` assertions), PHPStan `2.3.1` (`level: max`), PHP-CS-Fixer `v3.75.0` (`@PER-CS2.0`) | Zero errors, zero warnings |
 
 ## 3. Directory Map
 
@@ -51,11 +51,11 @@ See [`docs/memory/inventory.md`](docs/memory/inventory.md) for the full Layer Ma
 
 ## 12. Test Inventory & 13. Architectural Decisions
 
-See [`docs/memory/testing.md`](docs/memory/testing.md) (`144` tests, `585,779` assertions) and [`docs/memory/decisions.md`](docs/memory/decisions.md).
+See [`docs/memory/testing.md`](docs/memory/testing.md) (`144` tests, `587,787` assertions) and [`docs/memory/decisions.md`](docs/memory/decisions.md).
 
 ## 14. Open Tasks & 15. Known Issues
 
-- **Open Tasks:** None — Phases 0–57 complete.
+- **Open Tasks:** Audit optimization phases 59–64 in progress.
 - **Known Issues:** None.
 
 ## 16. Assumptions & Security Notes
@@ -68,4 +68,5 @@ See [`docs/memory/testing.md`](docs/memory/testing.md) (`144` tests, `585,779` a
 | Date | Summary | Files | Commit |
 |---|---|---|---|
 | 2026-10-24..25 | Phases 0–56 (`v1.0.0`..`v1.8.0`): Core framework, fluent ORM/`SchemaBuilder`, `menu`, `pagebuilder`, `confession`, `auth`, `poll`, `announcement`, `wordfilter`, `aimoderation`, `report`, `ship`, `franchise`, `themes/{default,admin-default,admin-ocean}`, UI Component Library, 217-item Security Audit | `app/*`, `extensions/*`, `themes/*`, `tests/*`, `docs/*` | `3491372`..`3b64234` |
-| 2026-10-26 | Phase 57: Standalone Admin Login Card (`/en/admin/sign-in`, `/tr/yonetim/oturum-ac`), Standalone `401`/`403`/`404`/`429`/`500` Error Pages without header/footer, Independent Member Registration & Login Toggles (`au_settings`, `AuthAccessGateListener`), and Full Admin/Default Theme Unification | `app/*`, `resources/*`, `themes/{default,admin-default,admin-ocean}/*`, `extensions/{auth,franchise}/*`, `tests/*`, `MEMORY.md`, `CHANGELOG.md` | `HEAD` |
+| 2026-10-26 | Phase 57: Standalone Admin Login Card (`/en/admin/sign-in`, `/tr/yonetim/oturum-ac`), Standalone `401`/`403`/`404`/`429`/`500` Error Pages without header/footer, Independent Member Registration & Login Toggles (`au_settings`, `AuthAccessGateListener`), and Full Admin/Default Theme Unification | `app/*`, `resources/*`, `themes/{default,admin-default,admin-ocean}/*`, `extensions/{auth,franchise}/*`, `tests/*`, `MEMORY.md`, `CHANGELOG.md` | `35f3915` |
+| 2026-10-26 | Phase 58: Recursive PSR-7 `$_FILES` normalization in `HttpFactory::fromGlobals()` (`UploadedFileInterface` trees) and Nginx `client_max_body_size 10m` alignment with `php.ini` | `app/Http/Message/HttpFactory.php`, `docker/nginx/default.conf`, `deploy/hosting/nginx.vps.conf`, `tests/Unit/Http/Psr7MessageAndRouterTest.php`, `MEMORY.md` | `HEAD` |
