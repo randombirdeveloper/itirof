@@ -39,26 +39,39 @@ final class AimoderationUsageRepository extends BaseRepository
 
     public function incrementUsage(string $date, string $provider, string $outcome): AimoderationUsage
     {
-        $existing = $this->findByDateAndProvider($date, $provider);
-        if (!$existing instanceof AimoderationUsage) {
-            $existing = new AimoderationUsage([
-                AimoderationColumn::USAGE_DATE->value => $date,
-                AimoderationColumn::PROVIDER->value => $provider,
-                AimoderationColumn::REQUEST_COUNT->value => 0,
-                AimoderationColumn::REJECTED_COUNT->value => 0,
-                AimoderationColumn::FLAGGED_COUNT->value => 0,
-                AimoderationColumn::ERROR_COUNT->value => 0,
-                AimoderationColumn::VERSION->value => 1,
-            ]);
-        }
+        $result = $this->transaction(function () use ($date, $provider, $outcome): AimoderationUsage {
+            $existing = $this->findByDateAndProvider($date, $provider);
+            if (!$existing instanceof AimoderationUsage) {
+                $created = new AimoderationUsage([
+                    AimoderationColumn::USAGE_DATE->value => $date,
+                    AimoderationColumn::PROVIDER->value => $provider,
+                    AimoderationColumn::REQUEST_COUNT->value => 1,
+                    AimoderationColumn::REJECTED_COUNT->value => $outcome === 'rejected' ? 1 : 0,
+                    AimoderationColumn::FLAGGED_COUNT->value => $outcome === 'flagged' ? 1 : 0,
+                    AimoderationColumn::ERROR_COUNT->value => $outcome === 'error' ? 1 : 0,
+                    AimoderationColumn::VERSION->value => 1,
+                ]);
 
-        $existing->fill([
-            AimoderationColumn::REQUEST_COUNT->value => $existing->requestCount() + 1,
-            AimoderationColumn::REJECTED_COUNT->value => $existing->rejectedCount() + ($outcome === 'rejected' ? 1 : 0),
-            AimoderationColumn::FLAGGED_COUNT->value => $existing->flaggedCount() + ($outcome === 'flagged' ? 1 : 0),
-            AimoderationColumn::ERROR_COUNT->value => $existing->errorCount() + ($outcome === 'error' ? 1 : 0),
-        ]);
+                return $created->save();
+            }
 
-        return $existing->save();
+            $id = $existing->id();
+            if ($id !== null) {
+                $this->query()->where(AimoderationColumn::ID, $id)->increment(AimoderationColumn::REQUEST_COUNT, 1);
+                $outcomeCol = match ($outcome) {
+                    'rejected' => AimoderationColumn::REJECTED_COUNT,
+                    'flagged' => AimoderationColumn::FLAGGED_COUNT,
+                    'error' => AimoderationColumn::ERROR_COUNT,
+                    default => null,
+                };
+                if ($outcomeCol !== null) {
+                    $this->query()->where(AimoderationColumn::ID, $id)->increment($outcomeCol, 1);
+                }
+            }
+
+            return $this->findByDateAndProvider($date, $provider) ?? $existing;
+        });
+
+        return $result instanceof AimoderationUsage ? $result : new AimoderationUsage();
     }
 }

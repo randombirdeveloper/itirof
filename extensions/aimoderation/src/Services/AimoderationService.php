@@ -66,7 +66,7 @@ final readonly class AimoderationService
         $rejectThreshold = max(20, min(100, $this->settings->num($map, 'reject_threshold', 70)));
         $reviewThreshold = min($rejectThreshold, max(10, min(95, $this->settings->num($map, 'review_threshold', 45))));
         $dailyCap = max(10, $this->settings->num($map, 'daily_cap', 2000));
-        $timeout = max(1, min(15, $this->settings->num($map, 'timeout_seconds', 4)));
+        $timeout = max(1, min(5, $this->settings->num($map, 'timeout_seconds', 3)));
         $failurePolicy = $this->settings->str($map, 'failure_policy', 'pending');
 
         $cached = $this->verdicts->findByHashAndProvider($contentHash, $primary->value);
@@ -82,8 +82,8 @@ final readonly class AimoderationService
         $eval = $this->client->evaluate($primary, $model, $text, $timeout);
         if ($eval === null && $fallbackRaw !== '') {
             $fallback = AiProvider::tryFrom($fallbackRaw);
-            if ($fallback instanceof AiProvider) {
-                $eval = $this->client->evaluate($fallback, $fallback->defaultModel(), $text, $timeout);
+            if ($fallback instanceof AiProvider && $fallback !== $primary) {
+                $eval = $this->client->evaluate($fallback, $fallback->defaultModel(), $text, min(3, $timeout));
             }
         }
 
@@ -115,7 +115,7 @@ final readonly class AimoderationService
         $model = $this->settings->str($map, 'model', $primary->defaultModel());
         $rejectThreshold = max(20, min(100, $this->settings->num($map, 'reject_threshold', 70)));
         $reviewThreshold = min($rejectThreshold, max(10, min(95, $this->settings->num($map, 'review_threshold', 45))));
-        $timeout = max(1, min(15, $this->settings->num($map, 'timeout_seconds', 4)));
+        $timeout = max(1, min(5, $this->settings->num($map, 'timeout_seconds', 3)));
         $failurePolicy = $this->settings->str($map, 'failure_policy', 'pending');
 
         $eval = $this->client->evaluate($primary, $model, $request->sample_text, $timeout);
@@ -156,7 +156,7 @@ final readonly class AimoderationService
             'reject_threshold' => $rejectThreshold,
             'review_threshold' => $reviewThreshold,
             'daily_cap' => max(10, $this->settings->num($map, 'daily_cap', 2000)),
-            'timeout_seconds' => max(1, min(15, $this->settings->num($map, 'timeout_seconds', 4))),
+            'timeout_seconds' => max(1, min(5, $this->settings->num($map, 'timeout_seconds', 3))),
             'failure_policy' => $policy->value,
         ];
     }
@@ -177,7 +177,7 @@ final readonly class AimoderationService
         $this->settings->upsert('reject_threshold', (string) $rejectThreshold);
         $this->settings->upsert('review_threshold', (string) $reviewThreshold);
         $this->settings->upsert('daily_cap', (string) max(10, $request->daily_cap));
-        $this->settings->upsert('timeout_seconds', (string) max(1, min(15, $request->timeout_seconds)));
+        $this->settings->upsert('timeout_seconds', (string) max(1, min(5, $request->timeout_seconds)));
         $this->settings->upsert('failure_policy', $policy->value);
 
         return $this->getSettings();

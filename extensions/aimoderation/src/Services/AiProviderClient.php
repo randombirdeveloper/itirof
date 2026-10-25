@@ -40,7 +40,7 @@ final readonly class AiProviderClient
         return $items;
     }
 
-    public function evaluate(AiProvider $provider, string $model, string $content, int $timeoutSeconds = 4): ?array
+    public function evaluate(AiProvider $provider, string $model, string $content, int $timeoutSeconds = 3): ?array
     {
         $apiKey = trim($this->resolveApiKey($provider));
         if ($apiKey === '') {
@@ -54,7 +54,7 @@ final readonly class AiProviderClient
             $provider->endpoint($resolvedModel),
             $this->buildPayload($provider, $resolvedModel, $content),
             $this->buildHeaders($provider, $apiKey),
-            max(1, min(15, $timeoutSeconds)),
+            max(1, min(5, $timeoutSeconds)),
         );
         $latencyMs = (int) round((hrtime(true) - $started) / 1_000_000);
 
