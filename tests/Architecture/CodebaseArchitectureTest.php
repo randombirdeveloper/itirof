@@ -262,7 +262,8 @@ final class CodebaseArchitectureTest extends TestCase
         $candidates = [
             $root . '/MEMORY.md', $root . '/README.md', $root . '/CHANGELOG.md', $root . '/docs/HOSTING.md',
             $root . '/docs/EXTENSIONS.md', $root . '/docs/PAGEBUILDER.md', $root . '/docs/ADMIN_PANEL.md',
-            $root . '/docs/UI_COMPONENTS.md', $root . '/docs/ROADMAP.md',
+            $root . '/docs/UI_COMPONENTS.md', $root . '/docs/COMMUNITY_EXTENSIONS.md', $root . '/docs/MULTISITE.md',
+            $root . '/docs/ROADMAP.md',
             $root . '/docker-compose.yml', $root . '/docker-compose.override.yml', $root . '/docker-compose.prod.yml',
         ];
         foreach (['app', 'tests', 'config', 'database', 'bin', 'public', 'resources', 'extensions', 'themes', 'assets', 'docker', 'deploy'] as $dir) {

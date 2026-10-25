@@ -110,7 +110,8 @@ See [`docs/memory/decisions.md`](docs/memory/decisions.md) for detailed architec
 
 ## 14. Open Tasks
 
-- None. All roadmap phases (Phases 0–44, `v1.6.1`) are complete.
+- **Phases 45–51 (`v1.7.0` — `docs/COMMUNITY_EXTENSIONS.md`):** Core `ContentScreener` & `HttpClient::postJson`, Confession screening & action hooks, `extensions/wordfilter`, `extensions/aimoderation` (6 AI providers), `extensions/report`, `extensions/ship` (1,000 male + 1,000 female curated first names), and security/QA hardening.
+- **Phases 52–56 (`v1.8.0` — `docs/MULTISITE.md`):** Core `SiteContext` multisite infrastructure (`HookName::SITE_RESOLVE`, `scope: platform|site`), `extensions/franchise` subdomain network (`general_hub` vs `directory_only` setup prompt, provisioning, master suspend/close/edit & 60s SSO), and cross-site isolation verification.
 
 ---
 

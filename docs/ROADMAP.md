@@ -169,4 +169,44 @@ The core stays domain-agnostic. Domain products are built as separate extensions
 - [x] **Phase 40 — Live Headless Browser E2E Verification (`v1.5.0`):**
   - [x] Run live Chromium browser E2E verification across `themes/default`, `themes/admin-default`, `themes/admin-ocean`, and attached extensions (`UiSelect`, `UiInput`, `UiTextarea`, `AdminSidebar`, `ThemeToggle`), update `MEMORY.md` & `CHANGELOG.md`, and commit
 
+---
+
+## Completed Community Feature & QA Phases (Phases 41–44 — `v1.6.1`)
+
+- [x] **Phase 41–44:** Dedicated Submit Confession page, 15-field Appeal Petition form, `extensions/poll`, `extensions/announcement`, and full live browser UI/UX & functional QA audit remediation
+
+---
+
+## Community & Moderation Extensions (`v1.7.0` — `docs/COMMUNITY_EXTENSIONS.md`)
+
+- [ ] **Phase 45 — Core Content Screening Pipeline & SSRF-Guarded JSON POST (`app/`):**
+  - [ ] Add `ScreeningDecision`, `ContentScreeningSubject`, `ContentScreeningResult`, `HookName::CONTENT_SCREEN`, `ContentScreenerInterface`/`ContentScreener`, and `HttpClientInterface::postJson()`
+- [ ] **Phase 46 — Confession Screening Integration & Action Hook Points (`extensions/confession`):**
+  - [ ] Screen confession and comment submissions via `ContentScreenerInterface` (`REJECTED` -> `422`, `FLAGGED` -> `PENDING`), add `confession.card.actions`, `confession.detail.actions`, and `comment.item.actions` hooks, and add `ConfessionReportTargetListener`
+- [ ] **Phase 47 — Banned Word Filter Extension (`extensions/wordfilter` — `vendor/wordfilter`):**
+  - [ ] 3 `wf_*` tables + entities + repositories, Turkish/leet/separator `TermNormalizer`, `HookName::CONTENT_SCREEN` priority `10` listener, and localized admin panel (`/tr/yonetim/yasakli-kelimeler*`, `/en/admin/word-filter*`)
+- [ ] **Phase 48 — Multi-Provider AI Moderation Extension (`extensions/aimoderation` — `vendor/aimoderation`):**
+  - [ ] 3 `am_*` tables + entities + repositories, 6 AI providers (`DeepSeek`, `OpenAI`, `xAI Grok`, `Mistral`, `Anthropic Claude`, `Google Gemini`), env-only API keys, verdict caching, daily cap & failure policy, and localized admin panel (`/tr/yonetim/yapay-zeka-moderasyonu*`, `/en/admin/ai-moderation*`)
+- [ ] **Phase 49 — Content Reporting Extension (`extensions/report` — `vendor/report`):**
+  - [ ] 5 `rp_*` tables + entities + repositories, decoupled `report.target.resolve`/`report.target.moderate` hooks, report modal & `ReportDialog.js`, auto-hide threshold, and localized admin panel (`/tr/yonetim/raporlar*`, `/en/admin/reports*`)
+- [ ] **Phase 50 — Curated Name Ship Extension (`extensions/ship` — `vendor/ship`):**
+  - [ ] 4 `sh_*` tables + entities + repositories, 1,000 popular male + 1,000 popular female first-name seeder (surname/free-text forbidden), `/tr/shipler` & `/en/ships` page, Pagebuilder components (`ship-board`, `sidebar-ship-card`), `ShipActions.js`, and localized admin panel (`/tr/yonetim/shipler*`, `/en/admin/ships*`)
+- [ ] **Phase 51 — `v1.7.0` Security, Query Budget & Architecture Hardening:**
+  - [ ] Full 403/CSRF/IDOR matrix, query budget & architecture verification across all 4 extensions, and `MEMORY.md` / `CHANGELOG.md` sync
+
+---
+
+## Multisite Subdomain Franchise Network (`v1.8.0` — `docs/MULTISITE.md`)
+
+- [ ] **Phase 52 — Domain-Free Core Site Context & Two-Stage Extension Boot (`app/`):**
+  - [ ] Add `SiteContextInterface`/`SiteContext` (table prefixing in `ConnectionManager`/`SchemaBuilder`, cache namespace scoping, upload subdir), `ConfigKey::TRUSTED_HOSTS`, `HookName::SITE_RESOLVE`, and `"scope": "platform"|"site"` two-stage boot in `ExtensionRuntime`
+- [ ] **Phase 53 — Franchise Extension Schema, Host Resolution & Master Admin (`extensions/franchise` — `vendor/franchise`):**
+  - [ ] 4 unprefixed `fr_*` master tables + entities + repositories, `SiteResolveListener` on `HookName::SITE_RESOLVE`, subdomain validation & reservation guard, and master admin panel (`/tr/yonetim/bayilik*`, `/en/admin/franchises*`)
+- [ ] **Phase 54 — Setup Mode Prompt, Subdomain Applications & Idempotent Provisioning:**
+  - [ ] General Confession Hub vs Directory-Only setup prompt (`general_hub` / `directory_only`), public community directory & application flow (`/tr/topluluklar`, `/en/communities`), and `FranchiseProvisioner` (prefixed migrations, seeding, owner provisioning)
+- [ ] **Phase 55 — Master Override (Suspend/Close/Edit & Single-Use SSO) & Deployment Configs:**
+  - [ ] Master suspend (`503`), close (`410`), edit, and 60-second host-bound SSO operator login (`fr_tokens`), plus wildcard host documentation in `docs/DOCKER.md` and `docs/HOSTING.md`
+- [ ] **Phase 56 — `v1.8.0` Cross-Site Isolation, Security & Final Verification:**
+  - [ ] Cross-site DB/cache/session/RBAC isolation tests, full test/PHPStan/style gate verification, and `MEMORY.md` / `CHANGELOG.md` release sync
+
 

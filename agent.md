@@ -46,6 +46,8 @@ Read only what the task needs. `MEMORY.md` is always read first.
 | `docs/PAGEBUILDER.md` | Binding implementation plan for the Menu and Pagebuilder extensions |
 | `docs/ADMIN_PANEL.md` | Binding implementation plan for the modular Admin Panel, dynamic sidebar, and admin theme architecture |
 | `docs/UI_COMPONENTS.md` | Binding specification and implementation plan for the Unified Custom UI Component Library (`ui_input`, `ui_select`, `ui_textarea`, `ui_checkbox`, `ui_button`) |
+| `docs/COMMUNITY_EXTENSIONS.md` | Binding specification for community & moderation extensions (`wordfilter`, `aimoderation`, `report`, `ship`) |
+| `docs/MULTISITE.md` | Binding specification for generic core `SiteContext` multisite infrastructure and `extensions/franchise` |
 
 ---
 
