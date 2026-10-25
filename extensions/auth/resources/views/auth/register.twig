@@ -1,0 +1,31 @@
+{% extends 'layout.twig' %}
+
+{% block title %}{{ page_title }}{% endblock %}
+
+{% block content %}
+<section class="card" data-module="AuthPortal" data-view="register">
+    <div class="section-header">
+        <h1 class="section-title">{{ page_title }}</h1>
+    </div>
+    <form method="post" action="{{ register_action_url|default('') }}" class="composer-form-side" data-auth-form="register">
+        {{ csrf() }}
+        <input type="hidden" name="locale" value="{{ locale|default('en') }}">
+        <div class="form-field">
+            <label for="auth-register-name">{{ t('ext.auth.form.name_label', {}, 'vendor/auth') }}</label>
+            <input id="auth-register-name" type="text" name="name" maxlength="100">
+        </div>
+        <div class="form-field">
+            <label for="auth-register-email">{{ t('ext.auth.form.email_label', {}, 'vendor/auth') }}</label>
+            <input id="auth-register-email" type="email" name="email" required maxlength="190">
+        </div>
+        <div class="form-field">
+            <label for="auth-register-password">{{ t('ext.auth.form.password_label', {}, 'vendor/auth') }}</label>
+            <input id="auth-register-password" type="password" name="password" required minlength="12" maxlength="255">
+        </div>
+        <div class="composer-footer-side">
+            <a class="tag-pill" href="{{ login_page_url|default('#') }}">{{ t('ext.auth.page.login_title', {}, 'vendor/auth') }}</a>
+            <button type="submit" class="btn btn-primary">{{ t('ext.auth.form.register_button', {}, 'vendor/auth') }}</button>
+        </div>
+    </form>
+</section>
+{% endblock %}

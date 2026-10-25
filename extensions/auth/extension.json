@@ -1,0 +1,39 @@
+{
+  "name": "vendor/auth",
+  "version": "1.0.0",
+  "description_key": "ext.auth.ui.title",
+  "type": "extension",
+  "namespace": "Extensions\\Auth",
+  "provider": "Extensions\\Auth\\AuthExtensionProvider",
+  "requires": {
+    "php": "^8.4",
+    "core": "^1.0"
+  },
+  "dependencies": {},
+  "permissions": [
+    "auth.manage"
+  ],
+  "hooks": {
+    "actions": {},
+    "filters": {}
+  },
+  "migrations": "database/migrations",
+  "middleware": [],
+  "assets": {
+    "css": [],
+    "js": []
+  },
+  "translations": "resources/lang",
+  "views": "resources/views",
+  "components": [
+    {
+      "name": "auth-card",
+      "label": "ext.auth.ui.component_auth_card",
+      "view": "components/auth-card.twig",
+      "accepts": [],
+      "props": [
+        {"name": "title", "type": "string", "label": "ext.auth.ui.component_auth_card", "translatable": true, "max": 120}
+      ]
+    }
+  ]
+}
