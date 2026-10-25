@@ -3,7 +3,7 @@
 > Read this file first on every command. Update it after every command. Detailed split sections live in `docs/memory/inventory.md`, `docs/memory/testing.md`, and `docs/memory/decisions.md`.
 
 - **Last updated:** 2026-10-26
-- **Current roadmap phase:** Phase 63 complete (`v1.9.6-dev` — `AimoderationService` Synchronous Timeout Cap & Atomic `AimoderationUsageRepository::incrementUsage()`)
+- **Current roadmap phase:** Phase 64 complete (`v1.9.0` — Full 18-Item Security, HTTP Pipeline, Cache, Asset, ORM/Transaction, AI Moderation & Documentation Audit Applied)
 - **Last commit:** `HEAD`
 
 ## 1. Project Summary
@@ -55,7 +55,7 @@ See [`docs/memory/testing.md`](docs/memory/testing.md) (`145` tests, `593,277` a
 
 ## 14. Open Tasks & 15. Known Issues
 
-- **Open Tasks:** Audit optimization phase 64 in progress.
+- **Open Tasks:** None. All phases 0–64 complete.
 - **Known Issues:** None.
 
 ## 16. Assumptions & Security Notes
@@ -74,4 +74,5 @@ See [`docs/memory/testing.md`](docs/memory/testing.md) (`145` tests, `593,277` a
 | 2026-10-26 | Phase 60: Cryptographically random fallback password in `FranchiseProvisioner`, live `RedisCache` multisite `clientKey` isolation & scoped `clear()`, `FileCache::pruneExpired()` garbage collection, and CI `REDIS_LIVE_TESTS` | `extensions/franchise/src/Services/FranchiseProvisioner.php`, `app/Cache/{RedisCache,FileCache}.php`, `.github/workflows/ci.yml`, `tests/Unit/Support/SiteContextTest.php`, `MEMORY.md` | `56e5629` |
 | 2026-10-26 | Phase 61: `AssetLoader` in-memory `digestCache` (single disk read/hash for SRI + version query param), active-theme-first asset resolution, and shared `assets_dist` volume in `docker-compose.prod.yml` | `app/Assets/AssetLoader.php`, `docker-compose.prod.yml`, `tests/Unit/Assets/AssetLoaderTest.php`, `MEMORY.md` | `6b86283` |
 | 2026-10-26 | Phase 62: Nested transaction support & `PDOException` wrapping in `ConnectionManager`, atomic `QueryBuilder`/`EntityQuery::increment()`, transactional atomic counters across `confession`, `poll`, and `ship`, and SQL `SqlOperator::LIKE` keyword matching | `app/Database/{ConnectionManager,QueryBuilder}.php`, `app/Entities/EntityQuery.php`, `app/Enums/SqlOperator.php`, `extensions/{confession,poll,ship}/*`, `tests/Integration/Database/OrmAndMigrationsIntegrationTest.php`, `MEMORY.md` | `306c11b` |
-| 2026-10-26 | Phase 63: Cap synchronous HTTP timeout in `AimoderationService`/`AiProviderClient` (`<= 5s` primary, `<= 3s` distinct fallback) and make daily usage counter increments atomic in `AimoderationUsageRepository` | `extensions/aimoderation/src/Services/{AimoderationService,AiProviderClient}.php`, `extensions/aimoderation/src/Repositories/AimoderationUsageRepository.php`, `MEMORY.md` | `HEAD` |
+| 2026-10-26 | Phase 63: Cap synchronous HTTP timeout in `AimoderationService`/`AiProviderClient` (`<= 5s` primary, `<= 3s` distinct fallback) and make daily usage counter increments atomic in `AimoderationUsageRepository` | `extensions/aimoderation/src/Services/{AimoderationService,AiProviderClient}.php`, `extensions/aimoderation/src/Repositories/AimoderationUsageRepository.php`, `MEMORY.md` | `21b6a81` |
+| 2026-10-26 | Phase 64: Clean up redundant prototype backups (`designitiraf/backup`), modernize `README.md` (`v1.9.0`), and update `CHANGELOG.md` & `MEMORY.md` | `README.md`, `CHANGELOG.md`, `MEMORY.md` | `HEAD` |

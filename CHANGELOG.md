@@ -13,15 +13,31 @@ Rules for agents:
 
 ## [Unreleased]
 
+---
+
+## [1.9.0] - 2026-10-26
+
 ### Added
 
 - Phase 57: Added standalone Admin Panel Login screen (`RouteName::{ADMIN_LOGIN,ADMIN_LOGIN_ACTION,ADMIN_LOGOUT}` — `/en/admin/sign-in`, `/tr/yonetim/oturum-ac`) rendered via `components/admin/auth-shell.twig` and `components/admin/login-card.twig` (`AdminAuthController`, `AdminAuthService`) without public site `header`/`footer` or admin `sidebar`/`topbar`, verifying `PermissionKey::ADMIN_ACCESS` and remaining accessible even when member login is disabled.
 - Phase 57: Added independent member registration and member login toggles (`ConfigKey::{AUTH_ALLOW_REGISTRATION,AUTH_ALLOW_LOGIN}`, `HookName::{AUTH_BEFORE_REGISTER,AUTH_BEFORE_LOGIN}`) in `UserService` and persistent `au_settings` table (`AuthTable::SETTINGS`, `AuthSetting`, `AuthSettingRepository`, `AuthAccessGateListener`, `UpdateAuthSettingsRequest`) + Admin Panel settings view (`AuthRoute::{ADMIN_INDEX,ADMIN_SETTINGS}`) in `extensions/auth` (`vendor/auth`).
 - Phase 57: Extracted reusable appearance switcher partial (`themes/default/views/partials/theme-widget.twig`) and refactored `themes/default/views/errors/error.twig` & `resources/views/errors/error.twig` so `401`, `403`, `404`, `429`, and `500` error pages render standalone without site `header`, `footer`, or navigation menus while preserving full `themes/default` surface/accent theme support.
+- Phase 58: Normalized `$_FILES` (both single and nested multi-file upload trees) into PSR-7 `UploadedFileInterface` instances inside `HttpFactory::fromGlobals()`.
+- Phase 59: Added `RouterInterface::matchOrNull(HttpMethod $method, string $path): ?RouteMatch` so `HttpKernel`, `LocaleResolver`, `RateLimitMiddleware`, and `AuthorizationMiddleware` share a single route-matching pass without duplicate regex scans or duplicate 404 logs, and passed `RouteDefinition::$group` to `MiddlewareRegistry::buildPipeline()` so `MiddlewareGroup::API` routes skip web-only `CsrfMiddleware`.
+- Phase 60: Added `FileCache::pruneExpired(): int` and probabilistic garbage collection for expired file cache entries, and enabled `REDIS_LIVE_TESTS=1` in CI.
+- Phase 62: Added `SqlOperator::LIKE`, atomic `QueryBuilder::increment()` / `EntityQuery::increment()`, and nested transaction support in `ConnectionManager::transaction()`.
 
 ### Changed
 
-- Phase 57: Unified visual tokens and component styles between `themes/admin-default`, `themes/admin-ocean`, `extensions/franchise`, and `themes/default` (`--accent-subtle`, `--accent-border`, `--surface-subtle`, `--surface-glass`, `--radius-card`, `--shadow-card`), replacing hardcoded rgba values with semantic CSS variables across all 4 surface modes (`light`, `dark`, `midnight`, `ocean`) and 5 accent palettes (`crimson`, `blue`, `emerald`, `cyan`, `amber`).
+- Phase 57: Unified visual tokens and component styles between `themes/admin-default`, `themes/admin-ocean`, `extensions/franchise`, and `themes/default` (`--accent-subtle`, `--accent-border`, `--surface-subtle`, `--surface-glass`, `--radius-card`, `--shadow-card`).
+- Phase 58: Aligned Nginx `client_max_body_size 10m;` with `php.ini` (`post_max_size = 10M`) and removed dead `/upload` location blocks in `docker/nginx/default.conf` and `deploy/hosting/nginx.vps.conf`.
+- Phase 61: Cached asset SHA-384 SRI and SHA-256 version digests in `AssetLoader` (`self::$digestCache`), prioritized active theme assets in `AssetLoader::resolveAssetFile()`, and shared `assets_dist` volume between `php` and `nginx` in `docker-compose.prod.yml`.
+- Phase 62–63: Replaced read-modify-save counter updates in `ConfessionRepository`, `CommentRepository`, `PollRepository`, `PollOptionRepository`, `ShipPairRepository`, and `AimoderationUsageRepository` with atomic SQL increments inside transactions, replaced PHP-side 200-row keyword scanning in `ConfessionRepository::findMatchingKeywordIds()` with SQL `LIKE` queries, and capped synchronous HTTP timeouts in `AimoderationService`/`AiProviderClient`.
+
+### Security
+
+- Phase 59: Generated `request_id` at the start of `ErrorHandlingMiddleware::process()`, upgraded scheme on `X-Forwarded-Proto: https` from trusted proxies in `SecurityHeadersMiddleware`, re-resolved `user_locale` via `LocaleResolverInterface` in `AuthenticationMiddleware`, and extended `RateLimitMiddleware::isAuthRoute()` to cover standalone admin login (`RouteName::ADMIN_LOGIN_ACTION`).
+- Phase 60: Replaced fallback password in `FranchiseProvisioner` with `bin2hex(random_bytes(16))` and isolated live `RedisCache` keys and `clear()` operations per multisite `SiteContext`.
 
 ---
 

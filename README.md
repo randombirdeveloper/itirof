@@ -1,22 +1,21 @@
 # Framework
 
-A secure, modular, domain-agnostic PHP framework. It does not ship a blog, forum, shop, or CMS. It ships the foundation those things are built on, and every product feature arrives as an **extension** rendered through a **theme**.
+A secure, modular, domain-agnostic PHP framework. It does not ship a fixed blog, forum, shop, or CMS in core — it ships the foundation those systems are built on, and every domain feature arrives as a self-contained **extension** rendered through an inheritable **theme**.
 
-> Status: `v1.0.0` (All Roadmap Phases 0–12 complete). See `docs/ROADMAP.md`.
+> Status: `v1.9.0` (All Roadmap & Optimization Phases 0–64 complete). See `MEMORY.md` and `docs/ROADMAP.md`.
 
 ---
 
 ## Principles
 
-- **Domain-agnostic core.** No product logic in the core, ever.
-- **Everything is an extension.** Install, uninstall, attach, and detach without touching core or theme files.
-- **Layered MVC.** Controller → Service → Repository → Entity, with Twig views.
-- **ORM only.** Chainable entities (`find`, `findAll`, `save`, `update`, `delete`). No raw SQL.
-- **Strict and typed.** `declare(strict_types=1)` everywhere, full type declarations, PHPStan at maximum level.
-- **Nothing hardcoded.** Statuses are enums, text is i18n, paths come from `FileConfig`, JavaScript reads values from `data-*` attributes.
-- **Security first.** Secure defaults, RBAC, CSRF, rate limiting, hardened PHP, patched dependencies.
-- **Small files.** No file longer than 300 lines.
-- **No comments.** Names and types carry the meaning.
+- **Domain-agnostic core.** Zero product or business orientation in `app/`; all domain logic lives in `extensions/*`.
+- **Everything is an extension.** Install, uninstall, attach, and detach extensions at runtime without touching core or theme files.
+- **Layered MVC.** Controller → Service → Repository → Entity, with Twig views and reusable `ui_*` UI components.
+- **Fluent ORM & SchemaBuilder only.** Chainable entities (`find`, `findAll`, `where`, `with`, `increment`, `save`, `update`, `delete`) and fluent migrations (`SchemaBuilder` + `TableBlueprint`). Zero raw SQL outside `app/Database/`.
+- **Strict and typed.** `declare(strict_types=1)` everywhere, full type declarations, PHPStan at `level: max`.
+- **Nothing hardcoded.** Statuses, columns, routes, hooks, and permissions are `BackedEnum` cases; text is localized (`en`/`tr`); paths come from `FileConfig`; JavaScript reads state from `data-*` attributes.
+- **Security first.** Strict CSP with per-request nonces and SRI (`sha384`), RBAC, CSRF, route-aware rate limiting, SSRF protection, optimistic locking, and multisite tenant isolation (`SiteContext`).
+- **Small files & zero comments.** Every source file is `<= 300` lines with zero comments.
 
 ---
 
@@ -24,13 +23,23 @@ A secure, modular, domain-agnostic PHP framework. It does not ship a blog, forum
 
 | Area | Choice |
 |---|---|
-| Language | PHP 8.4+ (PHP-FPM) |
-| Database | MariaDB |
-| Cache, sessions, rate limits | Redis |
-| Templates | Twig |
-| Autoloading | Composer, PSR-4, root namespace `App\` |
+| Language | PHP 8.4+ / 8.5 (PHP-FPM) |
+| Database | MariaDB 11.4 (InnoDB, `utf8mb4_unicode_ci`) / SQLite in fast tests |
+| Cache, sessions, rate limits | Redis 7.4 (multisite namespace isolated) + `FileCache` fallback with automatic GC |
+| Templates & UI | Twig 3.30 (`autoescape: html`) + `ui_*` Accessible Component Library |
+| Autoloading | Composer PSR-4 (`App\`) + runtime extension autoloading (`Extensions\*`) |
 | Standards | PSR-1, 3, 4, 7, 11, 15, 16, 17, 18 and PER Coding Style 2.0 |
-| Runtime | Docker (nginx, php-fpm, mariadb, redis, phpMyAdmin in dev) |
+| Runtime | Docker (`nginx`, `php-fpm`, `mariadb`, `redis`, `phpMyAdmin` in `dev` profile) |
+
+---
+
+## Installed Themes & Extensions
+
+- **Themes (`themes/`):**
+  - `default` (`vendor/default-theme`): Public theme with 4 surface modes (`light`, `dark`, `midnight`, `ocean`) and 5 accent palettes (`crimson`, `blue`, `emerald`, `cyan`, `amber`).
+  - `admin-default` (`vendor/admin-default-theme`) & `admin-ocean` (`vendor/admin-ocean-theme`): Standalone Admin Panel themes sharing full token and palette parity with `default`.
+- **Extensions (`extensions/`):**
+  - `example`, `auth`, `menu`, `pagebuilder`, `confession`, `poll`, `announcement`, `wordfilter`, `aimoderation`, `report`, `ship`, `franchise` (platform-scoped wildcard subdomain multisite network).
 
 ---
 
@@ -42,6 +51,7 @@ docker compose up -d --build
 docker compose exec php composer install
 docker compose exec php php bin/console migrate
 docker compose exec php php bin/console db:seed
+docker compose exec php php bin/console assets:publish
 docker compose exec php php bin/console route:list
 docker compose exec php php bin/console cache:clear
 ```
@@ -49,13 +59,13 @@ docker compose exec php php bin/console cache:clear
 Run the quality gates:
 
 ```bash
-docker compose exec php composer test
-docker compose exec php composer analyse
-docker compose exec php composer style
-docker compose exec php composer audit
+composer test
+composer analyse
+composer style
+composer audit
 ```
 
-Development tools (phpMyAdmin) only start with the `dev` profile:
+Development tools (`phpMyAdmin`) start only with the `dev` profile:
 
 ```bash
 docker compose --profile dev up -d
@@ -66,33 +76,22 @@ docker compose --profile dev up -d
 ## Repository Layout
 
 ```
-app/            Framework code (Kernel, Controllers, Services, Repositories, Entities, DTO, Enums, Middleware, Support)
-config/         Configuration files
-database/       Migrations and seeders
-resources/      Translations and core views
-themes/         Installed themes
-extensions/     Installed extensions
-assets/         Front-end sources (src) and builds (dist)
-public/         Web root, front controller only
-storage/        Logs, cache, uploads (outside the web root)
-tests/          Unit, Integration, Feature, Architecture
-docker/         Container configuration
-docs/           Project documentation
-agent.md        Rules for AI agents
+app/            Core framework (Kernel, Controllers, Services, Repositories, Entities, DTO, Enums, Middleware, Support)
+config/         Environment-driven configuration files
+database/       Core fluent migrations and seeders
+resources/      Core translations (en/tr) and reusable Twig UI components (ui_*)
+themes/         Public and Admin themes (default, admin-default, admin-ocean)
+extensions/     Modular domain and platform extensions
+assets/         Core front-end ES module sources and dist builds
+public/         Web root (index.php front controller and published assets)
+storage/        Logs, cache, and private uploads (outside web root)
+tests/          Unit, Integration, Feature, and Architecture test suites
+docker/         Hardened container configurations
+deploy/         Production VPS and hosting configurations
+docs/           Architecture, security, testing, i18n, and operational docs
+agent.md        Binding engineering rules
 MEMORY.md       Live project state
 ```
-
----
-
-## Request Flow
-
-```
-Request → Middleware pipeline → Router → Controller → Service → Repository → Entity → MariaDB
-                                              ↓
-                                   Response DTO or View data → Twig → Response
-```
-
-Hooks fire at defined points in this flow so extensions can react or alter data without modifying core code.
 
 ---
 
@@ -100,23 +99,17 @@ Hooks fire at defined points in this flow so extensions can react or alter data 
 
 | Document | Contents |
 |---|---|
-| `agent.md` | Binding rules for AI agents |
-| `MEMORY.md` | Live project state and change log |
-| `docs/ARCHITECTURE.md` | Layers, kernel, ORM, request lifecycle |
-| `docs/CONVENTIONS.md` | Naming and code patterns with examples |
+| `agent.md` | Binding engineering rules and quality gates |
+| `MEMORY.md` | Live project state, inventory links, and change log |
+| `docs/ARCHITECTURE.md` | Layers, kernel, ORM, multisite isolation, request lifecycle |
+| `docs/CONVENTIONS.md` | Naming and code patterns |
 | `docs/ROADMAP.md` | Build phases and definitions of done |
-| `docs/SECURITY.md` | Security policy and checklist |
-| `docs/TESTING.md` | Testing strategy |
-| `docs/EXTENSIONS.md` | Extensions, themes, hooks |
-| `docs/I18N.md` | Localization and route localization |
-| `docs/DOCKER.md` | Infrastructure |
+| `docs/SECURITY.md` | Security policy, CSP, RBAC, and audit checklist |
+| `docs/TESTING.md` | Testing strategy and architecture invariants |
+| `docs/EXTENSIONS.md` | Extension, theme, component, and hook contracts |
+| `docs/I18N.md` | Localization and route translation |
+| `docs/DOCKER.md` | Container and wildcard subdomain infrastructure |
 | `CHANGELOG.md` | Release history |
-
----
-
-## Working With AI Agents
-
-Every agent reads `agent.md` and `MEMORY.md` before acting, follows the work loop (read memory, plan, implement, test, security check, update memory, commit), and commits after each completed operation.
 
 ---
 
