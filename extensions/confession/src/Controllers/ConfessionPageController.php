@@ -19,6 +19,7 @@ use Psr\Http\Message\ServerRequestInterface;
 final readonly class ConfessionPageController
 {
     public const string HOME_VIEW = 'pages/home.twig';
+    public const string SUBMIT_VIEW = 'pages/submit.twig';
     public const string DETAIL_VIEW = 'pages/detail.twig';
     public const string APPEAL_VIEW = 'pages/appeal.twig';
     public const string KVKK_VIEW = 'pages/kvkk.twig';
@@ -48,6 +49,17 @@ final readonly class ConfessionPageController
                 'feed_page' => $page,
                 'feed_category' => $category,
                 'feed_tag' => $tag,
+                'current_page' => 'home',
+            ]),
+        );
+    }
+
+    public function submit(): ResponseInterface
+    {
+        return $this->view->renderResponse(
+            self::SUBMIT_VIEW,
+            array_merge($this->sharedViewData($this->translator->get(ConfessionLang::PAGE_SUBMIT_TITLE->value)), [
+                'current_page' => 'submit',
             ]),
         );
     }
@@ -70,6 +82,7 @@ final readonly class ConfessionPageController
             array_merge($this->sharedViewData($title), [
                 'confession' => $confession,
                 'slug' => $slug,
+                'current_page' => 'detail',
             ]),
         );
     }
@@ -84,6 +97,7 @@ final readonly class ConfessionPageController
             self::APPEAL_VIEW,
             array_merge($this->sharedViewData($this->translator->get(ConfessionLang::PAGE_APPEAL_TITLE->value)), [
                 'tracking_code' => $trackingCode,
+                'current_page' => 'appeal',
             ]),
         );
     }
@@ -92,7 +106,9 @@ final readonly class ConfessionPageController
     {
         return $this->view->renderResponse(
             self::KVKK_VIEW,
-            $this->sharedViewData($this->translator->get(ConfessionLang::PAGE_KVKK_TITLE->value)),
+            array_merge($this->sharedViewData($this->translator->get(ConfessionLang::PAGE_KVKK_TITLE->value)), [
+                'current_page' => 'kvkk',
+            ]),
         );
     }
 
@@ -100,7 +116,8 @@ final readonly class ConfessionPageController
     {
         $settings = $this->settings->all();
         $isEn = $this->translator->locale()->value === 'en';
-        $settings['site.cta_href'] ??= '#confession-composer';
+        $submitUrl = $this->url(ConfessionRoute::SUBMIT->value);
+        $settings['site.cta_href'] ??= $submitUrl !== '' ? $submitUrl : '#confession-composer';
         $settings['site.cta_label'] ??= $isEn ? 'Write Confession' : 'İtiraf Yaz';
         $settings['site.showcase_href'] ??= '#story-stage';
 
@@ -109,6 +126,7 @@ final readonly class ConfessionPageController
             'settings' => $settings,
             'trending_tags' => $this->confessions->getTrendingTags(6),
             'home_url' => $this->url(ConfessionRoute::HOME->value),
+            'submit_url' => $submitUrl,
             'reaction_url' => $this->url(ConfessionRoute::ACTION_REACT->value),
         ];
     }

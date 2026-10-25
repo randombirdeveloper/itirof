@@ -6,6 +6,7 @@ namespace Extensions\Confession\Services;
 
 use App\Contracts\AuditLoggerInterface;
 use App\Contracts\ErrorHandlerInterface;
+use App\Contracts\HookDispatcherInterface;
 use App\Contracts\RouterInterface;
 use App\Contracts\SanitizerInterface;
 use App\Contracts\SluggerInterface;
@@ -22,6 +23,7 @@ use Extensions\Confession\Entities\Confession;
 use Extensions\Confession\Entities\Tag;
 use Extensions\Confession\Enums\ConfessionColumn;
 use Extensions\Confession\Enums\ConfessionLang;
+use Extensions\Confession\Enums\ConfessionRelation;
 use Extensions\Confession\Enums\ConfessionRoute;
 use Extensions\Confession\Enums\ConfessionStatus;
 use Extensions\Confession\Enums\PopularPeriod;
@@ -34,6 +36,8 @@ use Throwable;
 
 final readonly class ConfessionService
 {
+    public const string HOOK_CONFESSION_CREATED = 'confession.created';
+
     public function __construct(
         private ConfessionRepository $confessions,
         private CategoryRepository $categories,
@@ -46,6 +50,7 @@ final readonly class ConfessionService
         private AuditLoggerInterface $audit,
         private ?SettingService $settings = null,
         private ?ErrorHandlerInterface $errorHandler = null,
+        private ?HookDispatcherInterface $hooks = null,
     ) {}
 
     public function getFeed(?string $categorySlug = null, int $limit = 10, int $page = 1, ?Locale $locale = null, ?string $tagSlug = null): array
@@ -112,12 +117,10 @@ final readonly class ConfessionService
             if ($category instanceof Category) {
                 $cid = $category->id() ?? 0;
                 $items[] = [
-                    'id' => $cid,
-                    'slug' => $category->slug(),
+                    'id' => $cid, 'slug' => $category->slug(),
                     'name' => $this->categories->resolveName($category, $activeLocale),
                     'description' => $this->categories->resolveDescription($category, $activeLocale),
-                    'icon_class' => $category->iconClass(),
-                    'accent_variant' => $category->accentVariant(),
+                    'icon_class' => $category->iconClass(), 'accent_variant' => $category->accentVariant(),
                     'count' => $counts[$cid] ?? 0,
                 ];
             }
@@ -133,10 +136,8 @@ final readonly class ConfessionService
         foreach ($this->roles->findAllOrderedWithTranslations() as $role) {
             if ($role instanceof AuthorRole) {
                 $items[] = [
-                    'id' => $role->id() ?? 0,
-                    'slug' => $role->slug(),
-                    'name' => $this->roles->resolveName($role, $activeLocale),
-                    'icon_class' => $role->iconClass(),
+                    'id' => $role->id() ?? 0, 'slug' => $role->slug(),
+                    'name' => $this->roles->resolveName($role, $activeLocale), 'icon_class' => $role->iconClass(),
                 ];
             }
         }
@@ -197,12 +198,20 @@ final readonly class ConfessionService
             ConfessionColumn::VERSION->value => 1,
         ]));
 
-        $this->attachParsedTags($confession->id() ?? 0, $dto->tags);
+        $confessionId = $confession->id() ?? 0;
+        $this->attachParsedTags($confessionId, $dto->tags);
+        $this->hooks?->filter(self::HOOK_CONFESSION_CREATED, $confessionId, [
+            'confession_id' => $confessionId,
+            'serial_code' => $confession->serialCode(),
+            'poll_question' => $dto->poll_question,
+            'poll_options' => [$dto->poll_option_1, $dto->poll_option_2, $dto->poll_option_3, $dto->poll_option_4],
+            'locale' => $this->translator->locale()->value,
+        ]);
         $this->settings?->flushViewCache();
         $this->audit->record(
             SecurityEvent::EXTENSION_ACTION,
             $userId,
-            ['extension' => ConfessionProvider::VENDOR_NAMESPACE, 'action' => 'confession.create', 'id' => $confession->id() ?? 0],
+            ['extension' => ConfessionProvider::VENDOR_NAMESPACE, 'action' => 'confession.create', 'id' => $confessionId],
             $ip,
         );
 
@@ -211,9 +220,9 @@ final readonly class ConfessionService
 
     public function formatConfession(Confession $confession, Locale $locale): array
     {
-        $category = $confession->relation(\Extensions\Confession\Enums\ConfessionRelation::CATEGORY);
-        $role = $confession->relation(\Extensions\Confession\Enums\ConfessionRelation::AUTHOR_ROLE);
-        $tagsRel = $confession->relation(\Extensions\Confession\Enums\ConfessionRelation::TAGS);
+        $category = $confession->relation(ConfessionRelation::CATEGORY);
+        $role = $confession->relation(ConfessionRelation::AUTHOR_ROLE);
+        $tagsRel = $confession->relation(ConfessionRelation::TAGS);
         $tagList = [];
         if ($tagsRel instanceof EntityCollection) {
             foreach ($tagsRel as $tag) {
@@ -231,11 +240,8 @@ final readonly class ConfessionService
         }
 
         return [
-            'id' => $confession->id() ?? 0,
-            'serial_code' => $confession->serialCode(),
-            'slug' => $confession->slug(),
-            'detail_url' => $detailUrl,
-            'category_id' => $confession->categoryId(),
+            'id' => $confession->id() ?? 0, 'serial_code' => $confession->serialCode(), 'slug' => $confession->slug(),
+            'detail_url' => $detailUrl, 'category_id' => $confession->categoryId(),
             'category_slug' => $category instanceof Category ? $category->slug() : '',
             'category_name' => $category instanceof Category ? $this->categories->resolveName($category, $locale) : '',
             'category_icon' => $category instanceof Category ? $category->iconClass() : 'fa-solid fa-folder',
@@ -243,21 +249,13 @@ final readonly class ConfessionService
             'author_alias' => $confession->authorAlias(),
             'author_role_name' => $role instanceof AuthorRole ? $this->roles->resolveName($role, $locale) : '',
             'author_role_icon' => $role instanceof AuthorRole ? $role->iconClass() : 'fa-solid fa-user-secret',
-            'title' => $confession->title(),
-            'excerpt' => $confession->excerpt(),
-            'body' => $confession->body(),
-            'is_story' => $confession->isStory(),
-            'story_mood' => $confession->storyMood(),
-            'story_avatar_icon' => $confession->storyAvatarIcon(),
-            'is_featured' => $confession->isFeatured(),
-            'is_editor_pick' => $confession->isEditorPick(),
-            'view_count' => $confession->viewCount(),
-            'upvote_count' => $confession->upvoteCount(),
-            'comment_count' => $confession->commentCount(),
-            'share_count' => $confession->shareCount(),
-            'status' => $confession->status()->value,
-            'published_at' => $confession->publishedAt() ?? '',
-            'tags' => $tagList,
+            'title' => $confession->title(), 'excerpt' => $confession->excerpt(), 'body' => $confession->body(),
+            'is_story' => $confession->isStory(), 'story_mood' => $confession->storyMood(),
+            'story_avatar_icon' => $confession->storyAvatarIcon(), 'is_featured' => $confession->isFeatured(),
+            'is_editor_pick' => $confession->isEditorPick(), 'view_count' => $confession->viewCount(),
+            'upvote_count' => $confession->upvoteCount(), 'comment_count' => $confession->commentCount(),
+            'share_count' => $confession->shareCount(), 'status' => $confession->status()->value,
+            'published_at' => $confession->publishedAt() ?? '', 'tags' => $tagList,
         ];
     }
 

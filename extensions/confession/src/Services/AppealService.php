@@ -13,8 +13,12 @@ use App\Exceptions\ValidationException;
 use Extensions\Confession\ConfessionProvider;
 use Extensions\Confession\DTO\Request\CreateAppealRequest;
 use Extensions\Confession\Entities\Appeal;
+use Extensions\Confession\Enums\AppealNotificationChannel;
 use Extensions\Confession\Enums\AppealReason;
+use Extensions\Confession\Enums\AppealRequestedAction;
 use Extensions\Confession\Enums\AppealStatus;
+use Extensions\Confession\Enums\AppealTargetType;
+use Extensions\Confession\Enums\AppealUrgency;
 use Extensions\Confession\Enums\ApplicantType;
 use Extensions\Confession\Enums\ConfessionColumn;
 use Extensions\Confession\Enums\ConfessionLang;
@@ -41,6 +45,26 @@ final readonly class AppealService
             throw new ValidationException(['applicant_type' => [ConfessionLang::ERROR_INVALID_TARGET->value]]);
         }
 
+        $targetType = AppealTargetType::tryFrom($dto->target_content_type);
+        if ($targetType === null) {
+            throw new ValidationException(['target_content_type' => [ConfessionLang::ERROR_INVALID_TARGET->value]]);
+        }
+
+        $urgency = AppealUrgency::tryFrom($dto->urgency_level);
+        if ($urgency === null) {
+            throw new ValidationException(['urgency_level' => [ConfessionLang::ERROR_INVALID_TARGET->value]]);
+        }
+
+        $requestedAction = AppealRequestedAction::tryFrom($dto->requested_action);
+        if ($requestedAction === null) {
+            throw new ValidationException(['requested_action' => [ConfessionLang::ERROR_INVALID_TARGET->value]]);
+        }
+
+        $notification = AppealNotificationChannel::tryFrom($dto->notification_preference);
+        if ($notification === null) {
+            throw new ValidationException(['notification_preference' => [ConfessionLang::ERROR_INVALID_TARGET->value]]);
+        }
+
         if ($dto->consent_given !== 1) {
             throw new ValidationException(['consent_given' => [ConfessionLang::ERROR_CONSENT_REQUIRED->value]]);
         }
@@ -50,11 +74,20 @@ final readonly class AppealService
         $appeal = $this->appeals->save(new Appeal([
             ConfessionColumn::TRACKING_CODE->value => $trackingCode,
             ConfessionColumn::CONFESSION_REF->value => $this->sanitizer->cleanText($dto->confession_ref),
+            ConfessionColumn::TARGET_CONTENT_TYPE->value => $targetType->value,
             ConfessionColumn::REASON->value => $reason->value,
+            ConfessionColumn::URGENCY_LEVEL->value => $urgency->value,
+            ConfessionColumn::REQUESTED_ACTION->value => $requestedAction->value,
+            ConfessionColumn::NOTIFICATION_PREFERENCE->value => $notification->value,
             ConfessionColumn::APPLICANT_TYPE->value => $applicantType->value,
+            ConfessionColumn::APPLICANT_FULL_NAME->value => $this->sanitizer->cleanText($dto->applicant_full_name),
             ConfessionColumn::CONTACT_EMAIL->value => $this->sanitizer->cleanText($dto->contact_email),
+            ConfessionColumn::CONTACT_PHONE->value => $this->sanitizer->cleanText($dto->contact_phone),
+            ConfessionColumn::CONTENT_URL->value => $this->sanitizer->cleanText($dto->content_url),
+            ConfessionColumn::EVIDENCE_REFERENCE->value => $this->sanitizer->cleanText($dto->evidence_reference),
             ConfessionColumn::DETAILS->value => $this->sanitizer->cleanText($dto->details),
             ConfessionColumn::CONSENT_GIVEN->value => 1,
+            ConfessionColumn::GOOD_FAITH_DECLARED->value => $dto->good_faith_declared === 1 ? 1 : 0,
             ConfessionColumn::STATUS->value => AppealStatus::PENDING->value,
             ConfessionColumn::VERSION->value => 1,
         ]));
@@ -66,6 +99,8 @@ final readonly class AppealService
                 'extension' => ConfessionProvider::VENDOR_NAMESPACE,
                 'action' => 'appeal.create',
                 'tracking_code' => $trackingCode,
+                'urgency' => $urgency->value,
+                'requested_action' => $requestedAction->value,
             ],
             $ip,
         );
@@ -95,6 +130,10 @@ final readonly class AppealService
         return [
             'tracking_code' => $appeal->trackingCode(),
             'confession_ref' => $appeal->confessionRef(),
+            'target_content_type' => $appeal->targetContentType(),
+            'urgency_level' => $appeal->urgencyLevel(),
+            'requested_action' => $appeal->requestedAction(),
+            'notification_preference' => $appeal->notificationPreference(),
             'status' => $appeal->status()->value,
             'status_label' => $statusLabel,
             'created_at' => is_string($createdAt) ? $createdAt : '',

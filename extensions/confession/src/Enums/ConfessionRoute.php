@@ -9,6 +9,7 @@ enum ConfessionRoute: string
     case ROOT = 'confession.root';
     case LOCALE_ROOT = 'confession.locale_root';
     case HOME = 'confession.home';
+    case SUBMIT = 'confession.submit';
     case DETAIL = 'confession.detail';
     case APPEAL = 'confession.appeal';
     case KVKK = 'confession.kvkk';

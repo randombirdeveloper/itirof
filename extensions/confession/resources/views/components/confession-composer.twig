@@ -1,5 +1,6 @@
 {% set categories = data.categories|default([]) %}
 {% set roles = data.roles|default([]) %}
+{% set submit_page_url = data.submit_url|default(submit_url|default('')) %}
 <section id="confession-composer" class="composer-card">
     <div class="composer-intro">
         <span class="composer-eyebrow"><i class="fa-solid fa-pen-nib" aria-hidden="true"></i> {{ t('theme.confession.composer_eyebrow') }}</span>
@@ -8,6 +9,12 @@
         <div class="composer-trust-badges">
             <span class="status-pill pill-safe"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> {{ t('theme.confession.badge_zero_ip') }}</span>
             <span class="status-pill"><i class="fa-solid fa-lock" aria-hidden="true"></i> {{ t('theme.confession.badge_kvkk') }}</span>
+            {% if submit_page_url and submit_page_url != '#' %}
+                <a href="{{ submit_page_url }}" class="btn btn-ghost btn-sm" data-composer-dedicated-link>
+                    <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
+                    <span>{{ t('theme.confession.open_submit_page') }}</span>
+                </a>
+            {% endif %}
         </div>
     </div>
     <form method="post" action="{{ data.confession_store_url|default(confession_store_url|default('#')) }}" class="composer-form-side">
@@ -22,6 +29,7 @@
             {{ ui_input({name: 'tags', maxlength: 255, placeholder: t('theme.confession.tags_placeholder')}) }}
         </div>
         {{ ui_textarea({name: 'body', required: true, minlength: 15, maxlength: 5000, placeholder: props.placeholder|default(t('theme.confession.body_placeholder')), data: {'char-input': true, 'char-counter': 'composer'}}) }}
+        {{ hook('confession.composer.fields', {'locale': locale|default('en')}) }}
         <div class="composer-bottom-row">
             <span class="char-counter" data-counter-id="composer">0 / 5000</span>
             {{ ui_button({type: 'submit', variant: 'primary', icon: 'fa-solid fa-paper-plane', label: props.submit_label|default(t('theme.confession.submit_button'))}) }}

@@ -10,8 +10,13 @@ use App\Contracts\RouterInterface;
 use App\Contracts\TranslatorInterface;
 use App\Enums\Locale;
 use App\Hooks\HookContext;
+use BackedEnum;
 use Extensions\Confession\ConfessionProvider;
+use Extensions\Confession\Enums\AppealNotificationChannel;
 use Extensions\Confession\Enums\AppealReason;
+use Extensions\Confession\Enums\AppealRequestedAction;
+use Extensions\Confession\Enums\AppealTargetType;
+use Extensions\Confession\Enums\AppealUrgency;
 use Extensions\Confession\Enums\ApplicantType;
 use Extensions\Confession\Enums\ConfessionRoute;
 use Extensions\Confession\Services\AppealService;
@@ -87,6 +92,7 @@ final readonly class ConfessionComponentDataListener implements FilterListenerIn
                 'categories' => $this->confessions->getCategoriesWithCounts($locale),
                 'roles' => $this->confessions->getAuthorRoles($locale),
                 'confession_store_url' => $this->safeUrl(ConfessionRoute::ACTION_STORE, [], $locale),
+                'submit_url' => $this->safeUrl(ConfessionRoute::SUBMIT, [], $locale),
             ],
             'faq-accordion' => [
                 'items' => $this->faqs->getByGroup(
@@ -115,8 +121,12 @@ final readonly class ConfessionComponentDataListener implements FilterListenerIn
             'comment-thread' => $this->resolveCommentThreadData($slotContext, $locale),
             'related-confessions' => $this->resolveRelatedData($props, $slotContext, $locale),
             'appeal-form' => [
-                'reasons' => $this->resolveAppealReasons($locale),
-                'applicant_types' => $this->resolveApplicantTypes($locale),
+                'reasons' => $this->resolveEnumOptions(AppealReason::cases(), $locale),
+                'applicant_types' => $this->resolveEnumOptions(ApplicantType::cases(), $locale),
+                'target_types' => $this->resolveEnumOptions(AppealTargetType::cases(), $locale),
+                'urgency_levels' => $this->resolveEnumOptions(AppealUrgency::cases(), $locale),
+                'requested_actions' => $this->resolveEnumOptions(AppealRequestedAction::cases(), $locale),
+                'notification_channels' => $this->resolveEnumOptions(AppealNotificationChannel::cases(), $locale),
                 'appeal_store_url' => $this->safeUrl(ConfessionRoute::ACTION_APPEAL, [], $locale),
                 'appeal_page_url' => $this->safeUrl(ConfessionRoute::APPEAL, [], $locale),
                 'appeal_status_url' => $this->safeUrl(ConfessionRoute::ACTION_APPEAL_STATUS, [], $locale),
@@ -175,30 +185,21 @@ final readonly class ConfessionComponentDataListener implements FilterListenerIn
         ];
     }
 
-    private function resolveAppealReasons(Locale $locale): array
+    private function resolveEnumOptions(array $cases, Locale $locale): array
     {
-        $reasons = [];
-        foreach (AppealReason::cases() as $case) {
-            $reasons[] = [
-                'value' => $case->value,
-                'label' => $this->translator->get($case->label(), [], $locale, ConfessionProvider::VENDOR_NAMESPACE),
-            ];
+        $options = [];
+        foreach ($cases as $case) {
+            if ($case instanceof BackedEnum && method_exists($case, 'label')) {
+                $rawLabel = $case->label();
+                $labelKey = is_string($rawLabel) ? $rawLabel : (string) $case->value;
+                $options[] = [
+                    'value' => (string) $case->value,
+                    'label' => $this->translator->get($labelKey, [], $locale, ConfessionProvider::VENDOR_NAMESPACE),
+                ];
+            }
         }
 
-        return $reasons;
-    }
-
-    private function resolveApplicantTypes(Locale $locale): array
-    {
-        $types = [];
-        foreach (ApplicantType::cases() as $case) {
-            $types[] = [
-                'value' => $case->value,
-                'label' => $this->translator->get($case->label(), [], $locale, ConfessionProvider::VENDOR_NAMESPACE),
-            ];
-        }
-
-        return $types;
+        return $options;
     }
 
     private function safeUrl(ConfessionRoute $route, array $params, Locale $locale): string

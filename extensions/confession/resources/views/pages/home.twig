@@ -5,14 +5,14 @@
 {% block content %}
 <div class="page-stack" data-module="ConfessionActions" data-csrf-token="{{ csrf_token() }}" data-reaction-endpoint="{{ reaction_url|default('') }}">
     <div class="feed-col-stack">
-        {{ hook('layout.slot', {'slot': 'confession.home.top'}) }}
+        {{ hook('layout.slot', {'slot': 'confession.home.top', 'current_page': 'home'}) }}
     </div>
     <div class="content-grid">
         <div class="feed-col-stack">
-            {{ hook('layout.slot', {'slot': 'confession.home.main', 'page': feed_page|default(1), 'category': feed_category|default('all'), 'tag': feed_tag|default('')}) }}
+            {{ hook('layout.slot', {'slot': 'confession.home.main', 'current_page': 'home', 'page': feed_page|default(1), 'category': feed_category|default('all'), 'tag': feed_tag|default('')}) }}
         </div>
         <div class="sidebar-stack">
-            {{ hook('layout.slot', {'slot': 'confession.home.sidebar'}) }}
+            {{ hook('layout.slot', {'slot': 'confession.home.sidebar', 'current_page': 'home'}) }}
         </div>
     </div>
 </div>

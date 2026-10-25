@@ -19,7 +19,12 @@ use App\Http\Message\ServerRequest;
 use App\Http\Message\Uri;
 use App\Kernel\Application;
 use App\Kernel\HttpKernel;
+use Extensions\Confession\Entities\Appeal;
 use Extensions\Confession\Entities\Confession;
+use Extensions\Confession\Enums\AppealNotificationChannel;
+use Extensions\Confession\Enums\AppealRequestedAction;
+use Extensions\Confession\Enums\AppealTargetType;
+use Extensions\Confession\Enums\AppealUrgency;
 use Extensions\Confession\Seeders\ConfessionDatabaseSeeder;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\ResponseInterface;
@@ -92,7 +97,7 @@ final class ConfessionPagesAndActionsFeatureTest extends TestCase
         }
     }
 
-    public function test_home_detail_appeal_and_kvkk_pages_render_in_tr_and_en_via_pagebuilder_slots(): void
+    public function test_home_submit_detail_appeal_and_kvkk_pages_render_in_tr_and_en_via_pagebuilder_slots(): void
     {
         $firstConfession = Confession::query()->first();
         self::assertInstanceOf(Confession::class, $firstConfession);
@@ -111,6 +116,13 @@ final class ConfessionPagesAndActionsFeatureTest extends TestCase
         self::assertStringContainsString('Son İtiraflar', $trHomeBody);
         self::assertStringContainsString('class="confession-feed-section"', $trHomeBody);
         self::assertStringContainsString('data-menu-slug="header-main"', $trHomeBody);
+        self::assertStringContainsString('/tr/itiraf-et', $trHomeBody);
+
+        $trSubmit = $this->dispatchGet('/tr/itiraf-et');
+        self::assertSame(HttpStatus::OK->value, $trSubmit->getStatusCode());
+        $trSubmitBody = (string) $trSubmit->getBody();
+        self::assertStringContainsString('Yeni İtiraf &amp; Topluluk Anketi Oluştur', $trSubmitBody);
+        self::assertStringContainsString('id="confession-composer"', $trSubmitBody);
 
         $trDetail = $this->dispatchGet('/tr/itiraf/' . $slug);
         self::assertSame(HttpStatus::OK->value, $trDetail->getStatusCode());
@@ -124,6 +136,10 @@ final class ConfessionPagesAndActionsFeatureTest extends TestCase
         $trAppealBody = (string) $trAppeal->getBody();
         self::assertStringContainsString('class="appeal-form-card"', $trAppealBody);
         self::assertStringContainsString('class="process-steps-section"', $trAppealBody);
+        self::assertStringContainsString('name="target_content_type"', $trAppealBody);
+        self::assertStringContainsString('name="urgency_level"', $trAppealBody);
+        self::assertStringContainsString('name="requested_action"', $trAppealBody);
+        self::assertStringContainsString('name="notification_preference"', $trAppealBody);
 
         $trKvkk = $this->dispatchGet('/tr/kvkk-aydinlatma');
         self::assertSame(HttpStatus::OK->value, $trKvkk->getStatusCode());
@@ -136,6 +152,10 @@ final class ConfessionPagesAndActionsFeatureTest extends TestCase
         $enHomeBody = (string) $enHome->getBody();
         self::assertStringContainsString('Everything left unspoken is right here.', $enHomeBody);
         self::assertStringContainsString('Recent Confessions', $enHomeBody);
+
+        $enSubmit = $this->dispatchGet('/en/write-confession');
+        self::assertSame(HttpStatus::OK->value, $enSubmit->getStatusCode());
+        self::assertStringContainsString('Write a Confession &amp; Attach a Community Poll', (string) $enSubmit->getBody());
 
         $enAppeal = $this->dispatchGet('/en/appeal-removal');
         self::assertSame(HttpStatus::OK->value, $enAppeal->getStatusCode());
@@ -187,10 +207,19 @@ final class ConfessionPagesAndActionsFeatureTest extends TestCase
 
         $appealResp = $this->dispatchPost('/tr/itiraz-kaldirma/gonder', [
             'confession_ref' => '#8492',
+            'target_content_type' => AppealTargetType::POLL->value,
             'reason' => 'personal_data',
-            'applicant_type' => 'affected_person',
+            'urgency_level' => AppealUrgency::CRITICAL->value,
+            'requested_action' => AppealRequestedAction::ANONYMIZE_REDACT->value,
+            'applicant_type' => 'legal_representative',
+            'applicant_full_name' => 'Av. Deniz Yılmaz',
             'contact_email' => 'hukuk@ornek.com',
+            'contact_phone' => '+90 532 000 00 00',
+            'notification_preference' => AppealNotificationChannel::EMAIL_AND_CODE->value,
+            'content_url' => 'https://kampus.local/tr/itiraf/itiraf-8492',
+            'evidence_reference' => 'Noter Tespit #2026-104',
             'details' => 'İlgili içerikte kişisel verim bulunduğu için kaldırılmasını talep ediyorum.',
+            'good_faith_declared' => 1,
             'consent_given' => 1,
         ]);
         self::assertSame(HttpStatus::CREATED->value, $appealResp->getStatusCode());
@@ -199,6 +228,16 @@ final class ConfessionPagesAndActionsFeatureTest extends TestCase
         $appealData = is_array($appealJson['data'] ?? null) ? $appealJson['data'] : [];
         $trackingCode = is_string($appealData['tracking_code'] ?? null) ? $appealData['tracking_code'] : '';
         self::assertStringStartsWith('TRK-', $trackingCode);
+
+        $savedAppeal = Appeal::query()->where('tracking_code', $trackingCode)->first();
+        self::assertInstanceOf(Appeal::class, $savedAppeal);
+        self::assertSame(AppealTargetType::POLL->value, $savedAppeal->targetContentType());
+        self::assertSame(AppealUrgency::CRITICAL->value, $savedAppeal->urgencyLevel());
+        self::assertSame(AppealRequestedAction::ANONYMIZE_REDACT->value, $savedAppeal->requestedAction());
+        self::assertSame(AppealNotificationChannel::EMAIL_AND_CODE->value, $savedAppeal->notificationPreference());
+        self::assertSame('Av. Deniz Yılmaz', $savedAppeal->applicantFullName());
+        self::assertSame('+90 532 000 00 00', $savedAppeal->contactPhone());
+        self::assertTrue($savedAppeal->goodFaithDeclared());
 
         $lookupResp = $this->dispatchPost('/tr/itiraz-kaldirma/durum', [
             'tracking_code' => $trackingCode,

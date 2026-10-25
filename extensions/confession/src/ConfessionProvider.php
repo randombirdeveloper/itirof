@@ -170,6 +170,7 @@ final class ConfessionProvider implements ExtensionProviderInterface
             extensionNamespace: self::EXTENSION_NAMESPACE,
         ));
         $this->addRoute($router, ConfessionRoute::HOME, HttpMethod::GET, ConfessionLang::ROUTE_HOME, ConfessionPageController::class, 'home');
+        $this->addRoute($router, ConfessionRoute::SUBMIT, HttpMethod::GET, ConfessionLang::ROUTE_SUBMIT, ConfessionPageController::class, 'submit');
         $this->addRoute($router, ConfessionRoute::DETAIL, HttpMethod::GET, ConfessionLang::ROUTE_DETAIL, ConfessionPageController::class, 'detail', ['slug' => '[a-z0-9-]+']);
         $this->addRoute($router, ConfessionRoute::APPEAL, HttpMethod::GET, ConfessionLang::ROUTE_APPEAL, ConfessionPageController::class, 'appeal');
         $this->addRoute($router, ConfessionRoute::KVKK, HttpMethod::GET, ConfessionLang::ROUTE_KVKK, ConfessionPageController::class, 'kvkk');

@@ -5,14 +5,14 @@
 {% block content %}
 <div class="page-stack" data-module="ConfessionActions" data-csrf-token="{{ csrf_token() }}" data-reaction-endpoint="{{ reaction_url|default('') }}">
     <div class="feed-col-stack">
-        {{ hook('layout.slot', {'slot': 'confession.appeal.top'}) }}
+        {{ hook('layout.slot', {'slot': 'confession.appeal.top', 'current_page': 'appeal'}) }}
     </div>
     <div class="content-grid">
         <div class="feed-col-stack">
-            {{ hook('layout.slot', {'slot': 'confession.appeal.main', 'tracking_code': tracking_code|default('')}) }}
+            {{ hook('layout.slot', {'slot': 'confession.appeal.main', 'current_page': 'appeal', 'tracking_code': tracking_code|default('')}) }}
         </div>
         <div class="sidebar-stack">
-            {{ hook('layout.slot', {'slot': 'confession.appeal.sidebar'}) }}
+            {{ hook('layout.slot', {'slot': 'confession.appeal.sidebar', 'current_page': 'appeal'}) }}
         </div>
     </div>
 </div>

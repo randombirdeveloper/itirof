@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 return [
     'ext.confession.route.home' => 'itiraflar',
+    'ext.confession.route.submit' => 'itiraf-et',
     'ext.confession.route.detail' => 'itiraf/{slug}',
     'ext.confession.route.appeal' => 'itiraz-kaldirma',
     'ext.confession.route.kvkk' => 'kvkk-aydinlatma',

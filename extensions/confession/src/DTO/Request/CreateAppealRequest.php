@@ -32,5 +32,23 @@ final readonly class CreateAppealRequest
         #[Rule(RuleName::INTEGER)]
         #[Rule(RuleName::POSITIVE)]
         public int $consent_given,
+        #[Rule(RuleName::MAX_LENGTH, '32')]
+        public string $target_content_type = 'confession',
+        #[Rule(RuleName::MAX_LENGTH, '32')]
+        public string $urgency_level = 'normal',
+        #[Rule(RuleName::MAX_LENGTH, '32')]
+        public string $requested_action = 'full_removal',
+        #[Rule(RuleName::MAX_LENGTH, '32')]
+        public string $notification_preference = 'email_and_code',
+        #[Rule(RuleName::MAX_LENGTH, '160')]
+        public string $applicant_full_name = '',
+        #[Rule(RuleName::MAX_LENGTH, '40')]
+        public string $contact_phone = '',
+        #[Rule(RuleName::MAX_LENGTH, '255')]
+        public string $content_url = '',
+        #[Rule(RuleName::MAX_LENGTH, '255')]
+        public string $evidence_reference = '',
+        #[Rule(RuleName::INTEGER)]
+        public int $good_faith_declared = 1,
     ) {}
 }

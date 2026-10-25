@@ -32,5 +32,15 @@ final readonly class CreateConfessionRequest
         public string $body,
         #[Rule(RuleName::MAX_LENGTH, '255')]
         public string $tags = '',
+        #[Rule(RuleName::MAX_LENGTH, '255')]
+        public string $poll_question = '',
+        #[Rule(RuleName::MAX_LENGTH, '160')]
+        public string $poll_option_1 = '',
+        #[Rule(RuleName::MAX_LENGTH, '160')]
+        public string $poll_option_2 = '',
+        #[Rule(RuleName::MAX_LENGTH, '160')]
+        public string $poll_option_3 = '',
+        #[Rule(RuleName::MAX_LENGTH, '160')]
+        public string $poll_option_4 = '',
     ) {}
 }

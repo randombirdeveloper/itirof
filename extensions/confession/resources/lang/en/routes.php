@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 return [
     'ext.confession.route.home' => 'confessions',
+    'ext.confession.route.submit' => 'write-confession',
     'ext.confession.route.detail' => 'confession/{slug}',
     'ext.confession.route.appeal' => 'appeal-removal',
     'ext.confession.route.kvkk' => 'privacy-kvkk',

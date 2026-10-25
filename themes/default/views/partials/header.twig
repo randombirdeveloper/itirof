@@ -19,7 +19,7 @@
                 <span class="theme-dot" aria-hidden="true"></span>
                 <span class="hide-mobile">{{ t('theme.shell.appearance') }}</span>
             </button>
-            <a href="{{ settings['site.cta_href']|default('#main-form') }}" class="btn btn-primary hide-mobile">
+            <a href="{{ submit_url|default(settings['site.cta_href']|default('#main-form')) }}" class="btn btn-primary hide-mobile">
                 <i class="fa-solid fa-pen-nib" aria-hidden="true"></i>
                 <span>{{ settings['site.cta_label']|default(t('theme.shell.cta_write')) }}</span>
             </a>
@@ -155,7 +155,7 @@
         <i class="fa-solid fa-fire" aria-hidden="true"></i>
         <span>{{ t('theme.shell.mobile_showcase') }}</span>
     </a>
-    <a href="{{ settings['site.cta_href']|default('#main-form') }}" class="mobile-nav-btn" aria-label="{{ t('theme.shell.mobile_write') }}">
+    <a href="{{ submit_url|default(settings['site.cta_href']|default('#main-form')) }}" class="mobile-nav-btn" aria-label="{{ t('theme.shell.mobile_write') }}">
         <span class="mobile-fab"><i class="fa-solid fa-plus" aria-hidden="true"></i></span>
     </a>
     <button type="button" class="mobile-nav-btn" data-dialog-open="searchWidget">

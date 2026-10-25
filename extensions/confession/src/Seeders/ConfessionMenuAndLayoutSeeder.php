@@ -58,11 +58,13 @@ final class ConfessionMenuAndLayoutSeeder
         return [
             'header-main' => [
                 ['target' => ConfessionRoute::HOME->value, 'labels' => $this->t('Günlük Storyler & Akış', 'Daily Stories & Feed')],
+                ['target' => ConfessionRoute::SUBMIT->value, 'labels' => $this->t('İtiraf Et', 'Write Confession')],
                 ['target' => ConfessionRoute::APPEAL->value, 'labels' => $this->t('İtiraz & Uyarı', 'Appeal & Notice')],
                 ['target' => ConfessionRoute::KVKK->value, 'labels' => $this->t('KVKK', 'Privacy & KVKK')],
             ],
             'footer-sections' => [
                 ['target' => ConfessionRoute::HOME->value, 'labels' => $this->t('Son İtiraflar & Storyler', 'Recent Confessions & Stories')],
+                ['target' => ConfessionRoute::SUBMIT->value, 'labels' => $this->t('Yeni İtiraf Gönder', 'Submit a Confession')],
                 ['target' => ConfessionRoute::APPEAL->value, 'labels' => $this->t('İtiraz & Uyar-Kaldır', 'Appeal & Takedown')],
             ],
             'footer-legal' => [
@@ -121,6 +123,41 @@ final class ConfessionMenuAndLayoutSeeder
                 $this->node('n_100000000007', 'sidebar-tags', ['title' => $this->t('Popüler Etiketler', 'Popular Tags'), 'limit' => 8]),
                 $this->node('n_100000000008', 'sidebar-popular', ['title' => $this->t('Popüler İtiraflar', 'Popular Confessions'), 'limit' => 4]),
                 $this->node('n_100000000009', 'sidebar-recent-comments', ['title' => $this->t('Son Yorumlar', 'Recent Comments'), 'limit' => 4]),
+            ],
+            'confession.submit.top' => [
+                $this->node('n_500000000001', 'editorial-hero', [
+                    'eyebrow' => $this->t('SIFIR IP · %100 ANONİM PAYLAŞIM MERKEZİ', 'ZERO-IP · 100% ANONYMOUS SUBMISSION STUDIO'),
+                    'title' => $this->t('Yeni İtiraf & Topluluk Anketi Oluştur', 'Write a Confession & Attach a Community Poll'),
+                    'description' => $this->t('Kimliğin veya IP adresin kaydedilmeden kampüs gündemine not düş, istersen paylaşımına çok seçenekli bir topluluk anketi ekle.', 'Share your story on the campus board with zero IP logging, and optionally attach an interactive community poll to your post.'),
+                    'primary_label' => $this->t('Formu Doldur', 'Fill Submission Form'),
+                    'primary_href' => '#confession-composer',
+                    'secondary_label' => $this->t('Kuralları İncele', 'Review Board Rules'),
+                    'secondary_href' => '#faq',
+                ]),
+            ],
+            'confession.submit.main' => [
+                $this->node('n_500000000002', 'confession-composer', [
+                    'title' => $this->t('Anonim İtiraf & Anket Gönderim Formu', 'Anonymous Confession & Poll Submission Form'),
+                    'description' => $this->t('Kategori, dönem bilgisi ve başlık seçerek itirafını yaz. Dilersen aynı form içinden topluluk oylamasına açılacak bir anket de ekleyebilirsin.', 'Choose a category, year/role, and topic to submit your confession. You can also attach a poll directly from this form.'),
+                    'placeholder' => $this->t('Amfide, kütüphanede veya nöbette anlatmak istediğin ne varsa buraya yaz...', 'Write what happened in the lecture hall, library, or shift...'),
+                    'submit_label' => $this->t('Anonim Yayınla', 'Publish Anonymously'),
+                ]),
+                $this->node('n_500000000003', 'faq-accordion', [
+                    'title' => $this->t('Paylaşım Kuralları & Gizlilik Güvencesi', 'Submission Rules & Privacy Guarantee'),
+                    'subtitle' => $this->t('', ''),
+                    'group_key' => 'home',
+                    'limit' => 6,
+                ]),
+            ],
+            'confession.submit.sidebar' => [
+                $this->node('n_500000000004', 'sidebar-info-card', [
+                    'title' => $this->t('Anonimlik ve Moderasyon İlkeleri', 'Anonymity & Moderation Principles'),
+                    'body' => $this->t('Paylaşımlarda açık isim, telefon numarası veya hasta mahremiyetini ihlal eden bilgiler yer alamaz.', 'Posts must not include full names, phone numbers, or patient-identifying clinical details.'),
+                    'cta_label' => $this->t('KVKK Metnini Oku', 'Read KVKK Notice'),
+                    'cta_href' => '#faq',
+                ]),
+                $this->node('n_500000000005', 'sidebar-categories', ['title' => $this->t('Kategoriler', 'Categories')]),
+                $this->node('n_500000000006', 'sidebar-tags', ['title' => $this->t('Popüler Etiketler', 'Popular Tags'), 'limit' => 8]),
             ],
             'confession.detail.main' => [
                 $this->node('n_200000000001', 'confession-detail-card', ['title' => $this->t('İtiraf Detayı', 'Confession Detail')]),

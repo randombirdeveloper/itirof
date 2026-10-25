@@ -30,6 +30,7 @@
             {% endif %}
         </div>
     {% endif %}
+    {{ hook('confession.card.poll', {'confession_id': item.id, 'locale': locale|default('en')}) }}
     <div class="entry-actions">
         <button type="button" class="ig-action-btn" data-reaction-btn data-target-type="confession" data-target-id="{{ item.id }}" data-reaction-type="upvote">
             <i class="fa-solid fa-heart" aria-hidden="true"></i>
@@ -52,4 +53,3 @@
         </button>
     </div>
 </article>
-

@@ -36,6 +36,7 @@
             <h1 class="section-title">{{ item.title }}</h1>
         {% endif %}
         <p class="detail-quote-text">{{ item.body }}</p>
+        {{ hook('confession.card.poll', {'confession_id': item.id, 'locale': locale|default('en')}) }}
     </div>
     <footer class="detail-card-footer">
         <div class="detail-actions-left">

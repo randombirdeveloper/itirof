@@ -8,6 +8,7 @@ enum ConfessionLang: string
 {
     case UI_TITLE = 'ext.confession.ui.title';
     case ROUTE_HOME = 'ext.confession.route.home';
+    case ROUTE_SUBMIT = 'ext.confession.route.submit';
     case ROUTE_DETAIL = 'ext.confession.route.detail';
     case ROUTE_APPEAL = 'ext.confession.route.appeal';
     case ROUTE_KVKK = 'ext.confession.route.kvkk';
@@ -22,6 +23,7 @@ enum ConfessionLang: string
     case ROUTE_ADMIN_APPEAL_STATUS = 'ext.confession.route.admin_appeal_status';
     case ROUTE_ADMIN_SETTINGS_UPDATE = 'ext.confession.route.admin_settings_update';
     case PAGE_HOME_TITLE = 'ext.confession.page.home_title';
+    case PAGE_SUBMIT_TITLE = 'ext.confession.page.submit_title';
     case PAGE_DETAIL_TITLE = 'ext.confession.page.detail_title';
     case PAGE_APPEAL_TITLE = 'ext.confession.page.appeal_title';
     case PAGE_KVKK_TITLE = 'ext.confession.page.kvkk_title';
@@ -38,6 +40,19 @@ enum ConfessionLang: string
     case APPEAL_REASON_PRIVACY = 'ext.confession.appeal_reason.privacy';
     case APPEAL_REASON_COPYRIGHT = 'ext.confession.appeal_reason.copyright';
     case APPEAL_REASON_OTHER = 'ext.confession.appeal_reason.other';
+    case APPEAL_TARGET_CONFESSION = 'ext.confession.appeal_target.confession';
+    case APPEAL_TARGET_COMMENT = 'ext.confession.appeal_target.comment';
+    case APPEAL_TARGET_STORY = 'ext.confession.appeal_target.story';
+    case APPEAL_TARGET_POLL = 'ext.confession.appeal_target.poll';
+    case APPEAL_URGENCY_NORMAL = 'ext.confession.appeal_urgency.normal';
+    case APPEAL_URGENCY_HIGH = 'ext.confession.appeal_urgency.high';
+    case APPEAL_URGENCY_CRITICAL = 'ext.confession.appeal_urgency.critical';
+    case APPEAL_ACTION_FULL_REMOVAL = 'ext.confession.appeal_action.full_removal';
+    case APPEAL_ACTION_ANONYMIZE_REDACT = 'ext.confession.appeal_action.anonymize_redact';
+    case APPEAL_ACTION_CLOSE_COMMENTS = 'ext.confession.appeal_action.close_comments';
+    case APPEAL_ACTION_CORRECT_INFO = 'ext.confession.appeal_action.correct_info';
+    case APPEAL_NOTIFY_EMAIL_AND_CODE = 'ext.confession.appeal_notify.email_and_code';
+    case APPEAL_NOTIFY_CODE_ONLY = 'ext.confession.appeal_notify.tracking_code_only';
     case APPLICANT_AUTHOR = 'ext.confession.applicant.author';
     case APPLICANT_AFFECTED_PERSON = 'ext.confession.applicant.affected_person';
     case APPLICANT_LEGAL_REP = 'ext.confession.applicant.legal_rep';
