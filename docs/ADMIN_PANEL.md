@@ -115,29 +115,29 @@ HTTP Request (/en/admin/... or /tr/yonetim/...)
 ### Phase 31 — Routing Separation, `ADMIN_DIR` Hierarchy, Navigation Registry & Sidebar Renderer
 - [x] 31.1 Separate route translations into dedicated `routes.php` files across core and all extensions; forbid `.route.` in `ext.php`.
 - [x] 31.2 Add `FileConfig::ADMIN_DIR`, `ConfigKey::{ADMIN_DIR, VIEW_ADMIN_THEME}`, `LangKey::ROUTE_ADMIN`, `RouteDefinition::{isAdmin, pageName}`, and `Router::adminRoutes()`.
-- [ ] 31.3 Create `AdminSidebarState`, `AdminNavGroup`, `AdminPageName` enums and `AdminNavItem` value object.
-- [ ] 31.4 Implement `AdminNavigationRegistryInterface` and `AdminNavigationRegistry`, wired into `ExtensionRegistrar::detach()`.
-- [ ] 31.5 Implement `AdminSidebarRendererInterface` and `AdminSidebarRenderer` (active state by `pageName`, RBAC filtering via `AuthorizerInterface::can()`) and register `admin_sidebar()` in `TwigRenderer`.
+- [x] 31.3 Create `AdminSidebarState`, `AdminNavGroup`, `AdminPageName` enums and `AdminNavItem` value object.
+- [x] 31.4 Implement `AdminNavigationRegistryInterface` and `AdminNavigationRegistry`, wired into `ExtensionRegistrar::detach()`.
+- [x] 31.5 Implement `AdminSidebarRendererInterface` and `AdminSidebarRenderer` (active state by `pageName`, RBAC filtering via `AuthorizerInterface::can()`) and register `admin_sidebar()` in `TwigRenderer`.
 
 ### Phase 32 — Default Admin Theme (`themes/admin-default`), Unified Tokens, 3-State Sidebar JS & Components
-- [ ] 32.1 Create `themes/admin-default/theme.json` (`"parent": "default"`, sharing `tokens.css`, `base.css`, `icons.css`, `ThemeToggle.js` with `themes/default`).
-- [ ] 32.2 Write modular CSS (`admin-shell.css`, `admin-sidebar.css`, `admin-components.css`) supporting `expanded`, `icons`, and `collapsed` states across `light`, `dark`, `midnight`, and `ocean` palettes.
-- [ ] 32.3 Implement `AdminSidebar.js` ES module (`data-module="AdminSidebar"`, 3-state control, `localStorage` persistence, `aria-expanded`, zero `innerHTML`).
-- [ ] 32.4 Build all 16 `components/admin/*.twig` and 5 centralized `components/form/*.twig` components.
+- [x] 32.1 Create `themes/admin-default/theme.json` (`"parent": "default"`, sharing `tokens.css`, `base.css`, `icons.css`, `ThemeToggle.js` with `themes/default`).
+- [x] 32.2 Write modular CSS (`admin-shell.css`, `admin-sidebar.css`, `admin-components.css`) supporting `expanded`, `icons`, and `collapsed` states across `light`, `dark`, `midnight`, and `ocean` palettes.
+- [x] 32.3 Implement `AdminSidebar.js` ES module (`data-module="AdminSidebar"`, 3-state control, `localStorage` persistence, `aria-expanded`, zero `innerHTML`).
+- [x] 32.4 Build all 16 `components/admin/*.twig` and 5 centralized `components/form/*.twig` components.
 
 ### Phase 33 — Core Admin Panel Controllers, Services, DTOs & Views
-- [ ] 33.1 `AdminDashboardController` & `AdminDashboardService` (`AdminPageName::DASHBOARD`, child route `''` -> `/en/admin`, `/tr/yonetim`).
-- [ ] 33.2 `AdminExtensionController` (`AdminPageName::EXTENSIONS`, child route `extensions` -> attach, detach, install, uninstall extensions via UI).
-- [ ] 33.3 `AdminThemeController` (`AdminPageName::THEMES`, child route `themes` -> switch public theme and admin theme, palette & component inspector).
-- [ ] 33.4 `AdminAccessController` & `AdminAccessService` (`AdminPageName::{USERS, ROLES, AUDIT_LOGS}` -> RBAC role/permission management and audit log viewer).
+- [x] 33.1 `AdminDashboardController` & `AdminDashboardService` (`AdminPageName::DASHBOARD`, child route `''` -> `/en/admin`, `/tr/yonetim`).
+- [x] 33.2 `AdminExtensionController` (`AdminPageName::EXTENSIONS`, child route `extensions` -> attach, detach, install, uninstall extensions via UI).
+- [x] 33.3 `AdminThemeController` (`AdminPageName::THEMES`, child route `themes` -> switch public theme and admin theme, palette & component inspector).
+- [x] 33.4 `AdminAccessController` & `AdminAccessService` (`AdminPageName::{USERS, ROLES, AUDIT_LOGS}` -> RBAC role/permission management and audit log viewer).
 
 ### Phase 34 — Dynamic Extension Admin Attachment & View Component Refactoring
-- [ ] 34.1 Register `AdminNavItem` entries in `MenuProvider`, `PagebuilderProvider`, and `ConfessionProvider` on `boot()`.
-- [ ] 34.2 Refactor `extensions/menu`, `extensions/pagebuilder`, and `extensions/confession` admin templates to extend the unified admin layout, pass their defined `pageName`, and use `components/admin/*` + `components/form/*`.
-- [ ] 34.3 Integration & feature tests verifying that `attach` adds extension items to `AdminSidebarRenderer` and `detach` removes them cleanly.
+- [x] 34.1 Register `AdminNavItem` entries in `MenuProvider`, `PagebuilderProvider`, and `ConfessionProvider` on `boot()`.
+- [x] 34.2 Refactor `extensions/menu`, `extensions/pagebuilder`, and `extensions/confession` admin templates to extend the unified admin layout, pass their defined `pageName`, and use `components/admin/*` + `components/form/*`.
+- [x] 34.3 Integration & feature tests verifying that `attach` adds extension items to `AdminSidebarRenderer` and `detach` removes them cleanly.
 
 ### Phase 35 — Pluggable Multi-Theme Admin Verification
-- [ ] 35.1 Add secondary admin theme fixture and `ThemeManager` admin theme resolution (`ConfigKey::VIEW_ADMIN_THEME`) to verify unlimited admin theme switching without data loss or extension changes.
+- [x] 35.1 Add secondary admin theme (`themes/admin-ocean`) and `ThemeManager` admin theme resolution (`ConfigKey::VIEW_ADMIN_THEME`) to verify unlimited admin theme switching without data loss or extension changes.
 
 ### Phase 36 — Security, Accessibility, Query Budget & Architecture Hardening (`v1.4.0`)
-- [ ] 36.1 Full 403/CSRF/IDOR test matrix on all admin routes, architecture test enforcement for `AdminSidebarRenderer`, `pageName` active check, centralized form components, PHPStan max, and `CHANGELOG.md` / `MEMORY.md` sync.
+- [x] 36.1 Full 403/CSRF/IDOR test matrix on all admin routes, architecture test enforcement for `AdminSidebarRenderer`, `pageName` active check, centralized form components, PHPStan max, and `CHANGELOG.md` / `MEMORY.md` sync.

@@ -80,6 +80,23 @@ final class TranslatorAndLocaleTest extends TestCase
                 self::assertDoesNotMatchRegularExpression('/\.route\.|\'route\'\s*=>/', $extPhpContent);
             }
         }
+
+        foreach (['default', 'admin-default', 'admin-ocean'] as $themeSlug) {
+            $enTheme = $loader->loadPhpArray($fileConfig->path(FileConfig::THEMES, $themeSlug . '/resources/lang/en/theme.php'));
+            $trTheme = $loader->loadPhpArray($fileConfig->path(FileConfig::THEMES, $themeSlug . '/resources/lang/tr/theme.php'));
+            self::assertNotEmpty($enTheme);
+            self::assertSame(array_keys($enTheme), array_keys($trTheme));
+            foreach ($enTheme as $group => $enSub) {
+                $trSub = $trTheme[$group] ?? null;
+                if (is_array($enSub) && is_array($trSub)) {
+                    self::assertSame(array_keys($enSub), array_keys($trSub));
+                }
+            }
+        }
+
+        $shellTwig = (string) file_get_contents($fileConfig->path(FileConfig::THEMES, 'admin-default/views/components/admin/shell.twig'));
+        self::assertStringContainsString('{{ admin_sidebar(', $shellTwig);
+        self::assertDoesNotMatchRegularExpression('/<(?:ul|li)\b/i', $shellTwig);
     }
 
     public function test_translator_interpolates_parameters_and_supports_namespaces(): void

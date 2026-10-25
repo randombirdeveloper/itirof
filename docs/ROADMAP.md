@@ -136,21 +136,21 @@ The core stays domain-agnostic. Domain products are built as separate extensions
 
 ## Modular Admin Panel, Class-Rendered Sidebar & Pluggable Admin Themes (`v1.4.0` — `docs/ADMIN_PANEL.md`)
 
-- [ ] **Phase 31 — Routing Separation, `ADMIN_DIR` Hierarchy, Navigation Registry & Sidebar Renderer:**
+- [x] **Phase 31 — Routing Separation, `ADMIN_DIR` Hierarchy, Navigation Registry & Sidebar Renderer:**
   - [x] Separate route translations into dedicated `routes.php` files in core and all extensions (`menu`, `pagebuilder`, `confession`, `auth`); forbid route keys in `ext.php`
   - [x] Add `FileConfig::ADMIN_DIR`, `ConfigKey::{ADMIN_DIR, VIEW_ADMIN_THEME}`, `LangKey::ROUTE_ADMIN`, `RouteDefinition::{isAdmin, pageName}`, and `Router::adminRoutes()` mounting all admin routes as children of `ADMIN_DIR`
-  - [ ] Add `AdminSidebarState` (`expanded`, `icons`, `collapsed`), `AdminNavGroup`, `AdminPageName`, `AdminNavItem`, `AdminNavigationRegistryInterface`/`AdminNavigationRegistry`, and `AdminSidebarRendererInterface`/`AdminSidebarRenderer` (RBAC-filtered, `pageName` active matching)
-- [ ] **Phase 32 — Default Admin Theme (`themes/admin-default`), Unified Tokens, 3-State Sidebar JS & Components:**
-  - [ ] `themes/admin-default/theme.json` (`"parent": "default"`, inheriting `tokens.css`, `base.css`, `icons.css`, `ThemeToggle.js` for 100% visual & color parity)
-  - [ ] Modular admin CSS (`admin-shell.css`, `admin-sidebar.css`, `admin-components.css`) and `AdminSidebar.js` ES module (3-state `expanded`/`icons`/`collapsed` toggle + `localStorage` persistence)
-  - [ ] 16 reusable `components/admin/*.twig` components and 5 centralized `components/form/*.twig` form components
-- [ ] **Phase 33 — Core Admin Panel Controllers, Services, DTOs & Views:**
-  - [ ] `AdminDashboardController` (`admin.dashboard`), `AdminExtensionController` (`admin.extensions`), `AdminThemeController` (`admin.themes`), and `AdminAccessController` (`admin.users`, `admin.roles`, `admin.audit_logs`)
-- [ ] **Phase 34 — Dynamic Extension Admin Attachment & View Component Refactoring:**
-  - [ ] Register `AdminNavItem` entries in `MenuProvider`, `PagebuilderProvider`, and `ConfessionProvider` on `attach` and clean up on `detach`
-  - [ ] Refactor extension admin views to extend the unified admin layout shell, pass defined `pageName`s, and use `components/admin/*` and `components/form/*`
-- [ ] **Phase 35 — Pluggable Multi-Theme Admin Verification:**
-  - [ ] Secondary admin theme fixture and `ThemeManager` admin theme resolution (`ConfigKey::VIEW_ADMIN_THEME`) proving unlimited admin theme switching
-- [ ] **Phase 36 — Security, Accessibility, Query Budget & Architecture Hardening (`v1.4.0`):**
-  - [ ] Full 403/CSRF/IDOR matrix, architecture enforcement for `AdminSidebarRenderer`, `pageName` active check, centralized form components, PHPStan max, and release sync
+  - [x] Add `AdminSidebarState` (`expanded`, `icons`, `collapsed`), `AdminNavGroup`, `AdminPageName`, `AdminNavItem`, `AdminNavigationRegistryInterface`/`AdminNavigationRegistry`, and `AdminSidebarRendererInterface`/`AdminSidebarRenderer` (RBAC-filtered, `pageName` active matching)
+- [x] **Phase 32 — Default Admin Theme (`themes/admin-default`), Unified Tokens, 3-State Sidebar JS & Components:**
+  - [x] `themes/admin-default/theme.json` (`"parent": "default"`, inheriting `tokens.css`, `base.css`, `icons.css`, `ThemeToggle.js` for 100% visual & color parity)
+  - [x] Modular admin CSS (`admin-shell.css`, `admin-sidebar.css`, `admin-components.css`) and `AdminSidebar.js` ES module (3-state `expanded`/`icons`/`collapsed` toggle + `localStorage` persistence)
+  - [x] 16 reusable `components/admin/*.twig` components and 5 centralized `components/form/*.twig` form components
+- [x] **Phase 33 — Core Admin Panel Controllers, Services, DTOs & Views:**
+  - [x] `AdminDashboardController` (`admin.dashboard`), `AdminExtensionController` (`admin.extensions`), `AdminThemeController` (`admin.themes`), and `AdminAccessController` (`admin.users`, `admin.roles`, `admin.audit_logs`)
+- [x] **Phase 34 — Dynamic Extension Admin Attachment & View Component Refactoring:**
+  - [x] Register `AdminNavItem` entries in `MenuProvider`, `PagebuilderProvider`, and `ConfessionProvider` on `attach` and clean up on `detach`
+  - [x] Refactor extension admin views to extend the unified admin layout shell, pass defined `pageName`s, and use `components/admin/*` and `components/form/*`
+- [x] **Phase 35 — Pluggable Multi-Theme Admin Verification:**
+  - [x] Secondary admin theme fixture (`themes/admin-ocean`) and `ThemeManager` admin theme resolution (`ConfigKey::VIEW_ADMIN_THEME`) proving unlimited admin theme switching
+- [x] **Phase 36 — Security, Accessibility, Query Budget & Architecture Hardening (`v1.4.0`):**
+  - [x] Full 403/CSRF/IDOR matrix, architecture enforcement for `AdminSidebarRenderer`, `pageName` active check, centralized form components, PHPStan max, and release sync
 

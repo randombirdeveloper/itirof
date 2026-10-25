@@ -15,6 +15,19 @@ Rules for agents:
 
 ---
 
+## [1.4.0] - 2026-10-25
+
+### Added
+
+- Phase 31: Separated route slugs into dedicated `routes.php` files (`resources/lang/{en,tr}/routes.php` and `extensions/*/resources/lang/{en,tr}/routes.php`), added `FileConfig::ADMIN_DIR` / `ConfigKey::ADMIN_DIR` / `LangKey::ROUTE_ADMIN` child route mounting (`RouteDefinition::$isAdmin`, `RouteDefinition::$pageName`, `Router::adminRoutes()`), and implemented `AdminSidebarState` (`expanded`, `icons`, `collapsed`), `AdminNavGroup`, `AdminPageName`, `AdminNavItem`, `AdminNavigationRegistry`, and `AdminSidebarRenderer` (`{{ admin_sidebar(page_name, sidebar_state) }}`) with RBAC filtering (`AuthorizerInterface::can()`) and strict `pageName` active matching.
+- Phase 32: Created `themes/admin-default` (`"parent": "default"`, sharing `tokens.css`, `base.css`, `icons.css`, and `ThemeToggle.js` for 100% visual & color parity across `light`, `dark`, `midnight`, and `ocean`), 3 modular admin CSS files (`admin-shell.css`, `admin-sidebar.css`, `admin-components.css`), `AdminSidebar.js` ES module (3-state sidebar switcher with `localStorage` persistence), 16 reusable `components/admin/*.twig` components, and `resources/views/components/form/button.twig` (`ui_button`).
+- Phase 33: Implemented core Admin Panel controllers, services, DTOs, and views (`AdminDashboardController`, `AdminExtensionController`, `AdminThemeController`, `AdminAccessController`, `AdminDashboardService`, `AdminAccessService`) mounted under `ADMIN_DIR` (`/en/admin/*` and `/tr/yonetim/*`).
+- Phase 34: Wired dynamic extension admin attachment in `MenuProvider`, `PagebuilderProvider`, and `ConfessionProvider` (`AdminNavItem` registration on `boot` and automatic removal in `ExtensionRegistrar::detach()`), and refactored all extension admin views to extend `components/admin/shell.twig` with defined `pageName`s.
+- Phase 35: Added secondary pluggable admin theme `themes/admin-ocean` (`"parent": "admin-default"`) and `ThemeManager::{activateAdmin, activeAdminTheme, activeAdminManifest, discoverThemes}` (`ConfigKey::VIEW_ADMIN_THEME`) supporting unlimited custom admin themes.
+- Phase 36: Added full unit, feature, translation-parity, and architecture test coverage for the Admin Panel (`AdminNavigationAndSidebarRendererTest`, `AdminPanelCoreFeatureTest`, `ExtensionAdminAttachmentFeatureTest`, `AdminMultiThemeFeatureTest`).
+
+---
+
 ## [1.3.0] - 2026-10-25
 
 ### Added
