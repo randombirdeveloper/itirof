@@ -27,6 +27,8 @@ final readonly class RouteDefinition
         public bool $localized = true,
         public ?string $permission = null,
         public ?string $extensionNamespace = null,
+        public bool $isAdmin = false,
+        public ?string $pageName = null,
     ) {
         $this->routeName = $name instanceof RouteName ? $name->value : $name;
         $this->slugKey = $slugKey instanceof LangKey ? $slugKey->value : $slugKey;

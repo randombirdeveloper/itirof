@@ -154,6 +154,8 @@ final class MenuProvider implements ExtensionProviderInterface
             localized: true,
             permission: $permission->value,
             extensionNamespace: self::EXTENSION_NAMESPACE,
+            isAdmin: true,
+            pageName: MenuRoute::ADMIN_INDEX->value,
         ));
     }
 

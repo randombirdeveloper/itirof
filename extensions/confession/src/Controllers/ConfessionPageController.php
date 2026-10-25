@@ -98,9 +98,16 @@ final readonly class ConfessionPageController
 
     private function sharedViewData(string $pageTitle): array
     {
+        $settings = $this->settings->all();
+        $isEn = $this->translator->locale()->value === 'en';
+        $settings['site.cta_href'] ??= '#confession-composer';
+        $settings['site.cta_label'] ??= $isEn ? 'Write Confession' : 'İtiraf Yaz';
+        $settings['site.showcase_href'] ??= '#story-stage';
+
         return [
             'page_title' => $pageTitle,
-            'settings' => $this->settings->all(),
+            'settings' => $settings,
+            'trending_tags' => $this->confessions->getTrendingTags(6),
             'home_url' => $this->url(ConfessionRoute::HOME->value),
             'reaction_url' => $this->url(ConfessionRoute::ACTION_REACT->value),
         ];

@@ -14,6 +14,7 @@ enum ConfigKey: string
     case ASSETS_URL = 'app.assets_url';
     case UPLOADS_URL = 'app.uploads_url';
     case UPLOAD_DIR = 'app.upload_dir';
+    case ADMIN_DIR = 'app.admin_dir';
     case APP_LOCALE = 'app.locale';
     case APP_FALLBACK_LOCALE = 'app.fallback_locale';
     case APP_SUPPORTED_LOCALES = 'app.supported_locales';
@@ -38,6 +39,7 @@ enum ConfigKey: string
     case SECURITY_SESSION_TTL = 'security.session_ttl';
     case SECURITY_SESSION_IDLE_TTL = 'security.session_idle_ttl';
     case VIEW_ACTIVE_THEME = 'view.active_theme';
+    case VIEW_ADMIN_THEME = 'view.admin_theme';
     case MIDDLEWARE_ACTIVE = 'middleware.active';
     case ROUTES_LOCKED = 'routes.locked';
 

@@ -6,6 +6,8 @@ namespace Extensions\Confession\Enums;
 
 enum ConfessionRoute: string
 {
+    case ROOT = 'confession.root';
+    case LOCALE_ROOT = 'confession.locale_root';
     case HOME = 'confession.home';
     case DETAIL = 'confession.detail';
     case APPEAL = 'confession.appeal';

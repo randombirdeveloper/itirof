@@ -10,7 +10,7 @@
                     {% if comp %}
                         <form method="post" action="{{ route('ext.pagebuilder.admin.node.update', {id: layout.id, nodeId: node.id}) }}" class="pb-node-update-form">
                             {{ csrf() }}
-                            <input type="hidden" name="version" value="{{ layout.version }}">
+                            {{ ui_input({type: 'hidden', name: 'version', value: layout.version, data: {'version-input': true}}) }}
                             {% for prop in comp.props %}
                                 {% include 'admin/pagebuilder_prop_field.twig' with {
                                     prop: prop,
@@ -23,15 +23,15 @@
                     {% endif %}
                     <form method="post" action="{{ route('ext.pagebuilder.admin.node.move', {id: layout.id}) }}" class="pb-node-move-form">
                         {{ csrf() }}
-                        <input type="hidden" name="version" value="{{ layout.version }}">
-                        <input type="hidden" name="node" value="{{ node.id }}">
-                        <input type="text" name="parent" value="{{ parent_id }}">
-                        <input type="number" name="index" value="{{ loop.index0 }}" min="0">
+                        {{ ui_input({type: 'hidden', name: 'version', value: layout.version, data: {'version-input': true}}) }}
+                        {{ ui_input({type: 'hidden', name: 'node', value: node.id}) }}
+                        {{ ui_input({name: 'parent', value: parent_id}) }}
+                        {{ ui_input({type: 'number', name: 'index', value: loop.index0, min: 0}) }}
                         <button type="submit">{{ t('ext.pagebuilder.ui.move_node') }}</button>
                     </form>
                     <form method="post" action="{{ route('ext.pagebuilder.admin.node.delete', {id: layout.id, nodeId: node.id}) }}" class="pb-node-delete-form">
                         {{ csrf() }}
-                        <input type="hidden" name="version" value="{{ layout.version }}">
+                        {{ ui_input({type: 'hidden', name: 'version', value: layout.version, data: {'version-input': true}}) }}
                         <button type="submit">{{ t('ext.pagebuilder.ui.delete_node') }}</button>
                     </form>
                     {% if comp and comp.accepts|length > 0 %}
@@ -53,6 +53,7 @@
     data-item-selector="[data-pb-node]"
     data-handle-selector="[data-pb-handle]"
     data-live-selector="[data-pb-live]"
+    data-version-selector="[data-version-input]"
     data-msg-moved="{{ t('ext.pagebuilder.ui.dnd_moved') }}"
     data-msg-rejected="{{ t('ext.pagebuilder.ui.dnd_rejected') }}">
     <h1>{{ t('ext.pagebuilder.ui.editor') }}: {{ layout.slot }}</h1>
@@ -67,10 +68,10 @@
         {% for comp in palette %}
             <form method="post" action="{{ route('ext.pagebuilder.admin.node.add', {id: layout.id}) }}" class="pb-palette-add-form" data-palette-component="{{ comp.name }}">
                 {{ csrf() }}
-                <input type="hidden" name="version" value="{{ layout.version }}">
-                <input type="hidden" name="type" value="{{ comp.name }}">
-                <input type="text" name="parent" value="">
-                <input type="number" name="index" value="0" min="0">
+                {{ ui_input({type: 'hidden', name: 'version', value: layout.version, data: {'version-input': true}}) }}
+                {{ ui_input({type: 'hidden', name: 'type', value: comp.name}) }}
+                {{ ui_input({name: 'parent', value: ''}) }}
+                {{ ui_input({type: 'number', name: 'index', value: 0, min: 0}) }}
                 <h3>{{ t(comp.label) }}</h3>
                 {% for prop in comp.props %}
                     {% include 'admin/pagebuilder_prop_field.twig' with {
@@ -88,13 +89,13 @@
     </div>
     <form method="post" action="{{ route('ext.pagebuilder.admin.draft.save', {id: layout.id}) }}" class="pb-save-draft-form">
         {{ csrf() }}
-        <input type="hidden" name="version" value="{{ layout.version }}">
-        <textarea name="tree_json">{{ layout.draft_tree_json }}</textarea>
+        {{ ui_input({type: 'hidden', name: 'version', value: layout.version, data: {'version-input': true}}) }}
+        {{ ui_textarea({name: 'tree_json', value: layout.draft_tree_json}) }}
         <button type="submit">{{ t('ext.pagebuilder.ui.save_draft') }}</button>
     </form>
     <form method="post" action="{{ route('ext.pagebuilder.admin.publish', {id: layout.id}) }}" class="pb-publish-form">
         {{ csrf() }}
-        <input type="text" name="note" maxlength="255" placeholder="{{ t('ext.pagebuilder.ui.note') }}">
+        {{ ui_input({name: 'note', maxlength: 255, placeholder: t('ext.pagebuilder.ui.note')}) }}
         <button type="submit">{{ t('ext.pagebuilder.ui.publish') }}</button>
     </form>
     <nav class="pb-editor-links">

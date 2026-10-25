@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace Extensions\Confession\Services;
 
+use App\Contracts\ErrorHandlerInterface;
 use App\Contracts\PropOptionsSourceInterface;
 use App\Contracts\TranslatorInterface;
 use Extensions\Confession\ConfessionProvider;
 use Extensions\Confession\Entities\Category;
 use Extensions\Confession\Enums\ConfessionLang;
 use Extensions\Confession\Repositories\CategoryRepository;
+use Throwable;
 
 final readonly class CategoryOptionsSource implements PropOptionsSourceInterface
 {
@@ -18,6 +20,7 @@ final readonly class CategoryOptionsSource implements PropOptionsSourceInterface
     public function __construct(
         private CategoryRepository $categories,
         private TranslatorInterface $translator,
+        private ?ErrorHandlerInterface $errorHandler = null,
     ) {}
 
     public function key(): string
@@ -38,7 +41,8 @@ final readonly class CategoryOptionsSource implements PropOptionsSourceInterface
                     $options[$category->slug()] = $this->categories->resolveName($category, $locale);
                 }
             }
-        } catch (\Throwable) {
+        } catch (Throwable $exception) {
+            $this->errorHandler?->report($exception);
         }
 
         return $options;

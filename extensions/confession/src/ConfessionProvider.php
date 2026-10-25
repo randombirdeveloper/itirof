@@ -9,6 +9,7 @@ use App\Contracts\ExtensionProviderInterface;
 use App\Contracts\HookDispatcherInterface;
 use App\Contracts\PropOptionsSourceInterface;
 use App\Contracts\RouterInterface;
+use App\Contracts\SeederInterface;
 use App\Contracts\ThemeComponentRegistryInterface;
 use App\Enums\HttpMethod;
 use App\Enums\MiddlewareGroup;
@@ -99,6 +100,7 @@ final class ConfessionProvider implements ExtensionProviderInterface
             CategoryOptionsSource::class,
             FaqGroupOptionsSource::class,
         ]);
+        $container->tag(SeederInterface::class, [ConfessionDatabaseSeeder::class]);
     }
 
     public function boot(ContainerInterface $container, HookDispatcherInterface $hooks): void
@@ -126,6 +128,26 @@ final class ConfessionProvider implements ExtensionProviderInterface
 
     private function registerRoutes(RouterInterface $router): void
     {
+        $router->add(new RouteDefinition(
+            name: ConfessionRoute::ROOT->value,
+            method: HttpMethod::GET,
+            slugKey: '',
+            controller: ConfessionPageController::class,
+            action: 'home',
+            group: MiddlewareGroup::WEB,
+            localized: false,
+            extensionNamespace: self::EXTENSION_NAMESPACE,
+        ));
+        $router->add(new RouteDefinition(
+            name: ConfessionRoute::LOCALE_ROOT->value,
+            method: HttpMethod::GET,
+            slugKey: '',
+            controller: ConfessionPageController::class,
+            action: 'home',
+            group: MiddlewareGroup::WEB,
+            localized: true,
+            extensionNamespace: self::EXTENSION_NAMESPACE,
+        ));
         $this->addRoute($router, ConfessionRoute::HOME, HttpMethod::GET, ConfessionLang::ROUTE_HOME, ConfessionPageController::class, 'home');
         $this->addRoute($router, ConfessionRoute::DETAIL, HttpMethod::GET, ConfessionLang::ROUTE_DETAIL, ConfessionPageController::class, 'detail', ['slug' => '[a-z0-9-]+']);
         $this->addRoute($router, ConfessionRoute::APPEAL, HttpMethod::GET, ConfessionLang::ROUTE_APPEAL, ConfessionPageController::class, 'appeal');
@@ -163,6 +185,8 @@ final class ConfessionProvider implements ExtensionProviderInterface
             localized: true,
             permission: $permission?->value,
             extensionNamespace: self::EXTENSION_NAMESPACE,
+            isAdmin: $permission !== null,
+            pageName: $permission !== null ? ConfessionRoute::ADMIN_INDEX->value : $name->value,
         ));
     }
 }

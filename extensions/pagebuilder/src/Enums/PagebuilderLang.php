@@ -24,6 +24,7 @@ enum PagebuilderLang: string
     case UI_MISSING_COMPONENTS_BANNER = 'ext.pagebuilder.ui.missing_components_banner';
     case UI_DND_MOVED = 'ext.pagebuilder.ui.dnd_moved';
     case UI_DND_REJECTED = 'ext.pagebuilder.ui.dnd_rejected';
+    case LOG_MISSING_COMPONENT = 'ext.pagebuilder.ui.log_missing_component';
 
     case ERROR_NOT_FOUND = 'ext.pagebuilder.error.not_found';
     case ERROR_INVALID_SLOT = 'ext.pagebuilder.error.invalid_slot';

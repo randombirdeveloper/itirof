@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Extensions\Confession\Entities;
 
 use App\Attributes\Fillable;
+use App\Attributes\Hidden;
 use App\Attributes\Table;
 use App\Entities\BaseEntity;
 use Extensions\Confession\Enums\ConfessionColumn;
@@ -16,6 +17,7 @@ use Extensions\Confession\Enums\ConfessionTable;
     ConfessionColumn::LOCALE,
     ConfessionColumn::VALUE_TEXT,
 )]
+#[Hidden]
 final class SettingTranslation extends BaseEntity
 {
     public static function usesSoftDeletes(): bool

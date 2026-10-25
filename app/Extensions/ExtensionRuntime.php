@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Extensions;
 
+use App\Contracts\ErrorHandlerInterface;
 use App\Contracts\ExtensionRepositoryInterface;
 use App\Contracts\LoggerFactoryInterface;
 use App\Database\SchemaBuilder;
@@ -28,6 +29,7 @@ final class ExtensionRuntime
         private readonly ExtensionRepositoryInterface $extensions = new ExtensionRepository(),
         private readonly SchemaBuilder $schema = new SchemaBuilder(),
         ?LoggerFactoryInterface $loggerFactory = null,
+        private readonly ?ErrorHandlerInterface $errorHandler = null,
     ) {
         $this->logger = ($loggerFactory ?? new LoggerFactory(persistToFile: false))->channel(LogChannel::APP);
     }
@@ -39,7 +41,9 @@ final class ExtensionRuntime
                 return;
             }
             $records = $this->extensions->findAllAttached();
-        } catch (Throwable) {
+        } catch (Throwable $exception) {
+            $this->errorHandler?->report($exception);
+
             return;
         }
 
@@ -131,7 +135,8 @@ final class ExtensionRuntime
         } catch (Throwable $exception) {
             try {
                 $this->registrar->detach($slug, $manifest);
-            } catch (Throwable) {
+            } catch (Throwable $detachException) {
+                $this->errorHandler?->report($detachException);
             }
             $this->markFailed($name, $slug, $exception);
         }
@@ -183,6 +188,7 @@ final class ExtensionRuntime
 
     private function markFailed(string $name, string $slug, Throwable $exception): void
     {
+        $this->errorHandler?->report($exception);
         $this->statuses[$name] = ExtensionStatus::FAILED;
         $this->statuses[$slug] = ExtensionStatus::FAILED;
         $this->logger->error(LangKey::LOG_EXTENSION_BOOT_FAILED->value, [

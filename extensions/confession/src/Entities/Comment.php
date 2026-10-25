@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Extensions\Confession\Entities;
 
 use App\Attributes\Fillable;
+use App\Attributes\Hidden;
 use App\Attributes\Table;
 use App\Entities\BaseEntity;
 use App\Entities\Relation;
@@ -24,6 +25,7 @@ use Extensions\Confession\Enums\ConfessionTable;
     ConfessionColumn::STATUS,
     ConfessionColumn::VERSION,
 )]
+#[Hidden(ConfessionColumn::DELETED_AT)]
 final class Comment extends BaseEntity
 {
     public function confessionId(): int

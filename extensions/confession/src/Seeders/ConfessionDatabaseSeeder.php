@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 namespace Extensions\Confession\Seeders;
 
+use App\Contracts\SeederInterface;
 use Extensions\Confession\Repositories\SettingRepository;
 
-final class ConfessionDatabaseSeeder
+final class ConfessionDatabaseSeeder implements SeederInterface
 {
     public function __construct(
         private readonly SettingRepository $settings = new SettingRepository(),

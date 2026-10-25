@@ -1,0 +1,16 @@
+{% set field_class = 'ui-select' ~ (class is defined and class ? ' ' ~ class : '') %}
+<select{% if id is defined and id %} id="{{ id }}"{% endif %} name="{{ name }}" class="{{ field_class }}"{% if aria_label is defined and aria_label %} aria-label="{{ aria_label }}"{% endif %}{% if required|default(false) %} required{% endif %}{% if data is defined and data is iterable %}{% for k, v in data %}{% if v is same as(true) %} data-{{ k }}{% elseif v is not same as(false) and v is not null %} data-{{ k }}="{{ v }}"{% endif %}{% endfor %}{% endif %}>
+    {% for key, opt in options|default([]) %}
+        {% if opt is iterable %}
+            {% set opt_val = opt.value is defined ? opt.value : (opt.id is defined ? opt.id : key) %}
+            {% set opt_label = opt.label is defined ? opt.label : (opt.name is defined ? opt.name : opt_val) %}
+        {% elseif use_scalar_options|default(false) %}
+            {% set opt_val = opt %}
+            {% set opt_label = opt %}
+        {% else %}
+            {% set opt_val = key %}
+            {% set opt_label = opt %}
+        {% endif %}
+        <option value="{{ opt_val }}"{% if selected is defined and selected is not null and (selected ~ '') == (opt_val ~ '') %} selected{% endif %}>{{ opt_label }}</option>
+    {% endfor %}
+</select>

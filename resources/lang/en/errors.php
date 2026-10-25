@@ -34,4 +34,7 @@ return [
     'errors.extension.boot_failed' => 'Extension runtime boot failed.',
     'errors.component.collision' => 'Component name collision detected; higher-precedence component wins.',
     'errors.translation.missing' => 'Missing translation key.',
+    'errors.hook.action_failed' => 'Hook action listener failed.',
+    'errors.hook.filter_failed' => 'Hook filter listener failed.',
+    'errors.cache.invalid_key' => 'Invalid cache key.',
 ];

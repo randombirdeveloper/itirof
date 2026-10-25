@@ -11,11 +11,11 @@
         {{ csrf() }}
         <div class="form-field">
             <label for="auth-login-email">{{ t('ext.auth.form.email_label', {}, 'vendor/auth') }}</label>
-            <input id="auth-login-email" type="email" name="email" required maxlength="190">
+            {{ ui_input({id: 'auth-login-email', type: 'email', name: 'email', required: true, maxlength: 190}) }}
         </div>
         <div class="form-field">
             <label for="auth-login-password">{{ t('ext.auth.form.password_label', {}, 'vendor/auth') }}</label>
-            <input id="auth-login-password" type="password" name="password" required minlength="1" maxlength="255">
+            {{ ui_input({id: 'auth-login-password', type: 'password', name: 'password', required: true, minlength: 1, maxlength: 255}) }}
         </div>
         <div class="composer-footer-side">
             <a class="tag-pill" href="{{ forgot_page_url|default('#') }}">{{ t('ext.auth.page.forgot_title', {}, 'vendor/auth') }}</a>

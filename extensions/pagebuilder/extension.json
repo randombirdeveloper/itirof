@@ -30,8 +30,8 @@
   "assets": {
     "css": [],
     "js": [
-      "assets/dist/vendor/sortable.min.js",
-      "assets/dist/modules/LayoutDnd.js"
+      "vendor/sortable.min.js",
+      "modules/LayoutDnd.js"
     ]
   },
   "translations": "resources/lang",

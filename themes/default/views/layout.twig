@@ -22,7 +22,7 @@
     {{ hook('footer.before') }}
     {% include 'partials/footer.twig' %}
     {{ hook('footer.after') }}
-    <script src="{{ asset('loader.js') }}" defer{% if csp_nonce is defined and csp_nonce %} nonce="{{ csp_nonce }}"{% endif %}></script>
+    <script type="module" src="{{ asset('loader.js') }}" defer{% if csp_nonce is defined and csp_nonce %} nonce="{{ csp_nonce }}"{% endif %}></script>
     {{ asset_scripts(csp_nonce|default(null)) }}
     {{ hook('body.end') }}
 </body>

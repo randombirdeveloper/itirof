@@ -4,33 +4,30 @@
 {% set active_tag = data.active_tag|default('') %}
 {% set home_url = data.home_url|default('') %}
 <section id="confession-feed" class="confession-feed-section" data-module="WidgetTabs" data-active-category="{{ active_category }}" data-active-tag="{{ active_tag }}">
-    <div class="section-header">
-        <h2 class="section-title">{{ props.title|default(t('theme.component.confession_feed')) }}</h2>
-        {% if props.subtitle is defined and props.subtitle %}
-            <span class="section-subtitle">{{ props.subtitle }}</span>
-        {% endif %}
-    </div>
     <div class="feed-filter-bar">
+        <div class="feed-filter-head">
+            <h2 class="section-title">{{ props.title|default(t('theme.component.confession_feed')) }}</h2>
+            <span class="section-subtitle">({{ feed.total|default(feed.items|default([])|length) }})</span>
+        </div>
         <div class="filter-group" role="toolbar" aria-label="{{ t('theme.confession.filter_aria') }}">
             <button type="button" class="btn btn-ghost btn-sm{% if active_category == 'all' %} is-active{% endif %}" data-filter-category="all" aria-pressed="{{ active_category == 'all' ? 'true' : 'false' }}">
                 {{ t('theme.confession.all_categories') }}
             </button>
             {% for cat in categories %}
                 <button type="button" class="btn btn-ghost btn-sm{% if active_category == cat.slug %} is-active{% endif %}" data-filter-category="{{ cat.slug }}" aria-pressed="{{ active_category == cat.slug ? 'true' : 'false' }}">
-                    <i class="{{ cat.icon_class|default('icon-tags') }}" aria-hidden="true"></i>
                     <span>{{ cat.name }}</span>
                 </button>
             {% endfor %}
         </div>
-        {% if active_tag %}
-            <div class="active-tag-filter" data-active-tag-badge="{{ active_tag }}">
-                <span>{{ t('theme.confession.active_tag_filter') }} #{{ active_tag }}</span>
-                {% if home_url %}
-                    <a href="{{ home_url }}" class="btn btn-ghost btn-sm">{{ t('theme.confession.clear_filter') }}</a>
-                {% endif %}
-            </div>
-        {% endif %}
     </div>
+    {% if active_tag %}
+        <div class="active-tag-filter" data-active-tag-badge="{{ active_tag }}">
+            <span>{{ t('theme.confession.active_tag_filter') }} #{{ active_tag }}</span>
+            {% if home_url %}
+                <a href="{{ home_url }}" class="btn btn-ghost btn-sm">{{ t('theme.confession.clear_filter') }}</a>
+            {% endif %}
+        </div>
+    {% endif %}
     <div class="feed-stream">
         {% for item in feed.items|default([]) %}
             {% include 'partials/confession-card.twig' with {'item': item} %}

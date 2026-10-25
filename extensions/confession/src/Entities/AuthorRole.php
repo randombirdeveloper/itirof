@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Extensions\Confession\Entities;
 
 use App\Attributes\Fillable;
+use App\Attributes\Hidden;
 use App\Attributes\Table;
 use App\Entities\BaseEntity;
 use App\Entities\Relation;
@@ -17,6 +18,7 @@ use Extensions\Confession\Enums\ConfessionTable;
     ConfessionColumn::ICON_CLASS,
     ConfessionColumn::POSITION,
 )]
+#[Hidden]
 final class AuthorRole extends BaseEntity
 {
     public static function usesSoftDeletes(): bool
@@ -40,7 +42,7 @@ final class AuthorRole extends BaseEntity
     {
         $raw = $this->get(ConfessionColumn::ICON_CLASS);
 
-        return is_string($raw) ? $raw : 'icon-user-secret';
+        return is_string($raw) ? $raw : 'fa-solid fa-user-secret';
     }
 
     public function position(): int

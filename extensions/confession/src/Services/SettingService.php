@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Extensions\Confession\Services;
 
 use App\Contracts\CacheStoreInterface;
+use App\Contracts\ErrorHandlerInterface;
 use App\Contracts\TranslatorInterface;
 use App\Enums\CacheKey;
 use App\Enums\Locale;
@@ -12,6 +13,7 @@ use Extensions\Confession\Entities\Setting;
 use Extensions\Confession\Enums\ConfessionColumn;
 use Extensions\Confession\Repositories\SettingRepository;
 use Extensions\Confession\Repositories\SettingTranslationRepository;
+use Throwable;
 
 final readonly class SettingService
 {
@@ -23,6 +25,7 @@ final readonly class SettingService
         private TranslatorInterface $translator,
         private CacheStoreInterface $cache,
         private SettingTranslationRepository $translations = new SettingTranslationRepository(),
+        private ?ErrorHandlerInterface $errorHandler = null,
     ) {}
 
     public function all(?Locale $locale = null): array
@@ -36,7 +39,9 @@ final readonly class SettingService
 
         try {
             $map = $this->settings->findAllMap($activeLocale);
-        } catch (\Throwable) {
+        } catch (Throwable $exception) {
+            $this->errorHandler?->report($exception);
+
             return [];
         }
 

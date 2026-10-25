@@ -12,37 +12,29 @@
         <div class="form-grid-2">
             <div class="form-field">
                 <label for="appeal-ref">{{ t('theme.appeal.confession_ref') }}</label>
-                <input id="appeal-ref" type="text" name="confession_ref" required minlength="2" maxlength="64" placeholder="#8492">
+                {{ ui_input({id: 'appeal-ref', name: 'confession_ref', required: true, minlength: 2, maxlength: 64, placeholder: t('theme.appeal.ref_placeholder')}) }}
             </div>
             <div class="form-field">
                 <label for="appeal-email">{{ t('theme.appeal.contact_email') }}</label>
-                <input id="appeal-email" type="email" name="contact_email" required maxlength="191" placeholder="ornek@domain.com">
+                {{ ui_input({id: 'appeal-email', type: 'email', name: 'contact_email', required: true, maxlength: 191, placeholder: t('theme.appeal.email_placeholder')}) }}
             </div>
         </div>
         <div class="form-grid-2">
             <div class="form-field">
                 <label for="appeal-reason">{{ t('theme.appeal.reason') }}</label>
-                <select id="appeal-reason" name="reason" required>
-                    {% for r in reasons %}
-                        <option value="{{ r.value }}">{{ r.label }}</option>
-                    {% endfor %}
-                </select>
+                {{ ui_select({id: 'appeal-reason', name: 'reason', options: reasons, required: true}) }}
             </div>
             <div class="form-field">
                 <label for="appeal-applicant">{{ t('theme.appeal.applicant_type') }}</label>
-                <select id="appeal-applicant" name="applicant_type" required>
-                    {% for a in applicant_types %}
-                        <option value="{{ a.value }}">{{ a.label }}</option>
-                    {% endfor %}
-                </select>
+                {{ ui_select({id: 'appeal-applicant', name: 'applicant_type', options: applicant_types, required: true}) }}
             </div>
         </div>
         <div class="form-field">
             <label for="appeal-details">{{ t('theme.appeal.details') }}</label>
-            <textarea id="appeal-details" name="details" required minlength="15" maxlength="3000" placeholder="{{ t('theme.appeal.details_placeholder') }}"></textarea>
+            {{ ui_textarea({id: 'appeal-details', name: 'details', required: true, minlength: 15, maxlength: 3000, placeholder: t('theme.appeal.details_placeholder')}) }}
         </div>
         <label class="checkbox-row">
-            <input type="checkbox" name="consent_given" value="1" required>
+            {{ ui_checkbox({name: 'consent_given', value: '1', required: true}) }}
             <span>{{ t('theme.appeal.consent_label') }}</span>
         </label>
         <div>
@@ -54,7 +46,7 @@
         <form method="get" action="{{ data.appeal_page_url|default('') }}" class="appeal-lookup-form">
             <div class="form-grid-2">
                 <div class="form-field">
-                    <input type="text" name="tracking_code" value="{{ data.lookup_tracking_code|default('') }}" required minlength="6" maxlength="64" placeholder="{{ t('theme.appeal.lookup_placeholder') }}">
+                    {{ ui_input({name: 'tracking_code', value: data.lookup_tracking_code|default(''), required: true, minlength: 6, maxlength: 64, placeholder: t('theme.appeal.lookup_placeholder')}) }}
                 </div>
                 <div>
                     <button type="submit" class="btn btn-ghost">{{ t('theme.appeal.lookup_button') }}</button>

@@ -52,7 +52,6 @@ final class ConsoleCommandsIntegrationTest extends TestCase
 
         $fc = new FileConfig();
         $pubDistDir = $fc->path(FileConfig::PUBLIC_ASSETS_DIST);
-        $this->cleanupDirs[] = $pubDistDir;
         $publish = $kernel->handle(['bin/console', 'assets:publish']);
         self::assertSame(0, $publish['exitCode']);
         self::assertFileExists($pubDistDir . '/app.css');

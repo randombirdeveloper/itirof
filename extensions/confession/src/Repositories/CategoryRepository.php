@@ -69,6 +69,29 @@ final class CategoryRepository extends BaseRepository
         return $fallback;
     }
 
+    public function resolveDescription(Category $category, Locale $locale): string
+    {
+        $translations = $category->relation(ConfessionRelation::TRANSLATIONS);
+        if (!$translations instanceof EntityCollection) {
+            return $this->resolveName($category, $locale);
+        }
+
+        $fallback = $this->resolveName($category, $locale);
+        foreach ($translations as $tr) {
+            if (!$tr instanceof CategoryTranslation) {
+                continue;
+            }
+            if ($tr->locale() === $locale->value && $tr->description() !== '') {
+                return $tr->description();
+            }
+            if ($tr->locale() === Locale::EN->value && $tr->description() !== '') {
+                $fallback = $tr->description();
+            }
+        }
+
+        return $fallback;
+    }
+
     public function save(Category $category): Category
     {
         return $category->save();

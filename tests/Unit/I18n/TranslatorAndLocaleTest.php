@@ -64,6 +64,22 @@ final class TranslatorAndLocaleTest extends TestCase
             $values = array_values(array_filter($routeSlugs, 'is_string'));
             self::assertSame(count($values), count(array_unique($values)), 'Duplicate route slugs in locale ' . $locale->value);
         }
+
+        foreach (['menu', 'pagebuilder', 'confession', 'auth'] as $extSlug) {
+            $enExtRoutes = $loader->loadPhpArray($fileConfig->path(FileConfig::EXTENSIONS, $extSlug . '/resources/lang/en/routes.php'));
+            $trExtRoutes = $loader->loadPhpArray($fileConfig->path(FileConfig::EXTENSIONS, $extSlug . '/resources/lang/tr/routes.php'));
+            self::assertNotEmpty($enExtRoutes);
+            self::assertSame(array_keys($enExtRoutes), array_keys($trExtRoutes));
+            foreach (array_merge(array_values($enExtRoutes), array_values($trExtRoutes)) as $slugVal) {
+                self::assertIsString($slugVal);
+                self::assertStringStartsNotWith('admin/', $slugVal);
+                self::assertStringStartsNotWith('yonetim/', $slugVal);
+            }
+            foreach (['en', 'tr'] as $loc) {
+                $extPhpContent = (string) file_get_contents($fileConfig->path(FileConfig::EXTENSIONS, $extSlug . '/resources/lang/' . $loc . '/ext.php'));
+                self::assertDoesNotMatchRegularExpression('/\.route\.|\'route\'\s*=>/', $extPhpContent);
+            }
+        }
     }
 
     public function test_translator_interpolates_parameters_and_supports_namespaces(): void

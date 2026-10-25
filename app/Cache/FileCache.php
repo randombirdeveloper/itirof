@@ -7,13 +7,13 @@ namespace App\Cache;
 use App\Config\FileConfig;
 use App\Contracts\CacheStoreInterface;
 use App\Enums\CacheKey;
+use App\Enums\LangKey;
 use App\Enums\Locale;
+use App\Exceptions\CacheException;
 use Closure;
 use DateInterval;
 use DateTimeImmutable;
-use Psr\SimpleCache\InvalidArgumentException;
 use stdClass;
-use Throwable;
 
 final class FileCache implements CacheStoreInterface
 {
@@ -239,20 +239,16 @@ final class FileCache implements CacheStoreInterface
 
     private function decodeEntry(string $raw): ?array
     {
-        try {
-            $decoded = json_decode($raw, true, 512, JSON_THROW_ON_ERROR);
-            if (!is_array($decoded) || !array_key_exists('v', $decoded)) {
-                return null;
-            }
-            $expires = $decoded['e'] ?? null;
-
-            return [
-                'v' => $decoded['v'],
-                'e' => is_int($expires) ? $expires : null,
-            ];
-        } catch (Throwable) {
+        $decoded = json_decode($raw, true, 512);
+        if (json_last_error() !== JSON_ERROR_NONE || !is_array($decoded) || !array_key_exists('v', $decoded)) {
             return null;
         }
+        $expires = $decoded['e'] ?? null;
+
+        return [
+            'v' => $decoded['v'],
+            'e' => is_int($expires) ? $expires : null,
+        ];
     }
 
     private function isExpired(mixed $expiresAt, int $now): bool
@@ -275,7 +271,7 @@ final class FileCache implements CacheStoreInterface
     private function assertValidKey(string $key): void
     {
         if ($key === '' || preg_match('/[{}()\/\\\\@:]/', $key) === 1) {
-            throw new class ('Invalid cache key') extends \InvalidArgumentException implements InvalidArgumentException {};
+            throw new CacheException(LangKey::ERROR_CACHE_INVALID_KEY);
         }
     }
 

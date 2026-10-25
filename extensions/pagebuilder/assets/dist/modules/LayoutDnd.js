@@ -19,13 +19,9 @@ const announce = (root, text) => {
 
 const syncVersionInputs = (root, nextVersion) => {
   root.dataset.version = String(nextVersion);
-  const forms = root.getElementsByTagName("form");
-  Array.from(forms).forEach((form) => {
-    Array.from(form.elements).forEach((el) => {
-      if (el && el.name === "version") {
-        el.value = String(nextVersion);
-      }
-    });
+  const selector = root.dataset.versionSelector || "[data-version-input]";
+  root.querySelectorAll(selector).forEach((el) => {
+    el.value = String(nextVersion);
   });
 };
 

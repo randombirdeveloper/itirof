@@ -4,7 +4,7 @@
         {{ csrf() }}
         <label>
             <span>{{ t('ext.pagebuilder.ui.slot') }}</span>
-            <input type="text" name="slot" required maxlength="64">
+            {{ ui_input({name: 'slot', required: true, maxlength: 64}) }}
         </label>
         <button type="submit">{{ t('ext.pagebuilder.ui.create_slot') }}</button>
     </form>

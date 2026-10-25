@@ -60,8 +60,8 @@ final readonly class MenuTargetValidator
 
         try {
             return $this->redirectGuard->validateTarget($path);
-        } catch (Throwable) {
-            throw new ValidationException(['target_value' => MenuLang::ERROR_INVALID_TARGET->value]);
+        } catch (Throwable $exception) {
+            throw new ValidationException(['target_value' => MenuLang::ERROR_INVALID_TARGET->value], previous: $exception);
         }
     }
 

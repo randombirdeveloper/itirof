@@ -64,12 +64,6 @@ final class PagebuilderProvider implements ExtensionProviderInterface
         if ($router instanceof RouterInterface) {
             $this->registerRoutes($router);
         }
-
-        $assets = $container->get(AssetLoaderInterface::class);
-        if ($assets instanceof AssetLoaderInterface) {
-            $assets->registerScript('pagebuilder-sortable', 'vendor/sortable.min.js', extensionNamespace: self::EXTENSION_NAMESPACE);
-            $assets->registerScript('pagebuilder-layout-dnd', 'modules/LayoutDnd.js', ['pagebuilder-sortable'], extensionNamespace: self::EXTENSION_NAMESPACE);
-        }
     }
 
     public function detach(ContainerInterface $container, HookDispatcherInterface $hooks): void
@@ -119,6 +113,8 @@ final class PagebuilderProvider implements ExtensionProviderInterface
             localized: true,
             permission: $permission->value,
             extensionNamespace: self::EXTENSION_NAMESPACE,
+            isAdmin: true,
+            pageName: PagebuilderRoute::ADMIN_INDEX->value,
         ));
     }
 }

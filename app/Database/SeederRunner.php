@@ -44,6 +44,15 @@ final readonly class SeederRunner
             }
         }
 
+        if ($directory === null || $targetDir === $this->fileConfig->path(FileConfig::SEEDERS)) {
+            foreach ($this->container->tagged(SeederInterface::class) as $taggedSeeder) {
+                if ($taggedSeeder instanceof SeederInterface) {
+                    $taggedSeeder->run();
+                    $seeded[] = $taggedSeeder::class;
+                }
+            }
+        }
+
         return $seeded;
     }
 }

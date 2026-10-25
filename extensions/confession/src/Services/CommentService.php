@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Extensions\Confession\Services;
 
 use App\Contracts\AuditLoggerInterface;
+use App\Contracts\ErrorHandlerInterface;
 use App\Contracts\RouterInterface;
 use App\Contracts\SanitizerInterface;
 use App\Contracts\TranslatorInterface;
@@ -20,6 +21,7 @@ use Extensions\Confession\Enums\ConfessionColumn;
 use Extensions\Confession\Enums\ConfessionRoute;
 use Extensions\Confession\Repositories\CommentRepository;
 use Extensions\Confession\Repositories\ConfessionRepository;
+use Throwable;
 
 final readonly class CommentService
 {
@@ -31,6 +33,7 @@ final readonly class CommentService
         private TranslatorInterface $translator,
         private AuditLoggerInterface $audit,
         private ?SettingService $settings = null,
+        private ?ErrorHandlerInterface $errorHandler = null,
     ) {}
 
     public function getThreadForConfession(int $confessionId): array
@@ -87,7 +90,8 @@ final readonly class CommentService
             if ($slug !== '') {
                 try {
                     $detailUrl = $this->router->url(ConfessionRoute::DETAIL->value, ['slug' => $slug], $activeLocale);
-                } catch (\Throwable) {
+                } catch (Throwable $exception) {
+                    $this->errorHandler?->report($exception);
                 }
             }
 

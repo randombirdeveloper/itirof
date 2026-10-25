@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Extensions\Confession\Listeners;
 
+use App\Contracts\ErrorHandlerInterface;
 use App\Contracts\FilterListenerInterface;
 use App\Contracts\RouterInterface;
 use App\Contracts\TranslatorInterface;
@@ -19,6 +20,7 @@ use Extensions\Confession\Services\ConfessionService;
 use Extensions\Confession\Services\FaqService;
 use Extensions\Confession\Services\SettingService;
 use Extensions\Confession\Services\StoryService;
+use Throwable;
 
 final readonly class ConfessionComponentDataListener implements FilterListenerInterface
 {
@@ -31,6 +33,7 @@ final readonly class ConfessionComponentDataListener implements FilterListenerIn
         private TranslatorInterface $translator,
         private RouterInterface $router,
         private ?AppealService $appeals = null,
+        private ?ErrorHandlerInterface $errorHandler = null,
     ) {}
 
     public function filter(mixed $value, HookContext $context): mixed
@@ -44,7 +47,9 @@ final readonly class ConfessionComponentDataListener implements FilterListenerIn
 
         try {
             return array_merge($data, $this->resolveForComponent($component, $props, $slotContext, $locale));
-        } catch (\Throwable) {
+        } catch (Throwable $exception) {
+            $this->errorHandler?->report($exception);
+
             return $data;
         }
     }
@@ -200,7 +205,9 @@ final readonly class ConfessionComponentDataListener implements FilterListenerIn
     {
         try {
             return $this->router->url($route->value, $params, $locale);
-        } catch (\Throwable) {
+        } catch (Throwable $exception) {
+            $this->errorHandler?->report($exception);
+
             return '#';
         }
     }

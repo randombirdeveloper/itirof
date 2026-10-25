@@ -17,9 +17,9 @@ use App\Extensions\ComponentDefinition;
 use App\Extensions\PropDefinition;
 use App\Extensions\ThemeManager;
 use Extensions\Pagebuilder\Enums\PagebuilderHook;
+use Extensions\Pagebuilder\Enums\PagebuilderLang;
 use Extensions\Pagebuilder\Repositories\LayoutRepository;
 use Extensions\Pagebuilder\Repositories\LayoutVersionRepository;
-use JsonException;
 
 final class LayoutRenderer
 {
@@ -50,12 +50,14 @@ final class LayoutRenderer
         $versionCacheKey = LayoutService::SLOT_VERSION_CACHE_PREFIX . $cleanSlot;
         $cachedVersionId = $this->cache->getScoped(CacheKey::VIEW, $versionCacheKey);
 
-        if (is_int($cachedVersionId)) {
+        if (is_int($cachedVersionId) && $cachedVersionId > 0) {
             $versionId = $cachedVersionId;
         } else {
             $layout = $this->layouts->findBySlot($cleanSlot);
             $versionId = $layout?->publishedVersionId() ?? 0;
-            $this->cache->setScoped(CacheKey::VIEW, $versionCacheKey, $versionId);
+            if ($versionId > 0) {
+                $this->cache->setScoped(CacheKey::VIEW, $versionCacheKey, $versionId);
+            }
         }
 
         if ($versionId <= 0) {
@@ -210,7 +212,7 @@ final class LayoutRenderer
         }
         $this->loggedMissingComponents[$type] = true;
         $this->loggerFactory->channel(LogChannel::EXTENSION)->warning(
-            'Missing pagebuilder component skipped during render',
+            PagebuilderLang::LOG_MISSING_COMPONENT->value,
             ['component' => $type, 'node_id' => $nodeId],
         );
     }
@@ -239,12 +241,8 @@ final class LayoutRenderer
 
     private function decodeTreeJson(string $json): array
     {
-        try {
-            $decoded = json_decode($json, true, 32, JSON_THROW_ON_ERROR);
-        } catch (JsonException) {
-            return [];
-        }
+        $decoded = json_decode($json, true, 32);
 
-        return is_array($decoded) && array_is_list($decoded) ? $decoded : [];
+        return json_last_error() === JSON_ERROR_NONE && is_array($decoded) && array_is_list($decoded) ? $decoded : [];
     }
 }

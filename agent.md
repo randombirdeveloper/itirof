@@ -44,6 +44,7 @@ Read only what the task needs. `MEMORY.md` is always read first.
 | `docs/DOCKER.md` | Primary Docker infrastructure specification |
 | `docs/HOSTING.md` | Secondary non-Docker hosting (cPanel/Plesk/VPS) specification |
 | `docs/PAGEBUILDER.md` | Binding implementation plan for the Menu and Pagebuilder extensions |
+| `docs/ADMIN_PANEL.md` | Binding implementation plan for the modular Admin Panel, dynamic sidebar, and admin theme architecture |
 
 ---
 
@@ -164,30 +165,32 @@ Request → Middleware → Controller → Service → Repository → Entity (Mod
 
 ## 12. Enums and Zero Hardcoding
 
-- Anything that carries meaning is a **backed enum**: statuses (`UserStatus::PENDING`), roles, permission keys, HTTP status codes, hook/event names, cache keys, session keys, log channels, locale codes, middleware names, table and column names, config keys, file types.
+- Anything that carries meaning is a **backed enum**: statuses (`UserStatus::PENDING`), roles, permission keys, HTTP status codes, hook/event names, cache keys, session keys, log channels, locale codes, middleware names, table and column names, config keys, file types, page names (`AdminPageName`), and sidebar states (`AdminSidebarState`).
 - Magic strings, magic numbers, **hardcoded URLs**, and **hardcoded directory paths** are forbidden.
-- **No hardcoded URLs or directories anywhere:** `SITE_URL` (`ConfigKey::SITE_URL` / `FileConfig::SITE_URL`), `ASSETS_URL` (`ConfigKey::ASSETS_URL` / `FileConfig::ASSETS_URL`), `UPLOADS_URL` (`ConfigKey::UPLOADS_URL` / `FileConfig::UPLOADS_URL`), and `UPLOAD_DIR` (`ConfigKey::UPLOAD_DIR` / `FileConfig::UPLOAD_DIR`) MUST always be resolved from `FileConfig` and `ConfigKey`, and internal links/assets MUST be generated via `RouterInterface::url()` (`route()`) and `AssetLoaderInterface::url()` (`asset()`).
+- **No hardcoded URLs or directories anywhere:** `SITE_URL` (`ConfigKey::SITE_URL` / `FileConfig::SITE_URL`), `ASSETS_URL` (`ConfigKey::ASSETS_URL` / `FileConfig::ASSETS_URL`), `UPLOADS_URL` (`ConfigKey::UPLOADS_URL` / `FileConfig::UPLOADS_URL`), `UPLOAD_DIR` (`ConfigKey::UPLOAD_DIR` / `FileConfig::UPLOAD_DIR`), and `ADMIN_DIR` (`ConfigKey::ADMIN_DIR` / `FileConfig::ADMIN_DIR` / `LangKey::ROUTE_ADMIN`) MUST always be resolved from `FileConfig` and `ConfigKey`, and internal links/assets MUST be generated via `RouterInterface::url()` (`route()`) and `AssetLoaderInterface::url()` (`asset()`).
 - Enums live in `app/Enums/`, grouped by topic, and are listed in `MEMORY.md`.
 - Enum labels come from i18n keys through a `label(): string` method.
 
 ---
 
-## 13. i18n
+## 13. i18n and Separate Route Translation Files
 
 - **No user-visible or log-visible text is hardcoded**: UI, validation messages, exception messages, e-mails, enum labels, JavaScript strings.
 - Keys follow `group.sub.key` and are referenced through `LangKey` enums.
-- A new key MUST be added to **all** supported locales. A test detects missing keys.
+- **Dedicated Route Translation Files (`routes.php`):** Route slugs MUST NEVER be embedded inside general UI/domain language files (`ext.php`, `common.php`, `auth.php`, `theme.php`, etc.). Core route slugs MUST live exclusively in `resources/lang/{locale}/routes.php` and extension route slugs MUST live exclusively in `extensions/<slug>/resources/lang/{locale}/routes.php`.
+- A new key MUST be added to **all** supported locales. A test detects missing keys and forbids `.route.` keys inside non-`routes.php` language files.
 - Dates, numbers, and currencies are formatted per locale with `LocalizedDate` and `Formatter`.
 - Details: `docs/I18N.md`.
 
 ---
 
-## 14. Twig, Centralized Form Components, and Icons
+## 14. Twig, Component Decomposition, Centralized Form Components, and Icons
 
 - No PHP in templates. Controllers/ViewModels prepare **ready-to-render** data.
 - Templates contain only output, simple `if`/`for`, `include`, `extends`.
 - Autoescape stays ON. `|raw` only for sanitized content with a stated reason.
 - Text comes from `{{ t('key') }}`. Template paths resolve through `FileConfig`.
+- **Full Component Decomposition:** Every UI section across public themes, extensions, and the admin panel (topbar, sidebar, page header, stat cards, panel cards, data tables, badges, pagination, tabs, modals, alerts, empty states) MUST be broken into small, reusable Twig components (`components/admin/*`, `components/form/*`, `components/*`). Monolithic templates are forbidden.
 - **Centralized Form Components (No Raw Form Controls):** Raw `<input>`, `<textarea>`, `<select>`, and `<input type="checkbox">` elements MUST NOT be used directly in any theme, extension, or admin/management panel template. Every `input`, `textarea`, `select`, and `checkbox` control MUST be implemented as a reusable UI component and managed from a single central location so markup, styling, validation attributes, and accessibility are controlled centrally.
 - **Standard Font Awesome Only (No Unicode Icons):** Unicode/emoji icons or CSS Unicode glyph mappings (e.g., `content: "✓"`, `"🔥"`, `"✒"`, or custom `.icon-*` Unicode pseudo-elements) MUST NOT be used anywhere. Standard **Font Awesome** (`fa-solid`, `fa-regular`, `fa-brands`) MUST be used consistently across all themes, extensions, components, and admin panels.
 
@@ -196,7 +199,7 @@ Request → Middleware → Controller → Service → Repository → Entity (Mod
 ## 15. File Loading, Paths, URLs, and Autoload
 
 - Manual `require`, `include`, `require_once`, `include_once` with literal paths are forbidden.
-- All filesystem paths and URL prefixes come from `FileConfig` and `ConfigKey` (`FileConfig::CONFIG`, `FileConfig::VIEWS`, `FileConfig::LANG`, `FileConfig::STORAGE`, `FileConfig::UPLOAD_DIR`, `FileConfig::SITE_URL`, `FileConfig::ASSETS_URL`, `FileConfig::UPLOADS_URL`, and so on). Literal strings such as `'storage/uploads'`, `'/assets/dist'`, or `'http://localhost...'` in application code are forbidden.
+- All filesystem paths and URL prefixes come from `FileConfig` and `ConfigKey` (`FileConfig::CONFIG`, `FileConfig::VIEWS`, `FileConfig::LANG`, `FileConfig::STORAGE`, `FileConfig::UPLOAD_DIR`, `FileConfig::ADMIN_DIR`, `FileConfig::SITE_URL`, `FileConfig::ASSETS_URL`, `FileConfig::UPLOADS_URL`, and so on). Literal strings such as `'storage/uploads'`, `'/assets/dist'`, or `'http://localhost...'` in application code are forbidden.
 - Real file loading goes through `FileLoader`, which applies `realpath` and allowed-root checks.
 - Classes load through the Composer **PSR-4 autoloader**; root namespace `App\`. One class per file, file name equals class name, explicit `use` statements.
 
@@ -213,10 +216,11 @@ Sanitize, localized date, upload, SEO, slug, and format helpers are **namespaced
 
 ---
 
-## 17. Routing
+## 17. Routing and `ADMIN_DIR` Child Hierarchy
 
-- Routes are **dynamic** and **localized**: slugs come from translation files (`/en/about`, `/tr/hakkimizda`).
-- Route names and parameter keys are enums.
+- Routes are **dynamic** and **localized**: slugs come from dedicated `routes.php` translation files (`/en/about`, `/tr/hakkimizda`).
+- Route names, parameter keys, and page names are enums.
+- **Admin Routes as Children of `ADMIN_DIR`:** Admin routes MUST NEVER hardcode `admin/` or `yonetim/` prefixes in their route slug definitions (`/yonetim/a`, `/yonetim/b` in `routes.php` is forbidden). Every admin route MUST declare `isAdmin: true` and a canonical `pageName` on `RouteDefinition`, and define ONLY its relative child slug (`menus`, `pagebuilder`, `confessions`, or `''` for the admin root). `Router` dynamically mounts all `isAdmin: true` routes as children under `FileConfig::ADMIN_DIR` (`ConfigKey::ADMIN_DIR` / `LangKey::ROUTE_ADMIN`) and exposes them via `RouterInterface::adminRoutes()`.
 - **Route locking:** a route or group can be pinned to a chosen locale, so its slug does not change when the content language changes.
 - Routes are collected automatically from the core, themes, and extensions, then cached.
 
@@ -266,7 +270,7 @@ Tables: `roles`, `permissions`, `role_permissions` (bridge), `user_roles` (bridg
 - Every feature is an extension; presentation is a theme.
 - **Core isolation:** No extension or plugin may be called, imported, or referenced inside the core (`app/`), and the core MUST remain fully functional when any or all extensions are detached or uninstalled.
 - Extension lifecycle: `install`, `uninstall`, `attach`, `detach`, `update`. Status values live in `ExtensionStatus`.
-- `attach` MUST integrate the extension into theme hook points **without touching theme or core files**.
+- `attach` MUST integrate the extension into theme hook points and admin navigation registries **without touching theme or core files**.
 - Hooks are **actions** and **filters**, named by the `HookName` enum, rendered in Twig by `{{ hook(...) }}`.
 - Extension output is untrusted: escaped, isolated, and its failures are logged without crashing the page.
 - Details: `docs/EXTENSIONS.md`.
@@ -286,6 +290,15 @@ Tables: `roles`, `permissions`, `role_permissions` (bridge), `user_roles` (bridg
 - Render happens through the existing Twig `hook()` function: themes place `{{ hook('layout.slot', { slot: 'key' }) }}`, and Pagebuilder listens on that action hook. Node trees are rendered recursively through Twig component templates (autoescape on); prop values are never output raw and `|raw` is forbidden. Hook output is trusted markup, so listeners MUST return only Twig-rendered output.
 - Drag and drop uses SortableJS, vendored (never CDN), version-pinned, loaded through `AssetLoader` with SRI, and recorded in `MEMORY.md` with version and hash. Native pointer drag is not hand-written. Keyboard moves and every move go through the same server-validated move service as the form controls; the server is authoritative and the UI reverts on rejection. Form-based editing ships first, drag and drop after.
 - Builder UI text is i18n in all locales. Builder JavaScript follows §22.
+
+### 21.2 Admin Panel, Dynamic Extension Attachment, Class-Rendered Sidebar, and Admin Theme System (binding)
+
+- **Self-Contained Extension Admin Pages (`attach`/`detach`):** Every extension MUST define its own admin panel controllers, services, views, DTOs, permissions, child routes, and navigation items inside its own extension package (`extensions/<slug>/`). On `attach`, the extension dynamically registers its admin routes (`isAdmin: true`) and sidebar navigation items (`AdminNavigationRegistryInterface`); on `detach`, `ExtensionRegistrar` automatically unregisters all admin routes, navigation items, hooks, views, and assets for that extension. The core MUST NEVER hardcode or import any extension's admin pages or sidebar links.
+- **`ADMIN_DIR` Parent Constant & Child Routing:** All admin routes across core and extensions MUST be registered as children of `FileConfig::ADMIN_DIR` (`ConfigKey::ADMIN_DIR` / `LangKey::ROUTE_ADMIN`) with `isAdmin: true` on `RouteDefinition`. Repeating `admin/` or `yonetim/` in child route slugs is forbidden.
+- **Class-Rendered 3-State Collapsible Icon Sidebar:** The admin sidebar MUST NEVER be handwritten in Twig templates. It MUST be built and rendered dynamically by a dedicated PHP service/renderer class (`AdminSidebarRendererInterface` / `AdminSidebarRenderer`) reading from `AdminNavigationRegistryInterface`, filtering items by `AuthorizerInterface::can()` (default deny), and rendering through modular Twig components (`components/admin/sidebar*.twig`). The sidebar MUST support 3 interactive states (`AdminSidebarState` enum): `expanded` (full open with Font Awesome icons + labels + submenus), `icons` (compact rail showing only Font Awesome icons), and `collapsed` (completely hidden off-canvas).
+- **Active State via Defined Page Name (Never Static Route Matching):** Sidebar and navigation active states MUST NOT be checked via static route strings or URL comparisons in templates. Every admin route and controller defines a canonical page identifier (`RouteDefinition::$pageName` / backed `AdminPageName` or extension `*AdminPage` enum), and `AdminSidebarRenderer` resolves active item and open parent group states strictly by matching the defined `pageName`.
+- **Unified Design Tokens & Unlimited Admin Themes:** The Admin Panel's default theme MUST share the exact same base styles (`base.css`), design tokens (`tokens.css`), color schemes (`light`, `dark`, `midnight`, `ocean`), accent palettes (`crimson`, `blue`, `emerald`, `cyan`, `amber`), typography, radii, and surface variables as the frontend default theme (`themes/default`), ensuring zero visual friction when switching between public pages and the admin panel. The Admin Panel MUST also support unlimited pluggable/switchable admin themes via `ConfigKey::VIEW_ADMIN_THEME` and `ThemeManager`.
+- **100% Component Decomposition:** Every UI block in the admin panel (layout shell, topbar, sidebar, page header, KPI stat cards, panel cards, data tables, status badges, pagination, tabs, modals, alerts, empty states, and centralized form controls) MUST be implemented as a dedicated reusable Twig component. Details: `docs/ADMIN_PANEL.md`.
 
 ---
 
@@ -336,7 +349,7 @@ Docker is the primary deployment target; `deploy/hosting/` (cPanel/Plesk/VPS) is
 
 1. Comments in any form
 2. Raw SQL in migrations, queries, or anywhere else (must use `SchemaBuilder`/`TableBlueprint` and `QueryBuilder`/ORM)
-3. Hardcoded text, numbers, statuses, directory paths (`UPLOAD_DIR`, `ASSETS_DIST`, etc.), or URLs (`SITE_URL`, `ASSETS_URL`, `UPLOADS_URL`, route URLs)
+3. Hardcoded text, numbers, statuses, directory paths (`UPLOAD_DIR`, `ADMIN_DIR`, `ASSETS_DIST`, etc.), or URLs (`SITE_URL`, `ASSETS_URL`, `UPLOADS_URL`, route URLs)
 4. Manual `require`/`include`
 5. PHP in templates
 6. Returning entities from APIs
@@ -352,7 +365,9 @@ Docker is the primary deployment target; `deploy/hosting/` (cPanel/Plesk/VPS) is
 16. Bypassing the global error handler (`ErrorHandlerInterface` / `ErrorHandlingMiddleware`) with manual error responses or silent `catch` blocks
 17. Unicode/emoji icons or CSS Unicode glyph mappings instead of standard Font Awesome (`fa-solid`, `fa-regular`, `fa-brands`)
 18. Raw `<input>`, `<textarea>`, `<select>`, or checkbox elements written directly in theme, extension, or admin templates instead of centralized UI form components
-19. Silently breaking a rule
+19. Embedding route slugs inside general translation files (`ext.php`, `common.php`, etc.) instead of dedicated `routes.php` files, or hardcoding `admin/` or `yonetim/` prefixes in child admin route slugs instead of mounting them under `FileConfig::ADMIN_DIR` (`isAdmin: true`)
+20. Hardcoding the admin sidebar in Twig templates or checking active sidebar items via static route/URL strings instead of rendering via `AdminSidebarRenderer` and matching the defined `pageName`
+21. Silently breaking a rule
 
 ---
 
@@ -361,11 +376,13 @@ Docker is the primary deployment target; `deploy/hosting/` (cPanel/Plesk/VPS) is
 - [ ] `MEMORY.md` read and updated
 - [ ] No comments
 - [ ] Core isolation preserved (no extension/plugin referenced in `app/`; system runs independently of extensions)
-- [ ] Nothing hardcoded; enums, i18n keys (all locales), paths (`FileConfig::UPLOAD_DIR`), and URLs (`SITE_URL`, `ASSETS_URL`, `UPLOADS_URL`, `route()`, `asset()`) resolved via config/enums
+- [ ] Nothing hardcoded; enums, i18n keys (all locales), paths (`FileConfig::UPLOAD_DIR`, `FileConfig::ADMIN_DIR`), and URLs (`SITE_URL`, `ASSETS_URL`, `UPLOADS_URL`, `route()`, `asset()`) resolved via config/enums
+- [ ] Route slugs separated into dedicated `routes.php` files in core and all extensions; admin routes mounted as `isAdmin: true` children of `ADMIN_DIR`
+- [ ] Extension admin pages live inside their own extensions, attach/detach dynamically, and the 3-state icon sidebar is rendered via `AdminSidebarRenderer` with active state checked by defined `pageName`
 - [ ] Layer responsibilities respected
 - [ ] All errors managed by the global error handler (`ErrorHandlerInterface` / `ErrorHandlingMiddleware`); no manual error responses or silent `catch` blocks
 - [ ] Standard Font Awesome icons used everywhere (no Unicode/emoji icons or CSS Unicode glyph mappings)
-- [ ] All `input`, `textarea`, `select`, and `checkbox` controls coded and rendered as centralized UI form components across all themes, extensions, and admin panels
+- [ ] All UI blocks and `input`, `textarea`, `select`, and `checkbox` controls coded and rendered as reusable centralized Twig components across all themes, extensions, and admin panels
 - [ ] DTOs on input and output
 - [ ] Full typing and `strict_types`
 - [ ] ORM, `QueryBuilder`, and `SchemaBuilder`/`TableBlueprint` only — no raw SQL in migrations or queries, no N+1
@@ -374,3 +391,4 @@ Docker is the primary deployment target; `deploy/hosting/` (cPanel/Plesk/VPS) is
 - [ ] Security checklist applied
 - [ ] Files under 300 lines
 - [ ] Commit created
+

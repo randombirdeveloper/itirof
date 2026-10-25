@@ -1,17 +1,30 @@
 {% set categories = data.categories|default([]) %}
-<aside class="surface-card sidebar-box">
+{% set total_count = 0 %}
+{% for cat in categories %}
+    {% set total_count = total_count + (cat.count|default(0)) %}
+{% endfor %}
+<aside class="surface-card sidebar-box" data-module="WidgetTabs">
     <div class="sidebar-box-header">
-        <h3 class="section-title">{{ props.title|default(t('theme.component.sidebar_categories')) }}</h3>
+        <h2 class="section-title"><i class="fa-solid fa-layer-group" aria-hidden="true"></i> <span>{{ props.title|default(t('theme.component.sidebar_categories')) }}</span></h2>
+        <span class="meta-tag">{{ t('theme.confession.all_categories') }}</span>
     </div>
     <div class="sidebar-categories-list">
+        <button type="button" class="sidebar-cat-btn is-active" data-filter-category="all">
+            <span class="cat-left">
+                <i class="fa-solid fa-layer-group" aria-hidden="true"></i>
+                <span>{{ t('ext.confession.category.all') }}</span>
+            </span>
+            <span class="cat-count">{{ total_count }}</span>
+        </button>
         {% for cat in categories %}
-            <a href="#confession-feed" class="sidebar-cat-btn" data-filter-category="{{ cat.slug }}">
+            <button type="button" class="sidebar-cat-btn" data-filter-category="{{ cat.slug }}">
                 <span class="cat-left">
-                    <i class="{{ cat.icon_class|default('icon-tags') }}" aria-hidden="true"></i>
-                    <span>{{ cat.name }}</span>
+                    <i class="{{ cat.icon_class|default('fa-solid fa-tags') }}" aria-hidden="true"></i>
+                    <span>{{ cat.description|default(cat.name) }}</span>
                 </span>
                 <span class="cat-count">{{ cat.count|default(0) }}</span>
-            </a>
+            </button>
         {% endfor %}
     </div>
 </aside>
+

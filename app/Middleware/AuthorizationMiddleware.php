@@ -6,6 +6,7 @@ namespace App\Middleware;
 
 use App\Attributes\MiddlewareMeta;
 use App\Contracts\AuthorizerInterface;
+use App\Contracts\ErrorHandlerInterface;
 use App\Contracts\RouterInterface;
 use App\Enums\HttpMethod;
 use App\Enums\LangKey;
@@ -26,6 +27,7 @@ final readonly class AuthorizationMiddleware implements MiddlewareInterface
     public function __construct(
         private AuthorizerInterface $authorizer,
         private RouterInterface $router = new Router(),
+        private ?ErrorHandlerInterface $errorHandler = null,
     ) {}
 
     public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
@@ -38,7 +40,8 @@ final readonly class AuthorizationMiddleware implements MiddlewareInterface
                 $method = HttpMethod::tryFrom(strtoupper($request->getMethod())) ?? HttpMethod::GET;
                 try {
                     $match = $this->router->match($method, $request->getUri()->getPath());
-                } catch (Throwable) {
+                } catch (Throwable $exception) {
+                    $this->errorHandler?->report($exception);
                     $match = null;
                 }
             }

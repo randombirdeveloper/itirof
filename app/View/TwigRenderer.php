@@ -185,84 +185,51 @@ final class TwigRenderer implements ViewRendererInterface
             },
         ));
 
-        $env->addFunction(new TwigFunction(
-            'csrf_token',
-            function (): string {
-                if ($this->csrfTokenProvider !== null) {
-                    $token = ($this->csrfTokenProvider)();
+        $env->addFunction(new TwigFunction('csrf_token', function (): string {
+            $token = $this->csrfTokenProvider !== null ? ($this->csrfTokenProvider)() : '';
 
-                    return is_string($token) ? $token : '';
+            return is_string($token) ? $token : '';
+        }));
+
+        $env->addFunction(new TwigFunction('csrf', function (): Markup {
+            $token = $this->csrfTokenProvider !== null ? ($this->csrfTokenProvider)() : '';
+            $value = is_string($token) ? $token : '';
+
+            return new Markup(trim($this->render(ViewName::FORM_INPUT, ['type' => 'hidden', 'name' => '_csrf', 'value' => $value])), 'UTF-8');
+        }));
+
+        $env->addFunction(new TwigFunction('asset', function (string $path): string {
+            if ($this->assetResolver !== null) {
+                $resolved = ($this->assetResolver)($path);
+                if (is_string($resolved)) {
+                    return $resolved;
                 }
+            }
+            $clean = ltrim($path, '/');
+            $distPrefix = FileConfig::ASSETS_DIST . '/';
+            if (str_starts_with($clean, $distPrefix)) {
+                $clean = substr($clean, strlen($distPrefix));
+            }
+            $siteUrl = rtrim($this->config->getString(\App\Enums\ConfigKey::SITE_URL, $this->config->getString(\App\Enums\ConfigKey::APP_URL, FileConfig::SITE_URL)), '/');
+            $base = rtrim($this->config->getString(\App\Enums\ConfigKey::ASSETS_URL, FileConfig::ASSETS_URL), '/');
+            if (str_starts_with($base, '/')) {
+                $base = $siteUrl . $base;
+            }
 
-                return '';
-            },
-        ));
+            return $base . '/' . $clean;
+        }));
 
-        $env->addFunction(new TwigFunction(
-            'csrf',
-            function (): Markup {
-                $token = '';
-                if ($this->csrfTokenProvider !== null) {
-                    $resolved = ($this->csrfTokenProvider)();
-                    $token = is_string($resolved) ? $resolved : '';
-                }
-                $escaped = htmlspecialchars($token, ENT_QUOTES, 'UTF-8');
+        $env->addFunction(new TwigFunction('asset_styles', function (?string $nonce = null): Markup {
+            $output = $this->stylesRenderer !== null ? ($this->stylesRenderer)($nonce) : '';
 
-                return new Markup('<input type="hidden" name="_csrf" value="' . $escaped . '">', 'UTF-8');
-            },
-        ));
+            return new Markup(is_string($output) ? $output : '', 'UTF-8');
+        }));
 
-        $env->addFunction(new TwigFunction(
-            'asset',
-            function (string $path): string {
-                if ($this->assetResolver !== null) {
-                    $resolved = ($this->assetResolver)($path);
-                    if (is_string($resolved)) {
-                        return $resolved;
-                    }
-                }
-                $clean = ltrim($path, '/');
-                $distPrefix = FileConfig::ASSETS_DIST . '/';
-                if (str_starts_with($clean, $distPrefix)) {
-                    $clean = substr($clean, strlen($distPrefix));
-                }
-                $siteUrl = rtrim($this->config->getString(\App\Enums\ConfigKey::SITE_URL, $this->config->getString(\App\Enums\ConfigKey::APP_URL, FileConfig::SITE_URL)), '/');
-                $base = rtrim($this->config->getString(\App\Enums\ConfigKey::ASSETS_URL, FileConfig::ASSETS_URL), '/');
-                if (str_starts_with($base, '/')) {
-                    $base = $siteUrl . $base;
-                }
+        $env->addFunction(new TwigFunction('asset_scripts', function (?string $nonce = null): Markup {
+            $output = $this->scriptsRenderer !== null ? ($this->scriptsRenderer)($nonce) : '';
 
-                return $base . '/' . $clean;
-            },
-        ));
-
-        $env->addFunction(new TwigFunction(
-            'asset_styles',
-            function (?string $nonce = null): Markup {
-                if ($this->stylesRenderer !== null) {
-                    $output = ($this->stylesRenderer)($nonce);
-                    if (is_string($output)) {
-                        return new Markup($output, 'UTF-8');
-                    }
-                }
-
-                return new Markup('', 'UTF-8');
-            },
-        ));
-
-        $env->addFunction(new TwigFunction(
-            'asset_scripts',
-            function (?string $nonce = null): Markup {
-                if ($this->scriptsRenderer !== null) {
-                    $output = ($this->scriptsRenderer)($nonce);
-                    if (is_string($output)) {
-                        return new Markup($output, 'UTF-8');
-                    }
-                }
-
-                return new Markup('', 'UTF-8');
-            },
-        ));
+            return new Markup(is_string($output) ? $output : '', 'UTF-8');
+        }));
 
         $env->addFunction(new TwigFunction(
             'hook',
@@ -283,10 +250,20 @@ final class TwigRenderer implements ViewRendererInterface
             'localized_date',
             fn(DateTimeInterface|string $date): string => $this->localizedDate->format($date),
         ));
-
         $env->addFunction(new TwigFunction(
             'format_number',
             fn(int|float $number, int $decimals = 0): string => $this->formatter->number($number, $decimals),
         ));
+        foreach ([
+            'ui_input' => ViewName::FORM_INPUT,
+            'ui_textarea' => ViewName::FORM_TEXTAREA,
+            'ui_select' => ViewName::FORM_SELECT,
+            'ui_checkbox' => ViewName::FORM_CHECKBOX,
+        ] as $fnName => $viewEnum) {
+            $env->addFunction(new TwigFunction(
+                $fnName,
+                fn(array $props = []): Markup => new Markup(trim($this->render($viewEnum, $props)), 'UTF-8'),
+            ));
+        }
     }
 }

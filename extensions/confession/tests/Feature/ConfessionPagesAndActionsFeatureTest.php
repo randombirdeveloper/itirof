@@ -102,11 +102,13 @@ final class ConfessionPagesAndActionsFeatureTest extends TestCase
         self::assertInstanceOf(TranslatorInterface::class, $translator);
 
         $translator->setLocale(Locale::TR);
+        self::assertSame(HttpStatus::OK->value, $this->dispatchGet('/')->getStatusCode());
+        self::assertSame(HttpStatus::OK->value, $this->dispatchGet('/tr')->getStatusCode());
         $trHome = $this->dispatchGet('/tr/itiraflar');
         self::assertSame(HttpStatus::OK->value, $trHome->getStatusCode());
         $trHomeBody = (string) $trHome->getBody();
-        self::assertStringContainsString('Toplantı odalarında konuşulamayan gerçekler', $trHomeBody);
-        self::assertStringContainsString('Canlı İtiraf Akışı', $trHomeBody);
+        self::assertStringContainsString('Söylenmemiş ne varsa, burada.', $trHomeBody);
+        self::assertStringContainsString('Son İtiraflar', $trHomeBody);
         self::assertStringContainsString('class="confession-feed-section"', $trHomeBody);
         self::assertStringContainsString('data-menu-slug="header-main"', $trHomeBody);
 
@@ -132,8 +134,8 @@ final class ConfessionPagesAndActionsFeatureTest extends TestCase
         $enHome = $this->dispatchGet('/en/confessions');
         self::assertSame(HttpStatus::OK->value, $enHome->getStatusCode());
         $enHomeBody = (string) $enHome->getBody();
-        self::assertStringContainsString('Truths unspoken in boardrooms', $enHomeBody);
-        self::assertStringContainsString('Live Confession Feed', $enHomeBody);
+        self::assertStringContainsString('Everything left unspoken is right here.', $enHomeBody);
+        self::assertStringContainsString('Recent Confessions', $enHomeBody);
 
         $enAppeal = $this->dispatchGet('/en/appeal-removal');
         self::assertSame(HttpStatus::OK->value, $enAppeal->getStatusCode());

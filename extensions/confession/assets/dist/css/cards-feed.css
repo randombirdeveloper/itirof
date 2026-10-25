@@ -9,6 +9,25 @@
   margin-bottom: 4px;
 }
 
+.feed-filter-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.active-tag-filter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 12px;
+  margin-bottom: 8px;
+  border-radius: var(--radius-sm);
+  background: var(--color-primary-soft);
+  border: 1px solid var(--color-border-accent);
+  font-size: 0.82rem;
+}
+
 .feed-filter-bar .filter-group {
   display: flex;
   gap: 6px;

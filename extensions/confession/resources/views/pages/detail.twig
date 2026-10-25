@@ -3,8 +3,8 @@
 {% block title %}{{ confession.title|default(page_title) }}{% endblock %}
 
 {% block content %}
-<div data-module="ConfessionActions" data-csrf-token="{{ csrf_token() }}" data-reaction-endpoint="{{ reaction_url|default('') }}">
-    <nav class="breadcrumb-bar" aria-label="Breadcrumb">
+<div class="page-stack" data-module="ConfessionActions" data-csrf-token="{{ csrf_token() }}" data-reaction-endpoint="{{ reaction_url|default('') }}">
+    <nav class="breadcrumb-bar" aria-label="{{ t('theme.confession.breadcrumb_aria') }}">
         <ol class="breadcrumb-list">
             <li><a href="{{ home_url|default(route('home')) }}">{{ settings['site.brand_name']|default(t('theme.shell.brand_name')) }}</a></li>
             <li aria-hidden="true">/</li>

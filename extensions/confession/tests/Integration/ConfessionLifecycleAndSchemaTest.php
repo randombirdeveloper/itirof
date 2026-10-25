@@ -115,15 +115,15 @@ final class ConfessionLifecycleAndSchemaTest extends TestCase
 
         $trSettings = $settings->findAllMap(Locale::TR);
         $enSettings = $settings->findAllMap(Locale::EN);
-        self::assertSame('İtiraf Pazarı', $trSettings['site.brand_name'] ?? null);
-        self::assertSame('Confession Market', $enSettings['site.brand_name'] ?? null);
+        self::assertSame('itrifo', $trSettings['site.brand_name'] ?? null);
+        self::assertSame('itrifo', $enSettings['site.brand_name'] ?? null);
 
         $activeCats = $categories->findActiveOrderedWithTranslations();
         self::assertCount(5, $activeCats);
         $firstCat = $activeCats->first();
         self::assertInstanceOf(\Extensions\Confession\Entities\Category::class, $firstCat);
-        self::assertSame('Kargo & Lojistik', $categories->resolveName($firstCat, Locale::TR));
-        self::assertSame('Shipping & Logistics', $categories->resolveName($firstCat, Locale::EN));
+        self::assertSame('Aşk & İlişkiler', $categories->resolveName($firstCat, Locale::TR));
+        self::assertSame('Love & Relationships', $categories->resolveName($firstCat, Locale::EN));
 
         $allRoles = $roles->findAllOrderedWithTranslations();
         self::assertCount(5, $allRoles);
@@ -143,9 +143,9 @@ final class ConfessionLifecycleAndSchemaTest extends TestCase
         $popularToday = $confessions->findPopularByPeriod(PopularPeriod::TODAY, 5);
         self::assertGreaterThanOrEqual(2, $popularToday->count());
 
-        $detail = $confessions->findBySlug('itiraf-8492-kullanilmis-abiye-iadesi');
+        $detail = $confessions->findBySlug('itiraf-2418-dahiliye-vizitinde-nadir-sendrom');
         self::assertInstanceOf(\Extensions\Confession\Entities\Confession::class, $detail);
-        self::assertSame('#8492', $detail->serialCode());
+        self::assertSame('#2418', $detail->serialCode());
 
         $thread = $comments->findPublishedForConfession($detail->id() ?? 0);
         self::assertCount(3, $thread);

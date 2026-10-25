@@ -29,6 +29,7 @@ final readonly class FileConfig
     public const string STORAGE_CACHE_TOOLS = 'storage/cache/tools';
     public const string STORAGE_UPLOADS = 'storage/uploads';
     public const string UPLOAD_DIR = self::STORAGE_UPLOADS;
+    public const string ADMIN_DIR = 'admin';
     public const string SITE_URL = 'http://localhost:8081';
     public const string ASSETS_URL = self::SITE_URL . '/' . self::ASSETS_DIST;
     public const string UPLOADS_URL = self::SITE_URL . '/uploads';

@@ -34,4 +34,7 @@ return [
     'errors.extension.boot_failed' => 'Eklenti çalışma zamanı başlatma işlemi başarısız oldu.',
     'errors.component.collision' => 'Bileşen adı çakışması tespit edildi; yüksek öncelikli bileşen seçildi.',
     'errors.translation.missing' => 'Çeviri anahtarı bulunamadı.',
+    'errors.hook.action_failed' => 'Kanca eylem dinleyicisi başarısız oldu.',
+    'errors.hook.filter_failed' => 'Kanca filtre dinleyicisi başarısız oldu.',
+    'errors.cache.invalid_key' => 'Geçersiz önbellek anahtarı.',
 ];

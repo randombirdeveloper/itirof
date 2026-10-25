@@ -36,16 +36,5 @@ return [
             'prop_menu' => 'Menü',
             'prop_orientation' => 'Yönelim',
         ],
-        'route' => [
-            'admin_index' => 'yonetim/menuler',
-            'admin_store' => 'yonetim/menuler/olustur',
-            'admin_edit' => 'yonetim/menuler/{id}',
-            'admin_rename' => 'yonetim/menuler/{id}/yeniden-adlandir',
-            'admin_delete' => 'yonetim/menuler/{id}/sil',
-            'admin_item_store' => 'yonetim/menuler/{id}/ogeler',
-            'admin_item_update' => 'yonetim/menuler/{id}/ogeler/{item_id}/guncelle',
-            'admin_item_move' => 'yonetim/menuler/{id}/ogeler/{item_id}/tasi',
-            'admin_item_delete' => 'yonetim/menuler/{id}/ogeler/{item_id}/sil',
-        ],
     ],
 ];

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Extensions\Pagebuilder\Entities;
 
 use App\Attributes\Fillable;
+use App\Attributes\Hidden;
 use App\Attributes\Table;
 use App\Entities\BaseEntity;
 use App\Entities\Relation;
@@ -19,6 +20,7 @@ use Extensions\Pagebuilder\Enums\PagebuilderTable;
     PagebuilderColumn::CREATED_BY,
     PagebuilderColumn::NOTE,
 )]
+#[Hidden]
 final class LayoutVersion extends BaseEntity
 {
     public static function usesSoftDeletes(): bool

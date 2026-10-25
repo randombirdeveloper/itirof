@@ -24,6 +24,7 @@ return [
     ConfigKey::ASSETS_URL->value => $env->get('ASSETS_URL', FileConfig::ASSETS_URL),
     ConfigKey::UPLOADS_URL->value => $env->get('UPLOADS_URL', FileConfig::UPLOADS_URL),
     ConfigKey::UPLOAD_DIR->value => $env->get('UPLOAD_DIR', FileConfig::UPLOAD_DIR),
+    ConfigKey::ADMIN_DIR->value => $env->get('ADMIN_DIR', FileConfig::ADMIN_DIR),
     ConfigKey::APP_LOCALE->value => $env->get('APP_LOCALE', Locale::EN->value),
     ConfigKey::APP_FALLBACK_LOCALE->value => $env->get('APP_FALLBACK_LOCALE', Locale::EN->value),
     ConfigKey::APP_SUPPORTED_LOCALES->value => [Locale::EN->value, Locale::TR->value],
@@ -48,6 +49,7 @@ return [
     ConfigKey::SECURITY_SESSION_TTL->value => 7200,
     ConfigKey::SECURITY_SESSION_IDLE_TTL->value => 1800,
     ConfigKey::VIEW_ACTIVE_THEME->value => $env->get('VIEW_ACTIVE_THEME', 'default'),
+    ConfigKey::VIEW_ADMIN_THEME->value => $env->get('VIEW_ADMIN_THEME', 'default'),
     ConfigKey::MIDDLEWARE_ACTIVE->value => [
         'error_handling',
         'security_headers',

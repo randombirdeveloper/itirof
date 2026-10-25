@@ -4,8 +4,8 @@ export function init(element) {
   }
 
   const root = document.documentElement;
-  const themeKey = element.dataset.storageThemeKey || "cf-theme-mode";
-  const accentKey = element.dataset.storageAccentKey || "cf-theme-accent";
+  const themeKey = element.dataset.storageThemeKey || "theme_mode";
+  const accentKey = element.dataset.storageAccentKey || "theme_accent";
   const defaultTheme = element.dataset.defaultTheme || "light";
   const defaultAccent = element.dataset.defaultAccent || "crimson";
   const themeBtnAttr = element.dataset.themeBtnAttr || "data-set-theme";

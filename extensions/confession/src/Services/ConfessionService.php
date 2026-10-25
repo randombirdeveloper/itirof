@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Extensions\Confession\Services;
 
 use App\Contracts\AuditLoggerInterface;
+use App\Contracts\ErrorHandlerInterface;
 use App\Contracts\RouterInterface;
 use App\Contracts\SanitizerInterface;
 use App\Contracts\SluggerInterface;
@@ -29,6 +30,7 @@ use Extensions\Confession\Repositories\AuthorRoleRepository;
 use Extensions\Confession\Repositories\CategoryRepository;
 use Extensions\Confession\Repositories\ConfessionRepository;
 use Extensions\Confession\Repositories\TagRepository;
+use Throwable;
 
 final readonly class ConfessionService
 {
@@ -43,6 +45,7 @@ final readonly class ConfessionService
         private TranslatorInterface $translator,
         private AuditLoggerInterface $audit,
         private ?SettingService $settings = null,
+        private ?ErrorHandlerInterface $errorHandler = null,
     ) {}
 
     public function getFeed(?string $categorySlug = null, int $limit = 10, int $page = 1, ?Locale $locale = null, ?string $tagSlug = null): array
@@ -112,6 +115,7 @@ final readonly class ConfessionService
                     'id' => $cid,
                     'slug' => $category->slug(),
                     'name' => $this->categories->resolveName($category, $activeLocale),
+                    'description' => $this->categories->resolveDescription($category, $activeLocale),
                     'icon_class' => $category->iconClass(),
                     'accent_variant' => $category->accentVariant(),
                     'count' => $counts[$cid] ?? 0,
@@ -222,7 +226,8 @@ final readonly class ConfessionService
         $detailUrl = '#';
         try {
             $detailUrl = $this->router->url(ConfessionRoute::DETAIL->value, ['slug' => $confession->slug()], $locale);
-        } catch (\Throwable) {
+        } catch (Throwable $exception) {
+            $this->errorHandler?->report($exception);
         }
 
         return [
@@ -233,11 +238,11 @@ final readonly class ConfessionService
             'category_id' => $confession->categoryId(),
             'category_slug' => $category instanceof Category ? $category->slug() : '',
             'category_name' => $category instanceof Category ? $this->categories->resolveName($category, $locale) : '',
-            'category_icon' => $category instanceof Category ? $category->iconClass() : 'icon-folder',
+            'category_icon' => $category instanceof Category ? $category->iconClass() : 'fa-solid fa-folder',
             'category_accent' => $category instanceof Category ? $category->accentVariant() : 'coral',
             'author_alias' => $confession->authorAlias(),
             'author_role_name' => $role instanceof AuthorRole ? $this->roles->resolveName($role, $locale) : '',
-            'author_role_icon' => $role instanceof AuthorRole ? $role->iconClass() : 'icon-user-secret',
+            'author_role_icon' => $role instanceof AuthorRole ? $role->iconClass() : 'fa-solid fa-user-secret',
             'title' => $confession->title(),
             'excerpt' => $confession->excerpt(),
             'body' => $confession->body(),

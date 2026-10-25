@@ -1,47 +1,55 @@
 <article class="confession-entry" data-entry-category="{{ item.category_slug|default('all') }}">
     <div class="entry-meta">
-        <span class="entry-author">
-            <i class="{{ item.author_role_icon|default('icon-lock') }}" aria-hidden="true"></i>
-            {{ item.author_alias }}
-        </span>
-        {% if item.author_role_name is defined and item.author_role_name %}
-            <span class="meta-faculty">{{ item.author_role_name }}</span>
-        {% endif %}
         {% if item.category_name is defined and item.category_name %}
             <span class="entry-cat-badge">
-                <i class="{{ item.category_icon|default('icon-tags') }}" aria-hidden="true"></i>
+                <i class="{{ item.category_icon|default('fa-solid fa-fire') }}" aria-hidden="true"></i>
                 {{ item.category_name }}
             </span>
         {% endif %}
-        <a href="{{ item.detail_url|default('#') }}" class="entry-id-link">{{ item.serial_code }}</a>
+        {% if item.tags is defined and item.tags is iterable and item.tags|length > 0 %}
+            <span class="meta-tag">{{ item.tags[0].name }}</span>
+            <span>·</span>
+        {% endif %}
+        <span class="entry-author">{{ item.author_alias }}</span>
+        {% if item.author_role_name is defined and item.author_role_name and item.author_role_name != item.author_alias %}
+            <span>·</span>
+            <span class="meta-faculty">{{ item.author_role_name }}</span>
+        {% endif %}
+        <a href="{{ item.detail_url|default('#') }}" class="entry-id-link" title="{{ item.title|default('') }}">{{ item.serial_code }}</a>
     </div>
-    {% if item.title is defined and item.title %}
-        <h3 class="entry-title">
-            <a href="{{ item.detail_url|default('#') }}" class="entry-body-link">{{ item.title }}</a>
-        </h3>
-    {% endif %}
     <a href="{{ item.detail_url|default('#') }}" class="entry-body-link">
         <p class="entry-body">{{ item.body }}</p>
     </a>
-    {% if item.tags is defined and item.tags is iterable and item.tags|length > 0 %}
-        <div class="sidebar-tags-cloud">
-            {% for tag in item.tags %}
-                <span class="meta-tag">{{ tag.name }}</span>
-            {% endfor %}
+    {% if item.excerpt is defined and item.excerpt and item.excerpt != item.body %}
+        {% set inline_parts = item.excerpt|split(':', 2) %}
+        <div class="entry-inline-comment">
+            {% if inline_parts|length == 2 %}
+                <strong>{{ inline_parts[0] }}:</strong>{{ inline_parts[1] }}
+            {% else %}
+                <strong>{{ t('theme.confession.summary_note') }}</strong> {{ item.excerpt }}
+            {% endif %}
         </div>
     {% endif %}
     <div class="entry-actions">
         <button type="button" class="ig-action-btn" data-reaction-btn data-target-type="confession" data-target-id="{{ item.id }}" data-reaction-type="upvote">
-            <i class="icon-heart" aria-hidden="true"></i>
+            <i class="fa-solid fa-heart" aria-hidden="true"></i>
             <span data-reaction-count>{{ item.upvote_count|default(0) }}</span>
         </button>
         <a href="{{ item.detail_url|default('#') }}" class="ig-action-btn">
-            <i class="icon-comment" aria-hidden="true"></i>
-            <span>{{ item.comment_count|default(0) }}</span>
+            <i class="fa-solid fa-comment" aria-hidden="true"></i>
+            <span>{{ item.comment_count|default(0) }} {{ t('theme.confession.comments_label') }}</span>
+        </a>
+        <a href="{{ item.detail_url|default('#') }}" class="ig-action-btn">
+            <i class="fa-solid fa-paper-plane" aria-hidden="true"></i>
+            <span>{{ t('theme.confession.share_action') }}</span>
         </a>
         <a href="{{ data.appeal_url|default(appeal_url|default('#')) }}" class="ig-action-btn action-report">
-            <i class="icon-flag" aria-hidden="true"></i>
+            <i class="fa-solid fa-flag" aria-hidden="true"></i>
             <span>{{ t('theme.confession.report_action') }}</span>
         </a>
+        <button type="button" class="ig-action-btn action-bookmark" data-reaction-btn data-target-type="confession" data-target-id="{{ item.id }}" data-reaction-type="bookmark" aria-label="{{ item.serial_code }}">
+            <i class="fa-solid fa-bookmark" aria-hidden="true"></i>
+        </button>
     </div>
 </article>
+

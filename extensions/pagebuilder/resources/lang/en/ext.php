@@ -23,6 +23,7 @@ return [
             'missing_components_banner' => 'Some components in this layout are not provided by the active theme and will be skipped on render.',
             'dnd_moved' => 'Component moved.',
             'dnd_rejected' => 'Move rejected; previous order restored.',
+            'log_missing_component' => 'Missing pagebuilder component skipped during render.',
         ],
         'error' => [
             'not_found' => 'The requested layout could not be found.',
@@ -48,20 +49,6 @@ return [
             'prop_gap' => 'Grid Gap',
             'prop_span' => 'Column Span',
             'prop_tag' => 'HTML Tag',
-        ],
-        'route' => [
-            'admin_index' => 'admin/pagebuilder',
-            'admin_store' => 'admin/pagebuilder/store',
-            'admin_editor' => 'admin/pagebuilder/{id}',
-            'admin_node_add' => 'admin/pagebuilder/{id}/nodes',
-            'admin_node_update' => 'admin/pagebuilder/{id}/nodes/{nodeId}/update',
-            'admin_node_move' => 'admin/pagebuilder/{id}/nodes/move',
-            'admin_node_delete' => 'admin/pagebuilder/{id}/nodes/{nodeId}/delete',
-            'admin_draft_save' => 'admin/pagebuilder/{id}/draft',
-            'admin_publish' => 'admin/pagebuilder/{id}/publish',
-            'admin_rollback' => 'admin/pagebuilder/{id}/rollback',
-            'admin_versions' => 'admin/pagebuilder/{id}/versions',
-            'admin_preview' => 'admin/pagebuilder/{id}/preview',
         ],
     ],
 ];

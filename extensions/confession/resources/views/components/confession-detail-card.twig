@@ -4,7 +4,7 @@
     <header class="detail-card-top">
         <div class="detail-author-group">
             <div class="detail-avatar">
-                <i class="{{ item.author_role_icon|default('icon-lock') }}" aria-hidden="true"></i>
+                <i class="{{ item.author_role_icon|default('fa-solid fa-lock') }}" aria-hidden="true"></i>
             </div>
             <div class="detail-author-meta">
                 <div class="detail-author-name">
@@ -22,7 +22,7 @@
         <div class="detail-kicker">
             {% if item.category_name is defined and item.category_name %}
                 <span class="entry-cat-badge">
-                    <i class="{{ item.category_icon|default('icon-tags') }}" aria-hidden="true"></i>
+                    <i class="{{ item.category_icon|default('fa-solid fa-tags') }}" aria-hidden="true"></i>
                     {{ item.category_name }}
                 </span>
             {% endif %}
@@ -40,17 +40,17 @@
     <footer class="detail-card-footer">
         <div class="detail-actions-left">
             <button type="button" class="ig-action-btn" data-reaction-btn data-target-type="confession" data-target-id="{{ item.id }}" data-reaction-type="upvote">
-                <i class="icon-heart" aria-hidden="true"></i>
+                <i class="fa-solid fa-heart" aria-hidden="true"></i>
                 <span data-reaction-count>{{ item.upvote_count|default(0) }}</span>
             </button>
             <span class="ig-action-btn">
-                <i class="icon-comment" aria-hidden="true"></i>
+                <i class="fa-solid fa-comment" aria-hidden="true"></i>
                 <span>{{ item.comment_count|default(0) }}</span>
             </span>
         </div>
         <div class="detail-actions-right">
             <a href="{{ data.appeal_url|default(appeal_url|default('#')) }}" class="ig-action-btn action-report">
-                <i class="icon-flag" aria-hidden="true"></i>
+                <i class="fa-solid fa-flag" aria-hidden="true"></i>
                 <span>{{ t('theme.confession.report_action') }}</span>
             </a>
         </div>

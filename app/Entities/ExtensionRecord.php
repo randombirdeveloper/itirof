@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Entities;
 
 use App\Attributes\Fillable;
+use App\Attributes\Hidden;
 use App\Attributes\Table;
 use App\Enums\ExtensionColumn;
 use App\Enums\ExtensionStatus;
@@ -16,6 +17,7 @@ use App\Enums\TableName;
     ExtensionColumn::EXTENSION_VERSION,
     ExtensionColumn::STATUS,
 )]
+#[Hidden]
 final class ExtensionRecord extends BaseEntity
 {
     public function name(): string

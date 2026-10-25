@@ -57,13 +57,19 @@ final readonly class FileLoader implements FileLoaderInterface
 
     public function exists(string $path): bool
     {
-        try {
-            $this->resolveSafePath($path, true);
-
-            return true;
-        } catch (FileAccessException) {
+        if ($path === '' || str_contains($path, "\0")) {
             return false;
         }
+        $segments = explode('/', str_replace('\\', '/', $path));
+        if (in_array('..', $segments, true)) {
+            return false;
+        }
+        $candidate = str_starts_with($path, DIRECTORY_SEPARATOR)
+            ? $path
+            : $this->fileConfig->root() . DIRECTORY_SEPARATOR . ltrim($path, '/\\');
+        $real = realpath($candidate);
+
+        return $real !== false && is_file($real) && $this->isWithinAllowedRoots($real);
     }
 
     public function readFile(string $path): string
@@ -113,6 +119,13 @@ final readonly class FileLoader implements FileLoaderInterface
 
     private function assertWithinAllowedRoots(string $resolvedPath): void
     {
+        if (!$this->isWithinAllowedRoots($resolvedPath)) {
+            throw new FileAccessException(LangKey::ERROR_FILE_OUTSIDE_ROOT, ['path' => $resolvedPath]);
+        }
+    }
+
+    private function isWithinAllowedRoots(string $resolvedPath): bool
+    {
         foreach ($this->fileConfig->allowedRoots() as $allowedRoot) {
             if (!is_string($allowedRoot)) {
                 continue;
@@ -123,10 +136,10 @@ final readonly class FileLoader implements FileLoaderInterface
                 $resolvedPath === $normalizedRoot
                 || str_starts_with($resolvedPath, $normalizedRoot . DIRECTORY_SEPARATOR)
             ) {
-                return;
+                return true;
             }
         }
 
-        throw new FileAccessException(LangKey::ERROR_FILE_OUTSIDE_ROOT, ['path' => $resolvedPath]);
+        return false;
     }
 }

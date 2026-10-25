@@ -42,7 +42,7 @@ final class CodebaseArchitectureTest extends TestCase
     public function test_every_project_file_is_at_most_300_lines(): void
     {
         foreach ($this->allCheckedFiles() as $file) {
-            if (!is_string($file) || str_contains($file, '/extensions/pagebuilder/assets/dist/vendor/') || str_contains($file, '/public/assets/dist/vendor/')) {
+            if (!is_string($file) || str_contains($file, '/extensions/pagebuilder/assets/dist/vendor/') || str_contains($file, '/public/assets/dist/vendor/') || preg_match('/\.(?:ttf|woff2?|eot|otf)$/i', $file) === 1) {
                 continue;
             }
             $lines = file($file);
@@ -202,16 +202,24 @@ final class CodebaseArchitectureTest extends TestCase
     {
         $root = FileConfig::rootPath();
         self::assertNotSame('', $root);
+        $formDir = $root . '/resources/views/components/form/';
+        $glyphRegex = '/[\x{2190}-\x{27BF}\x{1F300}-\x{1F9FF}]/u';
+
         foreach (['resources', 'themes', 'extensions', 'assets'] as $dir) {
             foreach ($this->filesInDirectory($root . '/' . $dir) as $file) {
-                if (!is_string($file) || str_contains($file, '/extensions/pagebuilder/assets/dist/vendor/')) {
+                if (!is_string($file) || str_contains($file, '/extensions/pagebuilder/assets/dist/vendor/') || preg_match('/\.(?:ttf|woff2?|eot|otf)$/i', $file) === 1) {
                     continue;
                 }
                 $content = (string) file_get_contents($file);
+                self::assertDoesNotMatchRegularExpression('/\bicon-[a-z0-9-]+/i', $content, 'Custom icon-* class forbidden in ' . $file);
+                self::assertDoesNotMatchRegularExpression($glyphRegex, $content, 'Unicode/emoji glyph forbidden in ' . $file);
                 if (str_ends_with($file, '.twig')) {
                     self::assertStringNotContainsString('<?', $content, $file);
                     self::assertStringNotContainsString('{#', $content, $file);
                     self::assertStringNotContainsString('<!--', $content, $file);
+                    if (!str_starts_with($file, $formDir)) {
+                        self::assertDoesNotMatchRegularExpression('/<(?:input|textarea|select)\b/i', $content, 'Raw form tag outside components/form in ' . $file);
+                    }
                 }
                 if (str_ends_with($file, '.js')) {
                     self::assertStringNotContainsString('innerHTML', $content, $file);
@@ -225,10 +233,7 @@ final class CodebaseArchitectureTest extends TestCase
     private function classNameFromFile(string $file): ?string
     {
         $code = (string) file_get_contents($file);
-        if (!preg_match('/namespace\s+([^;]+);/', $code, $nsMatch)) {
-            return null;
-        }
-        if (!preg_match('/\b(?:class|enum)\s+(\w+)/', $code, $classMatch)) {
+        if (!preg_match('/namespace\s+([^;]+);/', $code, $nsMatch) || !preg_match('/\b(?:class|enum)\s+(\w+)/', $code, $classMatch)) {
             return null;
         }
 
@@ -240,11 +245,7 @@ final class CodebaseArchitectureTest extends TestCase
         $root = FileConfig::rootPath();
         $files = [];
         foreach (['app', 'tests', 'config', 'database', 'bin', 'public', 'resources', 'extensions', 'themes'] as $dir) {
-            foreach ($this->filesInDirectory($root . '/' . $dir, '.php') as $file) {
-                if (is_string($file)) {
-                    $files[] = $file;
-                }
-            }
+            $files = array_merge($files, $this->filesInDirectory($root . '/' . $dir, '.php'));
         }
 
         return $files;
@@ -254,27 +255,15 @@ final class CodebaseArchitectureTest extends TestCase
     {
         $root = FileConfig::rootPath();
         $candidates = [
-            $root . '/MEMORY.md', $root . '/README.md', $root . '/CHANGELOG.md',
-            $root . '/docs/HOSTING.md', $root . '/docs/EXTENSIONS.md',
-            $root . '/docs/PAGEBUILDER.md', $root . '/docs/ROADMAP.md',
-            $root . '/docker-compose.yml', $root . '/docker-compose.override.yml', $root . '/docker-compose.prod.yml',
+            $root . '/MEMORY.md', $root . '/README.md', $root . '/CHANGELOG.md', $root . '/docs/HOSTING.md',
+            $root . '/docs/EXTENSIONS.md', $root . '/docs/PAGEBUILDER.md', $root . '/docs/ADMIN_PANEL.md',
+            $root . '/docs/ROADMAP.md', $root . '/docker-compose.yml', $root . '/docker-compose.override.yml', $root . '/docker-compose.prod.yml',
         ];
         foreach (['app', 'tests', 'config', 'database', 'bin', 'public', 'resources', 'extensions', 'themes', 'assets', 'docker', 'deploy'] as $dir) {
-            foreach ($this->filesInDirectory($root . '/' . $dir) as $file) {
-                if (is_string($file)) {
-                    $candidates[] = $file;
-                }
-            }
+            $candidates = array_merge($candidates, $this->filesInDirectory($root . '/' . $dir));
         }
 
-        $files = [];
-        foreach ($candidates as $candidate) {
-            if (is_file($candidate)) {
-                $files[] = $candidate;
-            }
-        }
-
-        return $files;
+        return array_values(array_filter($candidates, static fn(mixed $f): bool => is_string($f) && is_file($f)));
     }
 
     private function filesInDirectory(string $directory, string $extension = ''): array
@@ -285,12 +274,11 @@ final class CodebaseArchitectureTest extends TestCase
         $result = [];
         $iterator = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($directory));
         foreach ($iterator as $item) {
-            if (!$item instanceof SplFileInfo || !$item->isFile()) {
-                continue;
-            }
-            $path = $item->getPathname();
-            if ($extension === '' || str_ends_with($path, $extension)) {
-                $result[] = $path;
+            if ($item instanceof SplFileInfo && $item->isFile()) {
+                $path = $item->getPathname();
+                if ($extension === '' || str_ends_with($path, $extension)) {
+                    $result[] = $path;
+                }
             }
         }
         sort($result);

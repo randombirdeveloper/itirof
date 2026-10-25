@@ -4,7 +4,7 @@
         {{ csrf() }}
         <label>
             <span>{{ t('ext.menu.ui.slug_label', {}, 'vendor/menu') }}</span>
-            <input type="text" name="slug" required maxlength="64">
+            {{ ui_input({name: 'slug', required: true, maxlength: 64}) }}
         </label>
         <button type="submit">{{ t('ext.menu.ui.create_button', {}, 'vendor/menu') }}</button>
     </form>

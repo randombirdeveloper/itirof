@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Entities;
 
 use App\Attributes\Fillable;
+use App\Attributes\Hidden;
 use App\Attributes\Table;
 use App\Enums\AuditLogColumn;
 use App\Enums\TableName;
@@ -17,6 +18,7 @@ use App\Enums\UserColumn;
     AuditLogColumn::CONTEXT_JSON,
     AuditLogColumn::IP_ADDRESS,
 )]
+#[Hidden(AuditLogColumn::IP_ADDRESS)]
 final class AuditLog extends BaseEntity
 {
     public function user(): Relation

@@ -6,22 +6,22 @@
   "views": "views",
   "assets": {
     "css": [
-      "assets/dist/css/tokens.css",
-      "assets/dist/css/base.css",
-      "assets/dist/css/icons.css",
-      "assets/dist/css/layout.css",
-      "assets/dist/css/hero-stories.css",
-      "assets/dist/css/widgets-sidebar.css",
-      "assets/dist/css/forms-composer.css",
-      "assets/dist/css/legal-appeal.css",
-      "assets/dist/css/utilities-responsive.css",
-      "assets/dist/theme.css"
+      "css/tokens.css",
+      "css/base.css",
+      "css/icons.css",
+      "css/layout.css",
+      "css/hero-stories.css",
+      "css/widgets-sidebar.css",
+      "css/forms-composer.css",
+      "css/legal-appeal.css",
+      "css/utilities-responsive.css",
+      "theme.css"
     ],
     "js": [
-      "assets/dist/modules/ThemeToggle.js",
-      "assets/dist/modules/WidgetTabs.js",
-      "assets/dist/modules/DialogModal.js",
-      "assets/dist/theme.js"
+      "modules/ThemeToggle.js",
+      "modules/WidgetTabs.js",
+      "modules/DialogModal.js",
+      "theme.js"
     ]
   },
   "translations": "resources/lang",
@@ -109,7 +109,7 @@
         {"name": "title", "type": "string", "label": "theme.prop.title", "translatable": true, "max": 160},
         {"name": "body", "type": "text", "label": "theme.prop.body", "translatable": true, "max": 600},
         {"name": "variant", "type": "enum", "label": "theme.prop.variant", "options": ["crimson", "navy"], "default": "crimson"},
-        {"name": "icon", "type": "string", "label": "theme.prop.icon", "default": "icon-shield", "max": 64}
+        {"name": "icon", "type": "string", "label": "theme.prop.icon", "default": "fa-solid fa-shield-halved", "max": 64}
       ]
     },
     {

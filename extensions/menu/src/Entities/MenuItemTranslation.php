@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Extensions\Menu\Entities;
 
 use App\Attributes\Fillable;
+use App\Attributes\Hidden;
 use App\Attributes\Table;
 use App\Entities\BaseEntity;
 use App\Entities\Relation;
@@ -18,6 +19,7 @@ use Extensions\Menu\Enums\MenuTable;
     MenuColumn::LOCALE,
     MenuColumn::LABEL,
 )]
+#[Hidden]
 final class MenuItemTranslation extends BaseEntity
 {
     public static function usesSoftDeletes(): bool

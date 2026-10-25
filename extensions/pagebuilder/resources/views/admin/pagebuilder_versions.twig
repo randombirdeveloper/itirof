@@ -7,7 +7,7 @@
                     <span>#{{ ver.version_no }} — {{ ver.note }}</span>
                     <form method="post" action="{{ route('ext.pagebuilder.admin.rollback', {id: layout.id}) }}" class="pb-rollback-form">
                         {{ csrf() }}
-                        <input type="hidden" name="version_id" value="{{ ver.id }}">
+                        {{ ui_input({type: 'hidden', name: 'version_id', value: ver.id}) }}
                         <button type="submit">{{ t('ext.pagebuilder.ui.rollback') }}</button>
                     </form>
                 </li>

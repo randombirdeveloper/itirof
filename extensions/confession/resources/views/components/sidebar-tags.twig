@@ -2,14 +2,16 @@
 {% set home_url = data.home_url|default('') %}
 <aside class="surface-card sidebar-box">
     <div class="sidebar-box-header">
-        <h3 class="section-title">{{ props.title|default(t('theme.component.sidebar_tags')) }}</h3>
+        <h2 class="section-title"><i class="fa-solid fa-fire anim-fa-flame" aria-hidden="true"></i> <span>{{ props.title|default(t('theme.component.sidebar_tags')) }}</span></h2>
+        <span class="meta-tag"><i class="fa-solid fa-tags" aria-hidden="true"></i></span>
     </div>
     <div class="sidebar-tags-cloud">
         {% for tag in tags %}
             <a href="{{ home_url }}?tag={{ tag.slug }}#confession-feed" class="sidebar-tag-chip" data-tag-slug="{{ tag.slug }}">
                 <span>{{ tag.name }}</span>
-                <small>{{ tag.usage_count|default(0) }}</small>
+                <span class="tag-count">{{ tag.usage_count|default(0) }}</span>
             </a>
         {% endfor %}
     </div>
 </aside>
+

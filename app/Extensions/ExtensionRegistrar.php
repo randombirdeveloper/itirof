@@ -9,6 +9,7 @@ use App\Config\FileConfig;
 use App\Config\FileLoader;
 use App\Contracts\AssetLoaderInterface;
 use App\Contracts\ContainerInterface;
+use App\Contracts\ErrorHandlerInterface;
 use App\Contracts\ExtensionProviderInterface;
 use App\Contracts\FileLoaderInterface;
 use App\Contracts\HookDispatcherInterface;
@@ -23,6 +24,7 @@ use App\Http\Routing\Router;
 use App\I18n\Translator;
 use App\Kernel\Container;
 use App\View\TwigRenderer;
+use Throwable;
 
 final class ExtensionRegistrar
 {
@@ -43,6 +45,7 @@ final class ExtensionRegistrar
         private readonly ThemeComponentRegistryInterface $components = new ThemeComponentRegistry(),
         private readonly AssetLoaderInterface $assets = new AssetLoader(),
         private readonly ComponentManifestValidator $componentValidator = new ComponentManifestValidator(),
+        private readonly ?ErrorHandlerInterface $errorHandler = null,
     ) {}
 
     public function loadManifest(string $slug): array
@@ -114,7 +117,8 @@ final class ExtensionRegistrar
             }
             try {
                 $manifests[$entry] = $this->loadManifest($entry);
-            } catch (\Throwable) {
+            } catch (Throwable $exception) {
+                $this->errorHandler?->report($exception);
                 continue;
             }
         }

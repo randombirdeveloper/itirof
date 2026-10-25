@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Extensions\Pagebuilder\Entities;
 
 use App\Attributes\Fillable;
+use App\Attributes\Hidden;
 use App\Attributes\Table;
 use App\Entities\BaseEntity;
 use App\Entities\Relation;
@@ -18,6 +19,7 @@ use Extensions\Pagebuilder\Enums\PagebuilderTable;
     PagebuilderColumn::PUBLISHED_VERSION_ID,
     PagebuilderColumn::VERSION,
 )]
+#[Hidden(PagebuilderColumn::DELETED_AT)]
 final class Layout extends BaseEntity
 {
     public function slot(): string

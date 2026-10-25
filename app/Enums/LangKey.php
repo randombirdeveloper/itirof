@@ -36,6 +36,9 @@ enum LangKey: string
     case LOG_EXTENSION_BOOT_FAILED = 'errors.extension.boot_failed';
     case LOG_COMPONENT_COLLISION = 'errors.component.collision';
     case LOG_TRANSLATION_MISSING = 'errors.translation.missing';
+    case LOG_HOOK_ACTION_FAILED = 'errors.hook.action_failed';
+    case LOG_HOOK_FILTER_FAILED = 'errors.hook.filter_failed';
+    case ERROR_CACHE_INVALID_KEY = 'errors.cache.invalid_key';
 
     case HTTP_OK = 'enums.http_status.ok';
     case HTTP_CREATED = 'enums.http_status.created';
@@ -102,6 +105,7 @@ enum LangKey: string
     case VALIDATION_UNKNOWN_FIELD = 'validation.unknown_field';
 
     case ROUTE_HOME = 'routes.home';
+    case ROUTE_ADMIN = 'routes.admin';
     case ROUTE_ABOUT = 'routes.about';
     case ROUTE_HEALTH = 'routes.health';
     case ROUTE_USER_PROFILE = 'routes.user.profile';

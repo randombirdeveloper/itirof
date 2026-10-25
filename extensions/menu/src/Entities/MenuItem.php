@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Extensions\Menu\Entities;
 
 use App\Attributes\Fillable;
+use App\Attributes\Hidden;
 use App\Attributes\Table;
 use App\Entities\BaseEntity;
 use App\Entities\Relation;
@@ -20,6 +21,7 @@ use Extensions\Menu\Enums\MenuTargetType;
     MenuColumn::TARGET_TYPE,
     MenuColumn::TARGET_VALUE,
 )]
+#[Hidden(MenuColumn::DELETED_AT)]
 final class MenuItem extends BaseEntity
 {
     public static function usesOptimisticLock(): bool

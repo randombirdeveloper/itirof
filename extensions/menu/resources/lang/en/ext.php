@@ -36,16 +36,5 @@ return [
             'prop_menu' => 'Menu',
             'prop_orientation' => 'Orientation',
         ],
-        'route' => [
-            'admin_index' => 'admin/menus',
-            'admin_store' => 'admin/menus/store',
-            'admin_edit' => 'admin/menus/{id}',
-            'admin_rename' => 'admin/menus/{id}/rename',
-            'admin_delete' => 'admin/menus/{id}/delete',
-            'admin_item_store' => 'admin/menus/{id}/items',
-            'admin_item_update' => 'admin/menus/{id}/items/{item_id}/update',
-            'admin_item_move' => 'admin/menus/{id}/items/{item_id}/move',
-            'admin_item_delete' => 'admin/menus/{id}/items/{item_id}/delete',
-        ],
     ],
 ];

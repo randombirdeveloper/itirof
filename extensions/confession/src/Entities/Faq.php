@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Extensions\Confession\Entities;
 
 use App\Attributes\Fillable;
+use App\Attributes\Hidden;
 use App\Attributes\Table;
 use App\Entities\BaseEntity;
 use App\Entities\Relation;
@@ -17,6 +18,7 @@ use Extensions\Confession\Enums\ConfessionTable;
     ConfessionColumn::POSITION,
     ConfessionColumn::IS_ACTIVE,
 )]
+#[Hidden(ConfessionColumn::DELETED_AT)]
 final class Faq extends BaseEntity
 {
     public static function usesOptimisticLock(): bool

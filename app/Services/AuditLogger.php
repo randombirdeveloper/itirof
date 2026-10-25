@@ -6,6 +6,7 @@ namespace App\Services;
 
 use App\Contracts\AuditLoggerInterface;
 use App\Contracts\AuditLogRepositoryInterface;
+use App\Contracts\ErrorHandlerInterface;
 use App\Contracts\LoggerFactoryInterface;
 use App\Database\SchemaBuilder;
 use App\Entities\AuditLog;
@@ -23,6 +24,7 @@ final readonly class AuditLogger implements AuditLoggerInterface
         private LoggerFactoryInterface $loggerFactory = new LoggerFactory(),
         private ?SchemaBuilder $schema = null,
         private AuditLogRepositoryInterface $logs = new AuditLogRepository(),
+        private ?ErrorHandlerInterface $errorHandler = null,
     ) {}
 
     public function record(SecurityEvent $event, ?int $userId = null, array $context = [], ?string $ipAddress = null): void
@@ -42,7 +44,8 @@ final readonly class AuditLogger implements AuditLoggerInterface
                     AuditLogColumn::IP_ADDRESS->value => $ipAddress,
                 ]));
             }
-        } catch (Throwable) {
+        } catch (Throwable $exception) {
+            $this->errorHandler?->report($exception);
         }
     }
 }

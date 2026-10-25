@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Extensions\Confession\Entities;
 
 use App\Attributes\Fillable;
+use App\Attributes\Hidden;
 use App\Attributes\Table;
 use App\Entities\BaseEntity;
 use App\Entities\Relation;
@@ -36,6 +37,10 @@ use Extensions\Confession\Enums\ConfessionTable;
     ConfessionColumn::MODERATED_BY,
     ConfessionColumn::PUBLISHED_AT,
     ConfessionColumn::VERSION,
+)]
+#[Hidden(
+    ConfessionColumn::MODERATED_BY,
+    ConfessionColumn::DELETED_AT,
 )]
 final class Confession extends BaseEntity
 {
@@ -111,7 +116,7 @@ final class Confession extends BaseEntity
     {
         $raw = $this->get(ConfessionColumn::STORY_AVATAR_ICON);
 
-        return is_string($raw) ? $raw : 'icon-user-secret';
+        return is_string($raw) ? $raw : 'fa-solid fa-user-secret';
     }
 
     public function isFeatured(): bool

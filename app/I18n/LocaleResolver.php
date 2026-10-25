@@ -6,6 +6,7 @@ namespace App\I18n;
 
 use App\Config\ConfigRepository;
 use App\Contracts\ConfigInterface;
+use App\Contracts\ErrorHandlerInterface;
 use App\Contracts\LocaleResolverInterface;
 use App\Enums\HttpMethod;
 use App\Enums\Locale;
@@ -19,6 +20,7 @@ final readonly class LocaleResolver implements LocaleResolverInterface
     public function __construct(
         private ConfigInterface $config = new ConfigRepository(),
         private ?Router $router = null,
+        private ?ErrorHandlerInterface $errorHandler = null,
     ) {}
 
     public function resolve(ServerRequestInterface $request, ?RouteMatch $routeMatch = null): Locale
@@ -28,7 +30,8 @@ final readonly class LocaleResolver implements LocaleResolverInterface
             $method = HttpMethod::tryFrom(strtoupper($request->getMethod())) ?? HttpMethod::GET;
             try {
                 $match = $this->router->match($method, $request->getUri()->getPath());
-            } catch (Throwable) {
+            } catch (Throwable $exception) {
+                $this->errorHandler?->report($exception);
                 $match = null;
             }
         }

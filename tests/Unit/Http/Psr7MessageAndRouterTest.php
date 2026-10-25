@@ -83,6 +83,35 @@ final class Psr7MessageAndRouterTest extends TestCase
         self::assertSame('/tr/profil/99', $router->url(RouteName::USER_PROFILE, ['id' => 99], Locale::TR));
         self::assertSame('/en/about', $router->url(RouteName::ABOUT, [], Locale::TR));
 
+        $router->add(new RouteDefinition(
+            name: 'ext.sample.admin',
+            method: HttpMethod::GET,
+            slugKey: 'ext.sample.route.admin',
+            controller: 'App\\Controllers\\SystemController',
+            action: 'health',
+            isAdmin: true,
+            pageName: 'ext.sample.admin',
+        ));
+        $router->setLocaleSlugs(Locale::EN, [
+            'admin' => 'admin',
+            'about' => 'about',
+            'user.profile' => 'profile/{id}',
+            'ext.sample.route.admin' => 'sample',
+        ]);
+        $router->setLocaleSlugs(Locale::TR, [
+            'admin' => 'yonetim',
+            'about' => 'hakkimizda',
+            'user.profile' => 'profil/{id}',
+            'ext.sample.route.admin' => 'ornek',
+        ]);
+
+        self::assertSame('/en/admin/sample', $router->url('ext.sample.admin', [], Locale::EN));
+        self::assertSame('/tr/yonetim/ornek', $router->url('ext.sample.admin', [], Locale::TR));
+        self::assertCount(1, $router->adminRoutes());
+        $adminMatch = $router->match(HttpMethod::GET, '/tr/yonetim/ornek');
+        self::assertTrue($adminMatch->route->isAdmin);
+        self::assertSame('ext.sample.admin', $adminMatch->route->pageName);
+
         $cacheFile = $router->cacheCompiledRoutes();
         self::assertFileExists($cacheFile);
     }

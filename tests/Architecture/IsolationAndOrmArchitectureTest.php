@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
+use App\Attributes\Fillable;
+use App\Attributes\Hidden;
 use App\Attributes\Table;
 use App\Config\FileConfig;
 use App\Entities\BaseEntity;
@@ -115,6 +117,8 @@ final class IsolationAndOrmArchitectureTest extends TestCase
                 }
                 $attrs = $reflection->getAttributes(Table::class);
                 self::assertNotEmpty($attrs, 'Missing #[Table] attribute on ' . $className);
+                self::assertNotEmpty($reflection->getAttributes(Fillable::class), 'Missing #[Fillable] attribute on ' . $className);
+                self::assertNotEmpty($reflection->getAttributes(Hidden::class), 'Missing #[Hidden] attribute on ' . $className);
                 $tableAttr = $attrs[0]->newInstance();
                 $tableToEntity[$tableAttr->name] = $className;
             }
@@ -206,6 +210,7 @@ final class IsolationAndOrmArchitectureTest extends TestCase
     private function assertGlobalErrorHandlerAndZeroHardcodedUrlsAndDirs(string $root): void
     {
         self::assertSame(FileConfig::STORAGE_UPLOADS, FileConfig::UPLOAD_DIR);
+        self::assertSame('admin', FileConfig::ADMIN_DIR);
         self::assertNotEmpty(FileConfig::SITE_URL);
         self::assertNotEmpty(FileConfig::ASSETS_URL);
         self::assertNotEmpty(FileConfig::UPLOADS_URL);
@@ -213,6 +218,8 @@ final class IsolationAndOrmArchitectureTest extends TestCase
         self::assertSame('app.assets_url', ConfigKey::ASSETS_URL->value);
         self::assertSame('app.uploads_url', ConfigKey::UPLOADS_URL->value);
         self::assertSame('app.upload_dir', ConfigKey::UPLOAD_DIR->value);
+        self::assertSame('app.admin_dir', ConfigKey::ADMIN_DIR->value);
+        self::assertSame('view.admin_theme', ConfigKey::VIEW_ADMIN_THEME->value);
 
         foreach ($this->filesInDirectory($root . '/app/Exceptions', '.php') as $exceptionFile) {
             if (!is_string($exceptionFile)) {
@@ -245,10 +252,11 @@ final class IsolationAndOrmArchitectureTest extends TestCase
                 if (!is_string($phpFile) || $phpFile === $fileConfigPath) {
                     continue;
                 }
+                $phpCode = (string) file_get_contents($phpFile);
                 self::assertDoesNotMatchRegularExpression(
-                    '/\'https?:\/\/localhost[^\']*\'|\'\/assets\/dist\b|\'storage\/uploads\'/',
-                    (string) file_get_contents($phpFile),
-                    'Hardcoded URL or upload/asset directory literal in ' . $phpFile,
+                    '/\'https?:\/\/localhost[^\']*\'|\'\/assets\/dist\b|\'storage\/uploads\'|\bcatch\s*\([^)]+\)\s*\{\s*\}/',
+                    $phpCode,
+                    'Hardcoded URL/dir literal or silent catch block in ' . $phpFile,
                 );
             }
         }

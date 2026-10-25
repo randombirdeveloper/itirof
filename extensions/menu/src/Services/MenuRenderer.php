@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Extensions\Menu\Services;
 
+use App\Contracts\ErrorHandlerInterface;
 use App\Contracts\RouterInterface;
 use App\Contracts\TranslatorInterface;
 use App\Contracts\ViewRendererInterface;
@@ -29,6 +30,7 @@ final readonly class MenuRenderer
         private RouterInterface $router,
         private TranslatorInterface $translator,
         private ViewRendererInterface $view,
+        private ?ErrorHandlerInterface $errorHandler = null,
     ) {}
 
     public function render(
@@ -166,7 +168,9 @@ final readonly class MenuRenderer
         if ($item->targetType() === MenuTargetType::ROUTE) {
             try {
                 return $this->router->url($item->targetValue(), [], $locale);
-            } catch (Throwable) {
+            } catch (Throwable $exception) {
+                $this->errorHandler?->report($exception);
+
                 return '#';
             }
         }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Extensions;
 
+use App\Contracts\ErrorHandlerInterface;
 use App\Contracts\ExtensionRepositoryInterface;
 use App\Entities\ExtensionRecord;
 use App\Enums\ExtensionStatus;
@@ -17,6 +18,7 @@ final class ExtensionDependencyGuard
     public function __construct(
         private readonly ExtensionRepositoryInterface $extensions = new ExtensionRepository(),
         private readonly ExtensionRegistrar $registrar = new ExtensionRegistrar(),
+        private readonly ?ErrorHandlerInterface $errorHandler = null,
     ) {}
 
     public function assertCanInstall(array $manifest): void
@@ -86,7 +88,9 @@ final class ExtensionDependencyGuard
             $slug = $this->registrar->resolveSlug($name);
 
             return $this->registrar->loadManifest($slug);
-        } catch (Throwable) {
+        } catch (Throwable $exception) {
+            $this->errorHandler?->report($exception);
+
             return null;
         }
     }

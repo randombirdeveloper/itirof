@@ -27,14 +27,16 @@ export function init(element) {
   }
 
   const filterButtons = Array.from(element.querySelectorAll("[data-filter-category]"));
-  const feedItems = Array.from(element.querySelectorAll("[data-entry-category]"));
-  const emptyState = element.querySelector("[data-feed-empty]");
 
-  if (filterButtons.length > 0 && feedItems.length > 0) {
+  if (filterButtons.length > 0 && typeof document !== "undefined") {
     filterButtons.forEach((btn) => {
       btn.addEventListener("click", () => {
         const selected = btn.dataset.filterCategory || "all";
-        filterButtons.forEach((other) => {
+        const allFilterButtons = Array.from(document.querySelectorAll("[data-filter-category]"));
+        const feedItems = Array.from(document.querySelectorAll("[data-entry-category]"));
+        const emptyState = document.querySelector("[data-feed-empty]");
+
+        allFilterButtons.forEach((other) => {
           const isMatch = other.dataset.filterCategory === selected;
           other.classList.toggle(activeClass, isMatch);
           other.setAttribute("aria-pressed", isMatch ? "true" : "false");
@@ -57,3 +59,4 @@ export function init(element) {
     });
   }
 }
+

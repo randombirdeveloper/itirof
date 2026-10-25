@@ -23,6 +23,7 @@ return [
             'missing_components_banner' => 'Bu yerleşimdeki bazı bileşenler etkin tema tarafından sağlanmıyor ve gösterimde atlanacak.',
             'dnd_moved' => 'Bileşen taşındı.',
             'dnd_rejected' => 'Taşıma reddedildi; önceki sıra geri yüklendi.',
+            'log_missing_component' => 'Eksik sayfa oluşturucu bileşeni gösterimde atlandı.',
         ],
         'error' => [
             'not_found' => 'İstenen yerleşim bulunamadı.',
@@ -48,20 +49,6 @@ return [
             'prop_gap' => 'Izgara Boşluğu',
             'prop_span' => 'Sütun Genişliği',
             'prop_tag' => 'HTML Etiketi',
-        ],
-        'route' => [
-            'admin_index' => 'yonetim/sayfa-olusturucu',
-            'admin_store' => 'yonetim/sayfa-olusturucu/olustur',
-            'admin_editor' => 'yonetim/sayfa-olusturucu/{id}',
-            'admin_node_add' => 'yonetim/sayfa-olusturucu/{id}/dugumler',
-            'admin_node_update' => 'yonetim/sayfa-olusturucu/{id}/dugumler/{nodeId}/guncelle',
-            'admin_node_move' => 'yonetim/sayfa-olusturucu/{id}/dugumler/tasi',
-            'admin_node_delete' => 'yonetim/sayfa-olusturucu/{id}/dugumler/{nodeId}/sil',
-            'admin_draft_save' => 'yonetim/sayfa-olusturucu/{id}/taslak',
-            'admin_publish' => 'yonetim/sayfa-olusturucu/{id}/yayinla',
-            'admin_rollback' => 'yonetim/sayfa-olusturucu/{id}/geri-al',
-            'admin_versions' => 'yonetim/sayfa-olusturucu/{id}/surumler',
-            'admin_preview' => 'yonetim/sayfa-olusturucu/{id}/onizleme',
         ],
     ],
 ];

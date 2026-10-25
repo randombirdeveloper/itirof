@@ -6,9 +6,11 @@ namespace App\Hooks;
 
 use App\Contracts\ActionListenerInterface;
 use App\Contracts\ContainerInterface;
+use App\Contracts\ErrorHandlerInterface;
 use App\Contracts\FilterListenerInterface;
 use App\Contracts\HookDispatcherInterface;
 use App\Enums\HookName;
+use App\Enums\LangKey;
 use App\Enums\LogChannel;
 use App\Kernel\Container;
 use App\Logging\LoggerFactory;
@@ -23,6 +25,7 @@ final class HookDispatcher implements HookDispatcherInterface
     public function __construct(
         private readonly ContainerInterface $container = new Container(),
         private readonly LoggerFactory $loggerFactory = new LoggerFactory(),
+        private readonly ?ErrorHandlerInterface $errorHandler = null,
     ) {}
 
     public function addAction(
@@ -77,7 +80,8 @@ final class HookDispatcher implements HookDispatcherInterface
                     $outputs[] = $result;
                 }
             } catch (Throwable $exception) {
-                $this->loggerFactory->channel(LogChannel::EXTENSION)->error('Hook action listener failed', [
+                $this->errorHandler?->report($exception);
+                $this->loggerFactory->channel(LogChannel::EXTENSION)->error(LangKey::LOG_HOOK_ACTION_FAILED->value, [
                     'hook' => $key,
                     'extension' => $entry['extension'] ?? 'core',
                     'error' => $exception->getMessage(),
@@ -103,7 +107,8 @@ final class HookDispatcher implements HookDispatcherInterface
             try {
                 $current = $this->invokeFilter($listener, $current, $hookContext);
             } catch (Throwable $exception) {
-                $this->loggerFactory->channel(LogChannel::EXTENSION)->error('Hook filter listener failed', [
+                $this->errorHandler?->report($exception);
+                $this->loggerFactory->channel(LogChannel::EXTENSION)->error(LangKey::LOG_HOOK_FILTER_FAILED->value, [
                     'hook' => $key,
                     'extension' => $entry['extension'] ?? 'core',
                     'error' => $exception->getMessage(),

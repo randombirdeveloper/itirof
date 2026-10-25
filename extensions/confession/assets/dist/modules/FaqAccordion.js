@@ -4,7 +4,7 @@ export function init(element) {
   }
 
   const singleOpen = element.dataset.accordionSingle !== "false";
-  const items = Array.from(element.querySelectorAll("details.accordion-item"));
+  const items = Array.from(element.querySelectorAll("[data-accordion-item]"));
 
   if (items.length === 0) {
     return;

@@ -193,21 +193,17 @@ final readonly class LayoutService
 
     public function decodeDraftTree(Layout $layout): array
     {
-        try {
-            $decoded = json_decode($layout->draftTree(), true, 32, JSON_THROW_ON_ERROR);
-        } catch (JsonException) {
-            return [];
-        }
+        $decoded = json_decode($layout->draftTree(), true, 32);
 
-        return is_array($decoded) && array_is_list($decoded) ? $decoded : [];
+        return json_last_error() === JSON_ERROR_NONE && is_array($decoded) && array_is_list($decoded) ? $decoded : [];
     }
 
     private function encodeTree(array $tree): string
     {
         try {
             return json_encode($tree, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-        } catch (JsonException) {
-            throw new ValidationException(['tree' => PagebuilderLang::ERROR_INVALID_NODE->value]);
+        } catch (JsonException $exception) {
+            throw new ValidationException(['tree' => PagebuilderLang::ERROR_INVALID_NODE->value], LangKey::ERROR_VALIDATION, $exception);
         }
     }
 

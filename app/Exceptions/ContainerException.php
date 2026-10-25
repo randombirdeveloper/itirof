@@ -9,7 +9,7 @@ use App\Enums\LangKey;
 use Psr\Container\ContainerExceptionInterface;
 use Throwable;
 
-class ContainerException extends FrameworkException implements ContainerExceptionInterface
+final class ContainerException extends FrameworkException implements ContainerExceptionInterface
 {
     public function __construct(
         LangKey $langKey = LangKey::ERROR_CONTAINER_UNRESOLVABLE,

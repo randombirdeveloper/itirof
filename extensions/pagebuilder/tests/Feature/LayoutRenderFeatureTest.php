@@ -206,7 +206,7 @@ final class LayoutRenderFeatureTest extends TestCase
         $missingWarnings = array_values(array_filter(
             $records,
             static fn(mixed $r): bool => is_array($r)
-                && ($r['message'] ?? '') === 'Missing pagebuilder component skipped during render'
+                && ($r['message'] ?? '') === \Extensions\Pagebuilder\Enums\PagebuilderLang::LOG_MISSING_COMPONENT->value
                 && is_array($r['context'] ?? null)
                 && ($r['context']['component'] ?? '') === 'alpha_cta',
         ));

@@ -25,4 +25,6 @@ interface RouterInterface
     public function url(RouteName|string $name, array $params = [], ?Locale $locale = null): string;
 
     public function routes(): array;
+
+    public function adminRoutes(): array;
 }

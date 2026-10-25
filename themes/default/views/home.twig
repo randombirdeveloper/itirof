@@ -7,5 +7,6 @@
     <h1>{{ t('common.about.title') }}</h1>
     <p>{{ t('common.welcome', { name: status.environment|default('User') }) }}</p>
     <p data-status="{{ status.status|default('ok') }}">{{ t('common.status.ok') }}</p>
+    <a href="{{ route('about') }}" class="nav-link">{{ t('common.about.title') }}</a>
 </section>
 {% endblock %}

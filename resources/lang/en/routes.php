@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 return [
     'routes.home' => 'home',
+    'routes.admin' => 'admin',
     'routes.about' => 'about',
     'routes.health' => 'health',
     'routes.user.profile' => 'users/{id}',

@@ -11,12 +11,12 @@
     <p class="comment-body-text">{{ comment.body }}</p>
     <div class="comment-foot-actions">
         <button type="button" class="ig-action-btn" data-reaction-btn data-target-type="comment" data-target-id="{{ comment.id }}" data-reaction-type="upvote">
-            <i class="icon-heart" aria-hidden="true"></i>
+            <i class="fa-solid fa-heart" aria-hidden="true"></i>
             <span data-reaction-count>{{ comment.upvote_count|default(0) }}</span>
         </button>
         {% if allow_reply|default(false) and comment_action_url is defined and comment_action_url %}
             <button type="button" class="ig-action-btn" data-reply-toggle="reply-{{ comment.id }}">
-                <i class="icon-comment" aria-hidden="true"></i>
+                <i class="fa-solid fa-comment" aria-hidden="true"></i>
                 <span>{{ t('theme.confession.reply_action') }}</span>
             </button>
         {% endif %}
@@ -24,10 +24,10 @@
     {% if allow_reply|default(false) and comment_action_url is defined and comment_action_url %}
         <form method="post" action="{{ comment_action_url }}" class="reply-box-inline" data-reply-box="reply-{{ comment.id }}" hidden>
             {{ csrf() }}
-            <input type="hidden" name="parent_id" value="{{ comment.id }}">
-            <input type="hidden" name="author_alias" value="{{ t('theme.confession.default_alias') }}">
-            <input type="hidden" name="is_op_reply" value="0">
-            <input type="text" name="body" required minlength="3" maxlength="2000" placeholder="{{ t('theme.confession.reply_placeholder') }}">
+            {{ ui_input({type: 'hidden', name: 'parent_id', value: comment.id}) }}
+            {{ ui_input({type: 'hidden', name: 'author_alias', value: t('theme.confession.default_alias')}) }}
+            {{ ui_input({type: 'hidden', name: 'is_op_reply', value: '0'}) }}
+            {{ ui_input({name: 'body', required: true, minlength: 3, maxlength: 2000, placeholder: t('theme.confession.reply_placeholder')}) }}
             <button type="submit" class="btn btn-primary btn-sm">{{ t('theme.confession.send_reply') }}</button>
         </form>
     {% endif %}

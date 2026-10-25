@@ -68,6 +68,14 @@ final class Router implements RouterInterface
         return $this->routes;
     }
 
+    public function adminRoutes(): array
+    {
+        return array_filter(
+            $this->routes,
+            static fn(mixed $route): bool => $route instanceof RouteDefinition && $route->isAdmin,
+        );
+    }
+
     public function compile(): array
     {
         if ($this->compiled !== null) {
@@ -75,50 +83,33 @@ final class Router implements RouterInterface
         }
 
         $entries = [];
-        $locales = $this->config->supportedLocales();
-
         foreach ($this->routes as $route) {
             if (!$route instanceof RouteDefinition) {
                 continue;
             }
             $locked = $this->resolveLockedLocale($route);
-
             if (!$route->localized) {
-                $slug = $this->resolveSlug($route->slugKey, $this->config->defaultLocale());
-                $pathPattern = '/' . ltrim($slug, '/');
-                $entries[] = $this->buildCompiledEntry($route, $this->config->defaultLocale(), $locked, $pathPattern);
+                $slug = $this->resolveRouteSlug($route, $this->config->defaultLocale());
+                $entries[] = $this->buildCompiledEntry($route, $this->config->defaultLocale(), $locked, '/' . ltrim($slug, '/'));
                 continue;
             }
-
-            if ($locked !== null) {
-                $slug = $this->resolveSlug($route->slugKey, $locked);
-                $trimmed = trim($slug, '/');
-                $pathPattern = $trimmed === '' ? '/' . $locked->value : '/' . $locked->value . '/' . $trimmed;
-                $entries[] = $this->buildCompiledEntry($route, $locked, $locked, $pathPattern);
-                continue;
-            }
-
-            foreach ($locales as $locale) {
-                if (!$locale instanceof Locale) {
-                    continue;
+            $targetLocales = $locked !== null ? [$locked] : $this->config->supportedLocales();
+            foreach ($targetLocales as $locale) {
+                if ($locale instanceof Locale) {
+                    $trimmed = trim($this->resolveRouteSlug($route, $locale), '/');
+                    $pattern = $trimmed === '' ? '/' . $locale->value : '/' . $locale->value . '/' . $trimmed;
+                    $entries[] = $this->buildCompiledEntry($route, $locale, $locked, $pattern);
                 }
-                $slug = $this->resolveSlug($route->slugKey, $locale);
-                $trimmed = trim($slug, '/');
-                $pathPattern = $trimmed === '' ? '/' . $locale->value : '/' . $locale->value . '/' . $trimmed;
-                $entries[] = $this->buildCompiledEntry($route, $locale, null, $pathPattern);
             }
         }
 
-        $this->compiled = $entries;
-
-        return $entries;
+        return $this->compiled = $entries;
     }
 
     public function cacheCompiledRoutes(): string
     {
-        $compiled = $this->compile();
         $cachePath = $this->fileConfig->path(FileConfig::STORAGE_CACHE, 'routes.json');
-        $json = json_encode($compiled, JSON_UNESCAPED_SLASHES);
+        $json = json_encode($this->compile(), JSON_UNESCAPED_SLASHES);
         if (is_string($json)) {
             $this->fileLoader->writeFile($cachePath, $json);
         }
@@ -147,13 +138,7 @@ final class Router implements RouterInterface
                 continue;
             }
 
-            $params = [];
-            foreach ($matches as $key => $val) {
-                if (is_string($key)) {
-                    $params[$key] = $val;
-                }
-            }
-
+            $params = array_filter($matches, 'is_string', ARRAY_FILTER_USE_KEY);
             $localeStr = is_string($entry['locale'] ?? null) ? $entry['locale'] : Locale::EN->value;
             $lockedStr = is_string($entry['locked'] ?? null) ? $entry['locked'] : null;
 
@@ -163,6 +148,14 @@ final class Router implements RouterInterface
                 $params,
                 $lockedStr !== null ? Locale::tryFrom($lockedStr) : null,
             );
+        }
+
+        if ($method === HttpMethod::GET) {
+            $rootLocale = $normalizedPath === '/' ? $this->config->defaultLocale() : Locale::tryFrom(ltrim($normalizedPath, '/'));
+            $homeRoute = $this->routes[RouteName::HOME->value] ?? null;
+            if ($rootLocale !== null && $homeRoute instanceof RouteDefinition) {
+                return new RouteMatch($homeRoute, $rootLocale, [], null);
+            }
         }
 
         throw new NotFoundException(LangKey::ERROR_NOT_FOUND, ['path' => $normalizedPath]);
@@ -176,9 +169,8 @@ final class Router implements RouterInterface
             throw new NotFoundException(LangKey::ERROR_NOT_FOUND, ['route' => $routeName]);
         }
 
-        $locked = $this->resolveLockedLocale($route);
-        $effectiveLocale = $locked ?? $locale ?? $this->config->defaultLocale();
-        $slug = $this->resolveSlug($route->slugKey, $effectiveLocale);
+        $effectiveLocale = $this->resolveLockedLocale($route) ?? $locale ?? $this->config->defaultLocale();
+        $slug = $this->resolveRouteSlug($route, $effectiveLocale);
 
         foreach ($params as $key => $value) {
             if (is_string($key) && is_scalar($value)) {
@@ -199,17 +191,32 @@ final class Router implements RouterInterface
         if ($route->lockedLocale !== null) {
             return $route->lockedLocale;
         }
+        $configured = $this->config->getArray(ConfigKey::ROUTES_LOCKED)[$route->routeName] ?? null;
 
-        $lockedMap = $this->config->getArray(ConfigKey::ROUTES_LOCKED);
-        $configured = $lockedMap[$route->routeName] ?? null;
-        if ($configured instanceof Locale) {
+        return $configured instanceof Locale ? $configured : (is_string($configured) ? Locale::tryFrom($configured) : null);
+    }
+
+    private function resolveRouteSlug(RouteDefinition $route, Locale $locale): string
+    {
+        $slug = $this->resolveSlug($route->slugKey, $locale);
+        if (!$route->isAdmin) {
+            return $slug;
+        }
+        $adminPrefix = trim($this->resolveAdminPrefix($locale), '/');
+        $childSlug = trim($slug, '/');
+
+        return $childSlug === '' ? $adminPrefix : $adminPrefix . '/' . $childSlug;
+    }
+
+    private function resolveAdminPrefix(Locale $locale): string
+    {
+        $configured = trim($this->config->getString(ConfigKey::ADMIN_DIR, FileConfig::ADMIN_DIR), '/');
+        if ($configured !== '' && $configured !== FileConfig::ADMIN_DIR) {
             return $configured;
         }
-        if (is_string($configured)) {
-            return Locale::tryFrom($configured);
-        }
+        $localized = $this->resolveSlug(LangKey::ROUTE_ADMIN->value, $locale);
 
-        return null;
+        return $localized !== '' && $localized !== 'admin' ? $localized : ($configured !== '' ? $configured : FileConfig::ADMIN_DIR);
     }
 
     private function resolveSlug(string $slugKey, Locale $locale): string
@@ -224,7 +231,6 @@ final class Router implements RouterInterface
                 return $localeMap[$slugKey];
             }
         }
-
         if ($this->translator !== null && $this->translator->has($slugKey, $locale)) {
             return $this->translator->get($slugKey, locale: $locale);
         }
@@ -232,20 +238,14 @@ final class Router implements RouterInterface
         return str_replace('.', '/', $shortKey);
     }
 
-    private function buildCompiledEntry(
-        RouteDefinition $route,
-        Locale $locale,
-        ?Locale $locked,
-        string $pathPattern,
-    ): array {
+    private function buildCompiledEntry(RouteDefinition $route, Locale $locale, ?Locale $locked, string $pathPattern): array
+    {
         $regex = preg_replace_callback(
             '/\{([a-zA-Z_][a-zA-Z0-9_]*)\}/',
             static function (array $m) use ($route): string {
-                $param = $m[1];
-                $constraint = $route->constraints[$param] ?? '[^/]+';
-                $pattern = is_string($constraint) ? $constraint : '[^/]+';
+                $constraint = $route->constraints[$m[1]] ?? '[^/]+';
 
-                return '(?P<' . $param . '>' . $pattern . ')';
+                return '(?P<' . $m[1] . '>' . (is_string($constraint) ? $constraint : '[^/]+') . ')';
             },
             $pathPattern,
         );
@@ -257,18 +257,19 @@ final class Router implements RouterInterface
             'locked' => $locked?->value,
             'pattern' => $pathPattern,
             'regex' => '#^' . $regex . '$#',
+            'is_admin' => $route->isAdmin,
+            'page_name' => $route->pageName,
         ];
     }
 
     private function loadDefaultLocaleSlugs(): void
     {
         foreach ($this->config->supportedLocales() as $locale) {
-            if (!$locale instanceof Locale) {
-                continue;
-            }
-            $path = $this->fileConfig->path(FileConfig::LANG, $locale->value . '/routes.php');
-            if ($this->fileLoader->exists($path)) {
-                $this->localeSlugs[$locale->value] = $this->fileLoader->loadPhpArray($path);
+            if ($locale instanceof Locale) {
+                $path = $this->fileConfig->path(FileConfig::LANG, $locale->value . '/routes.php');
+                if ($this->fileLoader->exists($path)) {
+                    $this->localeSlugs[$locale->value] = $this->fileLoader->loadPhpArray($path);
+                }
             }
         }
     }

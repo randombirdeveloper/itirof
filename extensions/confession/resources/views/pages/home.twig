@@ -3,7 +3,7 @@
 {% block title %}{{ page_title|default(settings['site.brand_name']|default(t('theme.shell.brand_name'))) }}{% endblock %}
 
 {% block content %}
-<div data-module="ConfessionActions" data-csrf-token="{{ csrf_token() }}" data-reaction-endpoint="{{ reaction_url|default('') }}">
+<div class="page-stack" data-module="ConfessionActions" data-csrf-token="{{ csrf_token() }}" data-reaction-endpoint="{{ reaction_url|default('') }}">
     <div class="feed-col-stack">
         {{ hook('layout.slot', {'slot': 'confession.home.top'}) }}
     </div>

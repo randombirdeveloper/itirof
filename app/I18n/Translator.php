@@ -168,7 +168,7 @@ final class Translator implements TranslatorInterface
             $fullKey = $prefix === '' ? $entryKey : $prefix . '.' . $entryKey;
             if (is_string($entryVal)) {
                 $merged[$fullKey] = $entryVal;
-                if (!str_starts_with($fullKey, $fileGroup . '.')) {
+                if (!str_starts_with($fullKey, $fileGroup . '.') && !str_starts_with($fullKey, 'ext.') && !str_starts_with($fullKey, 'theme.')) {
                     $merged[$fileGroup . '.' . $fullKey] ??= $entryVal;
                 }
             } elseif (is_array($entryVal)) {

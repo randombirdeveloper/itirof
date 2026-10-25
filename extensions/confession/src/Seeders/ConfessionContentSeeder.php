@@ -34,57 +34,58 @@ final class ConfessionContentSeeder
 
     private function seedConfessions(array $categories, array $roles, array $tags): array
     {
-        $catReturns = $this->entityId($categories, 'musteri-iadeleri');
-        $catMarket = $this->entityId($categories, 'pazaryeri-komisyon');
-        $catCargo = $this->entityId($categories, 'kargo-lojistik');
-        $catWarehouse = $this->entityId($categories, 'depo-operasyon');
-        $catAds = $this->entityId($categories, 'reklam-algoritma');
+        $catLove = $this->entityId($categories, 'ask-iliskiler');
+        $catLost = $this->entityId($categories, 'kayip-esya');
+        $catClinic = $this->entityId($categories, 'tip-hastane');
+        $catLibrary = $this->entityId($categories, 'kutuphane-ders');
+        $catCampus = $this->entityId($categories, 'kampus-yurt');
 
-        $roleSeller = $this->entityId($roles, 'pazaryeri-saticisi');
-        $roleSpec = $this->entityId($roles, 'kategori-uzmani');
-        $roleWare = $this->entityId($roles, 'depo-sorumlusu');
-        $roleCourier = $this->entityId($roles, 'kurye-operasyon');
+        $roleY3 = $this->entityId($roles, 'donem-3-tip');
+        $roleY4 = $this->entityId($roles, 'donem-4-stajyer');
+        $roleIntern = $this->entityId($roles, 'intorn');
+        $roleY2 = $this->entityId($roles, 'donem-2');
+        $roleY1 = $this->entityId($roles, 'donem-1');
 
         $rows = [
             [
-                '#8492', 'itiraf-8492-kullanilmis-abiye-iadesi', $catReturns, $roleSeller, 'TekstilSatıcısı_34',
-                'Düğünde giyilip parfüm kokusuyla iade edilen abiye vakası',
-                'Müşteri "bedeni olmadı" diyerek 14. günün sonunda abiyeyi geri gönderdi; cebinden düğün davetiyesi ve konfeti çıktı.',
-                "Müşteri 'bedeni olmadı' diyerek 14. günün sonunda abiyeyi geri gönderdi. Paketi açtığımızda hem yoğun parfüm kokusu vardı hem de çantanın iç gözünden düğün davetiyesi ve altın konfeti parçaları çıktı.\n\nİade reddi için kamera kaydıyla birlikte talep açtık ama otomatik onay mekanizması saniyeler içinde müşteriyi haklı buldu. Kuru temizleme maliyetini yine sineye çektik.",
-                1, StoryMood::WARM->value, 'icon-shirt', 1, 1, PopularPeriod::TODAY->value, 1840, 342, 3, 28,
-                ['iade-paketi', 'kampanya-gecesi'],
+                '#2418', 'itiraf-2418-dahiliye-vizitinde-nadir-sendrom', $catClinic, $roleY4, 'dönem 4 stajyer',
+                'Dahiliye stajında hocanın sorduğu nadir sendromu diziden hatırlayıp cevapladım',
+                'dönem 4: Hangi dizi olduğunu söyle de yarınki vizitten önce biz de izleyelim.',
+                'Dahiliye stajında hocanın sorduğu nadir sendromu tamamen bir gece önce izlediğim diziden hatırlayıp doğru cevapladım. Hoca bütün gruba beni örnek gösterdi, şimdi herkes notlarımı istiyor ama ortada not yok.',
+                1, StoryMood::WARM->value, 'fa-solid fa-stethoscope', 1, 1, PopularPeriod::TODAY->value, 1420, 184, 3, 23,
+                ['poliklinik', 'gecenobeti'],
             ],
             [
-                '#8491', 'itiraf-8491-kampanya-gecesi-buybox-botu', $catMarket, $roleSpec, 'GeceVardiyası_06',
-                'Saat 03:15’te kuruş kuruş fiyat kıran rakip botla sabahladık',
-                'Gece 03:00’te fiyatı 1 kuruş indirdim, 4 saniye sonra rakip mağaza 2 kuruş indirdi; meğer kendi yan mağazamızın botuymuş.',
-                "Büyük Kasım kampanyasında gece 03:00’te buybox’ı almak için fiyatı 1 kuruş indirdim. 4 saniye sonra rakip mağaza 2 kuruş indirdi. Sabaha kadar 40 kez fiyat güncelledik.\n\nSabah ofiste ortaya çıktı ki o rakip mağaza bizim ortağın açtığı ikinci hesapmış ve iki tarafın otomatik fiyatlandırma botu birbirini zararına satışa kadar indirmiş.",
-                1, StoryMood::LAVENDER->value, 'icon-robot', 0, 1, PopularPeriod::TODAY->value, 1290, 278, 12, 19,
-                ['buybox-savasi', 'kampanya-gecesi'],
+                '#2397', 'itiraf-2397-yagmurda-semsiyesini-paylasan-meslektas', $catLove, $roleIntern, 'intörn',
+                'Sabah yağmurunda metro çıkışında şemsiyesini paylaşan mavi yağmurluklu meslektaşım',
+                'intörn: Gece 03:40’ta acil müşahadede bütün ekip yorgunluktan bitmişken termosla sıcak çay getiren hasta yakını teyze, iyi ki varsınız.',
+                'Sabah yağmurunda kampüs metro çıkışında şemsiyesini paylaşıp hastane girişine kadar eşlik eden mavi yağmurluklu meslektaşım, acil servise kuru yetişmemi sağladın ama heyecandan adını bile soramadım.',
+                1, StoryMood::LAVENDER->value, 'fa-solid fa-heart', 0, 1, PopularPeriod::TODAY->value, 1180, 198, 19, 14,
+                ['kampusmetro', 'gecenobeti'],
             ],
             [
-                '#8490', 'itiraf-8490-kulaklik-kutusu-12-desi', $catCargo, $roleWare, 'DepoŞefi_35',
-                'Küçücük kulaklık kutusuna 12 desi yazılan efsane şube ölçümü',
-                'Avuç içi kadar kutu şube bandında yanındaki çamaşır sepetiyle beraber ölçülmüş; faturada 12 desi görünce gözlerime inanamadım.',
-                "Avuç içi kadar kablosuz kulaklık kutusuna kargo mutabakat faturasında 12 desi yazılmış. İtiraz ettik, şube kamera görüntüsünde bizim kutunun bandın üzerindeki dev çamaşır sepetinin üstünde geçtiği ve lazerin ikisini tek paket saydığı ortaya çıktı.",
-                1, StoryMood::SAGE->value, 'icon-box-open', 0, 0, PopularPeriod::WEEK->value, 980, 214, 9, 14,
-                ['desi-farki', 'kargo-subesi'],
+                '#2415', 'itiraf-2415-amfi-1-bordo-stetoskop-ve-anatomi-notlari', $catLost, $roleY3, 'dönem 3 • tıp',
+                'Amfi 1’de öğle arası bordo renkli stetoskopumu ve anatomi kurul özetlerimi unuttum',
+                'dönem 3: Ön sıradaki bordo stetoskopu görevli abiye teslim ettik, danışmadan alabilirsin!',
+                'Amfi 1’de öğle arası bordo renkli stetoskopumu ve içinde anatomi kurul özetlerimin olduğu şeffaf dosyayı unuttum. Bulan kişi dekanlık danışmaya veya kantin kasasına bırakabilirse dünyalar benim olur.',
+                1, StoryMood::SAGE->value, 'fa-solid fa-key', 0, 0, PopularPeriod::WEEK->value, 890, 116, 14, 9,
+                ['kayipesya', 'amfi1'],
             ],
             [
-                '#8489', 'itiraf-8489-sponsorlu-reklam-butcesi', $catAds, $roleSeller, 'PerformansUzmanı',
-                'Kendi marka kelimemize tıklamaktan reklam bütçesini öğlen bitirdik',
-                'Ajans geniş eşleme açmayı unutmuş, kendi ekip arkadaşlarımız ürün kontrolü yaparken günlük bütçenin yarısını tüketmiş.',
-                "Yeni açtığımız mağazada ürünlerimiz ilk sırada çıkıyor mu diye ofisteki 8 kişi sabahtan öğlene kadar aratıp sponsorlu ilana tıklamış. Öğlen panelde bütçe tükendi uyarısı gelince tıklayanların tamamının kendi statik IP’miz olduğunu fark ettik.",
-                1, StoryMood::SKY->value, 'icon-bullhorn', 0, 0, PopularPeriod::MONTH->value, 760, 165, 6, 11,
-                ['komisyon-faturasi'],
+                '#2411', 'itiraf-2411-kutuphane-ikinci-kat-anatomi-atlasi', $catLibrary, $roleY2, 'dönem 2',
+                'Kütüphanenin 2. katında her akşam aynı saatte anatomi atlasıyla boğuşan arkadaş',
+                'dönem 2: O masadaki bendim, brakiyal pleksusu çizerken ruhumu teslim ediyordum teşekkürler.',
+                'Kütüphanenin 2. katında her akşam aynı saatte anatomi atlasıyla boğuşan arkadaş, yan masadan senin o çizimlerle mücadeleni izlemek bizim masanın tek motivasyonu oldu. Pes etme, bu komite geçilecek.',
+                1, StoryMood::SKY->value, 'fa-solid fa-book-open', 0, 0, PopularPeriod::MONTH->value, 940, 142, 17, 11,
+                ['merkezkutuphane'],
             ],
             [
-                '#8488', 'itiraf-8488-barkod-karisikligi-depo', $catWarehouse, $roleCourier, 'LojistikKaptan',
-                'Aynı raf koduna iki farklı varyant basınca yaşanan sessiz kaos',
-                'Siyah kılıf yerine şeffaf kılıf giden 60 siparişe tek tek özür notu ve hediye kablo koruyucu gönderdik.',
-                "Stajyer arkadaş barkod rulosunu ters takınca 60 adet siyah telefon kılıfı siparişine şeffaf kılıf etiketi basılmış. Müşteriler iade açmadan önce hepsini arayıp hediye göndererek krizi 4.9 puanla kapattık.",
-                1, StoryMood::PLUM->value, 'icon-barcode', 0, 0, PopularPeriod::ALL->value, 640, 149, 5, 8,
-                ['kargo-subesi'],
+                '#2404', 'itiraf-2404-biyokimya-dersinde-filtre-kahve-cevabi', $catCampus, $roleY1, 'dönem 1',
+                'Biyokimya dersinde hız kısıtlayıcı basamağa uykulu halde filtre kahve hocam dedim',
+                'dönem 2: Yemekhane kuyruğunda kart bakiyem yetersiz çıkınca komite haftası hepimiz kardeşiz diyen üst dönem arkadaşa borcum olsun.',
+                'Biyokimya dersinde arka sırada uyuyakalıp hoca bu reaksiyonun hız kısıtlayıcı basamağı nedir diye sorduğunda uykulu halde filtre kahve hocam dedim. Amfideki kahkaha sesini unutamıyorum.',
+                1, StoryMood::PLUM->value, 'fa-solid fa-mug-hot', 0, 0, PopularPeriod::ALL->value, 1650, 269, 41, 28,
+                ['amfi2', 'yemekhane'],
             ],
         ];
 
@@ -140,11 +141,11 @@ final class ConfessionContentSeeder
         $parent = $this->comments->save(new Comment([
             ConfessionColumn::CONFESSION_ID->value => $cid,
             ConfessionColumn::PARENT_ID->value => null,
-            ConfessionColumn::AUTHOR_ALIAS->value => 'ButikSahibi_16',
-            ConfessionColumn::AUTHOR_BADGE->value => 'Pazaryeri Satıcısı',
+            ConfessionColumn::AUTHOR_ALIAS->value => 'dönem 4',
+            ConfessionColumn::AUTHOR_BADGE->value => 'Aynı Staj Grubu',
             ConfessionColumn::IS_OP_REPLY->value => 0,
-            ConfessionColumn::BODY->value => 'Abiye ve gece kıyafetlerinde güvenlik kilidi etiketi kullanmaya başladığımızdan beri bu tarz iadeler %70 azaldı, kesinlikle tavsiye ederim.',
-            ConfessionColumn::UPVOTE_COUNT->value => 42,
+            ConfessionColumn::BODY->value => 'Hangi dizi olduğunu söyle de yarınki vizitten önce biz de izleyelim. Hoca sabah vizitinde senin cevabından sonra bütün gruba ekstra vaka sorusu sordu!',
+            ConfessionColumn::UPVOTE_COUNT->value => 64,
             ConfessionColumn::STATUS->value => CommentStatus::PUBLISHED->value,
             ConfessionColumn::VERSION->value => 1,
         ]));
@@ -152,11 +153,11 @@ final class ConfessionContentSeeder
         $this->comments->save(new Comment([
             ConfessionColumn::CONFESSION_ID->value => $cid,
             ConfessionColumn::PARENT_ID->value => $parent->id(),
-            ConfessionColumn::AUTHOR_ALIAS->value => 'TekstilSatıcısı_34',
-            ConfessionColumn::AUTHOR_BADGE->value => 'Konu Sahibi',
+            ConfessionColumn::AUTHOR_ALIAS->value => 'dönem 4 stajyer',
+            ConfessionColumn::AUTHOR_BADGE->value => 'İtiraf Sahibi',
             ConfessionColumn::IS_OP_REPLY->value => 1,
-            ConfessionColumn::BODY->value => 'Harika fikir! Plastik mühürlü etiket siparişini bugün verdik, kargo paketleme masasına da ikinci kamerayı ekledik.',
-            ConfessionColumn::UPVOTE_COUNT->value => 19,
+            ConfessionColumn::BODY->value => 'Lupus değildi söz veriyorum, 3. sezon 11. bölümdü; yarın sabah kantinde çay ısmarlarsan özetini anlatırım.',
+            ConfessionColumn::UPVOTE_COUNT->value => 39,
             ConfessionColumn::STATUS->value => CommentStatus::PUBLISHED->value,
             ConfessionColumn::VERSION->value => 1,
         ]));
@@ -164,11 +165,11 @@ final class ConfessionContentSeeder
         $this->comments->save(new Comment([
             ConfessionColumn::CONFESSION_ID->value => $cid,
             ConfessionColumn::PARENT_ID->value => null,
-            ConfessionColumn::AUTHOR_ALIAS->value => 'KargoOperasyon_01',
-            ConfessionColumn::AUTHOR_BADGE->value => 'Lojistik Uzmanı',
+            ConfessionColumn::AUTHOR_ALIAS->value => 'dönem 3 • tıp',
+            ConfessionColumn::AUTHOR_BADGE->value => 'Kampüs Üyesi',
             ConfessionColumn::IS_OP_REPLY->value => 0,
-            ConfessionColumn::BODY->value => 'Paket açılış videolarında barkodun net okunması itiraz kurulunda en kritik kanıt oluyor.',
-            ConfessionColumn::UPVOTE_COUNT->value => 15,
+            ConfessionColumn::BODY->value => 'Seneye dahiliye stajına geçmeden izlenecekler listesini acil paylaşman lazım, komite notlarından daha verimli duruyor.',
+            ConfessionColumn::UPVOTE_COUNT->value => 21,
             ConfessionColumn::STATUS->value => CommentStatus::PUBLISHED->value,
             ConfessionColumn::VERSION->value => 1,
         ]));

@@ -93,22 +93,6 @@ final class PagebuilderDndFeatureTest extends TestCase
         $this->manager->uninstall('pagebuilder');
         $this->manager->detach('menu');
         $this->manager->uninstall('menu');
-        $this->removeDirectory(FileConfig::resolve(FileConfig::PUBLIC_ASSETS_DIST));
-    }
-
-    private function removeDirectory(string $dir): void
-    {
-        if (!is_dir($dir)) {
-            return;
-        }
-        foreach (scandir($dir) ?: [] as $entry) {
-            if ($entry === '.' || $entry === '..') {
-                continue;
-            }
-            $path = $dir . '/' . $entry;
-            is_dir($path) ? $this->removeDirectory($path) : unlink($path);
-        }
-        rmdir($dir);
     }
 
     public function test_extension_assets_publish_and_resolve_with_sri_and_clean_up_on_detach(): void

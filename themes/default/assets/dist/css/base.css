@@ -149,14 +149,14 @@ ul {
   }
 }
 
-.anim-icon-brand {
+.anim-fa-brand {
   display: inline-flex;
   color: var(--color-primary);
   animation: penWrite 4s ease-in-out infinite;
   transform-origin: bottom left;
 }
 
-.anim-icon-flame {
+.anim-fa-flame {
   display: inline-flex;
   color: var(--color-primary);
   animation: emberPulse 2.6s ease-in-out infinite;

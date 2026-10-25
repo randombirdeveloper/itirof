@@ -8,9 +8,9 @@
                     <label>
                         <span>{{ loc|upper }}</span>
                         {% if prop.type == 'text' %}
-                            <textarea name="props[{{ prop.name }}][{{ loc }}]"{% if prop.max %} maxlength="{{ prop.max }}"{% endif %}>{{ loc_val }}</textarea>
+                            {{ ui_textarea({name: 'props[' ~ prop.name ~ '][' ~ loc ~ ']', value: loc_val, maxlength: prop.max}) }}
                         {% else %}
-                            <input type="text" name="props[{{ prop.name }}][{{ loc }}]" value="{{ loc_val }}"{% if prop.max %} maxlength="{{ prop.max }}"{% endif %}>
+                            {{ ui_input({name: 'props[' ~ prop.name ~ '][' ~ loc ~ ']', value: loc_val, maxlength: prop.max}) }}
                         {% endif %}
                     </label>
                 </div>
@@ -19,28 +19,20 @@
     {% else %}
         {% set scalar_val = current_value is defined and current_value is not null and current_value is not iterable ? current_value : (prop.default ?? '') %}
         {% if prop.type == 'text' %}
-            <textarea name="props[{{ prop.name }}]"{% if prop.required %} required{% endif %}{% if prop.max %} maxlength="{{ prop.max }}"{% endif %}>{{ scalar_val }}</textarea>
+            {{ ui_textarea({name: 'props[' ~ prop.name ~ ']', value: scalar_val, required: prop.required, maxlength: prop.max}) }}
         {% elseif prop.type == 'int' %}
-            <input type="number" name="props[{{ prop.name }}]" value="{{ scalar_val }}"{% if prop.required %} required{% endif %}{% if prop.max %} max="{{ prop.max }}"{% endif %}>
+            {{ ui_input({type: 'number', name: 'props[' ~ prop.name ~ ']', value: scalar_val, required: prop.required, max: prop.max}) }}
         {% elseif prop.type == 'bool' %}
-            <input type="hidden" name="props[{{ prop.name }}]" value="0">
-            <input type="checkbox" name="props[{{ prop.name }}]" value="1"{% if scalar_val %} checked{% endif %}>
+            {{ ui_input({type: 'hidden', name: 'props[' ~ prop.name ~ ']', value: '0'}) }}
+            {{ ui_checkbox({name: 'props[' ~ prop.name ~ ']', value: '1', checked: scalar_val ? true : false}) }}
         {% elseif prop.type == 'enum' %}
-            <select name="props[{{ prop.name }}]"{% if prop.required %} required{% endif %}>
-                {% for opt in prop.options %}
-                    <option value="{{ opt }}"{% if scalar_val == opt %} selected{% endif %}>{{ opt }}</option>
-                {% endfor %}
-            </select>
+            {{ ui_select({name: 'props[' ~ prop.name ~ ']', options: prop.options, selected: scalar_val, required: prop.required, use_scalar_options: true}) }}
         {% elseif prop.type == 'choice' %}
-            <select name="props[{{ prop.name }}]"{% if prop.required %} required{% endif %}>
-                {% for opt_val, opt_label in prop.choices %}
-                    <option value="{{ opt_val }}"{% if scalar_val == opt_val %} selected{% endif %}>{{ opt_label }}</option>
-                {% endfor %}
-            </select>
+            {{ ui_select({name: 'props[' ~ prop.name ~ ']', options: prop.choices, selected: scalar_val, required: prop.required}) }}
         {% elseif prop.type == 'url' %}
-            <input type="text" inputmode="url" name="props[{{ prop.name }}]" value="{{ scalar_val }}"{% if prop.required %} required{% endif %}{% if prop.max %} maxlength="{{ prop.max }}"{% endif %}>
+            {{ ui_input({name: 'props[' ~ prop.name ~ ']', inputmode: 'url', value: scalar_val, required: prop.required, maxlength: prop.max}) }}
         {% else %}
-            <input type="text" name="props[{{ prop.name }}]" value="{{ scalar_val }}"{% if prop.required %} required{% endif %}{% if prop.max %} maxlength="{{ prop.max }}"{% endif %}>
+            {{ ui_input({name: 'props[' ~ prop.name ~ ']', value: scalar_val, required: prop.required, maxlength: prop.max}) }}
         {% endif %}
     {% endif %}
 </div>

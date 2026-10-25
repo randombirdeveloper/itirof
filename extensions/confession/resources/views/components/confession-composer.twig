@@ -2,33 +2,30 @@
 {% set roles = data.roles|default([]) %}
 <section id="confession-composer" class="composer-card">
     <div class="composer-intro">
+        <span class="composer-eyebrow"><i class="fa-solid fa-pen-nib" aria-hidden="true"></i> {{ t('theme.confession.composer_eyebrow') }}</span>
         <h2>{{ props.title|default(t('theme.component.confession_composer')) }}</h2>
         <p>{{ props.description|default(t('theme.confession.composer_desc')) }}</p>
+        <div class="composer-trust-badges">
+            <span class="status-pill pill-safe"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> {{ t('theme.confession.badge_zero_ip') }}</span>
+            <span class="status-pill"><i class="fa-solid fa-lock" aria-hidden="true"></i> {{ t('theme.confession.badge_kvkk') }}</span>
+        </div>
     </div>
     <form method="post" action="{{ data.confession_store_url|default(confession_store_url|default('#')) }}" class="composer-form-side">
         {{ csrf() }}
         <div class="composer-meta-row">
-            <select name="category_id" required aria-label="{{ t('theme.confession.select_category') }}">
-                {% for cat in categories %}
-                    <option value="{{ cat.id }}">{{ cat.name }}</option>
-                {% endfor %}
-            </select>
-            <select name="author_role_id" required aria-label="{{ t('theme.confession.select_role') }}">
-                {% for role in roles %}
-                    <option value="{{ role.id }}">{{ role.name }}</option>
-                {% endfor %}
-            </select>
-            <input type="text" name="author_alias" required minlength="2" maxlength="128" value="{{ t('theme.confession.default_alias') }}" placeholder="{{ t('theme.confession.alias_placeholder') }}">
+            {{ ui_select({name: 'category_id', options: categories, required: true, aria_label: t('theme.confession.select_category')}) }}
+            {{ ui_select({name: 'author_role_id', options: roles, required: true, aria_label: t('theme.confession.select_role')}) }}
+            {{ ui_input({name: 'author_alias', required: true, minlength: 2, maxlength: 128, value: t('theme.confession.default_alias'), placeholder: t('theme.confession.alias_placeholder')}) }}
         </div>
         <div class="composer-meta-row">
-            <input type="text" name="title" required minlength="5" maxlength="255" placeholder="{{ t('theme.confession.title_placeholder') }}">
-            <input type="text" name="tags" maxlength="255" placeholder="{{ t('theme.confession.tags_placeholder') }}">
+            {{ ui_input({name: 'title', required: true, minlength: 5, maxlength: 255, placeholder: t('theme.confession.title_placeholder')}) }}
+            {{ ui_input({name: 'tags', maxlength: 255, placeholder: t('theme.confession.tags_placeholder')}) }}
         </div>
-        <textarea name="body" required minlength="15" maxlength="5000" data-char-input data-char-counter="composer" placeholder="{{ props.placeholder|default(t('theme.confession.body_placeholder')) }}"></textarea>
+        {{ ui_textarea({name: 'body', required: true, minlength: 15, maxlength: 5000, placeholder: props.placeholder|default(t('theme.confession.body_placeholder')), data: {'char-input': true, 'char-counter': 'composer'}}) }}
         <div class="composer-bottom-row">
             <span class="char-counter" data-counter-id="composer">0 / 5000</span>
             <button type="submit" class="btn btn-primary">
-                <i class="icon-paper-plane" aria-hidden="true"></i>
+                <i class="fa-solid fa-paper-plane" aria-hidden="true"></i>
                 <span>{{ props.submit_label|default(t('theme.confession.submit_button')) }}</span>
             </button>
         </div>

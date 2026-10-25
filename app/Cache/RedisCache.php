@@ -7,16 +7,17 @@ namespace App\Cache;
 use App\Config\ConfigRepository;
 use App\Contracts\CacheStoreInterface;
 use App\Contracts\ConfigInterface;
+use App\Contracts\ErrorHandlerInterface;
 use App\Enums\CacheKey;
 use App\Enums\ConfigKey;
 use App\Enums\Environment;
+use App\Enums\HttpStatus;
 use App\Enums\LangKey;
 use App\Enums\Locale;
+use App\Exceptions\CacheException;
 use DateInterval;
 use DateTimeImmutable;
-use Psr\SimpleCache\InvalidArgumentException;
 use Redis;
-use RuntimeException;
 use Throwable;
 
 final class RedisCache implements CacheStoreInterface
@@ -30,6 +31,7 @@ final class RedisCache implements CacheStoreInterface
     public function __construct(
         private readonly ConfigInterface $config = new ConfigRepository(),
         ?object $client = null,
+        private readonly ?ErrorHandlerInterface $errorHandler = null,
     ) {
         $this->connection = $client;
     }
@@ -221,7 +223,7 @@ final class RedisCache implements CacheStoreInterface
         }
         $env = $this->config->environment();
         if ($env === Environment::TESTING || !class_exists(Redis::class)) {
-            return $env === Environment::PRODUCTION ? throw new RuntimeException(LangKey::ERROR_INTERNAL->value) : null;
+            return $env === Environment::PRODUCTION ? throw new CacheException(LangKey::ERROR_INTERNAL) : null;
         }
 
         try {
@@ -234,11 +236,14 @@ final class RedisCache implements CacheStoreInterface
                 && ($password === '' || $redis->auth($password) === true)
                 && ($db <= 0 || $redis->select($db) === true);
 
-            return $ok ? ($this->connection = $redis) : throw new RuntimeException(LangKey::ERROR_INTERNAL->value);
+            return $ok ? ($this->connection = $redis) : throw new CacheException(LangKey::ERROR_INTERNAL);
         } catch (Throwable $exception) {
-            return $env === Environment::PRODUCTION
-                ? throw new RuntimeException(LangKey::ERROR_INTERNAL->value, 0, $exception)
-                : null;
+            if ($env === Environment::PRODUCTION) {
+                throw new CacheException(LangKey::ERROR_INTERNAL, HttpStatus::INTERNAL_SERVER_ERROR, [], $exception);
+            }
+            $this->errorHandler?->report($exception);
+
+            return null;
         }
     }
 
@@ -270,19 +275,15 @@ final class RedisCache implements CacheStoreInterface
             return (int) $raw;
         }
 
-        try {
-            $decoded = json_decode($raw, true, 512, JSON_THROW_ON_ERROR);
+        $decoded = json_decode($raw, true, 512);
 
-            return is_array($decoded) && array_key_exists('v', $decoded) ? $decoded['v'] : $default;
-        } catch (Throwable) {
-            return $default;
-        }
+        return json_last_error() === JSON_ERROR_NONE && is_array($decoded) && array_key_exists('v', $decoded) ? $decoded['v'] : $default;
     }
 
     private function assertValidKey(string $key): void
     {
         if ($key === '' || preg_match('/[{}()\/\\\\@:]/', $key) === 1) {
-            throw new class ('Invalid cache key') extends \InvalidArgumentException implements InvalidArgumentException {};
+            throw new CacheException(LangKey::ERROR_CACHE_INVALID_KEY);
         }
     }
 

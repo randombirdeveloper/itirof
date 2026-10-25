@@ -1,7 +1,7 @@
 <section class="editorial-hero">
     <div class="hero-copy">
         {% if props.eyebrow is defined and props.eyebrow %}
-            <span class="hero-eyebrow">{{ props.eyebrow }}</span>
+            <span class="hero-eyebrow"><i class="fa-solid fa-pen-nib" aria-hidden="true"></i> {{ props.eyebrow }}</span>
         {% endif %}
         <h1 class="hero-title">{{ props.title|default(data.settings['site.hero_title']|default(t('theme.shell.brand_name'))) }}</h1>
         {% if props.description is defined and props.description %}
@@ -11,14 +11,16 @@
     <div class="hero-actions">
         {% if props.primary_label is defined and props.primary_label %}
             <a href="{{ props.primary_href|default('#') }}" class="btn btn-primary">
-                <i class="icon-pen-nib" aria-hidden="true"></i>
+                <i class="fa-solid fa-plus" aria-hidden="true"></i>
                 <span>{{ props.primary_label }}</span>
             </a>
         {% endif %}
         {% if props.secondary_label is defined and props.secondary_label %}
             <a href="{{ props.secondary_href|default('#') }}" class="btn btn-ghost">
+                <i class="fa-solid fa-fire" aria-hidden="true"></i>
                 <span>{{ props.secondary_label }}</span>
             </a>
         {% endif %}
     </div>
 </section>
+
