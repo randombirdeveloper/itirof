@@ -3,7 +3,7 @@
 > Read this file first on every command. Update it after every command. Detailed split sections live in `docs/memory/inventory.md` and `docs/memory/testing.md`.
 
 - **Last updated:** 2026-10-25
-- **Current roadmap phase:** Phase 47 complete (`extensions/wordfilter` — `vendor/wordfilter` implemented and verified)
+- **Current roadmap phase:** Phase 48 complete (`extensions/aimoderation` — `vendor/aimoderation` implemented and verified)
 - **Last commit:** `HEAD`
 
 ---
@@ -87,6 +87,7 @@ See [`docs/memory/inventory.md`](docs/memory/inventory.md) for the full Layer Ma
 | `extensions/poll` | Extension (`vendor/poll`, Phase 42) | active | `dependencies: {"vendor/pagebuilder": "^1.0"}`; 5 fluent `pl_*` tables + 5 entities + 5 repositories, Pagebuilder components `sidebar-poll-card` & `forum-poll-board` with `page_scope` visibility (`all`, `home`, `submit`, `detail`, `appeal`, `kvkk`), confession composer/card/detail poll hooks (`confession.composer.fields`, `confession.created`, `confession.card.poll`, `confession.detail.poll`), `POST /tr/anketler/oy-ver` voting endpoint, 4 admin child routes (`PollRoute::ADMIN_*`), and `AdminNavItem` (`ext.poll`) |
 | `extensions/announcement` | Extension (`vendor/announcement`, Phase 43) | active | `dependencies: {"vendor/pagebuilder": "^1.0"}`; 2 fluent `an_*` tables + 2 entities + 2 repositories, Pagebuilder components `announcement-banner` & `sidebar-announcement-card` strictly using theme design tokens across all 4 surface modes & 5 accent palettes with `page_scope` visibility (`all`, `home`, `submit`, `detail`, `appeal`, `kvkk`), 4 admin child routes (`AnnouncementRoute::ADMIN_*`), and `AdminNavItem` (`ext.announcement`) |
 | `extensions/wordfilter` | Extension (`vendor/wordfilter`, Phase 47) | active | 3 fluent `wf_*` tables + 3 entities + 3 repositories, Turkish/leet/separator `TermNormalizer`, `HookName::CONTENT_SCREEN` priority `10` listener (`WordfilterScreenListener`), 5 admin child routes (`WordfilterRoute::ADMIN_*`), and `AdminNavItem` (`ext.wordfilter`) |
+| `extensions/aimoderation` | Extension (`vendor/aimoderation`, Phase 48) | active | 3 fluent `am_*` tables + 3 entities + 3 repositories, 6 AI providers (`DeepSeek`, `OpenAI`, `xAI Grok`, `Mistral`, `Anthropic Claude`, `Google Gemini`), env-only API keys (`AI_MODERATION_*_API_KEY`), verdict caching, daily cap & failure policy, `HookName::CONTENT_SCREEN` priority `50` listener (`AimoderationScreenListener`), 3 admin child routes (`AimoderationRoute::ADMIN_*`), and `AdminNavItem` (`ext.aimoderation`) |
 
 ---
 

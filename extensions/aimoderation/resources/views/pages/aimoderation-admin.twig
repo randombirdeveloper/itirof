@@ -1,0 +1,122 @@
+{% extends 'components/admin/shell.twig' %}
+
+{% block title %}{{ page_title }}{% endblock %}
+
+{% block admin_content %}
+<div class="feed-col-stack">
+    <section class="card">
+        <div class="section-header">
+            <div>
+                <h1 class="section-title">{{ t('ext.aimoderation.admin.title', {}, 'vendor/aimoderation') }}</h1>
+                <p class="section-subtitle">{{ t('ext.aimoderation.admin.subtitle', {}, 'vendor/aimoderation') }}</p>
+            </div>
+            <span class="serial-badge"><i class="fa-solid fa-bolt" aria-hidden="true"></i> {{ today_requests|default(0) }}</span>
+        </div>
+    </section>
+
+    <section class="card">
+        <h2 class="section-title">{{ t('ext.aimoderation.admin.keys_title', {}, 'vendor/aimoderation') }}</h2>
+        <div class="feed-col-stack">
+            {% for item in key_statuses|default([]) %}
+                <div class="confession-card" data-ai-provider="{{ item.provider }}">
+                    <div class="card-meta">
+                        <span class="serial-badge">{{ t(item.label_key, {}, 'vendor/aimoderation') }}</span>
+                        <span class="status-badge">{{ item.env_key }}</span>
+                        <span class="status-badge">{{ item.default_model }}</span>
+                        <span class="status-badge">
+                            <i class="fa-solid {{ item.configured ? 'fa-circle-check' : 'fa-circle-exclamation' }}" aria-hidden="true"></i>
+                            {{ item.configured ? t('ext.aimoderation.admin.key_ready', {}, 'vendor/aimoderation') : t('ext.aimoderation.admin.key_missing', {}, 'vendor/aimoderation') }}
+                        </span>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="card">
+        <h2 class="section-title">{{ t('ext.aimoderation.admin.settings_title', {}, 'vendor/aimoderation') }}</h2>
+        <form method="post" action="{{ aimoderation_settings_url|default('') }}" class="composer-form-side">
+            {{ csrf() }}
+            <div class="form-field">
+                <label class="checkbox-row">
+                    {{ ui_checkbox({name: 'enabled', value: '1', checked: settings.enabled|default(true)}) }}
+                    <span>{{ t('ext.aimoderation.admin.enabled', {}, 'vendor/aimoderation') }}</span>
+                </label>
+            </div>
+            <div class="form-grid-2">
+                <div class="form-field">
+                    <label>{{ t('ext.aimoderation.admin.primary_provider', {}, 'vendor/aimoderation') }}</label>
+                    {{ ui_select({name: 'primary_provider', options: providers, selected: settings.primary_provider|default('deepseek')}) }}
+                </div>
+                <div class="form-field">
+                    <label>{{ t('ext.aimoderation.admin.fallback_provider', {}, 'vendor/aimoderation') }}</label>
+                    {{ ui_select({name: 'fallback_provider', options: fallback_options, selected: settings.fallback_provider|default('openai')}) }}
+                </div>
+            </div>
+            <div class="form-grid-2">
+                <div class="form-field">
+                    <label>{{ t('ext.aimoderation.admin.model', {}, 'vendor/aimoderation') }}</label>
+                    {{ ui_input({name: 'model', value: settings.model|default('deepseek-chat'), maxlength: 64}) }}
+                </div>
+                <div class="form-field">
+                    <label>{{ t('ext.aimoderation.admin.failure_policy', {}, 'vendor/aimoderation') }}</label>
+                    {{ ui_select({name: 'failure_policy', options: policies, selected: settings.failure_policy|default('pending')}) }}
+                </div>
+            </div>
+            <div class="form-grid-2">
+                <div class="form-field">
+                    <label>{{ t('ext.aimoderation.admin.reject_threshold', {}, 'vendor/aimoderation') }}</label>
+                    {{ ui_input({type: 'number', name: 'reject_threshold', value: settings.reject_threshold|default(70), min: 20, max: 100}) }}
+                </div>
+                <div class="form-field">
+                    <label>{{ t('ext.aimoderation.admin.review_threshold', {}, 'vendor/aimoderation') }}</label>
+                    {{ ui_input({type: 'number', name: 'review_threshold', value: settings.review_threshold|default(45), min: 10, max: 95}) }}
+                </div>
+            </div>
+            <div class="form-grid-2">
+                <div class="form-field">
+                    <label>{{ t('ext.aimoderation.admin.daily_cap', {}, 'vendor/aimoderation') }}</label>
+                    {{ ui_input({type: 'number', name: 'daily_cap', value: settings.daily_cap|default(2000), min: 10, max: 100000}) }}
+                </div>
+                <div class="form-field">
+                    <label>{{ t('ext.aimoderation.admin.timeout', {}, 'vendor/aimoderation') }}</label>
+                    {{ ui_input({type: 'number', name: 'timeout_seconds', value: settings.timeout_seconds|default(4), min: 1, max: 15}) }}
+                </div>
+            </div>
+            <div>
+                {{ ui_button({type: 'submit', variant: 'primary', icon: 'fa-solid fa-floppy-disk', label: t('ext.aimoderation.admin.save_btn', {}, 'vendor/aimoderation')}) }}
+            </div>
+        </form>
+    </section>
+
+    <section class="card">
+        <h2 class="section-title">{{ t('ext.aimoderation.admin.test_title', {}, 'vendor/aimoderation') }}</h2>
+        <form method="post" action="{{ aimoderation_test_url|default('') }}" class="composer-form-side">
+            {{ csrf() }}
+            <div class="form-field">
+                <label>{{ t('ext.aimoderation.admin.test_text', {}, 'vendor/aimoderation') }}</label>
+                {{ ui_textarea({name: 'sample_text', rows: 3, required: true, maxlength: 1500}) }}
+            </div>
+            <div>
+                {{ ui_button({type: 'submit', variant: 'secondary', icon: 'fa-solid fa-flask', label: t('ext.aimoderation.admin.test_btn', {}, 'vendor/aimoderation')}) }}
+            </div>
+        </form>
+    </section>
+
+    <section class="card">
+        <h2 class="section-title">{{ t('ext.aimoderation.admin.verdicts_title', {}, 'vendor/aimoderation') }}</h2>
+        <div class="feed-col-stack">
+            {% for v in verdicts|default([]) %}
+                <div class="confession-card" data-verdict-id="{{ v.id }}">
+                    <div class="card-meta">
+                        <span class="serial-badge">{{ v.provider }} / {{ v.model }}</span>
+                        <span class="status-badge">{{ v.decision }}</span>
+                        <span class="status-badge">{{ v.top_category }}: {{ v.max_score }}</span>
+                        <span class="status-badge">{{ v.latency_ms }} ms</span>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </section>
+</div>
+{% endblock %}

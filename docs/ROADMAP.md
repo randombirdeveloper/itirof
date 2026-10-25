@@ -185,8 +185,8 @@ The core stays domain-agnostic. Domain products are built as separate extensions
   - [x] Screen confession and comment submissions via `ContentScreenerInterface` (`REJECTED` -> `422`, `FLAGGED` -> `PENDING`), add `confession.card.actions`, `confession.detail.actions`, and `comment.item.actions` hooks, and add `ConfessionReportTargetListener`
 - [x] **Phase 47 — Banned Word Filter Extension (`extensions/wordfilter` — `vendor/wordfilter`):**
   - [x] 3 `wf_*` tables + entities + repositories, Turkish/leet/separator `TermNormalizer`, `HookName::CONTENT_SCREEN` priority `10` listener, and localized admin panel (`/tr/yonetim/yasakli-kelimeler*`, `/en/admin/word-filter*`)
-- [ ] **Phase 48 — Multi-Provider AI Moderation Extension (`extensions/aimoderation` — `vendor/aimoderation`):**
-  - [ ] 3 `am_*` tables + entities + repositories, 6 AI providers (`DeepSeek`, `OpenAI`, `xAI Grok`, `Mistral`, `Anthropic Claude`, `Google Gemini`), env-only API keys, verdict caching, daily cap & failure policy, and localized admin panel (`/tr/yonetim/yapay-zeka-moderasyonu*`, `/en/admin/ai-moderation*`)
+- [x] **Phase 48 — Multi-Provider AI Moderation Extension (`extensions/aimoderation` — `vendor/aimoderation`):**
+  - [x] 3 `am_*` tables + entities + repositories, 6 AI providers (`DeepSeek`, `OpenAI`, `xAI Grok`, `Mistral`, `Anthropic Claude`, `Google Gemini`), env-only API keys, verdict caching, daily cap & failure policy, and localized admin panel (`/tr/yonetim/yapay-zeka-moderasyonu*`, `/en/admin/ai-moderation*`)
 - [ ] **Phase 49 — Content Reporting Extension (`extensions/report` — `vendor/report`):**
   - [ ] 5 `rp_*` tables + entities + repositories, decoupled `report.target.resolve`/`report.target.moderate` hooks, report modal & `ReportDialog.js`, auto-hide threshold, and localized admin panel (`/tr/yonetim/raporlar*`, `/en/admin/reports*`)
 - [ ] **Phase 50 — Curated Name Ship Extension (`extensions/ship` — `vendor/ship`):**

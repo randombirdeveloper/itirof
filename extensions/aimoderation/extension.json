@@ -1,0 +1,30 @@
+{
+  "name": "vendor/aimoderation",
+  "version": "1.0.0",
+  "description_key": "ext.aimoderation.admin.title",
+  "type": "extension",
+  "namespace": "Extensions\\Aimoderation",
+  "provider": "Extensions\\Aimoderation\\AimoderationProvider",
+  "requires": {
+    "php": "^8.4",
+    "core": "^1.0"
+  },
+  "dependencies": {},
+  "permissions": [
+    "aimoderation.view",
+    "aimoderation.settings"
+  ],
+  "hooks": {
+    "actions": {},
+    "filters": {}
+  },
+  "migrations": "database/migrations",
+  "middleware": [],
+  "assets": {
+    "css": [],
+    "js": []
+  },
+  "translations": "resources/lang",
+  "views": "resources/views",
+  "components": []
+}

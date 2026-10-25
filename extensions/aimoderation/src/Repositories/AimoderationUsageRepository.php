@@ -1,0 +1,64 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Extensions\Aimoderation\Repositories;
+
+use App\Repositories\BaseRepository;
+use Extensions\Aimoderation\Entities\AimoderationUsage;
+use Extensions\Aimoderation\Enums\AimoderationColumn;
+
+final class AimoderationUsageRepository extends BaseRepository
+{
+    protected function entityClass(): string
+    {
+        return AimoderationUsage::class;
+    }
+
+    public function findByDateAndProvider(string $date, string $provider): ?AimoderationUsage
+    {
+        $entity = $this->query()
+            ->where(AimoderationColumn::USAGE_DATE, $date)
+            ->where(AimoderationColumn::PROVIDER, $provider)
+            ->first();
+
+        return $entity instanceof AimoderationUsage ? $entity : null;
+    }
+
+    public function getTodayRequestCount(string $date): int
+    {
+        $total = 0;
+        foreach ($this->query()->where(AimoderationColumn::USAGE_DATE, $date)->findAll() as $entity) {
+            if ($entity instanceof AimoderationUsage) {
+                $total += $entity->requestCount();
+            }
+        }
+
+        return $total;
+    }
+
+    public function incrementUsage(string $date, string $provider, string $outcome): AimoderationUsage
+    {
+        $existing = $this->findByDateAndProvider($date, $provider);
+        if (!$existing instanceof AimoderationUsage) {
+            $existing = new AimoderationUsage([
+                AimoderationColumn::USAGE_DATE->value => $date,
+                AimoderationColumn::PROVIDER->value => $provider,
+                AimoderationColumn::REQUEST_COUNT->value => 0,
+                AimoderationColumn::REJECTED_COUNT->value => 0,
+                AimoderationColumn::FLAGGED_COUNT->value => 0,
+                AimoderationColumn::ERROR_COUNT->value => 0,
+                AimoderationColumn::VERSION->value => 1,
+            ]);
+        }
+
+        $existing->fill([
+            AimoderationColumn::REQUEST_COUNT->value => $existing->requestCount() + 1,
+            AimoderationColumn::REJECTED_COUNT->value => $existing->rejectedCount() + ($outcome === 'rejected' ? 1 : 0),
+            AimoderationColumn::FLAGGED_COUNT->value => $existing->flaggedCount() + ($outcome === 'flagged' ? 1 : 0),
+            AimoderationColumn::ERROR_COUNT->value => $existing->errorCount() + ($outcome === 'error' ? 1 : 0),
+        ]);
+
+        return $existing->save();
+    }
+}
