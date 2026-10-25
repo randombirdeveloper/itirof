@@ -58,6 +58,15 @@ final readonly class Uploader implements UploaderInterface
         if ($allowedType === null || !in_array($ext, $allowedType->allowedExtensions(), true)) {
             throw new UploadException(LangKey::ERROR_UPLOAD_INVALID);
         }
+        if (preg_match('/<\?(?:php|=)/i', $contents) === 1) {
+            throw new UploadException(LangKey::ERROR_UPLOAD_INVALID);
+        }
+        if (str_starts_with($allowedType->value, 'image/') && function_exists('getimagesizefromstring')) {
+            $dims = getimagesizefromstring($contents);
+            if (is_array($dims) && ($dims[0] > 8192 || $dims[1] > 8192)) {
+                throw new UploadException(LangKey::ERROR_UPLOAD_INVALID);
+            }
+        }
 
         $randomName = bin2hex(random_bytes(16)) . '.' . $allowedType->extension();
         $subdir = $this->siteContext !== null ? trim($this->siteContext->uploadSubdir(), '/') : '';
@@ -90,9 +99,10 @@ final readonly class Uploader implements UploaderInterface
         }
 
         $intermediateExtensions = array_slice($parts, 1, -1);
+        $blocked = ['php', 'phtml', 'pht', 'phar', 'php3', 'php4', 'php5', 'php7', 'php8', 'inc', 'htaccess', 'user', 'ini', 'sh', 'cgi', 'pl', 'py', 'exe', 'asp', 'aspx', 'jsp', 'js', 'html', 'htm', 'xhtml', 'xml', 'svg', 'swf'];
         foreach ($intermediateExtensions as $part) {
             $lower = strtolower($part);
-            if (in_array($lower, ['php', 'phtml', 'phar', 'php8', 'sh', 'cgi', 'pl', 'py', 'exe', 'js', 'html', 'htm', 'svg'], true)) {
+            if (in_array($lower, $blocked, true)) {
                 throw new UploadException(LangKey::ERROR_UPLOAD_INVALID);
             }
         }

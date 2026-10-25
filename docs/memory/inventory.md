@@ -52,6 +52,7 @@
 | `AimoderationSetting`, `AimoderationVerdict`, `AimoderationUsage` | `AimoderationTable::*` (`3` `am_*` tables) | — | Direct ORM via `AimoderationSettingRepository`, `AimoderationVerdictRepository`, `AimoderationUsageRepository` |
 | `ReportCategory`, `ReportCategoryTranslation`, `ReportCase`, `ReportEntry`, `ReportSetting` | `ReportTable::*` (`5` `rp_*` tables) | `translations` (`hasMany`), `entries` (`hasMany`) | Eager via `ReportCategoryRepository` and `ReportCaseRepository` |
 | `ShipName`, `ShipPair`, `ShipVote`, `ShipSetting` | `ShipTable::*` (`4` `sh_*` tables) | — | Direct ORM via `ShipNameRepository`, `ShipPairRepository`, `ShipVoteRepository`, `ShipSettingRepository` |
+| `FranchiseSite`, `FranchiseApplication`, `FranchiseToken`, `FranchiseSetting` | `FranchiseTable::*` (`4` global unprefixed `fr_*` tables) | — | Direct ORM via `FranchiseSiteRepository`, `FranchiseApplicationRepository`, `FranchiseTokenRepository`, `FranchiseSettingRepository` |
 
 ---
 
@@ -75,3 +76,4 @@
 | `AimoderationRoute::ADMIN_*` (3 routes, `isAdmin: true`) | `/en/admin/ai-moderation*`, `/tr/yonetim/yapay-zeka-moderasyonu*` | `null` | `MiddlewareGroup::WEB` | `AimoderationAdminController` |
 | `ReportRoute::{SUBMIT,ADMIN_*}` (7 routes; 6 `isAdmin: true`) | `/en/actions/report`, `/tr/islem/bildir`, `/en/admin/reports*`, `/tr/yonetim/raporlar*` | `null` | `MiddlewareGroup::WEB` | `ReportActionController`, `ReportAdminController` |
 | `ShipRoute::{INDEX,CREATE,VOTE,ADMIN_*}` (7 routes; 4 `isAdmin: true`) | `/en/ships*`, `/tr/shipler*`, `/en/admin/ships*`, `/tr/yonetim/shipler*` | `null` | `MiddlewareGroup::WEB` | `ShipPageController`, `ShipActionController`, `ShipAdminController` |
+| `FranchiseRoute::{DIRECTORY,APPLY,SSO_CONSUME,ADMIN_*}` (10 routes; 7 `isAdmin: true`) | `/en/communities*`, `/tr/topluluklar*`, `/en/admin/franchises*`, `/tr/yonetim/bayilik*` | `null` | `MiddlewareGroup::WEB` | `FranchisePageController`, `FranchiseActionController`, `FranchiseAdminController` |

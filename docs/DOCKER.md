@@ -303,7 +303,7 @@ server {
 }
 ```
 
-Only `index.php` is ever passed to PHP-FPM. Every other `.php` URL is a 404, uploads never execute, and dotfiles are blocked. TLS terminates here or at the proxy in front; plain HTTP is for local development only, and production redirects to HTTPS with HSTS.
+Only `index.php` is ever passed to PHP-FPM. Every other `.php` URL is a 404, uploads never execute, and dotfiles are blocked. TLS terminates here or at the proxy in front; plain HTTP is for local development only, and production redirects to HTTPS with HSTS. When `vendor/franchise` (`extensions/franchise`) is attached, `server_name _;` (or `server_name itirof.com *.itirof.com;`) forwards all wildcard subdomains (`ege.itirof.com`, `ytu.itirof.com`) to the same PHP-FPM pool where `HookName::SITE_RESOLVE` resolves the active `SiteContext`.
 
 ---
 

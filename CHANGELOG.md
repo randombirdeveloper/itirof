@@ -15,6 +15,15 @@ Rules for agents:
 
 ---
 
+## [1.8.0] - 2026-10-25
+
+### Added
+
+- Phase 52: Added domain-free core multisite infrastructure (`SiteContextInterface`, `SiteContext`) with automatic `ConnectionManager::table()` & `SchemaBuilder` table prefixing (`s{siteId}_`) and global unprefixed table pinning (`pinGlobalTable()`), `RedisCache`/`FileCache` `cacheNamespace()` isolation, `Uploader` `uploadSubdir()` isolation, `ConfigKey::TRUSTED_HOSTS` wildcard host matching (`*.itirof.com`), `HookName::SITE_RESOLVE` filter hook in `HttpKernel::handle()`, and `"scope": "platform"|"site"` two-stage boot in `ExtensionRuntime`.
+- Phase 53–56: Created Franchise / Subdomain Network extension (`extensions/franchise` — `vendor/franchise`, `"scope": "platform"`) with 4 unprefixed global master tables (`fr_sites`, `fr_applications`, `fr_tokens`, `fr_settings`), `SiteResolveListener`, `FranchiseHeaderListener`, `SubdomainValidator`, `FranchiseProvisioner` (idempotent `s{id}_` core + site-extension migration, seeding, and owner account provisioning), network mode setup wizard ("Do you want a general confession system on the root domain?" -> `general_hub` vs `directory_only`), public community directory & subdomain application portal (`/tr/topluluklar`, `/en/communities`), master admin override (suspend `503`, close `410`, edit, and 60-second single-use host-bound operator SSO), and wildcard subdomain deployment guides (`docs/DOCKER.md`, `docs/HOSTING.md`).
+
+---
+
 ## [1.7.0] - 2026-10-25
 
 ### Added

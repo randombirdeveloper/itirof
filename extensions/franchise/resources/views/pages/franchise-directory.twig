@@ -1,0 +1,64 @@
+{% extends 'layouts/base.twig' %}
+
+{% block title %}{{ page_title }}{% endblock %}
+
+{% block content %}
+<section class="container franchise-directory-page" data-module="FranchiseActions">
+    <header class="franchise-hero card">
+        <div class="card-body">
+            <h1 class="franchise-title">
+                <i class="fa-solid fa-sitemap" aria-hidden="true"></i>
+                {{ t('ext.franchise.directory_title') }}
+            </h1>
+            <p class="franchise-subtitle">{{ t('ext.franchise.directory_subtitle') }}</p>
+        </div>
+    </header>
+
+    <div class="franchise-layout-grid">
+        <div class="franchise-community-list">
+            {% for site in communities %}
+                <article class="card franchise-community-card" data-subdomain="{{ site.subdomain }}">
+                    <div class="card-body">
+                        <div class="franchise-card-head">
+                            <h2 class="franchise-card-title">{{ site.title }}</h2>
+                            <span class="badge badge-success">{{ site.fqdn }}</span>
+                        </div>
+                        {% if site.description %}
+                            <p class="franchise-card-desc">{{ site.description }}</p>
+                        {% endif %}
+                        <div class="franchise-card-footer">
+                            <a href="https://{{ site.fqdn }}" class="btn ui-btn btn-primary btn-sm">
+                                <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
+                                {{ t('ext.franchise.visit_community') }}
+                            </a>
+                        </div>
+                    </div>
+                </article>
+            {% else %}
+                <div class="card">
+                    <div class="card-body">
+                        <p class="text-muted">{{ t('ext.franchise.directory_subtitle') }}</p>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+
+        {% if settings.allow_applications %}
+        <aside class="card franchise-apply-card">
+            <div class="card-body">
+                <h2 class="h5">{{ t('ext.franchise.apply_title') }}</h2>
+                <form method="post" action="{{ route('ext.franchise.apply') }}" class="franchise-apply-form" data-franchise-apply-form="1">
+                    {{ csrf() }}
+                    {{ ui_input({name: 'subdomain', label: t('ext.franchise.subdomain_label'), required: true, placeholder: 'ege'}) }}
+                    {{ ui_input({name: 'title', label: t('ext.franchise.title_label'), required: true, placeholder: 'Ege Üniversitesi İtiraf'}) }}
+                    {{ ui_input({name: 'applicant_name', label: t('ext.franchise.applicant_name_label'), required: true}) }}
+                    {{ ui_input({name: 'applicant_email', type: 'email', label: t('ext.franchise.applicant_email_label'), required: true}) }}
+                    {{ ui_textarea({name: 'message', label: t('ext.franchise.message_label'), rows: 3}) }}
+                    {{ ui_button({label: t('ext.franchise.apply_submit'), type: 'submit', variant: 'primary', icon: 'fa-solid fa-paper-plane'}) }}
+                </form>
+            </div>
+        </aside>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

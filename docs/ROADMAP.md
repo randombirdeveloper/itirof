@@ -200,13 +200,13 @@ The core stays domain-agnostic. Domain products are built as separate extensions
 
 - [x] **Phase 52 — Domain-Free Core Site Context & Two-Stage Extension Boot (`app/`):**
   - [x] Add `SiteContextInterface`/`SiteContext` (table prefixing in `ConnectionManager`/`SchemaBuilder`, cache namespace scoping, upload subdir), `ConfigKey::TRUSTED_HOSTS`, `HookName::SITE_RESOLVE`, and `"scope": "platform"|"site"` two-stage boot in `ExtensionRuntime`
-- [ ] **Phase 53 — Franchise Extension Schema, Host Resolution & Master Admin (`extensions/franchise` — `vendor/franchise`):**
-  - [ ] 4 unprefixed `fr_*` master tables + entities + repositories, `SiteResolveListener` on `HookName::SITE_RESOLVE`, subdomain validation & reservation guard, and master admin panel (`/tr/yonetim/bayilik*`, `/en/admin/franchises*`)
-- [ ] **Phase 54 — Setup Mode Prompt, Subdomain Applications & Idempotent Provisioning:**
-  - [ ] General Confession Hub vs Directory-Only setup prompt (`general_hub` / `directory_only`), public community directory & application flow (`/tr/topluluklar`, `/en/communities`), and `FranchiseProvisioner` (prefixed migrations, seeding, owner provisioning)
-- [ ] **Phase 55 — Master Override (Suspend/Close/Edit & Single-Use SSO) & Deployment Configs:**
-  - [ ] Master suspend (`503`), close (`410`), edit, and 60-second host-bound SSO operator login (`fr_tokens`), plus wildcard host documentation in `docs/DOCKER.md` and `docs/HOSTING.md`
-- [ ] **Phase 56 — `v1.8.0` Cross-Site Isolation, Security & Final Verification:**
-  - [ ] Cross-site DB/cache/session/RBAC isolation tests, full test/PHPStan/style gate verification, and `MEMORY.md` / `CHANGELOG.md` release sync
+- [x] **Phase 53 — Franchise Extension Schema, Host Resolution & Master Admin (`extensions/franchise` — `vendor/franchise`):**
+  - [x] 4 unprefixed `fr_*` master tables + entities + repositories, `SiteResolveListener` on `HookName::SITE_RESOLVE`, subdomain validation & reservation guard, and master admin panel (`/tr/yonetim/bayilik*`, `/en/admin/franchises*`)
+- [x] **Phase 54 — Setup Mode Prompt, Subdomain Applications & Idempotent Provisioning:**
+  - [x] General Confession Hub vs Directory-Only setup prompt (`general_hub` / `directory_only`), public community directory & application flow (`/tr/topluluklar`, `/en/communities`), and `FranchiseProvisioner` (prefixed migrations, seeding, owner provisioning)
+- [x] **Phase 55 — Master Override (Suspend/Close/Edit & Single-Use SSO) & Deployment Configs:**
+  - [x] Master suspend (`503`), close (`410`), edit, and 60-second host-bound SSO operator login (`fr_tokens`), plus wildcard host documentation in `docs/DOCKER.md` and `docs/HOSTING.md`
+- [x] **Phase 56 — `v1.8.0` Cross-Site Isolation, Security & Final Verification:**
+  - [x] Cross-site DB/cache/session/RBAC isolation tests, full test/PHPStan/style gate verification, and `MEMORY.md` / `CHANGELOG.md` release sync
 
 

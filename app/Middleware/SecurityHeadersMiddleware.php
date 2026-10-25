@@ -36,7 +36,7 @@ final readonly class SecurityHeadersMiddleware implements MiddlewareInterface
         $response = $handler->handle($requestWithNonce);
 
         $csp = "default-src 'self'; script-src 'self' 'nonce-" . $nonce . "'; style-src 'self'; "
-            . "img-src 'self' data:; font-src 'self'; connect-src 'self'; "
+            . "img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; "
             . "frame-ancestors 'none'; base-uri 'self'; form-action 'self'";
 
         $response = $response
@@ -45,6 +45,7 @@ final readonly class SecurityHeadersMiddleware implements MiddlewareInterface
             ->withHeader('Referrer-Policy', 'strict-origin-when-cross-origin')
             ->withHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=()')
             ->withHeader('Cross-Origin-Opener-Policy', 'same-origin')
+            ->withHeader('Cross-Origin-Resource-Policy', 'same-origin')
             ->withHeader('X-Frame-Options', 'DENY');
 
         $isHttps = strtolower($request->getUri()->getScheme()) === 'https';
@@ -71,13 +72,37 @@ final readonly class SecurityHeadersMiddleware implements MiddlewareInterface
 
         $stripped = (string) preg_replace('/:\d+$/', '', trim($rawHost));
         $host = strtolower(trim($stripped, '[]'));
-        $allowedHosts = array_map(
-            static fn(mixed $h): string => is_string($h) ? strtolower(trim($h)) : '',
+        $configured = array_merge(
             $this->config->getArray(ConfigKey::SECURITY_ALLOWED_HOSTS, ['localhost', '127.0.0.1']),
+            $this->config->getArray(ConfigKey::TRUSTED_HOSTS, []),
         );
+        $allowedHosts = array_filter(array_map(
+            static fn(mixed $h): string => is_string($h) ? strtolower(trim($h)) : '',
+            $configured,
+        ));
 
-        if ($allowedHosts !== [] && !in_array($host, $allowedHosts, true)) {
+        if ($allowedHosts !== [] && !$this->isHostAllowed($host, $allowedHosts)) {
             throw new SecurityException(LangKey::ERROR_FORBIDDEN, HttpStatus::BAD_REQUEST, ['host' => $host]);
         }
+    }
+
+    private function isHostAllowed(string $host, array $allowedHosts): bool
+    {
+        if (in_array($host, $allowedHosts, true)) {
+            return true;
+        }
+        if (in_array('localhost', $allowedHosts, true) && str_ends_with($host, '.localhost')) {
+            return true;
+        }
+        foreach ($allowedHosts as $pattern) {
+            if (is_string($pattern) && str_starts_with($pattern, '*.')) {
+                $suffix = substr($pattern, 1);
+                if ($suffix !== '.' && str_ends_with($host, $suffix) && $host !== substr($pattern, 2)) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 }

@@ -3,7 +3,7 @@
 > Read this file first on every command. Update it after every command. Detailed split sections live in `docs/memory/inventory.md` and `docs/memory/testing.md`.
 
 - **Last updated:** 2026-10-25
-- **Current roadmap phase:** Phase 52 complete (Core `SiteContext` multisite infrastructure & two-stage extension boot implemented and verified)
+- **Current roadmap phase:** Phase 56 complete (`v1.8.0` — Core `SiteContext` multisite infrastructure + 5 new extensions `wordfilter`, `aimoderation`, `report`, `ship`, and `franchise` implemented and verified)
 - **Last commit:** `HEAD`
 
 ---
@@ -24,7 +24,7 @@ Domain-agnostic PHP framework (`app/framework`, root namespace `App\`). No fixed
 | Twig | `v3.30.0` | autoescape on |
 | phpMyAdmin | `5.2.1` | `dev` profile only |
 | Composer | `2.10.3` | `composer audit` in CI |
-| PHPUnit | `12.5.40` | Unit, Integration, Feature, Architecture (`138` tests) |
+| PHPUnit | `12.5.40` | Unit, Integration, Feature, Architecture (`139` tests) |
 | PHPStan | `2.3.1` | `level: max` |
 | PHP-CS-Fixer | `v3.75.0` | `@PER-CS2.0` |
 
@@ -54,7 +54,7 @@ Root namespace: `App\` (PSR-4). Extension namespaces (`Extensions\*`) are regist
 | `app/Support` | `SupportRegistry`, `Sanitizer`, `LocalizedDate`, `Uploader` (`SiteContextInterface::uploadSubdir()`), `Seo`, `Slugger`, `Formatter`, `HttpClient` (`get`, `postJson`, `allowHost`), `SiteContext` | active |
 | `app/Security` | `SessionManager`, `CsrfGuard`, `RateLimiter`, `RedirectGuard` | active |
 | `app/Controllers`, `app/Services`, `app/Repositories`, `app/Entities`, `app/DTO`, `app/Mappers`, `app/Enums`, `app/Middleware` | Core HTTP/ORM/Security/Admin pipeline (`AdminDashboardController`, `AdminExtensionController`, `AdminThemeController`, `AdminAccessController`, `AdminDashboardService`, `AdminAccessService`, `ContentScreener`) | active |
-| `extensions/`, `themes/` | `extensions/{example,auth,menu,pagebuilder,confession,poll,announcement,wordfilter,aimoderation,report,ship}`, `themes/{default,admin-default,admin-ocean}` | active |
+| `extensions/`, `themes/` | `extensions/{example,auth,menu,pagebuilder,confession,poll,announcement,wordfilter,aimoderation,report,ship,franchise}`, `themes/{default,admin-default,admin-ocean}` | active |
 | `docs/memory/` | Split memory tables (`docs/memory/inventory.md`, `docs/memory/testing.md`, `docs/memory/decisions.md`) | active |
 
 ---
@@ -75,7 +75,7 @@ See [`docs/memory/inventory.md`](docs/memory/inventory.md) for the full Layer Ma
 
 | Item | Type | Status | Hook points or hooks used |
 |---|---|---|---|
-| `HookDispatcher` | Core Hook System | active | All `HookName` cases (`HookName::LAYOUT_SLOT`, `HookName::HEADER_AFTER`, `HookName::FOOTER_BEFORE`, `HookName::CONTENT_SCREEN`, etc.) |
+| `HookDispatcher` | Core Hook System | active | All `HookName` cases (`HookName::LAYOUT_SLOT`, `HookName::HEADER_AFTER`, `HookName::FOOTER_BEFORE`, `HookName::CONTENT_SCREEN`, `HookName::SITE_RESOLVE`, etc.) |
 | `themes/default` | Default Public Theme (`vendor/default-theme`) | active | 100% domain-agnostic layout hook points (`header.after`, `footer.before`, `layout.slot`), self-hosted Font Awesome 6 Free webfonts, 10 modular CSS (including `ui-controls.css`) + 6 ES module JS (`ThemeToggle`, `WidgetTabs`, `DialogModal`, `UiSelect`, `UiInput`, `UiTextarea`), 8 generic Pagebuilder components |
 | `themes/admin-default` | Default Admin Theme (`vendor/admin-default-theme`, Phases 32–33) | active | `"parent": "default"`, inherits `tokens.css`/`base.css`/`icons.css`/`ui-controls.css` + `ThemeToggle.js`/`UiSelect.js`/`UiInput.js`/`UiTextarea.js` for 100% visual & color parity, 3 modular admin CSS + `AdminSidebar.js` (3-state `expanded`/`icons`/`collapsed`), 16 `components/admin/*.twig` + 6 core `admin/*.twig` views |
 | `themes/admin-ocean` | Secondary Admin Theme (`vendor/admin-ocean-theme`, Phase 35) | available | `"parent": "admin-default"`, custom ocean header/topbar override (`views/components/admin/topbar.twig`, `admin-ocean.css`) proving unlimited pluggable admin themes via `ConfigKey::VIEW_ADMIN_THEME` |
@@ -90,19 +90,20 @@ See [`docs/memory/inventory.md`](docs/memory/inventory.md) for the full Layer Ma
 | `extensions/aimoderation` | Extension (`vendor/aimoderation`, Phase 48) | active | 3 fluent `am_*` tables + 3 entities + 3 repositories, 6 AI providers (`DeepSeek`, `OpenAI`, `xAI Grok`, `Mistral`, `Anthropic Claude`, `Google Gemini`), env-only API keys (`AI_MODERATION_*_API_KEY`), verdict caching, daily cap & failure policy, `HookName::CONTENT_SCREEN` priority `50` listener (`AimoderationScreenListener`), 3 admin child routes (`AimoderationRoute::ADMIN_*`), and `AdminNavItem` (`ext.aimoderation`) |
 | `extensions/report` | Extension (`vendor/report`, Phase 49) | active | 5 fluent `rp_*` tables + 5 entities + 5 repositories, decoupled `report.target.resolve`/`report.target.moderate` filter hooks, action button & modal (`ReportActionHookListener`, `ReportModalHookListener`, `ReportDialog.js`), auto-hide threshold, public `ReportRoute::SUBMIT`, 6 admin child routes (`ReportRoute::ADMIN_*`), and `AdminNavItem` (`ext.report`) |
 | `extensions/ship` | Extension (`vendor/ship`, Phase 50) | active | `dependencies: {"vendor/pagebuilder": "^1.0"}`; 4 fluent `sh_*` tables + 4 entities + 4 repositories, 1,000 popular male + 1,000 popular female curated first-name catalogs (surnames & free-text forbidden), Pagebuilder components `ship-board` & `sidebar-ship-card`, `ShipActions.js`, `ShipReportTargetListener`, 3 public routes (`ShipRoute::{INDEX,CREATE,VOTE}`), 4 admin child routes (`ShipRoute::ADMIN_*`), and `AdminNavItem` (`ext.ship`) |
+| `extensions/franchise` | Platform Extension (`vendor/franchise`, Phases 53–56, `"scope": "platform"`) | active | 4 unprefixed `fr_*` global tables (`fr_sites`, `fr_applications`, `fr_tokens`, `fr_settings`) + 4 entities + 4 repositories, `SiteResolveListener` (`HookName::SITE_RESOLVE`), `FranchiseHeaderListener` (`HookName::HEADER_AFTER`), `FranchiseProvisioner` (isolated `s{id}_` table prefix migrations + seeding + owner provisioning), `general_hub` vs `directory_only` setup wizard, master suspend (`503`)/close (`410`)/edit & 60s single-use SSO, 3 public routes (`FranchiseRoute::{DIRECTORY,APPLY,SSO_CONSUME}`), 7 admin child routes (`FranchiseRoute::ADMIN_*`), and `AdminNavItem` (`ext.franchise`) |
 
 ---
 
 ## 10. i18n & 11. FileConfig Constants
 
 - Supported locales: `en` (default, `Locale::EN`), `tr` (`Locale::TR`) with 100% key parity across core (`resources/lang/{en,tr}/*.php`), extensions (`extensions/*/resources/lang/{en,tr}/{ext,routes}.php`), and themes (`themes/{default,admin-default,admin-ocean}/resources/lang/{en,tr}/theme.php`). Route slugs live exclusively in dedicated `routes.php` files (`resources/lang/{en,tr}/routes.php` and `extensions/*/resources/lang/{en,tr}/routes.php`).
-- `FileConfig` constants resolve project-relative paths under `FileConfig::rootPath()`, including `FileConfig::{UPLOAD_DIR, STORAGE_UPLOADS, ADMIN_DIR, SITE_URL, ASSETS_URL, UPLOADS_URL}`, paired with `ConfigKey::{SITE_URL, ASSETS_URL, UPLOADS_URL, UPLOAD_DIR, ADMIN_DIR, VIEW_ADMIN_THEME}`. All admin routes are registered with `isAdmin: true` and `pageName` as children of `FileConfig::ADMIN_DIR` (`LangKey::ROUTE_ADMIN`).
+- `FileConfig` constants resolve project-relative paths under `FileConfig::rootPath()`, including `FileConfig::{UPLOAD_DIR, STORAGE_UPLOADS, ADMIN_DIR, SITE_URL, ASSETS_URL, UPLOADS_URL}`, paired with `ConfigKey::{SITE_URL, ASSETS_URL, UPLOADS_URL, UPLOAD_DIR, ADMIN_DIR, TRUSTED_HOSTS, VIEW_ADMIN_THEME}`. All admin routes are registered with `isAdmin: true` and `pageName` as children of `FileConfig::ADMIN_DIR` (`LangKey::ROUTE_ADMIN`).
 
 ---
 
 ## 12. Test Inventory
 
-See [`docs/memory/testing.md`](docs/memory/testing.md) for the complete Unit, Integration, Feature, and Architecture test inventory (`134` tests, `534,248` assertions).
+See [`docs/memory/testing.md`](docs/memory/testing.md) for the complete Unit, Integration, Feature, and Architecture test inventory (`139` tests, `571,710` assertions).
 
 ---
 
@@ -114,7 +115,7 @@ See [`docs/memory/decisions.md`](docs/memory/decisions.md) for detailed architec
 
 ## 14. Open Tasks
 
-- **Phases 52–56 (`v1.8.0` — `docs/MULTISITE.md`):** Core `SiteContext` multisite infrastructure (`HookName::SITE_RESOLVE`, `scope: platform|site`), `extensions/franchise` subdomain network (`general_hub` vs `directory_only` setup prompt, provisioning, master suspend/close/edit & 60s SSO), and cross-site isolation verification.
+None — all planned phases (Phases 0–56, `v1.8.0`) are complete.
 
 ---
 

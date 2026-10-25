@@ -1,0 +1,20 @@
+{% if communities is not empty %}
+<div class="franchise-switcher-bar" data-module="FranchiseActions">
+    <div class="container franchise-switcher-inner">
+        <span class="franchise-switcher-label">
+            <i class="fa-solid fa-sitemap" aria-hidden="true"></i>
+            {{ t('ext.franchise.directory_title') }}:
+        </span>
+        <div class="franchise-switcher-links">
+            <a href="https://{{ root_domain }}{{ route('ext.franchise.directory') }}" class="franchise-chip{% if is_primary_site %} is-active{% endif %}">
+                {{ root_domain }}
+            </a>
+            {% for item in communities %}
+                <a href="https://{{ item.fqdn }}" class="franchise-chip{% if current_site_key == item.subdomain %} is-active{% endif %}">
+                    {{ item.title }} ({{ item.subdomain }})
+                </a>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endif %}
