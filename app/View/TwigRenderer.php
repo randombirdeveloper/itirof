@@ -119,7 +119,14 @@ final class TwigRenderer implements ViewRendererInterface
         foreach ($context as $key => $val) {
             $normalizedContext[(string) $key] = $val;
         }
+        $siteUrl = rtrim($this->config->getString(\App\Enums\ConfigKey::SITE_URL, $this->config->getString(\App\Enums\ConfigKey::APP_URL, FileConfig::SITE_URL)), '/');
+        $assetsUrl = rtrim($this->config->getString(\App\Enums\ConfigKey::ASSETS_URL, FileConfig::ASSETS_URL), '/');
+        if (str_starts_with($assetsUrl, '/')) {
+            $assetsUrl = $siteUrl . $assetsUrl;
+        }
         $normalizedContext[ViewKey::LOCALE->value] ??= $this->translator->locale()->value;
+        $normalizedContext['site_url'] ??= $siteUrl;
+        $normalizedContext['assets_url'] ??= $assetsUrl;
 
         return $this->environment()->render($templateName, $normalizedContext);
     }
@@ -214,8 +221,18 @@ final class TwigRenderer implements ViewRendererInterface
                         return $resolved;
                     }
                 }
+                $clean = ltrim($path, '/');
+                $distPrefix = FileConfig::ASSETS_DIST . '/';
+                if (str_starts_with($clean, $distPrefix)) {
+                    $clean = substr($clean, strlen($distPrefix));
+                }
+                $siteUrl = rtrim($this->config->getString(\App\Enums\ConfigKey::SITE_URL, $this->config->getString(\App\Enums\ConfigKey::APP_URL, FileConfig::SITE_URL)), '/');
+                $base = rtrim($this->config->getString(\App\Enums\ConfigKey::ASSETS_URL, FileConfig::ASSETS_URL), '/');
+                if (str_starts_with($base, '/')) {
+                    $base = $siteUrl . $base;
+                }
 
-                return '/assets/dist/' . ltrim($path, '/');
+                return $base . '/' . $clean;
             },
         ));
 

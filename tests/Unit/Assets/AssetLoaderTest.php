@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Unit\Assets;
 
 use App\Assets\AssetLoader;
+use App\Config\FileConfig;
 use App\Exceptions\ConfigException;
 use PHPUnit\Framework\TestCase;
 
@@ -36,8 +37,8 @@ final class AssetLoaderTest extends TestCase
         );
 
         $stylesWithoutCondition = $loader->renderStyles('nonce123');
-        self::assertStringContainsString('/assets/dist/reset.css?v=1.0.0', $stylesWithoutCondition);
-        self::assertStringContainsString('/assets/dist/app.css?v=', $stylesWithoutCondition);
+        self::assertStringContainsString('href="' . FileConfig::ASSETS_URL . '/reset.css?v=1.0.0"', $stylesWithoutCondition);
+        self::assertStringContainsString('href="' . FileConfig::ASSETS_URL . '/app.css?v=', $stylesWithoutCondition);
         self::assertStringContainsString('integrity="sha384-', $stylesWithoutCondition);
         self::assertStringContainsString('nonce="nonce123"', $stylesWithoutCondition);
         self::assertStringNotContainsString('example.css', $stylesWithoutCondition);
@@ -50,7 +51,7 @@ final class AssetLoaderTest extends TestCase
 
         $loader->enableCondition('page.home');
         $stylesWithCondition = $loader->renderStyles();
-        self::assertStringContainsString('/assets/dist/example.css?v=1.2.0', $stylesWithCondition);
+        self::assertStringContainsString('href="' . FileConfig::ASSETS_URL . '/example.css?v=1.2.0"', $stylesWithCondition);
 
         $loader->removeByExtension('Extensions\\Example');
         self::assertStringNotContainsString('example.css', $loader->renderStyles());
@@ -68,7 +69,7 @@ final class AssetLoaderTest extends TestCase
         );
 
         $scriptsHtml = $loader->renderScripts('cspnonce');
-        self::assertStringContainsString('src="/assets/dist/loader.js?v=', $scriptsHtml);
+        self::assertStringContainsString('src="' . FileConfig::ASSETS_URL . '/loader.js?v=', $scriptsHtml);
         self::assertStringContainsString('defer', $scriptsHtml);
         self::assertStringContainsString('integrity="sha384-', $scriptsHtml);
         self::assertStringContainsString('nonce="cspnonce"', $scriptsHtml);
@@ -92,14 +93,14 @@ final class AssetLoaderTest extends TestCase
         $styles = $assets->renderStyles('nonce-test');
         $scripts = $assets->renderScripts('nonce-test');
 
-        self::assertStringContainsString('/assets/dist/css/tokens.css?v=', $styles);
-        self::assertStringContainsString('/assets/dist/css/icons.css?v=', $styles);
-        self::assertStringContainsString('/assets/dist/theme.css?v=', $styles);
+        self::assertStringContainsString('href="' . FileConfig::ASSETS_URL . '/css/tokens.css?v=', $styles);
+        self::assertStringContainsString('href="' . FileConfig::ASSETS_URL . '/css/icons.css?v=', $styles);
+        self::assertStringContainsString('href="' . FileConfig::ASSETS_URL . '/theme.css?v=', $styles);
         self::assertStringContainsString('integrity="sha384-', $styles);
         self::assertStringContainsString('nonce="nonce-test"', $styles);
-        self::assertStringContainsString('/assets/dist/modules/ThemeToggle.js?v=', $scripts);
-        self::assertStringContainsString('/assets/dist/modules/WidgetTabs.js?v=', $scripts);
-        self::assertStringContainsString('/assets/dist/theme.js?v=', $scripts);
+        self::assertStringContainsString('src="' . FileConfig::ASSETS_URL . '/modules/ThemeToggle.js?v=', $scripts);
+        self::assertStringContainsString('src="' . FileConfig::ASSETS_URL . '/modules/WidgetTabs.js?v=', $scripts);
+        self::assertStringContainsString('src="' . FileConfig::ASSETS_URL . '/theme.js?v=', $scripts);
         self::assertStringContainsString('integrity="sha384-', $scripts);
         self::assertStringContainsString('nonce="nonce-test"', $scripts);
     }

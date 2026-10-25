@@ -18,6 +18,7 @@ use App\Exceptions\CsrfException;
 use App\Exceptions\FileAccessException;
 use App\Exceptions\FrameworkException;
 use App\Exceptions\RateLimitException;
+use App\Exceptions\SecurityException;
 use App\Exceptions\ValidationException;
 use Throwable;
 
@@ -97,6 +98,7 @@ final readonly class ErrorHandler implements ErrorHandlerInterface
             || $exception instanceof AuthorizationException
             || $exception instanceof CsrfException
             || $exception instanceof RateLimitException
-            || $exception instanceof FileAccessException;
+            || $exception instanceof FileAccessException
+            || $exception instanceof SecurityException;
     }
 }

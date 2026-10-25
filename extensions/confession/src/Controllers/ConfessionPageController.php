@@ -15,7 +15,6 @@ use Extensions\Confession\Services\ConfessionService;
 use Extensions\Confession\Services\SettingService;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
-use Throwable;
 
 final readonly class ConfessionPageController
 {
@@ -109,14 +108,10 @@ final readonly class ConfessionPageController
 
     private function url(string $routeName, array $params = []): string
     {
-        if ($this->router === null) {
+        if ($this->router === null || !isset($this->router->routes()[$routeName])) {
             return '';
         }
 
-        try {
-            return $this->router->url($routeName, $params);
-        } catch (Throwable) {
-            return '';
-        }
+        return $this->router->url($routeName, $params, $this->translator->locale());
     }
 }

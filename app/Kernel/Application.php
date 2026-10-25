@@ -4,11 +4,20 @@ declare(strict_types=1);
 
 namespace App\Kernel;
 
+use App\Config\ConfigRepository;
 use App\Contracts\ContainerInterface;
+use App\Contracts\ErrorHandlerInterface;
 use App\Contracts\HttpKernelInterface;
+use App\Contracts\TranslatorInterface;
+use App\DTO\Response\ErrorResponse;
+use App\Exceptions\ContainerException;
+use App\Exceptions\ValidationException;
 use App\Extensions\ExtensionRuntime;
+use App\Http\JsonResponder;
+use App\Logging\LoggerFactory;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
+use Throwable;
 
 final class Application
 {
@@ -58,15 +67,46 @@ final class Application
 
     public function handle(ServerRequestInterface $request): ResponseInterface
     {
-        if (!$this->booted) {
-            $this->boot();
+        try {
+            if (!$this->booted) {
+                $this->boot();
+            }
+
+            $kernel = $this->container->get(HttpKernelInterface::class);
+            if (!$kernel instanceof HttpKernelInterface) {
+                throw new ContainerException();
+            }
+
+            return $kernel->handle($request);
+        } catch (Throwable $exception) {
+            $handler = $this->resolveErrorHandler();
+            $requestId = $request->getAttribute('request_id');
+            $handler->report($exception, is_string($requestId) ? $requestId : '');
+
+            $status = $handler->resolveStatus($exception);
+            $langKey = $handler->resolveLangKey($exception);
+            $message = $this->container->has(TranslatorInterface::class)
+                && ($translator = $this->container->get(TranslatorInterface::class)) instanceof TranslatorInterface
+                ? $translator->get($langKey)
+                : $langKey->value;
+            $errors = $exception instanceof ValidationException ? $exception->errors : [];
+
+            return (new JsonResponder())->respond(
+                new ErrorResponse($status->value, $langKey->value, $message, $errors),
+                $status,
+            );
+        }
+    }
+
+    private function resolveErrorHandler(): ErrorHandlerInterface
+    {
+        if ($this->container->has(ErrorHandlerInterface::class)) {
+            $resolved = $this->container->get(ErrorHandlerInterface::class);
+            if ($resolved instanceof ErrorHandlerInterface) {
+                return $resolved;
+            }
         }
 
-        $kernel = $this->container->get(HttpKernelInterface::class);
-        if (!$kernel instanceof HttpKernelInterface) {
-            throw new \App\Exceptions\ContainerException();
-        }
-
-        return $kernel->handle($request);
+        return new ErrorHandler(new LoggerFactory(persistToFile: false), new ConfigRepository());
     }
 }

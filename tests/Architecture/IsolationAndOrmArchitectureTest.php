@@ -7,7 +7,9 @@ namespace Tests\Architecture;
 use App\Attributes\Table;
 use App\Config\FileConfig;
 use App\Entities\BaseEntity;
+use App\Enums\ConfigKey;
 use App\Enums\TableName;
+use App\Exceptions\FrameworkException;
 use App\Repositories\BaseRepository;
 use BackedEnum;
 use Extensions\Confession\Enums\ConfessionTable;
@@ -41,12 +43,7 @@ final class IsolationAndOrmArchitectureTest extends TestCase
             }
         }
 
-        $isolatedDirs = [
-            $root . '/app',
-            $root . '/database',
-            $root . '/resources',
-            $root . '/themes/default',
-        ];
+        $isolatedDirs = [$root . '/app', $root . '/database', $root . '/resources', $root . '/themes/default'];
         $forbiddenPattern = '/\bExtensions\\\\(?:Confession|Menu|Pagebuilder|Example)\b|\bconfession\b|\bpagebuilder\b|\bConfessionActions\b|\bLayoutDnd\b|\bStoryCarousel\b|\bFaqAccordion\b|\bcase\s+EXT_|\'ext\.(?:confession|menu|pagebuilder|example)\b|menu\.render|component\.data|\.story-|\.composer-|\.kvkk-|\.appeal-|\b5651\b|\bkvkk\b/i';
 
         foreach ($isolatedDirs as $dir) {
@@ -54,12 +51,7 @@ final class IsolationAndOrmArchitectureTest extends TestCase
                 if (!is_string($file)) {
                     continue;
                 }
-                $content = (string) file_get_contents($file);
-                self::assertDoesNotMatchRegularExpression(
-                    $forbiddenPattern,
-                    $content,
-                    'Core/default-theme isolation violation in ' . $file,
-                );
+                self::assertDoesNotMatchRegularExpression($forbiddenPattern, (string) file_get_contents($file), 'Core/default-theme isolation violation in ' . $file);
             }
         }
     }
@@ -79,16 +71,9 @@ final class IsolationAndOrmArchitectureTest extends TestCase
         );
         $entityQueryFile = $root . '/app/Entities/EntityQuery.php';
         $architectureDir = $root . '/tests/Architecture/';
-
         $sqlAndBuilderPatterns = [
-            '/->table\s*\(/',
-            '/\bnew\s+QueryBuilder\b/',
-            '/->connection->select\s*\(/',
-            '/->connection->execute\s*\(/',
-            '/SELECT\s+.+\s+FROM\s+/i',
-            '/INSERT\s+INTO\s+/i',
-            '/UPDATE\s+\w+\s+SET\s+/i',
-            '/DELETE\s+FROM\s+/i',
+            '/->table\s*\(/', '/\bnew\s+QueryBuilder\b/', '/->connection->select\s*\(/', '/->connection->execute\s*\(/',
+            '/SELECT\s+.+\s+FROM\s+/i', '/INSERT\s+INTO\s+/i', '/UPDATE\s+\w+\s+SET\s+/i', '/DELETE\s+FROM\s+/i',
             '/(?:CREATE|ALTER|DROP|TRUNCATE)\s+TABLE\s+/i',
         ];
 
@@ -102,11 +87,7 @@ final class IsolationAndOrmArchitectureTest extends TestCase
                     if ($file === $entityQueryFile && $pattern === '/->table\s*\(/') {
                         continue;
                     }
-                    self::assertDoesNotMatchRegularExpression(
-                        $pattern,
-                        $code,
-                        'Raw SQL or direct QueryBuilder usage outside Database engine in ' . $file,
-                    );
+                    self::assertDoesNotMatchRegularExpression($pattern, $code, 'Raw SQL or direct QueryBuilder usage outside Database engine in ' . $file);
                 }
             }
         }
@@ -115,14 +96,8 @@ final class IsolationAndOrmArchitectureTest extends TestCase
     public function test_every_table_enum_case_has_matching_entity_and_repository(): void
     {
         $root = FileConfig::rootPath();
-        $entityDirs = array_merge(
-            [$root . '/app/Entities'],
-            glob($root . '/extensions/*/src/Entities') ?: [],
-        );
-        $repoDirs = array_merge(
-            [$root . '/app/Repositories'],
-            glob($root . '/extensions/*/src/Repositories') ?: [],
-        );
+        $entityDirs = array_merge([$root . '/app/Entities'], glob($root . '/extensions/*/src/Entities') ?: []);
+        $repoDirs = array_merge([$root . '/app/Repositories'], glob($root . '/extensions/*/src/Repositories') ?: []);
 
         $tableToEntity = [];
         foreach ($entityDirs as $dir) {
@@ -160,28 +135,18 @@ final class IsolationAndOrmArchitectureTest extends TestCase
                     continue;
                 }
                 $instance = $reflection->newInstanceWithoutConstructor();
-                $method = $reflection->getMethod('entityClass');
-                $entityClass = $method->invoke($instance);
+                $entityClass = $reflection->getMethod('entityClass')->invoke($instance);
                 self::assertIsString($entityClass);
                 $entityToRepo[$entityClass] = $className;
             }
         }
 
-        $tableEnums = [
-            TableName::class,
-            ExampleTable::class,
-            MenuTable::class,
-            PagebuilderTable::class,
-            ConfessionTable::class,
-        ];
-
-        foreach ($tableEnums as $enumClass) {
+        foreach ([TableName::class, ExampleTable::class, MenuTable::class, PagebuilderTable::class, ConfessionTable::class] as $enumClass) {
             foreach ($enumClass::cases() as $case) {
                 self::assertInstanceOf(BackedEnum::class, $case);
                 $tableName = (string) $case->value;
                 self::assertArrayHasKey($tableName, $tableToEntity, 'Missing BaseEntity for table: ' . $tableName);
-                $entityClass = $tableToEntity[$tableName];
-                self::assertArrayHasKey($entityClass, $entityToRepo, 'Missing BaseRepository for entity: ' . $entityClass);
+                self::assertArrayHasKey($tableToEntity[$tableName], $entityToRepo, 'Missing BaseRepository for entity: ' . $tableToEntity[$tableName]);
             }
         }
     }
@@ -189,17 +154,8 @@ final class IsolationAndOrmArchitectureTest extends TestCase
     public function test_services_do_not_import_connection_or_call_entity_static_persistence(): void
     {
         $root = FileConfig::rootPath();
-        $serviceDirs = array_merge(
-            [$root . '/app/Services'],
-            glob($root . '/extensions/*/src/Services') ?: [],
-        );
-
-        $forbiddenInServices = [
-            '/\bConnectionInterface\b/',
-            '/::(?:where|count|find|findBy|query|all)\s*\(/',
-            '/->save\s*\(\s*\)/',
-            '/->update\s*\(/',
-        ];
+        $serviceDirs = array_merge([$root . '/app/Services'], glob($root . '/extensions/*/src/Services') ?: []);
+        $forbiddenInServices = ['/\bConnectionInterface\b/', '/::(?:where|count|find|findBy|query|all)\s*\(/', '/->save\s*\(\s*\)/', '/->update\s*\(/'];
 
         foreach ($serviceDirs as $dir) {
             foreach ($this->filesInDirectory($dir, '.php') as $file) {
@@ -208,11 +164,7 @@ final class IsolationAndOrmArchitectureTest extends TestCase
                 }
                 $code = (string) file_get_contents($file);
                 foreach ($forbiddenInServices as $pattern) {
-                    self::assertDoesNotMatchRegularExpression(
-                        $pattern,
-                        $code,
-                        'Direct ConnectionInterface or Entity persistence call in service: ' . $file,
-                    );
+                    self::assertDoesNotMatchRegularExpression($pattern, $code, 'Direct ConnectionInterface or Entity persistence call in service: ' . $file);
                 }
             }
         }
@@ -224,15 +176,13 @@ final class IsolationAndOrmArchitectureTest extends TestCase
         foreach (glob($root . '/extensions/*', GLOB_ONLYDIR) ?: [] as $extDir) {
             $extNs = ucfirst(basename($extDir));
             foreach ($this->filesInDirectory($extDir, '.php') as $file) {
-                if (!is_string($file)) {
-                    continue;
+                if (is_string($file)) {
+                    self::assertDoesNotMatchRegularExpression(
+                        '/\bExtensions\\\\(?!' . $extNs . '\b)\w+\\\\(?:Repositories|Entities)\\\\/',
+                        (string) file_get_contents($file),
+                        'Cross-extension Repository/Entity coupling in ' . $file,
+                    );
                 }
-                $code = (string) file_get_contents($file);
-                self::assertDoesNotMatchRegularExpression(
-                    '/\bExtensions\\\\(?!' . $extNs . '\b)\w+\\\\(?:Repositories|Entities)\\\\/',
-                    $code,
-                    'Cross-extension Repository/Entity coupling in ' . $file,
-                );
             }
         }
 
@@ -246,22 +196,68 @@ final class IsolationAndOrmArchitectureTest extends TestCase
             }
         }
 
-        $enumFiles = array_merge(
-            glob($root . '/app/Enums/*.php') ?: [],
-            glob($root . '/extensions/*/src/Enums/*.php') ?: [],
-        );
-        foreach ($enumFiles as $enumFile) {
+        foreach (array_merge(glob($root . '/app/Enums/*.php') ?: [], glob($root . '/extensions/*/src/Enums/*.php') ?: []) as $enumFile) {
             self::assertStringContainsString('public function label(): string', (string) file_get_contents($enumFile), $enumFile);
+        }
+
+        $this->assertGlobalErrorHandlerAndZeroHardcodedUrlsAndDirs($root);
+    }
+
+    private function assertGlobalErrorHandlerAndZeroHardcodedUrlsAndDirs(string $root): void
+    {
+        self::assertSame(FileConfig::STORAGE_UPLOADS, FileConfig::UPLOAD_DIR);
+        self::assertNotEmpty(FileConfig::SITE_URL);
+        self::assertNotEmpty(FileConfig::ASSETS_URL);
+        self::assertNotEmpty(FileConfig::UPLOADS_URL);
+        self::assertSame('app.site_url', ConfigKey::SITE_URL->value);
+        self::assertSame('app.assets_url', ConfigKey::ASSETS_URL->value);
+        self::assertSame('app.uploads_url', ConfigKey::UPLOADS_URL->value);
+        self::assertSame('app.upload_dir', ConfigKey::UPLOAD_DIR->value);
+
+        foreach ($this->filesInDirectory($root . '/app/Exceptions', '.php') as $exceptionFile) {
+            if (!is_string($exceptionFile)) {
+                continue;
+            }
+            $class = $this->classNameFromFile($exceptionFile);
+            if ($class !== null && $class !== FrameworkException::class && class_exists($class)) {
+                self::assertTrue(is_subclass_of($class, FrameworkException::class), $class . ' must extend FrameworkException');
+            }
+        }
+
+        foreach ([$root . '/app/Middleware/ErrorHandlingMiddleware.php', $root . '/app/Kernel/Application.php', $root . '/app/Console/ConsoleKernel.php'] as $entryFile) {
+            self::assertStringContainsString('ErrorHandlerInterface', (string) file_get_contents($entryFile), $entryFile);
+        }
+
+        $controllerDirs = array_merge([$root . '/app/Controllers'], glob($root . '/extensions/*/src/Controllers') ?: []);
+        foreach ($controllerDirs as $ctrlDir) {
+            foreach ($this->filesInDirectory($ctrlDir, '.php') as $ctrlFile) {
+                if (is_string($ctrlFile)) {
+                    $code = (string) file_get_contents($ctrlFile);
+                    self::assertDoesNotMatchRegularExpression('/\bcatch\s*\(|\bnew\s+ErrorResponse\b/', $code, 'Controller must delegate errors to global error handler: ' . $ctrlFile);
+                }
+            }
+        }
+
+        $fileConfigPath = $root . '/app/Config/FileConfig.php';
+        $scanDirs = array_merge([$root . '/app', $root . '/config'], glob($root . '/extensions/*/src') ?: []);
+        foreach ($scanDirs as $scanDir) {
+            foreach ($this->filesInDirectory($scanDir, '.php') as $phpFile) {
+                if (!is_string($phpFile) || $phpFile === $fileConfigPath) {
+                    continue;
+                }
+                self::assertDoesNotMatchRegularExpression(
+                    '/\'https?:\/\/localhost[^\']*\'|\'\/assets\/dist\b|\'storage\/uploads\'/',
+                    (string) file_get_contents($phpFile),
+                    'Hardcoded URL or upload/asset directory literal in ' . $phpFile,
+                );
+            }
         }
     }
 
     private function classNameFromFile(string $file): ?string
     {
         $code = (string) file_get_contents($file);
-        if (!preg_match('/namespace\s+([^;]+);/', $code, $nsMatch)) {
-            return null;
-        }
-        if (!preg_match('/\bclass\s+(\w+)/', $code, $classMatch)) {
+        if (!preg_match('/namespace\s+([^;]+);/', $code, $nsMatch) || !preg_match('/\bclass\s+(\w+)/', $code, $classMatch)) {
             return null;
         }
 
@@ -276,12 +272,11 @@ final class IsolationAndOrmArchitectureTest extends TestCase
         $result = [];
         $iterator = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($directory));
         foreach ($iterator as $item) {
-            if (!$item instanceof SplFileInfo || !$item->isFile()) {
-                continue;
-            }
-            $path = $item->getPathname();
-            if ($extension === '' || str_ends_with($path, $extension)) {
-                $result[] = $path;
+            if ($item instanceof SplFileInfo && $item->isFile()) {
+                $path = $item->getPathname();
+                if ($extension === '' || str_ends_with($path, $extension)) {
+                    $result[] = $path;
+                }
             }
         }
         sort($result);

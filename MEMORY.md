@@ -88,13 +88,13 @@ See [`docs/memory/inventory.md`](docs/memory/inventory.md) for the full Layer Ma
 ## 10. i18n & 11. FileConfig Constants
 
 - Supported locales: `en` (default, `Locale::EN`), `tr` (`Locale::TR`) with 100% key parity across core (`resources/lang/{en,tr}/*.php`), extensions (`extensions/*/resources/lang/{en,tr}/ext.php`), and themes (`themes/default/resources/lang/{en,tr}/theme.php`).
-- `FileConfig` constants resolve project-relative paths under `FileConfig::rootPath()`.
+- `FileConfig` constants resolve project-relative paths under `FileConfig::rootPath()`, including `FileConfig::{UPLOAD_DIR, STORAGE_UPLOADS, SITE_URL, ASSETS_URL, UPLOADS_URL}`, paired with `ConfigKey::{SITE_URL, ASSETS_URL, UPLOADS_URL, UPLOAD_DIR}`.
 
 ---
 
 ## 12. Test Inventory
 
-See [`docs/memory/testing.md`](docs/memory/testing.md) for the complete Unit, Integration, Feature, and Architecture test inventory (`114` tests, `376,542` assertions).
+See [`docs/memory/testing.md`](docs/memory/testing.md) for the complete Unit, Integration, Feature, and Architecture test inventory (`114` tests, `380,018` assertions).
 
 ---
 
@@ -130,4 +130,4 @@ See [`docs/memory/decisions.md`](docs/memory/decisions.md) for detailed architec
 | 2026-10-24 | Complete Phases 0–20 (`v1.0.0` core + `v1.1.0` Runtime Bootstrap, Theme Component Contract, Menu Extension, Pagebuilder Backend/Form/DnD/Hardening, Fluent `SchemaBuilder`, `ThemeManager` assets, `PagebuilderHook::COMPONENT_DATA`) | `app/*`, `extensions/{menu,pagebuilder}/*`, `themes/default/*`, `tests/*`, `docs/*` | `3491372`..`79ad342` |
 | 2026-10-25 | Complete Phases 21–27 (`v1.2.0` `extensions/confession` + `v1.2.1` Strict Core & Default Theme Isolation + 100% ORM & Repository Enforcement) | `app/*`, `extensions/*`, `themes/default/*`, `tests/*`, `docs/*` | `ce232cf`..`6cc3cae` |
 | 2026-10-25 | Complete Phases 28–30 (`v1.3.0`): Confession collision-safe serials, view counter, dynamic `?category=&tag=&page=` feed filtering, appeal tracking code lookup (`TRK-YYYY-XXXXXX`), `ConfessionAdminService`/`ConfessionAdminController` moderation panel (`confession.view`/`moderate`/`settings`) with `moderation.require_approval` workflow, and ready-to-attach `extensions/auth` (`vendor/auth`, status: `available`) portal plugin | `extensions/confession/*`, `extensions/auth/*`, `CHANGELOG.md`, `MEMORY.md`, `docs/*` | `1a96574`..`HEAD` |
-| 2026-10-25 | Enforce mandatory global error handler (`ErrorHandlerInterface` / `ErrorHandler` + `ErrorHandlingMiddleware`) management for all errors across all layers in `agent.md` (§1, §8, §18, §27, §28) | `agent.md`, `MEMORY.md` | `HEAD` |
+| 2026-10-25 | Enforce mandatory global error handler (`ErrorHandlerInterface` / `ErrorHandler` + `ErrorHandlingMiddleware`) and zero hardcoded URLs/directories (`UPLOAD_DIR`, `SITE_URL`, `ASSETS_URL`, `UPLOADS_URL`) in `agent.md`, core/extension classes, and `IsolationAndOrmArchitectureTest` | `agent.md`, `app/*`, `config/app.php`, `.env.example`, `extensions/*`, `tests/*`, `MEMORY.md` | `5d94f58`..`HEAD` |

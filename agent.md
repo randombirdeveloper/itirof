@@ -165,7 +165,8 @@ Request → Middleware → Controller → Service → Repository → Entity (Mod
 ## 12. Enums and Zero Hardcoding
 
 - Anything that carries meaning is a **backed enum**: statuses (`UserStatus::PENDING`), roles, permission keys, HTTP status codes, hook/event names, cache keys, session keys, log channels, locale codes, middleware names, table and column names, config keys, file types.
-- Magic strings and magic numbers are forbidden.
+- Magic strings, magic numbers, **hardcoded URLs**, and **hardcoded directory paths** are forbidden.
+- **No hardcoded URLs or directories anywhere:** `SITE_URL` (`ConfigKey::SITE_URL` / `FileConfig::SITE_URL`), `ASSETS_URL` (`ConfigKey::ASSETS_URL` / `FileConfig::ASSETS_URL`), `UPLOADS_URL` (`ConfigKey::UPLOADS_URL` / `FileConfig::UPLOADS_URL`), and `UPLOAD_DIR` (`ConfigKey::UPLOAD_DIR` / `FileConfig::UPLOAD_DIR`) MUST always be resolved from `FileConfig` and `ConfigKey`, and internal links/assets MUST be generated via `RouterInterface::url()` (`route()`) and `AssetLoaderInterface::url()` (`asset()`).
 - Enums live in `app/Enums/`, grouped by topic, and are listed in `MEMORY.md`.
 - Enum labels come from i18n keys through a `label(): string` method.
 
@@ -190,10 +191,10 @@ Request → Middleware → Controller → Service → Repository → Entity (Mod
 
 ---
 
-## 15. File Loading and Autoload
+## 15. File Loading, Paths, URLs, and Autoload
 
 - Manual `require`, `include`, `require_once`, `include_once` with literal paths are forbidden.
-- All paths come from `FileConfig` (`FileConfig::CONFIG`, `FileConfig::VIEWS`, `FileConfig::LANG`, `FileConfig::STORAGE`, and so on).
+- All filesystem paths and URL prefixes come from `FileConfig` and `ConfigKey` (`FileConfig::CONFIG`, `FileConfig::VIEWS`, `FileConfig::LANG`, `FileConfig::STORAGE`, `FileConfig::UPLOAD_DIR`, `FileConfig::SITE_URL`, `FileConfig::ASSETS_URL`, `FileConfig::UPLOADS_URL`, and so on). Literal strings such as `'storage/uploads'`, `'/assets/dist'`, or `'http://localhost...'` in application code are forbidden.
 - Real file loading goes through `FileLoader`, which applies `realpath` and allowed-root checks.
 - Classes load through the Composer **PSR-4 autoloader**; root namespace `App\`. One class per file, file name equals class name, explicit `use` statements.
 
@@ -332,7 +333,7 @@ Docker is the primary deployment target; `deploy/hosting/` (cPanel/Plesk/VPS) is
 
 1. Comments in any form
 2. Raw SQL in migrations, queries, or anywhere else (must use `SchemaBuilder`/`TableBlueprint` and `QueryBuilder`/ORM)
-3. Hardcoded text, numbers, statuses, paths, URLs
+3. Hardcoded text, numbers, statuses, directory paths (`UPLOAD_DIR`, `ASSETS_DIST`, etc.), or URLs (`SITE_URL`, `ASSETS_URL`, `UPLOADS_URL`, route URLs)
 4. Manual `require`/`include`
 5. PHP in templates
 6. Returning entities from APIs
@@ -355,7 +356,7 @@ Docker is the primary deployment target; `deploy/hosting/` (cPanel/Plesk/VPS) is
 - [ ] `MEMORY.md` read and updated
 - [ ] No comments
 - [ ] Core isolation preserved (no extension/plugin referenced in `app/`; system runs independently of extensions)
-- [ ] Nothing hardcoded; enums and i18n keys added in all locales
+- [ ] Nothing hardcoded; enums, i18n keys (all locales), paths (`FileConfig::UPLOAD_DIR`), and URLs (`SITE_URL`, `ASSETS_URL`, `UPLOADS_URL`, `route()`, `asset()`) resolved via config/enums
 - [ ] Layer responsibilities respected
 - [ ] All errors managed by the global error handler (`ErrorHandlerInterface` / `ErrorHandlingMiddleware`); no manual error responses or silent `catch` blocks
 - [ ] DTOs on input and output

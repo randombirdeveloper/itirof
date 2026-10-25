@@ -58,7 +58,7 @@ final readonly class Uploader implements UploaderInterface
         }
 
         $randomName = bin2hex(random_bytes(16)) . '.' . $allowedType->extension();
-        $destination = $this->fileConfig->path(FileConfig::STORAGE_UPLOADS, $randomName);
+        $destination = $this->fileConfig->path(FileConfig::UPLOAD_DIR, $randomName);
         $this->fileLoader->writeFile($destination, $contents);
 
         return [

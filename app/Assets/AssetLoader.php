@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace App\Assets;
 
+use App\Config\ConfigRepository;
 use App\Config\FileConfig;
 use App\Config\FileLoader;
 use App\Contracts\AssetLoaderInterface;
+use App\Contracts\ConfigInterface;
 use App\Contracts\FileLoaderInterface;
+use App\Enums\ConfigKey;
 use App\Enums\LangKey;
 use App\Exceptions\ConfigException;
 
@@ -20,6 +23,7 @@ final class AssetLoader implements AssetLoaderInterface
     public function __construct(
         private readonly FileConfig $fileConfig = new FileConfig(),
         private readonly FileLoaderInterface $fileLoader = new FileLoader(),
+        private readonly ConfigInterface $config = new ConfigRepository(),
     ) {}
 
     public function registerStyle(
@@ -88,7 +92,18 @@ final class AssetLoader implements AssetLoaderInterface
     public function url(string $path, ?string $version = null): string
     {
         $clean = ltrim($path, '/');
-        $base = str_starts_with($clean, 'assets/dist/') ? '/' . $clean : '/assets/dist/' . $clean;
+        $distPrefix = FileConfig::ASSETS_DIST . '/';
+        if (str_starts_with($clean, $distPrefix)) {
+            $clean = substr($clean, strlen($distPrefix));
+        }
+        $siteUrl = rtrim($this->config->getString(ConfigKey::SITE_URL, $this->config->getString(ConfigKey::APP_URL, FileConfig::SITE_URL)), '/');
+        $assetsUrl = rtrim($this->config->getString(ConfigKey::ASSETS_URL, FileConfig::ASSETS_URL), '/');
+        if (str_starts_with($assetsUrl, '/')) {
+            $assetsUrl = $siteUrl . $assetsUrl;
+        } elseif ($assetsUrl === $siteUrl) {
+            $assetsUrl .= '/' . FileConfig::ASSETS_DIST;
+        }
+        $base = $assetsUrl . '/' . $clean;
         $ver = $version ?? $this->versionHash($clean);
 
         return $ver !== null && $ver !== '' ? $base . '?v=' . rawurlencode($ver) : $base;
@@ -142,7 +157,7 @@ final class AssetLoader implements AssetLoaderInterface
             $path = is_string($item['path'] ?? null) ? $item['path'] : '';
             $ver = is_string($item['version'] ?? null) ? $item['version'] : null;
             $src = htmlspecialchars($this->url($path, $ver), ENT_QUOTES, 'UTF-8');
-            $attrs = ['src="' . $src . '"'];
+            $attrs = ['type="module"', 'src="' . $src . '"'];
             if (($item['defer'] ?? false) === true) {
                 $attrs[] = 'defer';
             }
@@ -223,8 +238,9 @@ final class AssetLoader implements AssetLoaderInterface
     private function resolveAssetFile(string $relativeDistPath): ?string
     {
         $clean = ltrim($relativeDistPath, '/');
-        if (str_starts_with($clean, 'assets/dist/')) {
-            $clean = substr($clean, strlen('assets/dist/'));
+        $distPrefix = FileConfig::ASSETS_DIST . '/';
+        if (str_starts_with($clean, $distPrefix)) {
+            $clean = substr($clean, strlen($distPrefix));
         }
         foreach ([FileConfig::ASSETS_DIST, FileConfig::PUBLIC_ASSETS_DIST] as $base) {
             $candidate = $this->fileConfig->path($base, $clean);
@@ -233,7 +249,7 @@ final class AssetLoader implements AssetLoaderInterface
             }
         }
         foreach ([FileConfig::THEMES, FileConfig::EXTENSIONS] as $group) {
-            $dirs = glob($this->fileConfig->path($group) . '/*/assets/dist/' . $clean);
+            $dirs = glob($this->fileConfig->path($group) . '/*/' . FileConfig::ASSETS_DIST . '/' . $clean);
             if (is_array($dirs) && isset($dirs[0]) && $this->fileLoader->exists($dirs[0])) {
                 return $dirs[0];
             }

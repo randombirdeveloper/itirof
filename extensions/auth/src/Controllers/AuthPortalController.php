@@ -21,7 +21,6 @@ use Extensions\Auth\Enums\AuthView;
 use Extensions\Auth\Services\AuthPortalService;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
-use Throwable;
 
 final readonly class AuthPortalController
 {
@@ -148,15 +147,11 @@ final readonly class AuthPortalController
 
     private function url(string $routeName, array $params = []): string
     {
-        if ($this->router === null) {
+        if ($this->router === null || !isset($this->router->routes()[$routeName])) {
             return '';
         }
 
-        try {
-            return $this->router->url($routeName, $params);
-        } catch (Throwable) {
-            return '';
-        }
+        return $this->router->url($routeName, $params);
     }
 
     private function clientIp(ServerRequestInterface $request): ?string

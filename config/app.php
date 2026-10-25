@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Config\EnvironmentLoader;
+use App\Config\FileConfig;
 use App\Enums\CacheDriver;
 use App\Enums\ConfigKey;
 use App\Enums\Environment;
@@ -12,12 +13,17 @@ $env = new EnvironmentLoader();
 $environment = Environment::tryFrom($env->get('APP_ENV', Environment::LOCAL->value)) ?? Environment::LOCAL;
 $isProduction = $environment === Environment::PRODUCTION;
 $cacheDriver = CacheDriver::tryFrom($env->get('CACHE_DRIVER', CacheDriver::REDIS->value)) ?? CacheDriver::REDIS;
+$siteUrl = $env->get('SITE_URL', $env->get('APP_URL', FileConfig::SITE_URL));
 
 return [
     ConfigKey::APP_NAME->value => 'framework',
     ConfigKey::APP_ENV->value => $environment->value,
     ConfigKey::APP_DEBUG->value => !$isProduction,
-    ConfigKey::APP_URL->value => $env->get('APP_URL', 'http://localhost:8081'),
+    ConfigKey::APP_URL->value => $env->get('APP_URL', $siteUrl),
+    ConfigKey::SITE_URL->value => $siteUrl,
+    ConfigKey::ASSETS_URL->value => $env->get('ASSETS_URL', FileConfig::ASSETS_URL),
+    ConfigKey::UPLOADS_URL->value => $env->get('UPLOADS_URL', FileConfig::UPLOADS_URL),
+    ConfigKey::UPLOAD_DIR->value => $env->get('UPLOAD_DIR', FileConfig::UPLOAD_DIR),
     ConfigKey::APP_LOCALE->value => $env->get('APP_LOCALE', Locale::EN->value),
     ConfigKey::APP_FALLBACK_LOCALE->value => $env->get('APP_FALLBACK_LOCALE', Locale::EN->value),
     ConfigKey::APP_SUPPORTED_LOCALES->value => [Locale::EN->value, Locale::TR->value],

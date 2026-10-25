@@ -50,7 +50,7 @@ final readonly class AssetsPublishCommand implements CommandInterface
         $dirs = [$this->fileConfig->path(FileConfig::ASSETS_DIST)];
 
         foreach ([FileConfig::THEMES, FileConfig::EXTENSIONS] as $group) {
-            $matches = glob($this->fileConfig->path($group) . '/*/assets/dist', GLOB_ONLYDIR);
+            $matches = glob($this->fileConfig->path($group) . '/*/' . FileConfig::ASSETS_DIST, GLOB_ONLYDIR);
             if (is_array($matches)) {
                 foreach ($matches as $match) {
                     $dirs[] = $match;

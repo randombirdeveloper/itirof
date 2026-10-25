@@ -18,6 +18,7 @@ use App\Console\Commands\SeedCommand;
 use App\Contracts\CacheStoreInterface;
 use App\Contracts\CommandInterface;
 use App\Contracts\ContainerInterface;
+use App\Contracts\ErrorHandlerInterface;
 use App\Contracts\FileLoaderInterface;
 use App\Contracts\RouterInterface;
 use App\Contracts\TranslatorInterface;
@@ -38,6 +39,7 @@ final class ConsoleKernel
     public function __construct(
         private readonly ContainerInterface $container = new Container(),
         private readonly TranslatorInterface $translator = new Translator(),
+        private readonly ?ErrorHandlerInterface $errorHandler = null,
     ) {
         $this->registerDefaultCommands();
     }
@@ -70,9 +72,17 @@ final class ConsoleKernel
                 'output' => $output,
             ];
         } catch (Throwable $exception) {
+            $handler = $this->errorHandler ?? $this->getService(ErrorHandlerInterface::class);
+            if ($handler instanceof ErrorHandlerInterface) {
+                $handler->report($exception, 'cli');
+                $langKey = $handler->resolveLangKey($exception);
+            } else {
+                $langKey = null;
+            }
+
             return [
                 'exitCode' => 1,
-                'output' => $exception->getMessage(),
+                'output' => $exception->getMessage() !== '' ? $exception->getMessage() : ($langKey->value ?? ''),
             ];
         }
     }

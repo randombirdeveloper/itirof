@@ -51,7 +51,8 @@ final class Seo implements SeoInterface
 
     public function setRouteAlternates(RouteName $route, array $params = []): self
     {
-        $baseUrl = rtrim($this->config->getString(ConfigKey::APP_URL, 'http://localhost:8080'), '/');
+        $defaultSiteUrl = $this->config->getString(ConfigKey::APP_URL, \App\Config\FileConfig::SITE_URL);
+        $baseUrl = rtrim($this->config->getString(ConfigKey::SITE_URL, $defaultSiteUrl), '/');
         $this->alternates = [];
 
         foreach ($this->config->supportedLocales() as $locale) {

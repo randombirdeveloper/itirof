@@ -19,7 +19,6 @@ use Extensions\Confession\Enums\ConfessionRoute;
 use Extensions\Confession\Services\ConfessionAdminService;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
-use Throwable;
 
 final readonly class ConfessionAdminController
 {
@@ -122,15 +121,11 @@ final readonly class ConfessionAdminController
 
     private function url(string $routeName, array $params = []): string
     {
-        if ($this->router === null) {
+        if ($this->router === null || !isset($this->router->routes()[$routeName])) {
             return '';
         }
 
-        try {
-            return $this->router->url($routeName, $params);
-        } catch (Throwable) {
-            return '';
-        }
+        return $this->router->url($routeName, $params, $this->translator->locale());
     }
 
     private function clientIp(ServerRequestInterface $request): ?string

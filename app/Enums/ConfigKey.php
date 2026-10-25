@@ -10,6 +10,10 @@ enum ConfigKey: string
     case APP_ENV = 'app.env';
     case APP_DEBUG = 'app.debug';
     case APP_URL = 'app.url';
+    case SITE_URL = 'app.site_url';
+    case ASSETS_URL = 'app.assets_url';
+    case UPLOADS_URL = 'app.uploads_url';
+    case UPLOAD_DIR = 'app.upload_dir';
     case APP_LOCALE = 'app.locale';
     case APP_FALLBACK_LOCALE = 'app.fallback_locale';
     case APP_SUPPORTED_LOCALES = 'app.supported_locales';
