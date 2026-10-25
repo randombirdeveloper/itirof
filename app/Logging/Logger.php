@@ -20,14 +20,20 @@ final class Logger extends AbstractLogger
         'password_hash',
         'token',
         'reset_token',
+        'verification_token',
         'csrf_token',
         'secret',
         'app_key',
+        'api_key',
+        'private_key',
+        'signature',
         'session_id',
         'authorization',
         'cookie',
         'card',
         'cvv',
+        'otp',
+        'pin',
     ];
 
     private const string MASK = '[REDACTED]';
@@ -52,6 +58,9 @@ final class Logger extends AbstractLogger
             'context' => $sanitizedContext,
         ];
 
+        if (count($this->records) >= 1000) {
+            array_shift($this->records);
+        }
         $this->records[] = $entry;
 
         if (!$this->persistToFile) {
@@ -59,10 +68,9 @@ final class Logger extends AbstractLogger
         }
 
         $logPath = $this->fileConfig->path(FileConfig::STORAGE_LOGS, $this->channel->value . '.log');
-        $existing = $this->fileLoader->exists($logPath) ? $this->fileLoader->readFile($logPath) : '';
         $encoded = json_encode($entry, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
         if (is_string($encoded)) {
-            $this->fileLoader->writeFile($logPath, $existing . $encoded . PHP_EOL);
+            $this->fileLoader->appendFile($logPath, $encoded . PHP_EOL);
         }
     }
 
@@ -86,6 +94,10 @@ final class Logger extends AbstractLogger
             }
             if (is_array($value)) {
                 $sanitized[$key] = $this->maskSensitiveData($value);
+                continue;
+            }
+            if (is_object($value)) {
+                $sanitized[$key] = $this->maskSensitiveData(get_object_vars($value));
                 continue;
             }
             $sanitized[$key] = $value;

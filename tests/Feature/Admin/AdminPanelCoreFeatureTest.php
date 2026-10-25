@@ -72,8 +72,30 @@ final class AdminPanelCoreFeatureTest extends TestCase
 
     public function test_core_admin_rbac_csrf_and_unknown_field_guards(): void
     {
+        $trRootRedirect = $this->kernel->handle(new ServerRequest(HttpMethod::GET->value, new Uri('http://localhost/tr/yonetim')));
+        self::assertSame(HttpStatus::FOUND->value, $trRootRedirect->getStatusCode());
+        self::assertSame('/tr/yonetim/panel', $trRootRedirect->getHeaderLine('Location'));
+
+        $enRootRedirect = $this->kernel->handle(new ServerRequest(HttpMethod::GET->value, new Uri('http://localhost/en/admin')));
+        self::assertSame(HttpStatus::FOUND->value, $enRootRedirect->getStatusCode());
+        self::assertSame('/en/admin/dashboard', $enRootRedirect->getHeaderLine('Location'));
+
         $unauth = $this->kernel->handle(new ServerRequest(HttpMethod::GET->value, new Uri('http://localhost/en/admin/dashboard')));
         self::assertSame(HttpStatus::UNAUTHORIZED->value, $unauth->getStatusCode());
+
+        $htmlUnauth = $this->kernel->handle(new ServerRequest(HttpMethod::GET->value, new Uri('http://localhost/tr/yonetim/panel'), ['Accept' => 'text/html']));
+        self::assertSame(HttpStatus::UNAUTHORIZED->value, $htmlUnauth->getStatusCode());
+        self::assertStringContainsString('text/html', $htmlUnauth->getHeaderLine('Content-Type'));
+        $htmlUnauthBody = (string) $htmlUnauth->getBody();
+        self::assertStringContainsString('data-error-status="401"', $htmlUnauthBody);
+        self::assertStringContainsString('data-dialog-open="themeWidget"', $htmlUnauthBody);
+        self::assertStringContainsString('data-module="ThemeToggle"', $htmlUnauthBody);
+
+        $htmlNotFound = $this->kernel->handle(new ServerRequest(HttpMethod::GET->value, new Uri('http://localhost/tr/olmayan-sayfa'), ['Accept' => 'text/html']));
+        self::assertSame(HttpStatus::NOT_FOUND->value, $htmlNotFound->getStatusCode());
+        $htmlNotFoundBody = (string) $htmlNotFound->getBody();
+        self::assertStringContainsString('data-error-status="404"', $htmlNotFoundBody);
+        self::assertStringContainsString('data-dialog-open="themeWidget"', $htmlNotFoundBody);
 
         $dashboardOnlyUser = $this->createUserWithPermissions('dash@example.com', [
             PermissionKey::ADMIN_ACCESS->value,

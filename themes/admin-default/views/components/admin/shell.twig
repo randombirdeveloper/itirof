@@ -36,34 +36,7 @@
             </main>
         </div>
     </div>
-    <div class="widget-backdrop" data-dialog-backdrop></div>
-    <aside class="floating-widget theme-widget-box" data-dialog-panel="themeWidget" data-module="ThemeToggle" data-storage-theme-key="theme_mode" data-storage-accent-key="theme_accent" aria-hidden="true">
-        <div class="widget-header">
-            <span class="widget-title">{{ t('theme.shell.customize_theme') }}</span>
-            <button type="button" class="btn btn-ghost btn-icon btn-sm" data-dialog-close aria-label="{{ t('theme.shell.close') }}">
-                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
-            </button>
-        </div>
-        <div data-module="WidgetTabs">
-            <div class="widget-tabs" role="tablist">
-                <button type="button" class="widget-tab-btn is-active" data-tab-target="surface" role="tab" aria-selected="true">{{ t('theme.shell.surface_mode') }}</button>
-                <button type="button" class="widget-tab-btn" data-tab-target="accent" role="tab" aria-selected="false">{{ t('theme.shell.accent_palette') }}</button>
-            </div>
-            <div class="tab-panel grid-2x2" data-tab-panel="surface" role="tabpanel">
-                <button type="button" class="theme-option-btn pv-light is-active" data-set-theme="light"><span>{{ t('theme.shell.mode_light') }}</span></button>
-                <button type="button" class="theme-option-btn pv-dark" data-set-theme="dark"><span>{{ t('theme.shell.mode_dark') }}</span></button>
-                <button type="button" class="theme-option-btn pv-midnight" data-set-theme="midnight"><span>{{ t('theme.shell.mode_midnight') }}</span></button>
-                <button type="button" class="theme-option-btn pv-ocean" data-set-theme="ocean"><span>{{ t('theme.shell.mode_ocean') }}</span></button>
-            </div>
-            <div class="tab-panel is-hidden" data-tab-panel="accent" role="tabpanel" hidden>
-                <button type="button" class="accent-option-btn is-active" data-set-accent="crimson"><span>{{ t('theme.shell.accent_crimson') }}</span></button>
-                <button type="button" class="accent-option-btn" data-set-accent="blue"><span>{{ t('theme.shell.accent_blue') }}</span></button>
-                <button type="button" class="accent-option-btn" data-set-accent="emerald"><span>{{ t('theme.shell.accent_emerald') }}</span></button>
-                <button type="button" class="accent-option-btn" data-set-accent="cyan"><span>{{ t('theme.shell.accent_cyan') }}</span></button>
-                <button type="button" class="accent-option-btn" data-set-accent="amber"><span>{{ t('theme.shell.accent_amber') }}</span></button>
-            </div>
-        </div>
-    </aside>
+    {% include 'partials/theme-widget.twig' %}
     <script type="module" src="{{ asset('loader.js') }}" defer{% if csp_nonce is defined and csp_nonce %} nonce="{{ csp_nonce }}"{% endif %}></script>
     {{ asset_scripts(csp_nonce|default(null)) }}
     {{ hook('body.end') }}

@@ -32,7 +32,7 @@ final readonly class ReactionService
             throw new ValidationException(['target_type' => [ConfessionLang::ERROR_INVALID_TARGET->value]]);
         }
 
-        $actorHash = hash('sha256', 'cf_actor:' . $actorSeed);
+        $actorHash = hash_hmac('sha256', 'cf_actor:' . $actorSeed, 'confession-reaction-v1');
 
         $result = $this->reactions->transaction(function () use ($targetType, $dto, $reactionType, $actorHash): array {
             $existing = $this->reactions->findExisting($targetType, $dto->target_id, $reactionType, $actorHash);
@@ -52,7 +52,7 @@ final readonly class ReactionService
                 ]));
             }
 
-            $effectiveDelta = $reactionType === ReactionType::BOOKMARK ? 0 : $delta;
+            $effectiveDelta = $reactionType === ReactionType::UPVOTE ? $delta : 0;
             $newCount = $this->applyCountDelta($targetType, $dto->target_id, $effectiveDelta);
 
             return [

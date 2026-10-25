@@ -277,7 +277,13 @@ final class TwigRenderer implements ViewRendererInterface
         ] as $fnName => $viewEnum) {
             $env->addFunction(new TwigFunction(
                 $fnName,
-                fn(array $props = []): Markup => new Markup(trim($this->render($viewEnum, $props)), 'UTF-8'),
+                function (array $props = []) use ($viewEnum): Markup {
+                    if (isset($props['data']) && is_array($props['data'])) {
+                        $props['data'] = array_filter($props['data'], static fn(mixed $k): bool => is_string($k) && preg_match('/^[a-zA-Z0-9_-]+$/', $k) === 1, ARRAY_FILTER_USE_KEY);
+                    }
+
+                    return new Markup(trim($this->render($viewEnum, $props)), 'UTF-8');
+                },
             ));
         }
     }

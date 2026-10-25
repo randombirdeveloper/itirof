@@ -8,8 +8,12 @@
         </form>
     {% else %}
         <div class="tag-cloud">
-            <a class="btn btn-primary" href="{{ login_page_url|default('#') }}">{{ t('ext.auth.form.login_button', {}, 'vendor/auth') }}</a>
-            <a class="btn btn-secondary" href="{{ register_page_url|default('#') }}">{{ t('ext.auth.form.register_button', {}, 'vendor/auth') }}</a>
+            {% if allow_login|default(true) %}
+                <a class="btn btn-primary" href="{{ login_page_url|default('#') }}">{{ t('ext.auth.form.login_button', {}, 'vendor/auth') }}</a>
+            {% endif %}
+            {% if allow_registration|default(true) %}
+                <a class="btn btn-secondary" href="{{ register_page_url|default('#') }}">{{ t('ext.auth.form.register_button', {}, 'vendor/auth') }}</a>
+            {% endif %}
         </div>
     {% endif %}
 </div>

@@ -10,7 +10,7 @@ RUN apk add --no-cache fcgi icu-dev libzip-dev oniguruma-dev $PHPIZE_DEPS \
     && adduser -D -u 10001 -G app app \
     && mkdir -p /var/www/html/storage/cache /var/www/html/storage/logs /var/www/html/storage/uploads \
     && chown -R app:app /var/www/html/storage \
-    && chmod -R 0777 /var/www/html/storage
+    && chmod -R 0750 /var/www/html/storage
 
 COPY docker/php/php.ini /usr/local/etc/php/conf.d/zz-app.ini
 COPY docker/php/php-fpm.conf /usr/local/etc/php-fpm.d/zz-app.conf
@@ -40,6 +40,8 @@ COPY --chown=app:app . /var/www/html
 COPY --from=build --chown=app:app /var/www/html/vendor /var/www/html/vendor
 
 USER app
+
+RUN php bin/console assets:publish
 
 EXPOSE 9000
 

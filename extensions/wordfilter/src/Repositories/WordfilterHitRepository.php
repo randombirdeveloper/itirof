@@ -24,7 +24,6 @@ final class WordfilterHitRepository extends BaseRepository
             WordfilterColumn::CONTEXT_TYPE->value => substr($contextType, 0, 64),
             WordfilterColumn::FIELD_NAME->value => substr($fieldName, 0, 64),
             WordfilterColumn::CONTENT_HASH->value => substr($contentHash, 0, 64),
-            WordfilterColumn::VERSION->value => 1,
         ]);
 
         return $hit->save();

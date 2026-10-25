@@ -111,13 +111,13 @@ final readonly class WordfilterService
                 continue;
             }
             $normalized = $this->normalizer->normalize($display);
-            if ($normalized === '' || strlen($normalized) < 2) {
+            if ($normalized === '' || mb_strlen($normalized, 'UTF-8') < 2) {
                 continue;
             }
             $existing = $this->terms->findByNormalizedAndMode($normalized, $mode->value);
             if ($existing instanceof WordfilterTerm) {
                 $existing->fill([
-                    WordfilterColumn::TERM->value => substr($display, 0, 120),
+                    WordfilterColumn::TERM->value => mb_substr($display, 0, 120, 'UTF-8'),
                     WordfilterColumn::IS_ACTIVE->value => 1,
                 ]);
                 $saved = $this->terms->save($existing);
@@ -125,12 +125,11 @@ final readonly class WordfilterService
                 continue;
             }
             $term = new WordfilterTerm([
-                WordfilterColumn::TERM->value => substr($display, 0, 120),
-                WordfilterColumn::NORMALIZED_TERM->value => substr($normalized, 0, 120),
+                WordfilterColumn::TERM->value => mb_substr($display, 0, 120, 'UTF-8'),
+                WordfilterColumn::NORMALIZED_TERM->value => mb_substr($normalized, 0, 120, 'UTF-8'),
                 WordfilterColumn::MATCH_MODE->value => $mode->value,
                 WordfilterColumn::IS_ACTIVE->value => 1,
                 WordfilterColumn::HIT_COUNT->value => 0,
-                WordfilterColumn::VERSION->value => 1,
             ]);
             $saved = $this->terms->save($term);
             $added[] = $this->formatTerm($saved);

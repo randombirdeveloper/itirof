@@ -64,7 +64,7 @@ final readonly class AimoderationService
         $model = $this->settings->str($map, 'model', $primary->defaultModel());
         $fallbackRaw = $this->settings->str($map, 'fallback_provider', '');
         $rejectThreshold = max(20, min(100, $this->settings->num($map, 'reject_threshold', 70)));
-        $reviewThreshold = max(10, min(95, $this->settings->num($map, 'review_threshold', 45)));
+        $reviewThreshold = min($rejectThreshold, max(10, min(95, $this->settings->num($map, 'review_threshold', 45))));
         $dailyCap = max(10, $this->settings->num($map, 'daily_cap', 2000));
         $timeout = max(1, min(15, $this->settings->num($map, 'timeout_seconds', 4)));
         $failurePolicy = $this->settings->str($map, 'failure_policy', 'pending');
@@ -114,7 +114,7 @@ final readonly class AimoderationService
         $primary = AiProvider::tryFrom($this->settings->str($map, 'primary_provider', 'deepseek')) ?? AiProvider::DEEPSEEK;
         $model = $this->settings->str($map, 'model', $primary->defaultModel());
         $rejectThreshold = max(20, min(100, $this->settings->num($map, 'reject_threshold', 70)));
-        $reviewThreshold = max(10, min(95, $this->settings->num($map, 'review_threshold', 45)));
+        $reviewThreshold = min($rejectThreshold, max(10, min(95, $this->settings->num($map, 'review_threshold', 45))));
         $timeout = max(1, min(15, $this->settings->num($map, 'timeout_seconds', 4)));
         $failurePolicy = $this->settings->str($map, 'failure_policy', 'pending');
 
@@ -124,7 +124,7 @@ final readonly class AimoderationService
         }
 
         $scores = is_array($eval['scores'] ?? null) ? $eval['scores'] : [];
-        $topCategory = $this->topCategory($scores);
+        $topCategory = $this->minorsTriggered($scores) ? ModerationCategory::SEXUAL_MINORS->value : $this->topCategory($scores);
         $maxScore = $this->maxScore($scores);
         $decision = $this->decide($scores, $maxScore, $rejectThreshold, $reviewThreshold);
 
@@ -145,14 +145,16 @@ final readonly class AimoderationService
         $primary = AiProvider::tryFrom($this->settings->str($map, 'primary_provider', 'deepseek')) ?? AiProvider::DEEPSEEK;
         $model = $this->settings->str($map, 'model', $primary->defaultModel());
         $policy = AimoderationFailurePolicy::tryFrom($this->settings->str($map, 'failure_policy', 'pending')) ?? AimoderationFailurePolicy::PENDING;
+        $rejectThreshold = max(20, min(100, $this->settings->num($map, 'reject_threshold', 70)));
+        $reviewThreshold = min($rejectThreshold, max(10, min(95, $this->settings->num($map, 'review_threshold', 45))));
 
         return [
             'enabled' => $this->settings->str($map, 'enabled', '1') === '1',
             'primary_provider' => $primary->value,
             'fallback_provider' => $this->settings->str($map, 'fallback_provider', ''),
             'model' => $model !== '' ? $model : $primary->defaultModel(),
-            'reject_threshold' => max(20, min(100, $this->settings->num($map, 'reject_threshold', 70))),
-            'review_threshold' => max(10, min(95, $this->settings->num($map, 'review_threshold', 45))),
+            'reject_threshold' => $rejectThreshold,
+            'review_threshold' => $reviewThreshold,
             'daily_cap' => max(10, $this->settings->num($map, 'daily_cap', 2000)),
             'timeout_seconds' => max(1, min(15, $this->settings->num($map, 'timeout_seconds', 4))),
             'failure_policy' => $policy->value,
@@ -165,13 +167,15 @@ final readonly class AimoderationService
         $fallback = AiProvider::tryFrom($request->fallback_provider);
         $policy = AimoderationFailurePolicy::tryFrom($request->failure_policy) ?? AimoderationFailurePolicy::PENDING;
         $model = trim($request->model) !== '' ? trim($request->model) : $primary->defaultModel();
+        $rejectThreshold = max(20, min(100, $request->reject_threshold));
+        $reviewThreshold = min($rejectThreshold, max(10, min(95, $request->review_threshold)));
 
         $this->settings->upsert('enabled', $request->enabled === 1 ? '1' : '0');
         $this->settings->upsert('primary_provider', $primary->value);
         $this->settings->upsert('fallback_provider', $fallback instanceof AiProvider ? $fallback->value : '');
         $this->settings->upsert('model', substr($model, 0, 64));
-        $this->settings->upsert('reject_threshold', (string) max(20, min(100, $request->reject_threshold)));
-        $this->settings->upsert('review_threshold', (string) max(10, min(95, $request->review_threshold)));
+        $this->settings->upsert('reject_threshold', (string) $rejectThreshold);
+        $this->settings->upsert('review_threshold', (string) $reviewThreshold);
         $this->settings->upsert('daily_cap', (string) max(10, $request->daily_cap));
         $this->settings->upsert('timeout_seconds', (string) max(1, min(15, $request->timeout_seconds)));
         $this->settings->upsert('failure_policy', $policy->value);

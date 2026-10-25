@@ -92,7 +92,6 @@ final readonly class ConfessionService
         }
         if ($incrementView) {
             $confession = $this->confessions->incrementViewCount($confession);
-            $this->settings?->flushViewCache();
         }
 
         return $this->formatConfession($confession, $locale ?? $this->translator->locale());
@@ -213,13 +212,13 @@ final readonly class ConfessionService
         $confessionId = $confession->id() ?? 0;
         $this->attachParsedTags($confessionId, $dto->tags);
         $this->hooks?->filter(self::HOOK_CONFESSION_CREATED, $confessionId, [
-            'confession_id' => $confessionId, 'serial_code' => $confession->serialCode(),
+            'confession_id' => $confessionId, 'serial_code' => $confession->serialCode(), 'status' => $initialStatus->value,
             'poll_question' => $dto->poll_question,
             'poll_options' => [$dto->poll_option_1, $dto->poll_option_2, $dto->poll_option_3, $dto->poll_option_4],
             'locale' => $this->translator->locale()->value,
         ]);
         $this->settings?->flushViewCache();
-        $this->audit->record(SecurityEvent::EXTENSION_ACTION, $userId, ['extension' => ConfessionProvider::VENDOR_NAMESPACE, 'action' => 'confession.create', 'id' => $confessionId], $ip);
+        $this->audit->record(SecurityEvent::EXTENSION_ACTION, $userId, ['extension' => ConfessionProvider::VENDOR_NAMESPACE, 'action' => 'confession.create', 'id' => $confessionId], null);
 
         return $confession;
     }

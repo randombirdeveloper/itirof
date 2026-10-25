@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace App\Database;
 
 use App\Contracts\ConnectionInterface;
+use App\Enums\LangKey;
 use App\Enums\SortDirection;
 use App\Enums\SqlOperator;
+use App\Exceptions\DatabaseException;
 use BackedEnum;
 
 final class QueryBuilder
@@ -25,6 +27,9 @@ final class QueryBuilder
     ) {
         $raw = $table instanceof BackedEnum ? (string) $table->value : $table;
         $this->tableName = (string) preg_replace('/[^a-zA-Z0-9_.]/', '', $raw);
+        if ($this->tableName === '') {
+            throw new DatabaseException(LangKey::ERROR_DATABASE_QUERY);
+        }
     }
 
     public function select(BackedEnum|string ...$columns): self
@@ -119,19 +124,10 @@ final class QueryBuilder
     {
         $selectCols = implode(', ', array_filter($this->columns, 'is_string'));
         $sql = 'SELECT ' . $selectCols . ' FROM ' . $this->tableName . $this->compileWhereSql();
-
-        if ($this->groups !== []) {
-            $sql .= ' GROUP BY ' . implode(', ', array_filter($this->groups, 'is_string'));
-        }
-        if ($this->orders !== []) {
-            $sql .= ' ORDER BY ' . implode(', ', array_filter($this->orders, 'is_string'));
-        }
-        if ($this->limitValue !== null) {
-            $sql .= ' LIMIT ' . $this->limitValue;
-        }
-        if ($this->offsetValue !== null) {
-            $sql .= ' OFFSET ' . $this->offsetValue;
-        }
+        $sql .= $this->groups !== [] ? ' GROUP BY ' . implode(', ', array_filter($this->groups, 'is_string')) : '';
+        $sql .= $this->orders !== [] ? ' ORDER BY ' . implode(', ', array_filter($this->orders, 'is_string')) : '';
+        $sql .= $this->limitValue !== null ? ' LIMIT ' . $this->limitValue : '';
+        $sql .= $this->offsetValue !== null ? ' OFFSET ' . $this->offsetValue : '';
 
         return $this->connection->select($sql, $this->compileWhereBindings());
     }
@@ -139,34 +135,27 @@ final class QueryBuilder
     public function first(): ?array
     {
         $rows = (clone $this)->limit(1)->get();
-        $first = $rows[0] ?? null;
 
-        return is_array($first) ? $first : null;
+        return is_array($rows[0] ?? null) ? $rows[0] : null;
     }
 
     public function count(): int
     {
         $sql = 'SELECT COUNT(*) AS aggregate_count FROM ' . $this->tableName . $this->compileWhereSql();
         $rows = $this->connection->select($sql, $this->compileWhereBindings());
-        $first = $rows[0] ?? null;
 
-        return is_array($first) && is_numeric($first['aggregate_count'] ?? null)
-            ? (int) $first['aggregate_count']
-            : 0;
+        return is_array($rows[0] ?? null) && is_numeric($rows[0]['aggregate_count'] ?? null) ? (int) $rows[0]['aggregate_count'] : 0;
     }
 
     public function countByGroup(BackedEnum|string $column): array
     {
         $colName = $this->normalizeCol($column);
-        $sql = 'SELECT ' . $colName . ' AS group_key, COUNT(*) AS aggregate_count FROM '
-            . $this->tableName . $this->compileWhereSql() . ' GROUP BY ' . $colName;
-        $rows = $this->connection->select($sql, $this->compileWhereBindings());
+        $sql = 'SELECT ' . $colName . ' AS group_key, COUNT(*) AS aggregate_count FROM ' . $this->tableName . $this->compileWhereSql() . ' GROUP BY ' . $colName;
         $counts = [];
-        foreach ($rows as $row) {
+        foreach ($this->connection->select($sql, $this->compileWhereBindings()) as $row) {
             $rawKey = is_array($row) ? ($row['group_key'] ?? null) : null;
             if (is_int($rawKey) || is_string($rawKey)) {
-                $key = is_numeric($rawKey) ? (int) $rawKey : $rawKey;
-                $counts[$key] = is_numeric($row['aggregate_count'] ?? null) ? (int) $row['aggregate_count'] : 0;
+                $counts[is_numeric($rawKey) ? (int) $rawKey : $rawKey] = is_numeric($row['aggregate_count'] ?? null) ? (int) $row['aggregate_count'] : 0;
             }
         }
 
@@ -178,19 +167,14 @@ final class QueryBuilder
         $cols = [];
         $placeholders = [];
         $bindings = [];
-
         foreach ($values as $column => $value) {
-            if (!is_string($column)) {
-                continue;
+            if (is_string($column)) {
+                $cols[] = $this->sanitizeIdentifier($column);
+                $placeholders[] = '?';
+                $bindings[] = $value instanceof BackedEnum ? $value->value : $value;
             }
-            $cols[] = $this->sanitizeIdentifier($column);
-            $placeholders[] = '?';
-            $bindings[] = $value instanceof BackedEnum ? $value->value : $value;
         }
-
-        $sql = 'INSERT INTO ' . $this->tableName
-            . ' (' . implode(', ', $cols) . ') VALUES (' . implode(', ', $placeholders) . ')';
-
+        $sql = 'INSERT INTO ' . $this->tableName . ' (' . implode(', ', $cols) . ') VALUES (' . implode(', ', $placeholders) . ')';
         $this->connection->execute($sql, $bindings);
 
         return $this->connection->lastInsertId();
@@ -198,27 +182,34 @@ final class QueryBuilder
 
     public function update(array $values): int
     {
+        if ($this->wheres === []) {
+            throw new DatabaseException(LangKey::ERROR_DATABASE_QUERY);
+        }
         $sets = [];
         $bindings = [];
-
         foreach ($values as $column => $value) {
-            if (!is_string($column)) {
-                continue;
+            if (is_string($column)) {
+                $sets[] = $this->sanitizeIdentifier($column) . ' = ?';
+                $bindings[] = $value instanceof BackedEnum ? $value->value : $value;
             }
-            $sets[] = $this->sanitizeIdentifier($column) . ' = ?';
-            $bindings[] = $value instanceof BackedEnum ? $value->value : $value;
+        }
+        if ($sets === []) {
+            throw new DatabaseException(LangKey::ERROR_DATABASE_QUERY);
         }
 
-        $sql = 'UPDATE ' . $this->tableName . ' SET ' . implode(', ', $sets) . $this->compileWhereSql();
-
-        return $this->connection->execute($sql, array_merge($bindings, $this->compileWhereBindings()));
+        return $this->connection->execute(
+            'UPDATE ' . $this->tableName . ' SET ' . implode(', ', $sets) . $this->compileWhereSql(),
+            array_merge($bindings, $this->compileWhereBindings()),
+        );
     }
 
     public function delete(): int
     {
-        $sql = 'DELETE FROM ' . $this->tableName . $this->compileWhereSql();
+        if ($this->wheres === []) {
+            throw new DatabaseException(LangKey::ERROR_DATABASE_QUERY);
+        }
 
-        return $this->connection->execute($sql, $this->compileWhereBindings());
+        return $this->connection->execute('DELETE FROM ' . $this->tableName . $this->compileWhereSql(), $this->compileWhereBindings());
     }
 
     private function compileWhereSql(): string
@@ -226,7 +217,6 @@ final class QueryBuilder
         if ($this->wheres === []) {
             return '';
         }
-
         $clauses = [];
         foreach ($this->wheres as $where) {
             if (!is_array($where)) {
@@ -234,23 +224,17 @@ final class QueryBuilder
             }
             $type = $where['type'] ?? '';
             $col = is_string($where['column'] ?? null) ? $where['column'] : '';
-
             if ($type === 'current_db') {
                 $clauses[] = $col . ' = DATABASE()';
-                continue;
-            }
-            if ($type === 'null' && isset($where['operator']) && $where['operator'] instanceof SqlOperator) {
+            } elseif ($type === 'null' && isset($where['operator']) && $where['operator'] instanceof SqlOperator) {
                 $clauses[] = $col . ' ' . $where['operator']->value;
-                continue;
-            }
-            if ($type === 'in') {
+            } elseif ($type === 'in') {
                 $vals = is_array($where['values'] ?? null) ? $where['values'] : [];
                 $clauses[] = $vals === [] ? '1 = 0' : $col . ' IN (' . implode(', ', array_fill(0, count($vals), '?')) . ')';
-                continue;
+            } else {
+                $op = isset($where['operator']) && $where['operator'] instanceof SqlOperator ? $where['operator']->value : SqlOperator::EQ->value;
+                $clauses[] = $col . ' ' . $op . ' ?';
             }
-
-            $op = isset($where['operator']) && $where['operator'] instanceof SqlOperator ? $where['operator']->value : SqlOperator::EQ->value;
-            $clauses[] = $col . ' ' . $op . ' ?';
         }
 
         return $clauses !== [] ? ' WHERE ' . implode(' AND ', $clauses) : '';
@@ -260,20 +244,16 @@ final class QueryBuilder
     {
         $bindings = [];
         foreach ($this->wheres as $where) {
-            if (!is_array($where)) {
+            if (!is_array($where) || in_array($where['type'] ?? '', ['null', 'current_db'], true)) {
                 continue;
             }
-            $type = $where['type'] ?? '';
-            if ($type === 'null' || $type === 'current_db') {
-                continue;
-            }
-            if ($type === 'in') {
+            if (($where['type'] ?? '') === 'in') {
                 foreach (is_array($where['values'] ?? null) ? $where['values'] : [] as $v) {
                     $bindings[] = $v;
                 }
-                continue;
+            } else {
+                $bindings[] = $where['value'] ?? null;
             }
-            $bindings[] = $where['value'] ?? null;
         }
 
         return $bindings;
@@ -286,6 +266,8 @@ final class QueryBuilder
 
     private function sanitizeIdentifier(string $identifier): string
     {
-        return (string) preg_replace('/[^a-zA-Z0-9_]/', '', $identifier);
+        $clean = (string) preg_replace('/[^a-zA-Z0-9_]/', '', $identifier);
+
+        return $clean !== '' ? $clean : throw new DatabaseException(LangKey::ERROR_DATABASE_QUERY);
     }
 }

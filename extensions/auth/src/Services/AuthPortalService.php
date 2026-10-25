@@ -5,15 +5,21 @@ declare(strict_types=1);
 namespace Extensions\Auth\Services;
 
 use App\Contracts\AuthServiceInterface;
+use App\Contracts\ConfigInterface;
+use App\Contracts\ErrorHandlerInterface;
 use App\Contracts\UserRepositoryInterface;
 use App\DTO\Request\LoginRequest;
 use App\DTO\Request\RegisterUserRequest;
+use App\Enums\ConfigKey;
 use App\Services\EmailVerificationService;
 use App\Services\PasswordResetService;
 use App\Services\UserService;
 use Extensions\Auth\DTO\Request\PasswordResetConfirmRequest;
 use Extensions\Auth\DTO\Request\PasswordResetLinkRequest;
+use Extensions\Auth\DTO\Request\UpdateAuthSettingsRequest;
 use Extensions\Auth\DTO\Request\VerifyEmailTokenRequest;
+use Extensions\Auth\Repositories\AuthSettingRepository;
+use Throwable;
 
 final readonly class AuthPortalService
 {
@@ -23,17 +29,73 @@ final readonly class AuthPortalService
         private PasswordResetService $passwordResets,
         private EmailVerificationService $emailVerification,
         private UserRepositoryInterface $userRepository,
+        private AuthSettingRepository $settings = new AuthSettingRepository(),
+        private ?ConfigInterface $config = null,
+        private ?ErrorHandlerInterface $errorHandler = null,
     ) {}
+
+    public function getSettings(): array
+    {
+        $map = [];
+        try {
+            $map = $this->settings->getMap();
+        } catch (Throwable $exception) {
+            $this->errorHandler?->report($exception);
+        }
+
+        $defaultReg = $this->config?->getBool(ConfigKey::AUTH_ALLOW_REGISTRATION, true) ?? true;
+        $defaultLogin = $this->config?->getBool(ConfigKey::AUTH_ALLOW_LOGIN, true) ?? true;
+
+        $allowReg = isset($map['allow_registration'])
+            ? $map['allow_registration'] === '1'
+            : $defaultReg;
+        $allowLogin = isset($map['allow_login'])
+            ? $map['allow_login'] === '1'
+            : $defaultLogin;
+
+        return [
+            'allow_registration' => $allowReg,
+            'allow_login' => $allowLogin,
+        ];
+    }
+
+    public function isRegistrationAllowed(): bool
+    {
+        return (bool) ($this->getSettings()['allow_registration'] ?? true);
+    }
+
+    public function isLoginAllowed(): bool
+    {
+        return (bool) ($this->getSettings()['allow_login'] ?? true);
+    }
+
+    public function updateSettings(UpdateAuthSettingsRequest $request): array
+    {
+        $allowReg = $request->allow_registration === 1;
+        $allowLogin = $request->allow_login === 1;
+
+        $this->settings->upsert('allow_registration', $allowReg ? '1' : '0');
+        $this->settings->upsert('allow_login', $allowLogin ? '1' : '0');
+
+        $this->config?->set(ConfigKey::AUTH_ALLOW_REGISTRATION, $allowReg);
+        $this->config?->set(ConfigKey::AUTH_ALLOW_LOGIN, $allowLogin);
+
+        return [
+            'allow_registration' => $allowReg,
+            'allow_login' => $allowLogin,
+        ];
+    }
 
     public function register(RegisterUserRequest $dto): array
     {
         $response = $this->users->register($dto);
         $entity = $this->userRepository->findById($response->id);
-        $verificationToken = $entity !== null ? $this->emailVerification->generateToken($entity) : '';
+        if ($entity !== null) {
+            $this->emailVerification->generateToken($entity);
+        }
 
         return [
             'user' => $response->toArray(),
-            'verification_token' => $verificationToken,
         ];
     }
 
@@ -66,11 +128,10 @@ final readonly class AuthPortalService
 
     public function requestPasswordReset(PasswordResetLinkRequest $dto, ?string $ipAddress = null): array
     {
-        $token = $this->passwordResets->issueToken($dto->email, 1800, $ipAddress);
+        $this->passwordResets->issueToken($dto->email, 1800, $ipAddress);
 
         return [
-            'issued' => $token !== null,
-            'reset_token' => $token ?? '',
+            'accepted' => true,
         ];
     }
 

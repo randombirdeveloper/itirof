@@ -26,6 +26,7 @@ use App\Security\CsrfGuard;
 use App\Security\RateLimiter;
 use App\Security\SessionManager;
 use App\Services\Admin\AdminAccessService;
+use App\Services\Admin\AdminAuthService;
 use App\Services\Admin\AdminDashboardService;
 use App\Services\AuditLogger;
 use App\Services\Authorizer;
@@ -101,6 +102,7 @@ final class SecurityServiceProvider implements ServiceProviderInterface
         $container->singleton(UserService::class);
         $container->singleton(AdminDashboardService::class);
         $container->singleton(AdminAccessService::class);
+        $container->singleton(AdminAuthService::class);
     }
 
     public function boot(ContainerInterface $container): void

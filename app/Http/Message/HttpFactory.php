@@ -73,18 +73,19 @@ final class HttpFactory implements
         $method = isset($_SERVER['REQUEST_METHOD']) && is_string($_SERVER['REQUEST_METHOD'])
             ? $_SERVER['REQUEST_METHOD']
             : 'GET';
-        $uriString = isset($_SERVER['REQUEST_URI']) && is_string($_SERVER['REQUEST_URI'])
+        $rawUri = isset($_SERVER['REQUEST_URI']) && is_string($_SERVER['REQUEST_URI'])
             ? $_SERVER['REQUEST_URI']
             : '/';
+        $uriParts = parse_url($rawUri);
+        $path = is_array($uriParts) && isset($uriParts['path']) ? '/' . ltrim($uriParts['path'], '/') : '/';
+        $query = is_array($uriParts) && isset($uriParts['query']) && $uriParts['query'] !== '' ? '?' . $uriParts['query'] : '';
         $host = isset($_SERVER['HTTP_HOST']) && is_string($_SERVER['HTTP_HOST']) && $_SERVER['HTTP_HOST'] !== ''
             ? $_SERVER['HTTP_HOST']
             : 'localhost';
         $scheme = isset($_SERVER['HTTPS']) && is_string($_SERVER['HTTPS']) && strtolower($_SERVER['HTTPS']) !== 'off'
             ? 'https'
             : 'http';
-        if (str_starts_with($uriString, '/')) {
-            $uriString = $scheme . '://' . $host . $uriString;
-        }
+        $uriString = $scheme . '://' . $host . $path . $query;
 
         $headers = [];
         foreach ($_SERVER as $key => $value) {
@@ -94,13 +95,16 @@ final class HttpFactory implements
             if (str_starts_with($key, 'HTTP_')) {
                 $name = str_replace('_', '-', strtolower(substr($key, 5)));
                 $headers[$name] = (string) $value;
+            } elseif (in_array($key, ['CONTENT_TYPE', 'CONTENT_LENGTH'], true)) {
+                $name = str_replace('_', '-', strtolower($key));
+                $headers[$name] ??= (string) $value;
             }
         }
 
-        $rawBody = (string) file_get_contents('php://input');
+        $rawBody = (string) file_get_contents('php://input', false, null, 0, 2_097_152);
         $parsedBody = $_POST !== [] ? $_POST : null;
-        if ($parsedBody === null && $rawBody !== '' && str_contains($headers['content-type'] ?? '', 'application/json')) {
-            $decoded = json_decode($rawBody, true);
+        if ($parsedBody === null && $rawBody !== '' && str_contains(strtolower($headers['content-type'] ?? ''), 'application/json')) {
+            $decoded = json_decode($rawBody, true, 64);
             if (is_array($decoded)) {
                 $parsedBody = $decoded;
             }

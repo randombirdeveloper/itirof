@@ -10,9 +10,11 @@ use App\Contracts\ViewRendererInterface;
 use App\DTO\Request\LoginRequest;
 use App\DTO\Request\RegisterUserRequest;
 use App\Enums\HttpStatus;
+use App\Enums\Locale;
 use App\Http\JsonResponder;
 use Extensions\Auth\DTO\Request\PasswordResetConfirmRequest;
 use Extensions\Auth\DTO\Request\PasswordResetLinkRequest;
+use Extensions\Auth\DTO\Request\UpdateAuthSettingsRequest;
 use Extensions\Auth\DTO\Request\VerifyEmailTokenRequest;
 use Extensions\Auth\DTO\Response\AuthPortalResponse;
 use Extensions\Auth\Enums\AuthLang;
@@ -54,6 +56,33 @@ final readonly class AuthPortalController
             AuthView::FORGOT->value,
             $this->sharedViewData($this->translator->get(AuthLang::PAGE_FORGOT_TITLE->value), AuthRoute::FORGOT_PAGE->value),
         );
+    }
+
+    public function adminIndex(): ResponseInterface
+    {
+        return $this->view->renderResponse(
+            AuthView::ADMIN->value,
+            [
+                'page_name' => AuthRoute::ADMIN_INDEX->value,
+                'page_title' => $this->translator->get(AuthLang::ADMIN_TITLE->value),
+                'page_subtitle' => $this->translator->get(AuthLang::ADMIN_SUBTITLE->value),
+                'page_icon' => 'fa-solid fa-user-lock',
+                'settings' => $this->portal->getSettings(),
+                'auth_settings_url' => $this->url(AuthRoute::ADMIN_SETTINGS->value),
+            ],
+        );
+    }
+
+    public function updateSettings(UpdateAuthSettingsRequest $request): ResponseInterface
+    {
+        $payload = $this->portal->updateSettings($request);
+        $dto = new AuthPortalResponse(
+            action: 'auth.settings.update',
+            message: $this->translator->get(AuthLang::MSG_SETTINGS_SAVED->value),
+            payload: $payload,
+        );
+
+        return $this->responder->respond($dto, HttpStatus::OK);
     }
 
     public function register(RegisterUserRequest $request): ResponseInterface
@@ -131,11 +160,14 @@ final readonly class AuthPortalController
     private function sharedViewData(string $pageTitle, string $currentRoute = AuthRoute::LOGIN_PAGE->value): array
     {
         $activeLocale = $this->translator->locale();
-        $targetLocale = $activeLocale === \App\Enums\Locale::EN ? \App\Enums\Locale::TR : \App\Enums\Locale::EN;
+        $targetLocale = $activeLocale === Locale::EN ? Locale::TR : Locale::EN;
+        $settings = $this->portal->getSettings();
 
         return [
             'page_title' => $pageTitle,
             'current_user' => $this->portal->currentUserSummary(),
+            'allow_registration' => $settings['allow_registration'] ?? true,
+            'allow_login' => $settings['allow_login'] ?? true,
             'login_page_url' => $this->url(AuthRoute::LOGIN_PAGE->value),
             'register_page_url' => $this->url(AuthRoute::REGISTER_PAGE->value),
             'forgot_page_url' => $this->url(AuthRoute::FORGOT_PAGE->value),
@@ -150,7 +182,7 @@ final readonly class AuthPortalController
         ];
     }
 
-    private function url(string $routeName, array $params = [], ?\App\Enums\Locale $locale = null): string
+    private function url(string $routeName, array $params = [], ?Locale $locale = null): string
     {
         if ($this->router === null || !isset($this->router->routes()[$routeName])) {
             return '';

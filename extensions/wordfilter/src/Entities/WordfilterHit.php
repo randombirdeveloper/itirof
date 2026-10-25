@@ -17,12 +17,16 @@ use Extensions\Wordfilter\Enums\WordfilterTable;
     WordfilterColumn::CONTEXT_TYPE,
     WordfilterColumn::FIELD_NAME,
     WordfilterColumn::CONTENT_HASH,
-    WordfilterColumn::VERSION,
 )]
 #[Hidden]
 final class WordfilterHit extends BaseEntity
 {
     public static function usesSoftDeletes(): bool
+    {
+        return false;
+    }
+
+    public static function usesOptimisticLock(): bool
     {
         return false;
     }

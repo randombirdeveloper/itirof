@@ -22,7 +22,7 @@ final readonly class AuditLogger implements AuditLoggerInterface
 {
     public function __construct(
         private LoggerFactoryInterface $loggerFactory = new LoggerFactory(),
-        private ?SchemaBuilder $schema = null,
+        private ?SchemaBuilder $schema = new SchemaBuilder(),
         private AuditLogRepositoryInterface $logs = new AuditLogRepository(),
         private ?ErrorHandlerInterface $errorHandler = null,
     ) {}

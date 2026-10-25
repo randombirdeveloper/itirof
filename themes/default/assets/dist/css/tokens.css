@@ -55,6 +55,8 @@
   --font-family-serif: Georgia, "Times New Roman", serif;
   --font-family-heading: var(--font-family-serif);
   --font-family-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-sans: var(--font-family-base);
+  --font-display: var(--font-family-heading);
   --container-max: 1120px;
   --header-height: 60px;
   --mobile-bar-height: 58px;
@@ -238,6 +240,7 @@ html.ocean {
   --color-surface: var(--n-surface);
   --color-bg-surface: var(--n-surface);
   --color-surface-elevated: var(--n-elevated);
+  --color-surface-muted: var(--n-elevated);
   --color-surface-hover: var(--n-hover);
   --color-surface-active: var(--n-active);
   --header-bg: var(--n-surface);
@@ -246,6 +249,7 @@ html.ocean {
   --color-border-strong: var(--n-border-strong);
   --color-text: var(--t-1);
   --color-text-secondary: var(--t-2);
+  --color-text-muted: var(--t-2);
   --color-text-dim: var(--t-3);
   --color-text-disabled: var(--t-4);
   --color-primary: var(--accent-500);

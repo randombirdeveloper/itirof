@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="{{ locale|default('en') }}" data-theme="light" data-theme-accent="crimson">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>{% block title %}{{ page_title|default(t('common.admin.login_title')) }} · {{ t('theme.shell.brand_name') }}{% endblock %}</title>
+    <link rel="stylesheet" href="{{ asset('app.css') }}">
+    {{ asset_styles(csp_nonce|default(null)) }}
+    {{ hook('head.end') }}
+</head>
+<body class="theme-default theme-admin theme-standalone-surface" data-module="DialogModal" data-open-class="is-open">
+    {{ hook('body.start') }}
+    <main class="standalone-viewport admin-auth-stage" id="admin-auth-main">
+        {% block admin_auth_content %}{% endblock %}
+    </main>
+    {% include 'partials/theme-widget.twig' %}
+    <script type="module" src="{{ asset('loader.js') }}" defer{% if csp_nonce is defined and csp_nonce %} nonce="{{ csp_nonce }}"{% endif %}></script>
+    {{ asset_scripts(csp_nonce|default(null)) }}
+    {{ hook('body.end') }}
+</body>
+</html>

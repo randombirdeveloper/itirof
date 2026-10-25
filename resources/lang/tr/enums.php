@@ -54,6 +54,7 @@ return [
     'enums.admin_page_name.users' => 'Kullanıcılar',
     'enums.admin_page_name.roles' => 'Roller ve Yetkiler',
     'enums.admin_page_name.audit_logs' => 'Denetim Kayıtları',
+    'enums.admin_page_name.login' => 'Yönetici Girişi',
     'enums.screening_decision.allowed' => 'İzin Verildi',
     'enums.screening_decision.flagged' => 'İncelemeye Alındı',
     'enums.screening_decision.rejected' => 'Reddedildi',

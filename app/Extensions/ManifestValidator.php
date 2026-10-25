@@ -6,6 +6,7 @@ namespace App\Extensions;
 
 use App\Enums\HookName;
 use App\Enums\LangKey;
+use App\Enums\PermissionKey;
 use App\Exceptions\ExtensionException;
 
 final readonly class ManifestValidator
@@ -94,6 +95,8 @@ final readonly class ManifestValidator
             throw new ExtensionException(LangKey::ERROR_EXTENSION_INVALID, parameters: ['field' => 'provider']);
         }
 
+        $this->validatePermissionsAndClasses($manifest, $namespace);
+
         foreach (['migrations', 'routes', 'translations', 'views'] as $pathField) {
             if (isset($manifest[$pathField])) {
                 if (!is_string($manifest[$pathField])) {
@@ -103,19 +106,7 @@ final readonly class ManifestValidator
             }
         }
 
-        if (isset($manifest['assets']) && is_array($manifest['assets'])) {
-            foreach (['css', 'js'] as $group) {
-                $items = $manifest['assets'][$group] ?? [];
-                if (is_array($items)) {
-                    foreach ($items as $item) {
-                        if (!is_string($item)) {
-                            throw new ExtensionException(LangKey::ERROR_EXTENSION_INVALID);
-                        }
-                        $this->assertSafeRelativePath($item);
-                    }
-                }
-            }
-        }
+        $this->validateAssets($manifest);
 
         if (array_key_exists('components', $manifest)) {
             if (!is_array($manifest['components'])) {
@@ -161,6 +152,8 @@ final readonly class ManifestValidator
                 $this->assertSafeRelativePath($manifest[$pathField]);
             }
         }
+
+        $this->validateAssets($manifest);
 
         $providedStrings = array_filter($hooksProvided, 'is_string');
         foreach (self::REQUIRED_THEME_HOOKS as $requiredHook) {
@@ -208,6 +201,48 @@ final readonly class ManifestValidator
         foreach (array_keys($manifest) as $key) {
             if (!is_string($key) || !in_array($key, $allowed, true)) {
                 throw new ExtensionException(LangKey::ERROR_EXTENSION_INVALID, parameters: ['key' => (string) $key]);
+            }
+        }
+    }
+
+    private function validatePermissionsAndClasses(array $manifest, string $namespace): void
+    {
+        $corePerms = array_map(static fn(PermissionKey $k): string => $k->value, PermissionKey::cases());
+        foreach (is_array($manifest['permissions'] ?? null) ? $manifest['permissions'] : [] as $perm) {
+            if (!is_string($perm) || in_array($perm, $corePerms, true)) {
+                throw new ExtensionException(LangKey::ERROR_EXTENSION_INVALID, parameters: ['field' => 'permissions']);
+            }
+        }
+        foreach (is_array($manifest['middleware'] ?? null) ? $manifest['middleware'] : [] as $mwClass) {
+            if (!is_string($mwClass) || !str_starts_with($mwClass, $namespace . '\\')) {
+                throw new ExtensionException(LangKey::ERROR_EXTENSION_INVALID, parameters: ['field' => 'middleware']);
+            }
+        }
+        if (isset($manifest['hooks']) && is_array($manifest['hooks'])) {
+            foreach (['actions', 'filters'] as $hookGroup) {
+                foreach (is_array($manifest['hooks'][$hookGroup] ?? null) ? $manifest['hooks'][$hookGroup] : [] as $listeners) {
+                    foreach (is_array($listeners) ? $listeners : [] as $listener) {
+                        $class = is_string($listener) ? $listener : (is_array($listener) && is_string($listener['class'] ?? null) ? $listener['class'] : '');
+                        if ($class === '' || !str_starts_with($class, $namespace . '\\')) {
+                            throw new ExtensionException(LangKey::ERROR_EXTENSION_INVALID, parameters: ['field' => 'hooks']);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private function validateAssets(array $manifest): void
+    {
+        if (!isset($manifest['assets']) || !is_array($manifest['assets'])) {
+            return;
+        }
+        foreach (['css', 'js'] as $group) {
+            foreach (is_array($manifest['assets'][$group] ?? null) ? $manifest['assets'][$group] : [] as $item) {
+                if (!is_string($item)) {
+                    throw new ExtensionException(LangKey::ERROR_EXTENSION_INVALID);
+                }
+                $this->assertSafeRelativePath($item);
             }
         }
     }

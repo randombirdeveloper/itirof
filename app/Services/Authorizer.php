@@ -19,7 +19,9 @@ use App\Enums\PermissionKey;
 use App\Enums\RoleRelation;
 use App\Enums\SecurityEvent;
 use App\Enums\UserRelation;
+use App\Enums\UserStatus;
 use App\Exceptions\AuthorizationException;
+use App\Exceptions\NotFoundException;
 use App\Repositories\RoleRepository;
 use App\Repositories\UserRepository;
 
@@ -77,6 +79,12 @@ final readonly class Authorizer implements AuthorizerInterface
     public function assignRole(int $actorId, int $targetUserId, string $roleSlug): void
     {
         $this->assertCan($actorId, PermissionKey::ROLE_ASSIGN);
+        if ($actorId === $targetUserId) {
+            throw new AuthorizationException(LangKey::ERROR_FORBIDDEN, ['role' => $roleSlug]);
+        }
+        if ($this->users->findById($targetUserId) === null) {
+            throw new NotFoundException(LangKey::USER_NOT_FOUND);
+        }
 
         $role = $this->roles->findBySlug($roleSlug);
         $roleId = $role?->id();
@@ -121,7 +129,7 @@ final readonly class Authorizer implements AuthorizerInterface
         }
 
         $user = $this->users->findWithRolesAndPermissions($userId);
-        if ($user === null) {
+        if ($user === null || $user->status() !== UserStatus::ACTIVE) {
             return [];
         }
 

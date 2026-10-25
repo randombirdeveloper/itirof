@@ -31,7 +31,13 @@ final class UploadedFile implements UploadedFileInterface
 
     public function moveTo(string $targetPath): void
     {
-        if ($this->moved || $this->error !== UPLOAD_ERR_OK || $targetPath === '') {
+        if (
+            $this->moved
+            || $this->error !== UPLOAD_ERR_OK
+            || $targetPath === ''
+            || str_contains($targetPath, "\0")
+            || preg_match('#(?:^|[/\\\\])\.\.(?:[/\\\\]|$)#', $targetPath) === 1
+        ) {
             throw new RuntimeException();
         }
 

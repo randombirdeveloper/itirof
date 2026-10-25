@@ -136,8 +136,8 @@ final readonly class AdminSidebarRenderer implements AdminSidebarRendererInterfa
         if ($permission === null || $permission === '') {
             return true;
         }
-        if ($this->authorizer === null) {
-            return true;
+        if ($this->authorizer === null || $userId <= 0) {
+            return false;
         }
 
         return $this->authorizer->can($userId, $permission);

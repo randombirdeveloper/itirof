@@ -41,6 +41,11 @@ final class AuthExtensionFeatureTest extends TestCase
         $this->app = new Application();
         $this->app->boot();
 
+        $config = $this->app->container()->get(\App\Contracts\ConfigInterface::class);
+        if ($config instanceof \App\Config\ConfigRepository) {
+            $config->set(\App\Enums\ConfigKey::SECURITY_AUTH_RATE_LIMIT, 20);
+        }
+
         $conn = $this->app->container()->get(ConnectionManager::class);
         self::assertInstanceOf(ConnectionManager::class, $conn);
         BaseEntity::setConnection($conn);
@@ -144,7 +149,15 @@ final class AuthExtensionFeatureTest extends TestCase
         $regJson = json_decode((string) $regResp->getBody(), true);
         self::assertIsArray($regJson);
         $regData = is_array($regJson['data'] ?? null) ? $regJson['data'] : [];
-        $verifyToken = is_string($regData['verification_token'] ?? null) ? $regData['verification_token'] : '';
+        self::assertArrayNotHasKey('verification_token', $regData);
+
+        $users = $this->app->container()->get(\App\Contracts\UserRepositoryInterface::class);
+        self::assertInstanceOf(\App\Contracts\UserRepositoryInterface::class, $users);
+        $createdUser = $users->findByEmail('plugin.user@example.com');
+        self::assertNotNull($createdUser);
+        $emailVerifier = $this->app->container()->get(\App\Services\EmailVerificationService::class);
+        self::assertInstanceOf(\App\Services\EmailVerificationService::class, $emailVerifier);
+        $verifyToken = $emailVerifier->generateToken($createdUser);
         self::assertNotSame('', $verifyToken);
 
         $inactiveLogin = $this->post('/en/auth/login/submit', [
@@ -173,7 +186,12 @@ final class AuthExtensionFeatureTest extends TestCase
         $resetJson = json_decode((string) $resetLinkResp->getBody(), true);
         self::assertIsArray($resetJson);
         $resetData = is_array($resetJson['data'] ?? null) ? $resetJson['data'] : [];
-        $resetToken = is_string($resetData['reset_token'] ?? null) ? $resetData['reset_token'] : '';
+        self::assertArrayNotHasKey('reset_token', $resetData);
+        self::assertTrue($resetData['accepted'] ?? false);
+
+        $resetService = $this->app->container()->get(\App\Services\PasswordResetService::class);
+        self::assertInstanceOf(\App\Services\PasswordResetService::class, $resetService);
+        $resetToken = (string) $resetService->issueToken('plugin.user@example.com');
         self::assertSame(64, strlen($resetToken));
 
         $resetConfirmResp = $this->post('/en/auth/password-reset/confirm', [
@@ -191,6 +209,61 @@ final class AuthExtensionFeatureTest extends TestCase
 
         $logoutResp = $this->post('/en/auth/logout', []);
         self::assertSame(HttpStatus::OK->value, $logoutResp->getStatusCode());
+    }
+
+    public function test_member_registration_and_login_can_be_closed_while_admin_login_stays_open(): void
+    {
+        $this->manager->install('auth');
+        $this->manager->attach('auth');
+        $this->session->start();
+
+        $portal = $this->app->container()->get(\Extensions\Auth\Services\AuthPortalService::class);
+        self::assertInstanceOf(\Extensions\Auth\Services\AuthPortalService::class, $portal);
+        $portal->updateSettings(new \Extensions\Auth\DTO\Request\UpdateAuthSettingsRequest(allow_registration: 0, allow_login: 1));
+        self::assertFalse($portal->isRegistrationAllowed());
+        self::assertTrue($portal->isLoginAllowed());
+
+        $regPage = $this->get('/en/auth/register');
+        self::assertSame(HttpStatus::OK->value, $regPage->getStatusCode());
+        self::assertStringContainsString('data-auth-closed="register"', (string) $regPage->getBody());
+
+        $blockedReg = $this->post('/en/auth/register/submit', ['name' => 'Blocked', 'email' => 'blocked@example.com', 'password' => 'StrongPass123!@#', 'locale' => 'en']);
+        self::assertSame(HttpStatus::FORBIDDEN->value, $blockedReg->getStatusCode());
+
+        $portal->updateSettings(new \Extensions\Auth\DTO\Request\UpdateAuthSettingsRequest(allow_registration: 0, allow_login: 0));
+        self::assertFalse($portal->isLoginAllowed());
+
+        $loginPage = $this->get('/en/auth/login');
+        self::assertSame(HttpStatus::OK->value, $loginPage->getStatusCode());
+        self::assertStringContainsString('data-auth-closed="login"', (string) $loginPage->getBody());
+
+        $auth = $this->app->container()->get(\App\Contracts\AuthServiceInterface::class);
+        $users = $this->app->container()->get(\App\Contracts\UserRepositoryInterface::class);
+        $roles = $this->app->container()->get(\App\Contracts\RoleRepositoryInterface::class);
+        $perms = $this->app->container()->get(\App\Contracts\PermissionRepositoryInterface::class);
+        self::assertInstanceOf(\App\Contracts\AuthServiceInterface::class, $auth);
+        self::assertInstanceOf(\App\Contracts\UserRepositoryInterface::class, $users);
+        self::assertInstanceOf(\App\Contracts\RoleRepositoryInterface::class, $roles);
+        self::assertInstanceOf(\App\Contracts\PermissionRepositoryInterface::class, $perms);
+
+        $adminUser = $users->save(new \App\Entities\User([
+            \App\Enums\UserColumn::NAME->value => 'Root Admin',
+            \App\Enums\UserColumn::EMAIL->value => 'admin.open@example.com',
+            \App\Enums\UserColumn::PASSWORD_HASH->value => $auth->hashPassword('StrongPass123!@#'),
+            \App\Enums\UserColumn::STATUS->value => UserStatus::ACTIVE,
+            \App\Enums\UserColumn::LOCALE->value => \App\Enums\Locale::EN,
+        ]));
+        $role = $roles->save(new \App\Entities\Role([\App\Enums\RoleColumn::SLUG->value => 'super_admin_test', \App\Enums\RoleColumn::NAME_KEY->value => 'Super Admin']));
+        $perm = $perms->findByKey(\App\Enums\PermissionKey::ADMIN_ACCESS->value)
+            ?? $perms->save(new \App\Entities\Permission([\App\Enums\PermissionColumn::KEY_NAME->value => \App\Enums\PermissionKey::ADMIN_ACCESS->value]));
+        $roles->grantPermission((int) $role->id(), (int) $perm->id());
+        $users->assignRole((int) $adminUser->id(), (int) $role->id());
+
+        $blockedMemberLogin = $this->post('/en/auth/login/submit', ['email' => 'admin.open@example.com', 'password' => 'StrongPass123!@#']);
+        self::assertSame(HttpStatus::FORBIDDEN->value, $blockedMemberLogin->getStatusCode());
+
+        $adminLogin = $this->post('/en/admin/sign-in/submit', ['email' => 'admin.open@example.com', 'password' => 'StrongPass123!@#']);
+        self::assertSame(HttpStatus::OK->value, $adminLogin->getStatusCode());
     }
 
     private function get(string $path): ResponseInterface

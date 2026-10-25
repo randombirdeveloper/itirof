@@ -38,12 +38,16 @@ final readonly class CsrfGuard implements CsrfGuardInterface
 
     public function verifyRequest(ServerRequestInterface $request): void
     {
-        $method = HttpMethod::tryFrom(strtoupper($request->getMethod())) ?? HttpMethod::GET;
-        if (!in_array($method, [HttpMethod::POST, HttpMethod::PUT, HttpMethod::PATCH, HttpMethod::DELETE], true)) {
+        $method = HttpMethod::tryFrom(strtoupper($request->getMethod()));
+        if ($method !== null && !in_array($method, [HttpMethod::POST, HttpMethod::PUT, HttpMethod::PATCH, HttpMethod::DELETE], true)) {
             return;
         }
 
-        $expected = $this->token();
+        $expected = $this->session->get(SessionKey::CSRF_TOKEN);
+        if (!is_string($expected) || strlen($expected) !== 64) {
+            throw new CsrfException(LangKey::ERROR_CSRF_INVALID);
+        }
+
         $parsedBody = $request->getParsedBody();
         $bodyToken = is_array($parsedBody) && is_string($parsedBody['_csrf'] ?? null)
             ? $parsedBody['_csrf']

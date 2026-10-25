@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\Config\ConfigRepository;
+use App\Config\EnvironmentLoader;
 use App\Contracts\AuditLoggerInterface;
 use App\Contracts\ConfigInterface;
 use App\Contracts\UserRepositoryInterface;
@@ -15,6 +16,7 @@ use App\Enums\SecurityEvent;
 use App\Enums\UserColumn;
 use App\Enums\UserStatus;
 use App\Exceptions\AuthenticationException;
+use App\Exceptions\ConfigException;
 use App\Repositories\UserRepository;
 use DateTimeImmutable;
 use DateTimeZone;
@@ -30,11 +32,16 @@ final readonly class EmailVerificationService
     public function generateToken(User $user, int $ttlSeconds = 3600): string
     {
         $userId = $user->id() ?? 0;
-        $expiresAt = time() + $ttlSeconds;
-        $payload = $userId . '|' . $user->email() . '|' . $expiresAt;
+        $expiresAt = time() + max(1, $ttlSeconds);
+        $payload = (string) json_encode([
+            'uid' => $userId,
+            'email' => $user->email(),
+            'status' => $user->status()->value,
+            'exp' => $expiresAt,
+        ], JSON_UNESCAPED_SLASHES);
         $signature = hash_hmac('sha256', $payload, $this->signingKey());
 
-        return base64_encode($payload . '|' . $signature);
+        return base64_encode($payload . '.' . $signature);
     }
 
     public function verifyToken(string $token, ?string $ipAddress = null): User
@@ -44,24 +51,36 @@ final readonly class EmailVerificationService
             throw new AuthenticationException(LangKey::ERROR_UNAUTHORIZED);
         }
 
-        $parts = explode('|', $decoded);
-        if (count($parts) !== 4) {
+        $sepPos = strrpos($decoded, '.');
+        if ($sepPos === false) {
             throw new AuthenticationException(LangKey::ERROR_UNAUTHORIZED);
         }
 
-        [$userIdStr, $email, $expiresStr, $signature] = $parts;
-        if (!is_numeric($userIdStr) || !is_numeric($expiresStr) || time() > (int) $expiresStr) {
-            throw new AuthenticationException(LangKey::ERROR_UNAUTHORIZED);
-        }
-
-        $payload = $userIdStr . '|' . $email . '|' . $expiresStr;
+        $payload = substr($decoded, 0, $sepPos);
+        $signature = substr($decoded, $sepPos + 1);
         $expected = hash_hmac('sha256', $payload, $this->signingKey());
         if (!hash_equals($expected, $signature)) {
             throw new AuthenticationException(LangKey::ERROR_UNAUTHORIZED);
         }
 
-        $user = $this->users->findById((int) $userIdStr);
-        if ($user === null || $user->email() !== $email) {
+        $data = json_decode($payload, true, 8);
+        if (
+            !is_array($data)
+            || !is_int($data['uid'] ?? null)
+            || !is_string($data['email'] ?? null)
+            || !is_int($data['exp'] ?? null)
+            || time() > $data['exp']
+        ) {
+            throw new AuthenticationException(LangKey::ERROR_UNAUTHORIZED);
+        }
+
+        $user = $this->users->findById($data['uid']);
+        if (
+            $user === null
+            || $user->email() !== $data['email']
+            || $user->status() !== UserStatus::PENDING
+            || $user->get(UserColumn::EMAIL_VERIFIED_AT) !== null
+        ) {
             throw new AuthenticationException(LangKey::ERROR_UNAUTHORIZED);
         }
 
@@ -78,6 +97,11 @@ final readonly class EmailVerificationService
 
     private function signingKey(): string
     {
-        return $this->config->getString(ConfigKey::APP_KEY, 'default-signing-key');
+        $key = trim($this->config->getString(ConfigKey::APP_KEY, ''));
+        if ($key === '' || $key === 'default-signing-key' || $key === EnvironmentLoader::DEFAULT_APP_KEY || strlen($key) < 16) {
+            throw new ConfigException(LangKey::ERROR_CONFIG_INVALID);
+        }
+
+        return hash_hkdf('sha256', $key, 32, 'email-verification-v1');
     }
 }

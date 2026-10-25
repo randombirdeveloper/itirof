@@ -240,11 +240,16 @@ final readonly class ComponentManifestValidator
 
     private function isValidUrlOrPath(string $value): bool
     {
-        if (str_starts_with($value, '/') && !str_starts_with($value, '//')) {
+        if (preg_match('/[\x00-\x1F\x7F\\\\]/', $value) === 1) {
+            return false;
+        }
+        if (preg_match('/^#[a-zA-Z0-9_-]*$/', $value) === 1 || (str_starts_with($value, '/') && preg_match('#^/[\s/\\\\]#', $value) !== 1)) {
             return true;
         }
+        $parts = parse_url($value);
 
-        return (str_starts_with($value, 'https://') || str_starts_with($value, 'http://'))
+        return is_array($parts) && !isset($parts['user']) && !isset($parts['pass'])
+            && (str_starts_with($value, 'https://') || str_starts_with($value, 'http://'))
             && filter_var($value, FILTER_VALIDATE_URL) !== false;
     }
 

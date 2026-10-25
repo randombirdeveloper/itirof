@@ -69,7 +69,7 @@ final readonly class AppealService
             throw new ValidationException(['consent_given' => [ConfessionLang::ERROR_CONSENT_REQUIRED->value]]);
         }
 
-        $trackingCode = 'TRK-' . gmdate('Y') . '-' . strtoupper(bin2hex(random_bytes(3)));
+        $trackingCode = 'TRK-' . gmdate('Y') . '-' . strtoupper(bin2hex(random_bytes(8)));
 
         $appeal = $this->appeals->save(new Appeal([
             ConfessionColumn::TRACKING_CODE->value => $trackingCode,
@@ -83,7 +83,7 @@ final readonly class AppealService
             ConfessionColumn::APPLICANT_FULL_NAME->value => $this->sanitizer->cleanText($dto->applicant_full_name),
             ConfessionColumn::CONTACT_EMAIL->value => $this->sanitizer->cleanText($dto->contact_email),
             ConfessionColumn::CONTACT_PHONE->value => $this->sanitizer->cleanText($dto->contact_phone),
-            ConfessionColumn::CONTENT_URL->value => $this->sanitizer->cleanText($dto->content_url),
+            ConfessionColumn::CONTENT_URL->value => $this->sanitizer->sanitizeUrl($dto->content_url),
             ConfessionColumn::EVIDENCE_REFERENCE->value => $this->sanitizer->cleanText($dto->evidence_reference),
             ConfessionColumn::DETAILS->value => $this->sanitizer->cleanText($dto->details),
             ConfessionColumn::CONSENT_GIVEN->value => 1,
@@ -111,7 +111,7 @@ final readonly class AppealService
     public function findStatusByTrackingCode(string $trackingCode, ?Locale $locale = null): ?array
     {
         $clean = strtoupper(trim($trackingCode));
-        if ($clean === '' || preg_match('/^TRK-[0-9]{4}-[A-F0-9]{6}$/', $clean) !== 1) {
+        if ($clean === '' || preg_match('/^TRK-[0-9]{4}-[A-F0-9]{6,16}$/', $clean) !== 1) {
             return null;
         }
 

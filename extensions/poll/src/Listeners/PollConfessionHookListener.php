@@ -57,6 +57,8 @@ final readonly class PollConfessionHookListener
         $question = $context->get('poll_question', '');
         $options = $context->get('poll_options', []);
         $serialCode = $context->get('serial_code', '');
+        $status = $context->get('status', 'published');
+        $isPublished = !is_string($status) || in_array($status, ['published', 'featured'], true);
 
         if ($confessionId > 0 && is_string($question) && trim($question) !== '' && is_array($options)) {
             $this->polls->createFromConfession(
@@ -65,6 +67,7 @@ final readonly class PollConfessionHookListener
                 $question,
                 $options,
                 $this->resolveLocale($context),
+                $isPublished,
             );
         }
 

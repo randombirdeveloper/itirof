@@ -13,6 +13,16 @@ Rules for agents:
 
 ## [Unreleased]
 
+### Added
+
+- Phase 57: Added standalone Admin Panel Login screen (`RouteName::{ADMIN_LOGIN,ADMIN_LOGIN_ACTION,ADMIN_LOGOUT}` — `/en/admin/sign-in`, `/tr/yonetim/oturum-ac`) rendered via `components/admin/auth-shell.twig` and `components/admin/login-card.twig` (`AdminAuthController`, `AdminAuthService`) without public site `header`/`footer` or admin `sidebar`/`topbar`, verifying `PermissionKey::ADMIN_ACCESS` and remaining accessible even when member login is disabled.
+- Phase 57: Added independent member registration and member login toggles (`ConfigKey::{AUTH_ALLOW_REGISTRATION,AUTH_ALLOW_LOGIN}`, `HookName::{AUTH_BEFORE_REGISTER,AUTH_BEFORE_LOGIN}`) in `UserService` and persistent `au_settings` table (`AuthTable::SETTINGS`, `AuthSetting`, `AuthSettingRepository`, `AuthAccessGateListener`, `UpdateAuthSettingsRequest`) + Admin Panel settings view (`AuthRoute::{ADMIN_INDEX,ADMIN_SETTINGS}`) in `extensions/auth` (`vendor/auth`).
+- Phase 57: Extracted reusable appearance switcher partial (`themes/default/views/partials/theme-widget.twig`) and refactored `themes/default/views/errors/error.twig` & `resources/views/errors/error.twig` so `401`, `403`, `404`, `429`, and `500` error pages render standalone without site `header`, `footer`, or navigation menus while preserving full `themes/default` surface/accent theme support.
+
+### Changed
+
+- Phase 57: Unified visual tokens and component styles between `themes/admin-default`, `themes/admin-ocean`, `extensions/franchise`, and `themes/default` (`--accent-subtle`, `--accent-border`, `--surface-subtle`, `--surface-glass`, `--radius-card`, `--shadow-card`), replacing hardcoded rgba values with semantic CSS variables across all 4 surface modes (`light`, `dark`, `midnight`, `ocean`) and 5 accent palettes (`crimson`, `blue`, `emerald`, `cyan`, `amber`).
+
 ---
 
 ## [1.8.0] - 2026-10-25

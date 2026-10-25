@@ -7,3 +7,9 @@ vendor
 storage/*
 .phpunit.result.cache
 .php-cs-fixer.cache
+designitiraf
+docs
+deploy
+docker-compose*.yml
+phpunit.xml
+phpstan.neon

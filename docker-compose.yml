@@ -48,7 +48,6 @@ services:
       - redis_password
       - app_key
     volumes:
-      - ./:/var/www/html
       - storage:/var/www/html/storage
     depends_on:
       mariadb:

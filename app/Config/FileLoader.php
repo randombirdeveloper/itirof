@@ -50,6 +50,9 @@ final readonly class FileLoader implements FileLoaderInterface
         }
 
         $target = $realParent . DIRECTORY_SEPARATOR . basename($candidate);
+        if (is_link($target)) {
+            throw new FileAccessException(LangKey::ERROR_FILE_OUTSIDE_ROOT, ['path' => $path]);
+        }
         $this->assertWithinAllowedRoots($target);
 
         return $target;
@@ -89,6 +92,12 @@ final readonly class FileLoader implements FileLoaderInterface
         file_put_contents($safeTarget, $content, LOCK_EX);
     }
 
+    public function appendFile(string $path, string $content): void
+    {
+        $safeTarget = $this->resolveSafePath($path, false);
+        file_put_contents($safeTarget, $content, FILE_APPEND | LOCK_EX);
+    }
+
     public function loadPhpArray(string $path): array
     {
         $loaded = $this->loadPhpValue($path);
@@ -109,7 +118,7 @@ final readonly class FileLoader implements FileLoaderInterface
     public function loadJson(string $path): array
     {
         $raw = $this->readFile($path);
-        $decoded = json_decode($raw, true);
+        $decoded = json_decode($raw, true, 64);
         if (!is_array($decoded)) {
             throw new FileAccessException(LangKey::ERROR_CONFIG_INVALID, ['path' => $path]);
         }

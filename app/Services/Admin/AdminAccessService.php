@@ -24,11 +24,13 @@ use App\Enums\AdminPageName;
 use App\Enums\AuditLogColumn;
 use App\Enums\LangKey;
 use App\Enums\PermissionColumn;
+use App\Enums\PermissionKey;
 use App\Enums\RoleColumn;
 use App\Enums\RoleRelation;
 use App\Enums\SecurityEvent;
 use App\Enums\UserColumn;
 use App\Enums\UserStatus;
+use App\Exceptions\AuthorizationException;
 use App\Exceptions\NotFoundException;
 use App\I18n\Translator;
 use App\Repositories\AuditLogRepository;
@@ -80,6 +82,11 @@ final readonly class AdminAccessService
 
     public function updateUserStatus(UpdateUserStatusRequest $dto, ?string $ip = null): AdminActionResponse
     {
+        $actorId = $this->auth?->currentUser()?->id();
+        if ($actorId !== null && $actorId === $dto->user_id) {
+            throw new AuthorizationException(LangKey::ERROR_FORBIDDEN);
+        }
+
         $user = $this->users->findById($dto->user_id);
         if (!$user instanceof User || $user->id() === null) {
             throw new NotFoundException(LangKey::USER_NOT_FOUND);
@@ -87,8 +94,8 @@ final readonly class AdminAccessService
 
         $user->set(UserColumn::STATUS, $dto->status);
         $this->users->save($user);
+        $this->authorizer?->invalidateUser($dto->user_id);
 
-        $actorId = $this->auth?->currentUser()?->id();
         $this->auditLogger->record(
             SecurityEvent::USER_STATUS_CHANGED,
             $actorId,
@@ -138,8 +145,13 @@ final readonly class AdminAccessService
     public function grantRolePermission(AssignRolePermissionsRequest $dto, ?string $ip = null): AdminActionResponse
     {
         $actorId = $this->auth?->currentUser()?->id() ?? 0;
-        if ($this->authorizer !== null && $actorId > 0) {
+        if ($this->authorizer !== null) {
+            $this->authorizer->assertCan($actorId, PermissionKey::ROLE_MANAGE);
             $this->authorizer->assertCan($actorId, $dto->permission_key);
+        }
+
+        if ($this->roles->findById($dto->role_id) === null) {
+            throw new NotFoundException(LangKey::ERROR_NOT_FOUND);
         }
 
         $perm = $this->permissions->findByKey($dto->permission_key);
@@ -148,6 +160,14 @@ final readonly class AdminAccessService
         }
 
         $this->roles->grantPermission($dto->role_id, $perm->id());
+        if ($this->authorizer !== null) {
+            foreach ($this->users->findAllWithRoles() as $user) {
+                if ($user instanceof User && $user->id() !== null) {
+                    $this->authorizer->invalidateUser($user->id());
+                }
+            }
+        }
+
         $this->auditLogger->record(
             SecurityEvent::ROLE_ASSIGNED,
             $actorId > 0 ? $actorId : null,

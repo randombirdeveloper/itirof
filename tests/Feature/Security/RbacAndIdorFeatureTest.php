@@ -192,6 +192,29 @@ final class RbacAndIdorFeatureTest extends TestCase
         self::assertSame(HttpStatus::FORBIDDEN->value, $idorResponse->getStatusCode());
     }
 
+    public function testSelfRoleAssignmentAndSuspendedUserPermissionsAreBlocked(): void
+    {
+        $authorizer = $this->app->container()->get(AuthorizerInterface::class);
+        self::assertInstanceOf(AuthorizerInterface::class, $authorizer);
+
+        $actor = $this->createUser('selfassign@example.com');
+        $actorId = (int) $actor->id();
+        $permAssign = $this->createPermission(PermissionKey::ROLE_ASSIGN);
+        $role = $this->createRole('manager');
+        $this->roles->grantPermission((int) $role->id(), (int) $permAssign->id());
+        $this->users->assignRole($actorId, (int) $role->id());
+
+        self::assertTrue($authorizer->can($actorId, PermissionKey::ROLE_ASSIGN));
+        $actor->update(['status' => UserStatus::BANNED->value]);
+        $authorizer->invalidateUser($actorId);
+        self::assertFalse($authorizer->can($actorId, PermissionKey::ROLE_ASSIGN));
+
+        $actor->update(['status' => UserStatus::ACTIVE->value]);
+        $authorizer->invalidateUser($actorId);
+        $this->expectException(AuthorizationException::class);
+        $authorizer->assignRole($actorId, $actorId, 'manager');
+    }
+
     private function createUser(string $email): User
     {
         $user = new User([

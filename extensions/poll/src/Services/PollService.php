@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Extensions\Poll\Services;
 
 use App\Contracts\AuditLoggerInterface;
-use App\Contracts\CacheStoreInterface;
 use App\Contracts\RouterInterface;
 use App\Contracts\SanitizerInterface;
 use App\Contracts\SluggerInterface;
@@ -43,7 +42,6 @@ final readonly class PollService
         private TranslatorInterface $translator,
         private AuditLoggerInterface $audit,
         private ?RouterInterface $router = null,
-        private ?CacheStoreInterface $cache = null,
     ) {}
 
     public function getSidebarPoll(string $slug, string $currentPage, string $componentScope, Locale $locale, ?string $voterFingerprint = null): ?array
@@ -131,7 +129,6 @@ final readonly class PollService
 
         $poll->fill([PollColumn::TOTAL_VOTES->value => $poll->totalVotes() + 1]);
         $updatedPoll = $this->polls->save($poll);
-        $this->cache?->clear();
 
         $this->audit->record(
             SecurityEvent::EXTENSION_ACTION,
@@ -145,17 +142,17 @@ final readonly class PollService
         return $this->formatPoll($reloaded, $this->translator->locale(), $fingerprint);
     }
 
-    public function createFromConfession(int $confessionId, string $serialCode, string $question, array $rawOptions, Locale $locale): ?Poll
+    public function createFromConfession(int $confessionId, string $serialCode, string $question, array $rawOptions, Locale $locale, bool $isPublished = true): ?Poll
     {
-        $cleanQuestion = $this->sanitizer->cleanText($question);
+        $cleanQuestion = mb_substr($this->sanitizer->cleanText($question), 0, 240);
         if ($confessionId <= 0 || mb_strlen($cleanQuestion) < 4) {
             return null;
         }
 
         $cleanOptions = [];
-        foreach ($rawOptions as $rawOpt) {
+        foreach (array_slice($rawOptions, 0, 4) as $rawOpt) {
             if (is_string($rawOpt)) {
-                $cleaned = $this->sanitizer->cleanText($rawOpt);
+                $cleaned = mb_substr($this->sanitizer->cleanText($rawOpt), 0, 120);
                 if ($cleaned !== '') {
                     $cleanOptions[] = $cleaned;
                 }
@@ -171,7 +168,7 @@ final readonly class PollService
             PollColumn::CONFESSION_ID->value => $confessionId,
             PollColumn::PLACEMENT->value => PollPlacement::FORUM->value,
             PollColumn::PAGE_SCOPE->value => PollPageScope::ALL->value,
-            PollColumn::STATUS->value => PollStatus::ACTIVE->value,
+            PollColumn::STATUS->value => $isPublished ? PollStatus::ACTIVE->value : PollStatus::DRAFT->value,
             PollColumn::ALLOW_MULTIPLE->value => 0,
             PollColumn::IS_PINNED->value => 0,
             PollColumn::TOTAL_VOTES->value => 0,
@@ -197,8 +194,6 @@ final readonly class PollService
                 $this->optionTranslations->saveTranslation($optId, $loc, $optText);
             }
         }
-
-        $this->cache?->clear();
 
         return $poll;
     }

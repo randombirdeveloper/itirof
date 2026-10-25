@@ -25,6 +25,13 @@ final class RoleRepository extends BaseRepository implements RoleRepositoryInter
         return Role::class;
     }
 
+    public function findById(int $id): ?Role
+    {
+        $entity = $this->find($id);
+
+        return $entity instanceof Role ? $entity : null;
+    }
+
     public function findBySlug(string $slug): ?Role
     {
         $entity = $this->query()->where(RoleColumn::SLUG, $slug)->first();

@@ -24,6 +24,8 @@ enum HookName: string
     case LAYOUT_SLOT = 'layout.slot';
     case CONTENT_SCREEN = 'content.screen';
     case SITE_RESOLVE = 'site.resolve';
+    case AUTH_BEFORE_REGISTER = 'auth.before_register';
+    case AUTH_BEFORE_LOGIN = 'auth.before_login';
 
     public function label(): string
     {

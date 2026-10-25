@@ -54,7 +54,7 @@ final readonly class MenuTargetValidator
 
     private function validatePathTarget(string $path): string
     {
-        if (!str_starts_with($path, '/') || str_starts_with($path, '//')) {
+        if (!str_starts_with($path, '/') || preg_match('#^/[\s/\\\\]#', $path) === 1 || preg_match('/[\x00-\x1F\x7F]/', $path) === 1) {
             throw new ValidationException(['target_value' => MenuLang::ERROR_INVALID_TARGET->value]);
         }
 
@@ -68,17 +68,14 @@ final readonly class MenuTargetValidator
     private function validateExternalTarget(string $url): string
     {
         if (
-            str_contains($url, "\r")
-            || str_contains($url, "\n")
-            || str_contains($url, "\0")
-            || str_contains($url, '\\')
+            preg_match('/[\x00-\x1F\x7F\\\\]/', $url) === 1
             || !str_starts_with(strtolower($url), 'https://')
         ) {
             throw new ValidationException(['target_value' => MenuLang::ERROR_INVALID_TARGET->value]);
         }
 
         $parts = parse_url($url);
-        if (!is_array($parts)) {
+        if (!is_array($parts) || isset($parts['user']) || isset($parts['pass'])) {
             throw new ValidationException(['target_value' => MenuLang::ERROR_INVALID_TARGET->value]);
         }
 

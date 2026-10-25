@@ -28,8 +28,7 @@ final readonly class ReportActionController
     {
         $locale = $this->translator->locale();
         $ip = $this->clientIp($httpRequest) ?? '127.0.0.1';
-        $userAgent = $httpRequest->getHeaderLine('User-Agent');
-        $reporterHash = hash('sha256', 'rp_actor:' . $ip . '|' . $userAgent);
+        $reporterHash = hash_hmac('sha256', 'rp_actor:' . $ip, 'report-actor-v1');
 
         $result = $this->service->submitReport($request, $locale, $reporterHash, $ip);
         $isDuplicate = ($result['duplicate'] ?? false) === true;
@@ -46,6 +45,10 @@ final readonly class ReportActionController
 
     private function clientIp(ServerRequestInterface $request): ?string
     {
+        $attrIp = $request->getAttribute('client_ip');
+        if (is_string($attrIp) && $attrIp !== '') {
+            return $attrIp;
+        }
         $server = $request->getServerParams();
         $ip = $server['REMOTE_ADDR'] ?? null;
 

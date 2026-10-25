@@ -107,24 +107,38 @@ final readonly class LayoutService
 
             return;
         }
-        $tree = $this->decodeDraftTree($existing);
         $nodeId = is_string($node['id'] ?? null) ? $node['id'] : '';
-        foreach ($tree as $item) {
+        $draftTree = $this->decodeDraftTree($existing);
+        $inDraft = false;
+        foreach ($draftTree as $item) {
             if (is_array($item) && ($item['id'] ?? null) === $nodeId) {
-                return;
+                $inDraft = true;
+                break;
             }
         }
-        $tree = $prepend ? array_merge([$node], $tree) : array_merge($tree, [$node]);
-        $encoded = (string) json_encode($tree, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-        $this->layouts->save($existing->set(PagebuilderColumn::DRAFT_TREE, $encoded));
+        if (!$inDraft) {
+            $draftTree = $prepend ? array_merge([$node], $draftTree) : array_merge($draftTree, [$node]);
+            $this->layouts->save($existing->set(PagebuilderColumn::DRAFT_TREE, (string) json_encode($draftTree, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)));
+        }
         if ($existing->id() !== null && $existing->publishedVersionId() !== null) {
             $version = $this->versions->findForLayout($existing->id(), $existing->publishedVersionId());
             if ($version !== null) {
-                $this->versions->save($version->set(PagebuilderColumn::TREE, $encoded));
+                $decoded = json_decode($version->tree(), true, 32);
+                $pubTree = is_array($decoded) && array_is_list($decoded) ? $decoded : [];
+                $inPub = false;
+                foreach ($pubTree as $item) {
+                    if (is_array($item) && ($item['id'] ?? null) === $nodeId) {
+                        $inPub = true;
+                        break;
+                    }
+                }
+                if (!$inPub) {
+                    $pubTree = $prepend ? array_merge([$node], $pubTree) : array_merge($pubTree, [$node]);
+                    $this->versions->save($version->set(PagebuilderColumn::TREE, (string) json_encode($pubTree, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)));
+                }
             }
         }
         $this->cache->deleteScoped(CacheKey::VIEW, self::SLOT_VERSION_CACHE_PREFIX . $slot);
-        $this->cache->clear();
     }
 
     public function saveDraft(

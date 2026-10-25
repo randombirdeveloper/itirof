@@ -14,7 +14,9 @@ use App\Enums\LangKey;
 use App\Enums\PasswordResetColumn;
 use App\Enums\SecurityEvent;
 use App\Enums\UserColumn;
+use App\Enums\UserStatus;
 use App\Exceptions\AuthenticationException;
+use App\Exceptions\ValidationException;
 use App\Repositories\PasswordResetRepository;
 use App\Repositories\UserRepository;
 use DateTimeImmutable;
@@ -33,13 +35,13 @@ final readonly class PasswordResetService
     public function issueToken(string $email, int $ttlSeconds = 1800, ?string $ipAddress = null): ?string
     {
         $user = $this->users->findByEmail(strtolower(trim($email)));
-        if ($user === null || $user->id() === null) {
+        if ($user === null || $user->id() === null || $user->status() === UserStatus::BANNED) {
             return null;
         }
 
         $plainToken = bin2hex(random_bytes(32));
         $tokenHash = hash('sha256', $plainToken);
-        $expiresAt = (new DateTimeImmutable('+' . $ttlSeconds . ' seconds', new DateTimeZone('UTC')))->format(DATE_ATOM);
+        $expiresAt = (new DateTimeImmutable('+' . max(60, $ttlSeconds) . ' seconds', new DateTimeZone('UTC')))->format(DATE_ATOM);
 
         $this->resets->save((new PasswordResetToken())->fill([
             PasswordResetColumn::USER_ID->value => $user->id(),
@@ -55,8 +57,14 @@ final readonly class PasswordResetService
 
     public function resetPassword(string $plainToken, string $newPassword, ?string $ipAddress = null): void
     {
-        if (strlen($plainToken) !== 64) {
+        if (strlen($plainToken) !== 64 || preg_match('/^[0-9a-f]{64}$/i', $plainToken) !== 1) {
             throw new AuthenticationException(LangKey::AUTH_PASSWORD_RESET_INVALID);
+        }
+        $pwdLen = mb_strlen($newPassword);
+        if ($pwdLen < 12 || $pwdLen > 255) {
+            throw new ValidationException([
+                'password' => [$pwdLen < 12 ? LangKey::VALIDATION_MIN_LENGTH->value : LangKey::VALIDATION_MAX_LENGTH->value],
+            ]);
         }
 
         $candidateHash = hash('sha256', $plainToken);
@@ -81,13 +89,21 @@ final readonly class PasswordResetService
 
         $userId = $record->get(PasswordResetColumn::USER_ID);
         $user = is_numeric($userId) ? $this->users->findById((int) $userId) : null;
-        if ($user === null) {
+        if ($user === null || $user->id() === null || $user->status() === UserStatus::BANNED) {
             throw new AuthenticationException(LangKey::AUTH_PASSWORD_RESET_INVALID);
         }
 
+        $usedTimestamp = $now->format(DATE_ATOM);
         $this->resets->save($record->fill([
-            PasswordResetColumn::USED_AT->value => $now->format(DATE_ATOM),
+            PasswordResetColumn::USED_AT->value => $usedTimestamp,
         ]));
+        foreach ($this->resets->findByUserId($user->id()) as $otherToken) {
+            if ($otherToken instanceof PasswordResetToken && !$otherToken->isUsed()) {
+                $this->resets->save($otherToken->fill([
+                    PasswordResetColumn::USED_AT->value => $usedTimestamp,
+                ]));
+            }
+        }
         $this->users->save($user->fill([
             UserColumn::PASSWORD_HASH->value => $this->auth->hashPassword($newPassword),
         ]));

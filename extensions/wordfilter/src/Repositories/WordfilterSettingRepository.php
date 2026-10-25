@@ -45,7 +45,6 @@ final class WordfilterSettingRepository extends BaseRepository
         $setting = new WordfilterSetting([
             WordfilterColumn::SETTING_KEY->value => $key,
             WordfilterColumn::SETTING_VALUE->value => $value,
-            WordfilterColumn::VERSION->value => 1,
         ]);
 
         return $setting->save();

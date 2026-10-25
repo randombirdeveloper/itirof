@@ -43,6 +43,8 @@ enum ConfigKey: string
     case VIEW_ADMIN_THEME = 'view.admin_theme';
     case MIDDLEWARE_ACTIVE = 'middleware.active';
     case ROUTES_LOCKED = 'routes.locked';
+    case AUTH_ALLOW_REGISTRATION = 'auth.allow_registration';
+    case AUTH_ALLOW_LOGIN = 'auth.allow_login';
 
     public function label(): string
     {

@@ -29,7 +29,7 @@ final readonly class ShipActionController
     {
         $locale = $this->translator->locale();
         $ip = $this->clientIp($httpRequest) ?? '127.0.0.1';
-        $voterHash = hash('sha256', 'sh_voter:' . $ip . '|' . $httpRequest->getHeaderLine('User-Agent'));
+        $voterHash = hash_hmac('sha256', 'sh_voter:' . $ip, 'ship-voter-v1');
 
         $pair = $this->service->createPair($request, $voterHash, $locale, $ip);
         $dto = new ShipActionResponse(
@@ -45,7 +45,7 @@ final readonly class ShipActionController
     {
         $locale = $this->translator->locale();
         $ip = $this->clientIp($httpRequest) ?? '127.0.0.1';
-        $voterHash = hash('sha256', 'sh_voter:' . $ip . '|' . $httpRequest->getHeaderLine('User-Agent'));
+        $voterHash = hash_hmac('sha256', 'sh_voter:' . $ip, 'ship-voter-v1');
 
         $result = $this->service->toggleVote($request, $voterHash);
         $dto = new ShipActionResponse(
@@ -59,6 +59,10 @@ final readonly class ShipActionController
 
     private function clientIp(ServerRequestInterface $request): ?string
     {
+        $attrIp = $request->getAttribute('client_ip');
+        if (is_string($attrIp) && $attrIp !== '') {
+            return $attrIp;
+        }
         $server = $request->getServerParams();
         $ip = $server['REMOTE_ADDR'] ?? null;
 

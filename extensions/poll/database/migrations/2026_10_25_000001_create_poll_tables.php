@@ -60,6 +60,7 @@ return new class implements MigrationInterface {
             ->int(PollColumn::POLL_ID)
             ->int(PollColumn::OPTION_ID)
             ->string(PollColumn::VOTER_FINGERPRINT, 64)
+            ->unique(PollColumn::POLL_ID, PollColumn::OPTION_ID, PollColumn::VOTER_FINGERPRINT)
             ->timestamps()
             ->build();
     }

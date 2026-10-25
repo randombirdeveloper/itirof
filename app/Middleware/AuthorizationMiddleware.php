@@ -12,6 +12,8 @@ use App\Enums\HttpMethod;
 use App\Enums\LangKey;
 use App\Enums\MiddlewareGroup;
 use App\Enums\MiddlewareName;
+use App\Enums\PermissionKey;
+use App\Enums\RouteName;
 use App\Exceptions\AuthenticationException;
 use App\Http\Routing\RouteMatch;
 use App\Http\Routing\Router;
@@ -21,7 +23,7 @@ use Psr\Http\Server\MiddlewareInterface;
 use Psr\Http\Server\RequestHandlerInterface;
 use Throwable;
 
-#[MiddlewareMeta(name: MiddlewareName::AUTHORIZATION, priority: 80, group: MiddlewareGroup::WEB)]
+#[MiddlewareMeta(name: MiddlewareName::AUTHORIZATION, priority: 80, group: MiddlewareGroup::GLOBAL)]
 final readonly class AuthorizationMiddleware implements MiddlewareInterface
 {
     public function __construct(
@@ -46,6 +48,11 @@ final readonly class AuthorizationMiddleware implements MiddlewareInterface
                 }
             }
             $requiredPermission = $match?->route->permission;
+            $routeName = $match?->route->routeName ?? '';
+            $isPublicAdminAuth = in_array($routeName, [RouteName::ADMIN_LOGIN->value, RouteName::ADMIN_LOGIN_ACTION->value], true);
+            if ((!is_string($requiredPermission) || $requiredPermission === '') && $match?->route->isAdmin === true && !$isPublicAdminAuth) {
+                $requiredPermission = PermissionKey::ADMIN_ACCESS->value;
+            }
         }
 
         if (is_string($requiredPermission) && $requiredPermission !== '') {

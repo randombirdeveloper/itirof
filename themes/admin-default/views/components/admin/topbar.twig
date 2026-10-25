@@ -16,7 +16,15 @@
         </button>
         <a href="{{ route('home') }}" class="btn btn-secondary btn-sm">
             <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
-            <span>{{ t('common.admin.view_site') }}</span>
+            <span class="hide-mobile">{{ t('common.admin.view_site') }}</span>
         </a>
+        <form method="post" action="{{ route('admin.logout') }}" class="admin-inline-form">
+            {{ ui_button({
+                type: 'submit',
+                variant: 'ghost',
+                icon: 'fa-solid fa-right-from-bracket',
+                label: t('common.admin.logout_button')
+            }) }}
+        </form>
     </div>
 </header>

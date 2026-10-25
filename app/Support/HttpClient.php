@@ -94,6 +94,9 @@ final class HttpClient implements HttpClientInterface
         }
 
         $port = $parts['port'] ?? ($scheme === 'https' ? 443 : 80);
+        if (!in_array((int) $port, [80, 443], true)) {
+            throw new SecurityException(LangKey::ERROR_SSRF_BLOCKED, HttpStatus::BAD_REQUEST);
+        }
         $formattedIp = str_contains($checkedIp, ':') ? '[' . $checkedIp . ']' : $checkedIp;
         $this->lastResolveEntry = $host . ':' . $port . ':' . $formattedIp;
 
@@ -177,13 +180,19 @@ final class HttpClient implements HttpClientInterface
         $formattedHeaders = [];
         foreach ($headers as $name => $val) {
             if (is_string($name) && is_scalar($val)) {
-                $formattedHeaders[] = $name . ': ' . $val;
+                $cleanName = str_replace(["\r", "\n", "\0"], '', $name);
+                $cleanVal = str_replace(["\r", "\n", "\0"], '', (string) $val);
+                if ($cleanName !== '') {
+                    $formattedHeaders[] = $cleanName . ': ' . $cleanVal;
+                }
             }
         }
 
         $options = [
             CURLOPT_RETURNTRANSFER => false,
             CURLOPT_FOLLOWLOCATION => false,
+            CURLOPT_SSL_VERIFYPEER => true,
+            CURLOPT_SSL_VERIFYHOST => 2,
             CURLOPT_CONNECTTIMEOUT => min(3, $timeoutSeconds),
             CURLOPT_TIMEOUT => $timeoutSeconds,
             CURLOPT_PROTOCOLS => CURLPROTO_HTTPS | CURLPROTO_HTTP,
@@ -228,7 +237,13 @@ final class HttpClient implements HttpClientInterface
 
     private function isPublicIp(string $ip): bool
     {
-        if ($ip === '169.254.169.254' || str_starts_with($ip, '169.254.') || str_starts_with(strtolower($ip), 'fe80:')) {
+        $lower = strtolower(trim($ip));
+        if (
+            $lower === '169.254.169.254'
+            || str_starts_with($lower, '169.254.')
+            || str_starts_with($lower, '::ffff:')
+            || preg_match('/^fe[89ab][0-9a-f]:/', $lower) === 1
+        ) {
             return false;
         }
 

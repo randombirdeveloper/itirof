@@ -12,4 +12,6 @@ return [
     'ext.auth.route.action_password_reset_link' => 'auth/password-reset/request',
     'ext.auth.route.action_password_reset_confirm' => 'auth/password-reset/confirm',
     'ext.auth.route.action_verify_email' => 'auth/verify-email',
+    'ext.auth.route.admin_index' => 'auth-portal',
+    'ext.auth.route.admin_settings' => 'auth-portal/settings',
 ];

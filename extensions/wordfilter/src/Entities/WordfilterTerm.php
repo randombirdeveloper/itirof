@@ -18,12 +18,16 @@ use Extensions\Wordfilter\Enums\WordfilterTable;
     WordfilterColumn::MATCH_MODE,
     WordfilterColumn::IS_ACTIVE,
     WordfilterColumn::HIT_COUNT,
-    WordfilterColumn::VERSION,
 )]
 #[Hidden]
 final class WordfilterTerm extends BaseEntity
 {
     public static function usesSoftDeletes(): bool
+    {
+        return false;
+    }
+
+    public static function usesOptimisticLock(): bool
     {
         return false;
     }

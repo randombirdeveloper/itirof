@@ -131,8 +131,10 @@ final class ExtensionManager
         $this->runMigrations($slug, $manifest, rollback: false);
         $this->syncPermissions($name, $manifest);
         $record->set(ExtensionColumn::EXTENSION_VERSION, $this->strField($manifest, 'version', '1.0.0'));
+        $saved = $this->extensions->save($record);
+        $this->audit->record(SecurityEvent::EXTENSION_CHANGED, null, ['extension' => $name, 'action' => 'update']);
 
-        return $this->extensions->save($record);
+        return $saved;
     }
 
     private function requireRecord(string $name): ExtensionRecord
@@ -153,8 +155,9 @@ final class ExtensionManager
 
     private function syncPermissions(string $extensionName, array $manifest): void
     {
+        $corePerms = array_map(static fn(\App\Enums\PermissionKey $k): string => $k->value, \App\Enums\PermissionKey::cases());
         foreach (is_array($manifest['permissions'] ?? null) ? $manifest['permissions'] : [] as $permKey) {
-            if (is_string($permKey) && $permKey !== '' && $this->permissions->findByKey($permKey) === null) {
+            if (is_string($permKey) && $permKey !== '' && !in_array($permKey, $corePerms, true) && $this->permissions->findByKey($permKey) === null) {
                 $this->permissions->save(new Permission([
                     PermissionColumn::KEY_NAME->value => $permKey,
                     PermissionColumn::EXTENSION->value => $extensionName,

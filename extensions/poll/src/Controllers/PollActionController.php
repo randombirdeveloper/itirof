@@ -54,6 +54,10 @@ final readonly class PollActionController
 
     private function clientIp(ServerRequestInterface $request): ?string
     {
+        $attrIp = $request->getAttribute('client_ip');
+        if (is_string($attrIp) && $attrIp !== '') {
+            return $attrIp;
+        }
         $server = $request->getServerParams();
         $ip = $server['REMOTE_ADDR'] ?? null;
 
@@ -63,10 +67,9 @@ final readonly class PollActionController
     private function resolveVoterFingerprint(?int $userId, ?string $ip, ServerRequestInterface $request): string
     {
         if ($userId !== null && $userId > 0) {
-            return hash('sha256', 'user:' . $userId);
+            return hash_hmac('sha256', 'user:' . $userId, 'poll-voter-v1');
         }
-        $ua = $request->getHeaderLine('User-Agent');
 
-        return hash('sha256', 'ip:' . ($ip ?? '127.0.0.1') . ':' . $ua);
+        return hash_hmac('sha256', 'ip:' . ($ip ?? '127.0.0.1'), 'poll-voter-v1');
     }
 }

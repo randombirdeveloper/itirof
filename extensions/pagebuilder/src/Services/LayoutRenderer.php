@@ -162,6 +162,7 @@ final class LayoutRenderer
             'node_id' => is_string($node['id'] ?? null) ? $node['id'] : '',
             'props' => $resolvedProps,
             'data' => $componentData,
+            'locale' => $locale->value,
             'children' => new \Twig\Markup($childrenHtml, 'UTF-8'),
         ]);
     }

@@ -98,7 +98,7 @@ final readonly class ShipService
             ShipColumn::MALE_NAME_TEXT->value => $male->name(),
             ShipColumn::FEMALE_NAME_TEXT->value => $female->name(),
             ShipColumn::SHIP_NICKNAME->value => $nickname,
-            ShipColumn::NOTE->value => substr($note, 0, 160),
+            ShipColumn::NOTE->value => mb_substr($note, 0, 160, 'UTF-8'),
             ShipColumn::COMPATIBILITY_SCORE->value => $score,
             ShipColumn::VOTE_COUNT->value => 1,
             ShipColumn::STATUS->value => $status,
@@ -120,7 +120,7 @@ final readonly class ShipService
     public function toggleVote(ToggleShipVoteRequest $request, string $voterHash): array
     {
         $pair = $this->pairs->findById($request->ship_id);
-        if (!$pair instanceof ShipPair) {
+        if (!$pair instanceof ShipPair || $pair->status() !== ShipStatus::APPROVED->value) {
             throw new NotFoundException(LangKey::ERROR_NOT_FOUND);
         }
 

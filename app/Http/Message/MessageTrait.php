@@ -119,9 +119,13 @@ trait MessageTrait
 
     private function setHeaderInternal(string $name, mixed $value): void
     {
-        $normalized = strtolower($name);
-        $this->headerNames[$normalized] = $name;
-        $this->headers[$name] = $this->normalizeHeaderValue($value);
+        $cleanName = str_replace(["\r", "\n", "\0"], '', trim($name));
+        if ($cleanName === '') {
+            return;
+        }
+        $normalized = strtolower($cleanName);
+        $this->headerNames[$normalized] = $cleanName;
+        $this->headers[$cleanName] = $this->normalizeHeaderValue($value);
     }
 
     private function removeHeaderInternal(string $name): void
@@ -139,13 +143,13 @@ trait MessageTrait
             $result = [];
             foreach ($value as $item) {
                 if (is_scalar($item)) {
-                    $result[] = (string) $item;
+                    $result[] = str_replace(["\r", "\n", "\0"], '', (string) $item);
                 }
             }
 
             return $result;
         }
 
-        return is_scalar($value) ? [(string) $value] : [];
+        return is_scalar($value) ? [str_replace(["\r", "\n", "\0"], '', (string) $value)] : [];
     }
 }

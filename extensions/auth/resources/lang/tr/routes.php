@@ -12,4 +12,6 @@ return [
     'ext.auth.route.action_password_reset_link' => 'sifre-sifirla/talep',
     'ext.auth.route.action_password_reset_confirm' => 'sifre-sifirla/onay',
     'ext.auth.route.action_verify_email' => 'eposta-dogrula',
+    'ext.auth.route.admin_index' => 'uyelik-giris',
+    'ext.auth.route.admin_settings' => 'uyelik-giris/ayarlar',
 ];

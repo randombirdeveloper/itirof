@@ -15,12 +15,16 @@ use Extensions\Wordfilter\Enums\WordfilterTable;
 #[Fillable(
     WordfilterColumn::SETTING_KEY,
     WordfilterColumn::SETTING_VALUE,
-    WordfilterColumn::VERSION,
 )]
 #[Hidden]
 final class WordfilterSetting extends BaseEntity
 {
     public static function usesSoftDeletes(): bool
+    {
+        return false;
+    }
+
+    public static function usesOptimisticLock(): bool
     {
         return false;
     }

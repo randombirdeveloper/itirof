@@ -63,7 +63,7 @@ final readonly class ReportService
             throw new NotFoundException(LangKey::ERROR_NOT_FOUND);
         }
 
-        $title = is_string($resolved['title'] ?? null) ? substr($resolved['title'], 0, 220) : ($request->target_type . ' #' . $request->target_id);
+        $title = is_string($resolved['title'] ?? null) ? mb_substr($resolved['title'], 0, 220, 'UTF-8') : ($request->target_type . ' #' . $request->target_id);
         $excerpt = is_string($resolved['excerpt'] ?? null) ? $resolved['excerpt'] : '';
         $url = is_string($resolved['url'] ?? null) ? substr($resolved['url'], 0, 255) : '';
 
@@ -92,7 +92,7 @@ final readonly class ReportService
             ReportColumn::CASE_ID->value => $caseId,
             ReportColumn::CATEGORY_ID->value => $request->category_id,
             ReportColumn::REPORTER_HASH->value => substr($reporterHash, 0, 64),
-            ReportColumn::DETAILS->value => substr(trim($request->details), 0, 600),
+            ReportColumn::DETAILS->value => mb_substr(trim($request->details), 0, 600, 'UTF-8'),
             ReportColumn::VERSION->value => 1,
         ]));
 
@@ -148,7 +148,7 @@ final readonly class ReportService
         $newStatus = $action === 'dismiss' ? ReportCaseStatus::DISMISSED->value : ReportCaseStatus::RESOLVED->value;
         $case->fill([
             ReportColumn::STATUS->value => $newStatus,
-            ReportColumn::RESOLUTION_NOTE->value => substr(trim($request->resolution_note), 0, 255),
+            ReportColumn::RESOLUTION_NOTE->value => mb_substr(trim($request->resolution_note), 0, 255, 'UTF-8'),
             ReportColumn::RESOLVED_BY->value => $actorId,
         ]);
         $saved = $this->cases->save($case);

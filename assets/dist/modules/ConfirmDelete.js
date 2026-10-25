@@ -3,7 +3,7 @@ export function init(element) {
     return;
   }
   element.addEventListener("click", (event) => {
-    const message = element.dataset.confirmText || "";
+    const message = element.dataset.confirmText || element.dataset.confirm || "";
     if (message && !window.confirm(message)) {
       event.preventDefault();
     }

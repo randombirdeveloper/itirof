@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Extensions\Poll\Services;
 
 use App\Contracts\AuditLoggerInterface;
-use App\Contracts\CacheStoreInterface;
 use App\Contracts\SanitizerInterface;
 use App\Contracts\SluggerInterface;
 use App\Contracts\TranslatorInterface;
@@ -42,7 +41,6 @@ final readonly class PollAdminService
         private SluggerInterface $slugger,
         private TranslatorInterface $translator,
         private AuditLoggerInterface $audit,
-        private ?CacheStoreInterface $cache = null,
     ) {}
 
     public function dashboardData(?Locale $locale = null): array
@@ -138,7 +136,6 @@ final readonly class PollAdminService
             $this->optionTranslations->saveTranslation($optId, Locale::EN, $pair[1]);
         }
 
-        $this->cache?->clear();
         $this->audit->record(
             SecurityEvent::EXTENSION_ACTION,
             $userId,
@@ -172,7 +169,6 @@ final readonly class PollAdminService
 
         $poll->fill($updates);
         $saved = $this->polls->save($poll);
-        $this->cache?->clear();
         $this->audit->record(
             SecurityEvent::EXTENSION_ACTION,
             $userId,
@@ -201,7 +197,6 @@ final readonly class PollAdminService
         $this->votes->deleteByPollId($pollId);
         $this->pollTranslations->deleteByPollId($pollId);
         $this->polls->deleteById($pollId);
-        $this->cache?->clear();
 
         $this->audit->record(
             SecurityEvent::EXTENSION_ACTION,

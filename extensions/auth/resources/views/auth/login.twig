@@ -7,21 +7,30 @@
     <div class="section-header">
         <h1 class="section-title">{{ page_title }}</h1>
     </div>
-    <form method="post" action="{{ login_action_url|default('') }}" class="composer-form-side" data-auth-form="login">
-        {{ csrf() }}
-        <div class="form-field">
-            <label for="auth-login-email">{{ t('ext.auth.form.email_label', {}, 'vendor/auth') }}</label>
-            {{ ui_input({id: 'auth-login-email', type: 'email', name: 'email', required: true, maxlength: 190}) }}
+    {% if allow_login is defined and not allow_login %}
+        <div class="admin-alert admin-alert-warning" data-auth-closed="login">
+            <i class="fa-solid fa-lock" aria-hidden="true"></i>
+            <span>{{ t('ext.auth.msg.login_closed', {}, 'vendor/auth') }}</span>
         </div>
-        <div class="form-field">
-            <label for="auth-login-password">{{ t('ext.auth.form.password_label', {}, 'vendor/auth') }}</label>
-            {{ ui_input({id: 'auth-login-password', type: 'password', name: 'password', required: true, minlength: 1, maxlength: 255}) }}
-        </div>
-        <div class="composer-footer-side">
-            <a class="tag-pill" href="{{ forgot_page_url|default('#') }}">{{ t('ext.auth.page.forgot_title', {}, 'vendor/auth') }}</a>
-            <a class="tag-pill" href="{{ register_page_url|default('#') }}">{{ t('ext.auth.page.register_title', {}, 'vendor/auth') }}</a>
-            {{ ui_button({type: 'submit', variant: 'btn-primary', label: t('ext.auth.form.login_button', {}, 'vendor/auth'), icon: 'fa-solid fa-arrow-right'}) }}
-        </div>
-    </form>
+    {% else %}
+        <form method="post" action="{{ login_action_url|default('') }}" class="composer-form-side" data-auth-form="login">
+            {{ csrf() }}
+            <div class="form-field">
+                <label for="auth-login-email">{{ t('ext.auth.form.email_label', {}, 'vendor/auth') }}</label>
+                {{ ui_input({id: 'auth-login-email', type: 'email', name: 'email', required: true, maxlength: 190}) }}
+            </div>
+            <div class="form-field">
+                <label for="auth-login-password">{{ t('ext.auth.form.password_label', {}, 'vendor/auth') }}</label>
+                {{ ui_input({id: 'auth-login-password', type: 'password', name: 'password', required: true, minlength: 1, maxlength: 255}) }}
+            </div>
+            <div class="composer-footer-side">
+                <a class="tag-pill" href="{{ forgot_page_url|default('#') }}">{{ t('ext.auth.page.forgot_title', {}, 'vendor/auth') }}</a>
+                {% if allow_registration|default(true) %}
+                    <a class="tag-pill" href="{{ register_page_url|default('#') }}">{{ t('ext.auth.page.register_title', {}, 'vendor/auth') }}</a>
+                {% endif %}
+                {{ ui_button({type: 'submit', variant: 'btn-primary', label: t('ext.auth.form.login_button', {}, 'vendor/auth'), icon: 'fa-solid fa-arrow-right'}) }}
+            </div>
+        </form>
+    {% endif %}
 </section>
 {% endblock %}

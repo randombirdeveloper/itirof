@@ -118,25 +118,35 @@ final class MenuTreeState
         return $depth;
     }
 
-    public function descendantIdsOf(int $itemId): array
+    public function descendantIdsOf(int $itemId, array $visited = []): array
     {
+        if (isset($visited[$itemId])) {
+            return [];
+        }
+        $visited[$itemId] = true;
         $descendants = [];
         foreach ($this->siblingsOf($itemId) as $child) {
             if ($child instanceof MenuItem && $child->id() !== null) {
                 $childId = $child->id();
-                array_push($descendants, $childId, ...$this->descendantIdsOf($childId));
+                if (!isset($visited[$childId])) {
+                    array_push($descendants, $childId, ...$this->descendantIdsOf($childId, $visited));
+                }
             }
         }
 
         return $descendants;
     }
 
-    public function subtreeHeightOf(int $itemId): int
+    public function subtreeHeightOf(int $itemId, array $visited = []): int
     {
+        if (isset($visited[$itemId])) {
+            return 0;
+        }
+        $visited[$itemId] = true;
         $maxChildHeight = 0;
         foreach ($this->siblingsOf($itemId) as $child) {
             if ($child instanceof MenuItem && $child->id() !== null) {
-                $maxChildHeight = max($maxChildHeight, $this->subtreeHeightOf($child->id()));
+                $maxChildHeight = max($maxChildHeight, $this->subtreeHeightOf($child->id(), $visited));
             }
         }
 

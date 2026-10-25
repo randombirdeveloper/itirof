@@ -113,6 +113,11 @@ final readonly class EnvironmentLoader
                 $value = str_replace(['\"', '\\\\'], ['"', '\\'], substr($value, 1, -1));
             } elseif ($len >= 2 && $value[0] === "'" && $value[$len - 1] === "'") {
                 $value = substr($value, 1, -1);
+            } else {
+                $commentPos = strpos($value, ' #');
+                if ($commentPos !== false) {
+                    $value = rtrim(substr($value, 0, $commentPos));
+                }
             }
 
             $parsed[$key] = $value;

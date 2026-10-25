@@ -1,0 +1,24 @@
+{% set code = status_code|default(500) %}
+{% set title_key = code in [401, 403, 404, 429] ? 'theme.error.title_' ~ code : 'theme.error.title_500' %}
+<!DOCTYPE html>
+<html lang="{{ locale|default('en') }}" data-theme="light" data-theme-accent="crimson">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>{{ code }} · {{ t(title_key) }} | {{ settings['site.brand_name']|default(t('theme.shell.brand_name')) }}</title>
+    <link rel="stylesheet" href="{{ asset('app.css') }}">
+    {{ asset_styles(csp_nonce|default(null)) }}
+    {{ hook('head.end') }}
+</head>
+<body class="theme-default theme-standalone-surface" data-module="DialogModal" data-open-class="is-open">
+    {{ hook('body.start') }}
+    <main class="standalone-viewport" id="main-content">
+        {% include 'components/error-state.twig' %}
+    </main>
+    {% include 'partials/theme-widget.twig' %}
+    <script type="module" src="{{ asset('loader.js') }}" defer{% if csp_nonce is defined and csp_nonce %} nonce="{{ csp_nonce }}"{% endif %}></script>
+    {{ asset_scripts(csp_nonce|default(null)) }}
+    {{ hook('body.end') }}
+</body>
+</html>

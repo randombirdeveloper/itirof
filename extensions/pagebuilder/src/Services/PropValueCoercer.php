@@ -198,13 +198,20 @@ final readonly class PropValueCoercer
         if (preg_match('/[\x00-\x1F\x7F\\\\]/', $trimmed) === 1 || str_starts_with($trimmed, '//')) {
             throw new ValidationException([$propDef->name => [PagebuilderLang::ERROR_INVALID_PROP->value]]);
         }
+        if (preg_match('/^#[a-zA-Z0-9_-]*$/', $trimmed) === 1) {
+            return $trimmed;
+        }
         if (str_starts_with($trimmed, '/')) {
+            if (preg_match('#^/[\s/\\\\]#', $trimmed) === 1) {
+                throw new ValidationException([$propDef->name => [PagebuilderLang::ERROR_INVALID_PROP->value]]);
+            }
+
             return $trimmed;
         }
         $parts = parse_url($trimmed);
         $scheme = is_array($parts) && is_string($parts['scheme'] ?? null) ? strtolower($parts['scheme']) : '';
         $host = is_array($parts) && is_string($parts['host'] ?? null) ? $parts['host'] : '';
-        if (!in_array($scheme, ['https', 'http'], true) || $host === '') {
+        if (!is_array($parts) || isset($parts['user']) || isset($parts['pass']) || !in_array($scheme, ['https', 'http'], true) || $host === '') {
             throw new ValidationException([$propDef->name => [PagebuilderLang::ERROR_INVALID_PROP->value]]);
         }
 

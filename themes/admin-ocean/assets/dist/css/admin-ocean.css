@@ -1,10 +1,10 @@
 .admin-topbar[data-admin-theme-variant="ocean"] {
-    background: linear-gradient(90deg, var(--surface-card) 0%, var(--surface-subtle) 100%);
-    border-bottom: 2px solid var(--accent);
+  background: linear-gradient(90deg, var(--color-surface) 0%, var(--color-surface-elevated) 100%);
+  border-bottom: 2px solid var(--color-primary);
 }
 
 .admin-topbar[data-admin-theme-variant="ocean"] .admin-brand-badge {
-    background: var(--accent);
-    color: #ffffff;
-    border-color: var(--accent);
+  background: var(--color-primary);
+  color: var(--color-primary-on);
+  border-color: var(--color-primary);
 }

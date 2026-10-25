@@ -18,8 +18,15 @@ enum CacheKey: string
     {
         $safeHost = (string) preg_replace('/[^a-zA-Z0-9._-]/', '_', strtolower($host));
         $safeId = (string) preg_replace('/[^a-zA-Z0-9._-]/', '_', $identifier);
+        if ($safeId !== $identifier) {
+            $safeId .= '_' . substr(hash('sha256', $identifier), 0, 12);
+        }
+        $scopeLocale = match ($this) {
+            self::SESSION, self::RATE_LIMIT, self::USER_PERMISSIONS => Locale::EN->value,
+            default => $locale->value,
+        };
 
-        return $safeHost . '.' . $locale->value . '.' . $this->value . '.' . $safeId;
+        return $safeHost . '.' . $scopeLocale . '.' . $this->value . '.' . $safeId;
     }
     public function label(): string
     {

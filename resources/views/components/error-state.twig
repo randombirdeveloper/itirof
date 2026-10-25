@@ -1,0 +1,12 @@
+<section class="error-state-card" data-error-status="{{ status_code|default(500) }}">
+    <span class="error-code-badge">{{ status_code|default(500) }}</span>
+    <h1 class="error-state-title">{{ error_title|default(error_message) }}</h1>
+    <p class="error-state-message">{{ error_message }}</p>
+    <div class="error-state-actions">
+        <a href="{{ home_url|default(route('home')) }}" class="btn btn-primary">{{ t('common.error.home') }}</a>
+        {% if login_url is defined and login_url and status_code in [401, 403] %}
+            <a href="{{ login_url }}" class="btn btn-ghost">{{ t('common.error.login') }}</a>
+        {% endif %}
+        <button type="button" class="btn btn-ghost" data-dialog-open="themeWidget" aria-expanded="false">{{ t('common.error.appearance') }}</button>
+    </div>
+</section>

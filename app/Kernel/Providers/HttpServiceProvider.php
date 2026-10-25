@@ -12,6 +12,7 @@ use App\Contracts\HttpKernelInterface;
 use App\Contracts\RouterInterface;
 use App\Contracts\ServiceProviderInterface;
 use App\Controllers\Admin\AdminAccessController;
+use App\Controllers\Admin\AdminAuthController;
 use App\Controllers\Admin\AdminDashboardController;
 use App\Controllers\Admin\AdminExtensionController;
 use App\Controllers\Admin\AdminThemeController;
@@ -100,7 +101,21 @@ final class HttpServiceProvider implements ServiceProviderInterface
 
     private function registerAdminRoutes(RouterInterface $router): void
     {
+        $router->add(new RouteDefinition(
+            name: RouteName::ADMIN,
+            method: HttpMethod::GET,
+            slugKey: LangKey::ROUTE_ADMIN,
+            controller: AdminDashboardController::class,
+            action: 'root',
+            group: MiddlewareGroup::WEB,
+            localized: true,
+            isAdmin: false,
+        ));
+
         $routes = [
+            [RouteName::ADMIN_LOGIN, HttpMethod::GET, LangKey::ROUTE_ADMIN_LOGIN, AdminAuthController::class, 'showLogin', null, AdminPageName::LOGIN->value],
+            [RouteName::ADMIN_LOGIN_ACTION, HttpMethod::POST, LangKey::ROUTE_ADMIN_LOGIN_ACTION, AdminAuthController::class, 'login', null, AdminPageName::LOGIN->value],
+            [RouteName::ADMIN_LOGOUT, HttpMethod::POST, LangKey::ROUTE_ADMIN_LOGOUT, AdminAuthController::class, 'logout', PermissionKey::ADMIN_ACCESS->value, AdminPageName::LOGIN->value],
             [RouteName::ADMIN_DASHBOARD, HttpMethod::GET, LangKey::ROUTE_ADMIN_DASHBOARD, AdminDashboardController::class, 'index', PermissionKey::ADMIN_ACCESS->value, AdminPageName::DASHBOARD->value],
             [RouteName::ADMIN_EXTENSIONS, HttpMethod::GET, LangKey::ROUTE_ADMIN_EXTENSIONS, AdminExtensionController::class, 'index', PermissionKey::EXTENSION_MANAGE->value, AdminPageName::EXTENSIONS->value],
             [RouteName::ADMIN_EXTENSION_ACTION, HttpMethod::POST, LangKey::ROUTE_ADMIN_EXTENSION_ACTION, AdminExtensionController::class, 'action', PermissionKey::EXTENSION_MANAGE->value, AdminPageName::EXTENSIONS->value],

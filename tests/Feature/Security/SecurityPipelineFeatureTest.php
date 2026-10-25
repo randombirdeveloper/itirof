@@ -6,16 +6,21 @@ namespace Tests\Feature\Security;
 
 use App\Contracts\ConfigInterface;
 use App\Contracts\CsrfGuardInterface;
+use App\Contracts\RedirectGuardInterface;
+use App\Contracts\SanitizerInterface;
 use App\Contracts\SessionInterface;
 use App\Contracts\UserRepositoryInterface;
 use App\Database\ConnectionManager;
 use App\Database\MigrationRunner;
 use App\Entities\BaseEntity;
+use App\Enums\CacheKey;
 use App\Enums\ConfigKey;
 use App\Enums\HttpStatus;
 use App\Enums\LangKey;
+use App\Enums\Locale;
 use App\Enums\UserColumn;
 use App\Enums\UserStatus;
+use App\Exceptions\SecurityException;
 use App\Http\Message\ServerRequest;
 use App\Http\Message\Uri;
 use App\Kernel\Application;
@@ -192,5 +197,31 @@ final class SecurityPipelineFeatureTest extends TestCase
         $logoutPayload = json_decode((string) $logoutRes->getBody(), true);
         self::assertIsArray($logoutPayload);
         self::assertSame(LangKey::AUTH_LOGOUT_DONE->value, $logoutPayload['messageKey'] ?? null);
+    }
+
+    public function test_sanitizer_redirect_guard_and_cache_key_hardening(): void
+    {
+        $app = new Application();
+        $app->boot();
+
+        $sanitizer = $app->container()->get(SanitizerInterface::class);
+        self::assertInstanceOf(SanitizerInterface::class, $sanitizer);
+        self::assertSame('', $sanitizer->sanitizeUrl('&#106;avascript:alert(1)'));
+        self::assertSame('', $sanitizer->sanitizeUrl('https://user:pass@example.com/path'));
+        self::assertSame('', $sanitizer->sanitizeUrl('//evil.example.com'));
+        self::assertSame('#confession-composer', $sanitizer->sanitizeUrl('#confession-composer'));
+        self::assertSame('/tr/itiraflar', $sanitizer->sanitizeUrl('/tr/itiraflar'));
+        self::assertStringNotContainsString("\u{202E}", $sanitizer->cleanText("safe\u{202E}evil"));
+
+        $keyTr = CacheKey::RATE_LIMIT->build('2001:db8::1', 'localhost', Locale::TR);
+        $keyEn = CacheKey::RATE_LIMIT->build('2001:db8::1', 'localhost', Locale::EN);
+        $keyUnderscore = CacheKey::RATE_LIMIT->build('2001_db8__1', 'localhost', Locale::EN);
+        self::assertSame($keyTr, $keyEn);
+        self::assertNotSame($keyEn, $keyUnderscore);
+
+        $redirectGuard = $app->container()->get(RedirectGuardInterface::class);
+        self::assertInstanceOf(RedirectGuardInterface::class, $redirectGuard);
+        $this->expectException(SecurityException::class);
+        $redirectGuard->validateTarget("/\tevil.com");
     }
 }

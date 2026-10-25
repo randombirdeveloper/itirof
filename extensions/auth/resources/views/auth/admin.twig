@@ -1,0 +1,52 @@
+{% extends 'components/admin/shell.twig' %}
+
+{% block title %}{{ page_title }}{% endblock %}
+
+{% block admin_content %}
+<div class="feed-col-stack">
+    <section class="card" data-admin-auth-settings>
+        <div class="section-header">
+            <div>
+                <h2 class="section-title">{{ t('ext.auth.admin.title', {}, 'vendor/auth') }}</h2>
+                <p class="section-subtitle">{{ t('ext.auth.admin.subtitle', {}, 'vendor/auth') }}</p>
+            </div>
+            <span class="serial-badge">
+                <i class="fa-solid fa-user-lock" aria-hidden="true"></i>
+                <span>{{ t('ext.auth.admin.nav_label', {}, 'vendor/auth') }}</span>
+            </span>
+        </div>
+
+        <form method="post" action="{{ auth_settings_url|default('') }}" class="composer-form-side">
+            {{ csrf() }}
+            <div class="form-grid-2">
+                <div class="confession-card">
+                    {{ ui_checkbox({
+                        name: 'allow_registration',
+                        value: '1',
+                        checked: settings.allow_registration|default(true),
+                        label: t('ext.auth.admin.allow_registration', {}, 'vendor/auth')
+                    }) }}
+                    <p class="section-subtitle">{{ t('ext.auth.admin.allow_registration_desc', {}, 'vendor/auth') }}</p>
+                </div>
+                <div class="confession-card">
+                    {{ ui_checkbox({
+                        name: 'allow_login',
+                        value: '1',
+                        checked: settings.allow_login|default(true),
+                        label: t('ext.auth.admin.allow_login', {}, 'vendor/auth')
+                    }) }}
+                    <p class="section-subtitle">{{ t('ext.auth.admin.allow_login_desc', {}, 'vendor/auth') }}</p>
+                </div>
+            </div>
+            <div class="composer-footer-side">
+                {{ ui_button({
+                    type: 'submit',
+                    variant: 'primary',
+                    icon: 'fa-solid fa-floppy-disk',
+                    label: t('ext.auth.admin.save_btn', {}, 'vendor/auth')
+                }) }}
+            </div>
+        </form>
+    </section>
+</div>
+{% endblock %}

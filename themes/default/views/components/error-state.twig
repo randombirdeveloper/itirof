@@ -1,0 +1,51 @@
+{% set code = status_code|default(500) %}
+{% set icon_class = code == 401 ? 'fa-solid fa-user-lock' : (code == 403 ? 'fa-solid fa-shield-halved' : (code == 404 ? 'fa-solid fa-compass' : (code == 429 ? 'fa-solid fa-clock' : 'fa-solid fa-triangle-exclamation'))) %}
+{% set badge_key = code in [401, 403, 404, 429] ? 'theme.error.badge_' ~ code : 'theme.error.badge_500' %}
+{% set title_key = code in [401, 403, 404, 429] ? 'theme.error.title_' ~ code : 'theme.error.title_500' %}
+{% set subtitle_key = code in [401, 403, 404, 429] ? 'theme.error.subtitle_' ~ code : 'theme.error.subtitle_500' %}
+
+<section class="error-stage" data-error-status="{{ code }}">
+    <article class="error-card">
+        <div class="error-card-glow" aria-hidden="true"></div>
+        <div class="error-header-row">
+            <span class="error-eyebrow">
+                <i class="{{ icon_class }}" aria-hidden="true"></i>
+                <span>{{ t(badge_key) }}</span>
+            </span>
+            <span class="error-status-num" aria-hidden="true">{{ code }}</span>
+        </div>
+        <div class="error-copy">
+            <h1 class="error-title">{{ t(title_key) }}</h1>
+            <p class="error-subtitle">{{ t(subtitle_key) }}</p>
+            {% if error_message is defined and error_message %}
+                <div class="error-detail-pill">
+                    <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+                    <span>{{ error_message }}</span>
+                </div>
+            {% endif %}
+        </div>
+        <div class="error-actions">
+            <a href="{{ home_url|default('/') }}" class="btn btn-primary">
+                <i class="fa-solid fa-house" aria-hidden="true"></i>
+                <span>{{ t('theme.error.home_cta') }}</span>
+            </a>
+            {% if login_url is defined and login_url and code in [401, 403] %}
+                <a href="{{ login_url }}" class="btn btn-ghost">
+                    <i class="fa-solid fa-right-to-bracket" aria-hidden="true"></i>
+                    <span>{{ t('theme.error.login_cta') }}</span>
+                </a>
+            {% endif %}
+            <button type="button" class="btn btn-ghost" data-dialog-open="themeWidget" aria-label="{{ t('theme.error.theme_cta') }}" aria-expanded="false">
+                <span class="theme-dot" aria-hidden="true"></span>
+                <i class="fa-solid fa-palette" aria-hidden="true"></i>
+                <span>{{ t('theme.error.theme_cta') }}</span>
+            </button>
+            {% if switch_locale_url is defined and switch_locale_url %}
+                <a href="{{ switch_locale_url }}" class="btn btn-ghost" aria-label="{{ switch_locale_label|default(locale == 'en' ? 'TR' : 'EN') }}">
+                    <i class="fa-solid fa-globe" aria-hidden="true"></i>
+                    <span>{{ switch_locale_label|default(locale == 'en' ? 'TR' : 'EN') }}</span>
+                </a>
+            {% endif %}
+        </div>
+    </article>
+</section>

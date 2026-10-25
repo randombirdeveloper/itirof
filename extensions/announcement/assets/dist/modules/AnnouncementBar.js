@@ -37,3 +37,7 @@ export default function initAnnouncementBar(root) {
         });
     });
 }
+
+export function init(root) {
+    initAnnouncementBar(root);
+}

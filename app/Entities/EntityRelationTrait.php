@@ -15,6 +15,8 @@ use App\Exceptions\DatabaseException;
 use BackedEnum;
 use ReflectionAttribute;
 use ReflectionClass;
+use ReflectionMethod;
+use ReflectionNamedType;
 
 trait EntityRelationTrait
 {
@@ -41,7 +43,7 @@ trait EntityRelationTrait
         if (array_key_exists($key, $this->loadedRelations)) {
             return $this->loadedRelations[$key];
         }
-        if (!method_exists($this, $key)) {
+        if (!$this->isSafeRelationMethod($key)) {
             return null;
         }
         $rel = $this->{$key}();
@@ -49,6 +51,21 @@ trait EntityRelationTrait
         return $rel instanceof Relation
             ? ($this->loadedRelations[$key] = $rel->getResults(self::connection()))
             : null;
+    }
+
+    public function isSafeRelationMethod(string $method): bool
+    {
+        if ($method === '' || !method_exists($this, $method) || method_exists(BaseEntity::class, $method)) {
+            return false;
+        }
+        $ref = new ReflectionMethod($this, $method);
+        $returnType = $ref->getReturnType();
+
+        return $ref->isPublic()
+            && !$ref->isStatic()
+            && $ref->getNumberOfRequiredParameters() === 0
+            && $returnType instanceof ReflectionNamedType
+            && $returnType->getName() === Relation::class;
     }
 
     protected function hasOne(string $related, BackedEnum|string $foreignKey, BackedEnum|string $localKey = EntityMetadataColumn::ID): Relation

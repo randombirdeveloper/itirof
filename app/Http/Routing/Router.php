@@ -43,6 +43,10 @@ final class Router implements RouterInterface
 
     public function add(RouteDefinition $route): void
     {
+        $existing = $this->routes[$route->routeName] ?? null;
+        if ($existing instanceof RouteDefinition && $existing->extensionNamespace === null && $route->extensionNamespace !== null) {
+            return;
+        }
         $this->routes[$route->routeName] = $route;
         $this->compiled = null;
     }
@@ -156,6 +160,15 @@ final class Router implements RouterInterface
             if ($rootLocale !== null && $homeRoute instanceof RouteDefinition) {
                 return new RouteMatch($homeRoute, $rootLocale, [], null);
             }
+            $adminRootRoute = $this->routes[RouteName::ADMIN->value] ?? null;
+            if ($adminRootRoute instanceof RouteDefinition) {
+                $bare = ltrim($normalizedPath, '/');
+                foreach ($this->config->supportedLocales() as $loc) {
+                    if ($loc instanceof Locale && $bare === trim($this->resolveAdminPrefix($loc), '/')) {
+                        return new RouteMatch($adminRootRoute, $loc, [], null);
+                    }
+                }
+            }
         }
 
         throw new NotFoundException(LangKey::ERROR_NOT_FOUND, ['path' => $normalizedPath]);
@@ -240,15 +253,16 @@ final class Router implements RouterInterface
 
     private function buildCompiledEntry(RouteDefinition $route, Locale $locale, ?Locale $locked, string $pathPattern): array
     {
-        $regex = preg_replace_callback(
-            '/\{([a-zA-Z_][a-zA-Z0-9_]*)\}/',
-            static function (array $m) use ($route): string {
+        $parts = preg_split('/(\{[a-zA-Z_][a-zA-Z0-9_]*\})/', $pathPattern, -1, PREG_SPLIT_DELIM_CAPTURE) ?: [$pathPattern];
+        $regex = '';
+        foreach ($parts as $part) {
+            if (preg_match('/^\{([a-zA-Z_][a-zA-Z0-9_]*)\}$/', $part, $m) === 1) {
                 $constraint = $route->constraints[$m[1]] ?? '[^/]+';
-
-                return '(?P<' . $m[1] . '>' . (is_string($constraint) ? $constraint : '[^/]+') . ')';
-            },
-            $pathPattern,
-        );
+                $regex .= '(?P<' . $m[1] . '>' . (is_string($constraint) ? $constraint : '[^/]+') . ')';
+            } else {
+                $regex .= preg_quote($part, '#');
+            }
+        }
 
         return [
             'name' => $route->routeName,
@@ -256,7 +270,7 @@ final class Router implements RouterInterface
             'locale' => $locale->value,
             'locked' => $locked?->value,
             'pattern' => $pathPattern,
-            'regex' => '#^' . $regex . '$#',
+            'regex' => '#^' . $regex . '$#D',
             'is_admin' => $route->isAdmin,
             'page_name' => $route->pageName,
         ];

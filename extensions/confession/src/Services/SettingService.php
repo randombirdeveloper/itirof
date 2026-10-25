@@ -62,7 +62,8 @@ final readonly class SettingService
 
     public function isModerationRequired(): bool
     {
-        return $this->get(self::KEY_REQUIRE_APPROVAL, '0', Locale::EN) === '1';
+        return $this->get(self::KEY_REQUIRE_APPROVAL, '0', Locale::TR) === '1'
+            || $this->get(self::KEY_REQUIRE_APPROVAL, '0', Locale::EN) === '1';
     }
 
     public function set(string $keyName, string $valueText, ?Locale $locale = null, string $groupKey = 'general'): Setting

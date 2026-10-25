@@ -74,6 +74,7 @@ final readonly class AuthService implements AuthServiceInterface
         $this->session->regenerateId();
         $this->session->set(SessionKey::USER_ID, $user->id());
         $this->session->set(SessionKey::LOCALE, $user->locale()->value);
+        $this->session->set('pwd_hash', hash('sha256', $user->passwordHash()));
         $this->csrf->rotateToken();
 
         $this->audit->record(SecurityEvent::LOGIN_SUCCESS, $user->id(), [], $ipAddress);
@@ -102,6 +103,19 @@ final readonly class AuthService implements AuthServiceInterface
 
         $user = $this->users->findById((int) $userId);
         if ($user === null || $user->status() !== UserStatus::ACTIVE) {
+            $this->session->destroy();
+
+            return null;
+        }
+
+        $sessionPwdHash = $this->session->get('pwd_hash');
+        if (
+            is_string($sessionPwdHash)
+            && $sessionPwdHash !== ''
+            && !hash_equals($sessionPwdHash, hash('sha256', $user->passwordHash()))
+        ) {
+            $this->session->destroy();
+
             return null;
         }
 

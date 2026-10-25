@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Extensions\Announcement\Services;
 
-use App\Contracts\CacheStoreInterface;
 use App\Enums\Locale;
 use App\Exceptions\NotFoundException;
 use App\Support\Sanitizer;
@@ -29,7 +28,6 @@ final readonly class AnnouncementAdminService
         private AnnouncementService $announcementService = new AnnouncementService(),
         private Sanitizer $sanitizer = new Sanitizer(),
         private Slugger $slugger = new Slugger(),
-        private ?CacheStoreInterface $cache = null,
     ) {}
 
     public function listAllForAdmin(Locale $locale): array
@@ -55,8 +53,8 @@ final readonly class AnnouncementAdminService
         $badgeEn = trim($this->sanitizer->cleanText($request->badge_en)) ?: 'NOTICE';
         $ctaLabelTr = trim($this->sanitizer->cleanText($request->cta_label_tr));
         $ctaLabelEn = trim($this->sanitizer->cleanText($request->cta_label_en));
-        $ctaUrlTr = trim($this->sanitizer->cleanText($request->cta_url_tr));
-        $ctaUrlEn = trim($this->sanitizer->cleanText($request->cta_url_en));
+        $ctaUrlTr = $this->sanitizer->sanitizeUrl($request->cta_url_tr);
+        $ctaUrlEn = $this->sanitizer->sanitizeUrl($request->cta_url_en);
 
         $variant = AnnouncementVariant::tryFrom($request->variant) ?? AnnouncementVariant::PRIMARY;
         $placement = AnnouncementPlacement::tryFrom($request->placement) ?? AnnouncementPlacement::BOTH;
@@ -99,7 +97,6 @@ final readonly class AnnouncementAdminService
             $ctaUrlEn !== '' ? $ctaUrlEn : null,
         );
 
-        $this->cache?->clear();
         $reloaded = $this->announcements->findBySlugWithTranslations($slug);
 
         return $reloaded instanceof Announcement ? $this->announcementService->presentAnnouncement($reloaded, $locale) : ['id' => $id, 'slug' => $slug];
@@ -125,7 +122,6 @@ final readonly class AnnouncementAdminService
             AnnouncementColumn::ICON_CLASS->value => $variant->defaultIcon(),
         ]);
         $this->announcements->save($announcement);
-        $this->cache?->clear();
 
         $rawSlug = $announcement->get(AnnouncementColumn::SLUG);
         $slug = is_string($rawSlug) ? $rawSlug : '';
@@ -146,6 +142,5 @@ final readonly class AnnouncementAdminService
         $id = $announcement->id() ?? 0;
         $this->translations->deleteByAnnouncementId($id);
         $this->announcements->deleteById($id);
-        $this->cache?->clear();
     }
 }

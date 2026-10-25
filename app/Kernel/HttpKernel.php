@@ -88,7 +88,10 @@ final readonly class HttpKernel implements HttpKernelInterface
 
     public function dispatchRoute(ServerRequestInterface $request): ResponseInterface
     {
-        $method = HttpMethod::tryFrom(strtoupper($request->getMethod())) ?? HttpMethod::GET;
+        $method = HttpMethod::tryFrom(strtoupper($request->getMethod()));
+        if ($method === null) {
+            throw new NotFoundException(LangKey::ERROR_NOT_FOUND);
+        }
         $match = $this->router->match($method, $request->getUri()->getPath());
 
         if ($this->container->has(AssetLoaderInterface::class)) {

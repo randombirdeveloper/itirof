@@ -25,16 +25,14 @@ final readonly class RedirectGuard implements RedirectGuardInterface
         $trimmed = trim($target);
         if (
             $trimmed === ''
-            || str_contains($trimmed, "\r")
-            || str_contains($trimmed, "\n")
-            || str_contains($trimmed, "\0")
+            || preg_match('/[\x00-\x1F\x7F]/', $trimmed) === 1
             || str_contains($trimmed, '\\')
         ) {
             throw new SecurityException(LangKey::ERROR_OPEN_REDIRECT, HttpStatus::BAD_REQUEST);
         }
 
         if (str_starts_with($trimmed, '/')) {
-            if (str_starts_with($trimmed, '//')) {
+            if (preg_match('#^/[\s/\\\\]#', $trimmed) === 1) {
                 throw new SecurityException(LangKey::ERROR_OPEN_REDIRECT, HttpStatus::BAD_REQUEST);
             }
 
@@ -42,7 +40,7 @@ final readonly class RedirectGuard implements RedirectGuardInterface
         }
 
         $parts = parse_url($trimmed);
-        if (!is_array($parts)) {
+        if (!is_array($parts) || isset($parts['user']) || isset($parts['pass'])) {
             throw new SecurityException(LangKey::ERROR_OPEN_REDIRECT, HttpStatus::BAD_REQUEST);
         }
 

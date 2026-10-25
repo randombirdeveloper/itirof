@@ -54,18 +54,21 @@ return new class implements MigrationInterface {
             ->id(PivotColumn::ID)
             ->int(PivotColumn::USER_ID)
             ->int(PivotColumn::ROLE_ID)
+            ->unique(PivotColumn::USER_ID, PivotColumn::ROLE_ID)
             ->build();
 
         $schema->create(TableName::ROLE_PERMISSIONS)
             ->id(PivotColumn::ID)
             ->int(PivotColumn::ROLE_ID)
             ->int(PivotColumn::PERMISSION_ID)
+            ->unique(PivotColumn::ROLE_ID, PivotColumn::PERMISSION_ID)
             ->build();
 
         $schema->create(TableName::PASSWORD_RESETS)
             ->id(PasswordResetColumn::ID)
             ->int(PasswordResetColumn::USER_ID)
             ->string(PasswordResetColumn::TOKEN_HASH, 255)
+            ->unique(PasswordResetColumn::TOKEN_HASH)
             ->string(PasswordResetColumn::EXPIRES_AT, 40)
             ->nullableString(PasswordResetColumn::USED_AT, 40)
             ->optimisticLock()

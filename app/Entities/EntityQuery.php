@@ -179,7 +179,7 @@ final class EntityQuery
     public function paginate(int $perPage = 15, int $page = 1): array
     {
         $safePerPage = max(1, min(100, $perPage));
-        $safePage = max(1, $page);
+        $safePage = max(1, min(1_000_000, $page));
         $total = $this->count();
 
         $this->builder->limit($safePerPage)->offset(($safePage - 1) * $safePerPage);
@@ -194,10 +194,13 @@ final class EntityQuery
         ];
     }
 
+    private bool $softDeleteApplied = false;
+
     private function applySoftDeleteFilter(): void
     {
-        if (!$this->includeTrashed && is_subclass_of($this->entityClass, BaseEntity::class) && $this->entityClass::usesSoftDeletes()) {
+        if (!$this->softDeleteApplied && !$this->includeTrashed && is_subclass_of($this->entityClass, BaseEntity::class) && $this->entityClass::usesSoftDeletes()) {
             $this->builder->whereNull(EntityMetadataColumn::DELETED_AT);
+            $this->softDeleteApplied = true;
         }
     }
 
@@ -232,7 +235,7 @@ final class EntityQuery
             }
             $parts = explode('.', $relationPath, 2);
             $root = $parts[0];
-            if (!in_array($root, $loadedRoots, true) && method_exists($sample, $root)) {
+            if (!in_array($root, $loadedRoots, true) && $sample->isSafeRelationMethod($root)) {
                 $relation = $sample->{$root}();
                 if ($relation instanceof Relation) {
                     $relation->eagerLoad($models, $root, $this->connection);

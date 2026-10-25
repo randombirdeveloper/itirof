@@ -10,7 +10,8 @@ use App\Enums\Environment;
 use App\Enums\Locale;
 
 $env = new EnvironmentLoader();
-$environment = Environment::tryFrom($env->get('APP_ENV', Environment::LOCAL->value)) ?? Environment::LOCAL;
+$rawEnv = $env->get('APP_ENV', Environment::LOCAL->value);
+$environment = Environment::tryFrom($rawEnv) ?? throw new \App\Exceptions\ConfigException(\App\Enums\LangKey::ERROR_CONFIG_INVALID, ['env' => $rawEnv]);
 $isProduction = $environment === Environment::PRODUCTION;
 $cacheDriver = CacheDriver::tryFrom($env->get('CACHE_DRIVER', CacheDriver::REDIS->value)) ?? CacheDriver::REDIS;
 $siteUrl = $env->get('SITE_URL', $env->get('APP_URL', FileConfig::SITE_URL));
@@ -63,4 +64,6 @@ return [
         'logging',
     ],
     ConfigKey::ROUTES_LOCKED->value => [],
+    ConfigKey::AUTH_ALLOW_REGISTRATION->value => $env->get('AUTH_ALLOW_REGISTRATION', 'true') !== 'false',
+    ConfigKey::AUTH_ALLOW_LOGIN->value => $env->get('AUTH_ALLOW_LOGIN', 'true') !== 'false',
 ];

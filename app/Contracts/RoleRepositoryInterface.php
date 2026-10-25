@@ -9,6 +9,8 @@ use App\Entities\Role;
 
 interface RoleRepositoryInterface
 {
+    public function findById(int $id): ?Role;
+
     public function findBySlug(string $slug): ?Role;
 
     public function findAllWithPermissions(): EntityCollection;

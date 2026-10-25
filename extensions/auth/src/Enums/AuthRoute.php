@@ -15,6 +15,8 @@ enum AuthRoute: string
     case ACTION_PASSWORD_RESET_LINK = 'ext.auth.action.password_reset_link';
     case ACTION_PASSWORD_RESET_CONFIRM = 'ext.auth.action.password_reset_confirm';
     case ACTION_VERIFY_EMAIL = 'ext.auth.action.verify_email';
+    case ADMIN_INDEX = 'ext.auth.admin.index';
+    case ADMIN_SETTINGS = 'ext.auth.admin.settings';
 
     public function label(): string
     {

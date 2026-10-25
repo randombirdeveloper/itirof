@@ -156,11 +156,14 @@ final readonly class ConfessionAdminService
 
     public function updateSetting(UpdateConfessionSettingRequest $dto, ?string $ipAddress = null): Setting
     {
-        $locale = $dto->locale !== '' ? Locale::tryFrom(strtolower(trim($dto->locale))) : null;
+        $keyName = trim($dto->key_name);
+        $locale = $keyName === SettingService::KEY_REQUIRE_APPROVAL
+            ? null
+            : ($dto->locale !== '' ? Locale::tryFrom(strtolower(trim($dto->locale))) : null);
         $groupKey = trim($dto->group_key) !== '' ? trim($dto->group_key) : 'general';
-        $saved = $this->settings->set(trim($dto->key_name), $dto->value_text, $locale, $groupKey);
+        $saved = $this->settings->set($keyName, $dto->value_text, $locale, $groupKey);
         $this->audit?->record(SecurityEvent::EXTENSION_ACTION, $this->auth?->currentUser()?->id(), [
-            'action' => 'setting.update', 'key_name' => trim($dto->key_name), 'locale' => $locale !== null ? $locale->value : 'all',
+            'action' => 'setting.update', 'key_name' => $keyName, 'locale' => $locale !== null ? $locale->value : 'all',
         ], $ipAddress);
 
         return $saved;

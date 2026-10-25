@@ -103,6 +103,7 @@ enum LangKey: string
     case ADMIN_PAGE_USERS = 'enums.admin_page_name.users';
     case ADMIN_PAGE_ROLES = 'enums.admin_page_name.roles';
     case ADMIN_PAGE_AUDIT_LOGS = 'enums.admin_page_name.audit_logs';
+    case ADMIN_PAGE_LOGIN = 'enums.admin_page_name.login';
     case SCREENING_ALLOWED = 'enums.screening_decision.allowed';
     case SCREENING_FLAGGED = 'enums.screening_decision.flagged';
     case SCREENING_REJECTED = 'enums.screening_decision.rejected';
@@ -111,6 +112,8 @@ enum LangKey: string
     case AUTH_LOGIN_LOCKED = 'auth.login.locked';
     case AUTH_LOGOUT_DONE = 'auth.logout.done';
     case AUTH_ACCOUNT_INACTIVE = 'auth.account.inactive';
+    case AUTH_REGISTRATION_DISABLED = 'auth.registration.disabled';
+    case AUTH_LOGIN_DISABLED = 'auth.login.disabled';
     case AUTH_PASSWORD_RESET_SENT = 'auth.password_reset.sent';
     case AUTH_PASSWORD_RESET_INVALID = 'auth.password_reset.invalid';
     case AUTH_EMAIL_VERIFIED = 'auth.email.verified';
@@ -136,6 +139,9 @@ enum LangKey: string
     case ROUTE_ADMIN_ROLES = 'routes.admin.roles';
     case ROUTE_ADMIN_ROLE_PERMISSIONS = 'routes.admin.roles.permissions';
     case ROUTE_ADMIN_AUDIT_LOGS = 'routes.admin.audit_logs';
+    case ROUTE_ADMIN_LOGIN = 'routes.admin.login';
+    case ROUTE_ADMIN_LOGIN_ACTION = 'routes.admin.login.action';
+    case ROUTE_ADMIN_LOGOUT = 'routes.admin.logout';
     case ROUTE_ABOUT = 'routes.about';
     case ROUTE_HEALTH = 'routes.health';
     case ROUTE_USER_PROFILE = 'routes.user.profile';
@@ -166,6 +172,16 @@ enum LangKey: string
     case ADMIN_THEME_ACTIVE = 'common.admin.theme_active';
     case ADMIN_SAVE = 'common.admin.save';
     case ADMIN_FILTER = 'common.admin.filter';
+    case ADMIN_LOGIN_TITLE = 'common.admin.login_title';
+    case ADMIN_LOGIN_SUBTITLE = 'common.admin.login_subtitle';
+    case ADMIN_LOGIN_BADGE = 'common.admin.login_badge';
+    case ADMIN_LOGIN_EMAIL = 'common.admin.login_email';
+    case ADMIN_LOGIN_PASSWORD = 'common.admin.login_password';
+    case ADMIN_LOGIN_BUTTON = 'common.admin.login_button';
+    case ADMIN_LOGOUT_BUTTON = 'common.admin.logout_button';
+    case COMMON_ERROR_HOME = 'common.error.home';
+    case COMMON_ERROR_LOGIN = 'common.error.login';
+    case COMMON_ERROR_APPEARANCE = 'common.error.appearance';
 
     case CLI_MIGRATE_DONE = 'cli.migrate.done';
     case CLI_ROLLBACK_DONE = 'cli.rollback.done';

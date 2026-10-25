@@ -27,6 +27,11 @@ final readonly class RateLimitMiddleware implements MiddlewareInterface
     public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
     {
         $ip = $this->resolveClientIp($request);
+        $request = $request->withAttribute('client_ip', $ip);
+        if ($this->isFromTrustedProxy($request) && strtolower(trim($request->getHeaderLine('X-Forwarded-Proto'))) === 'https') {
+            $request = $request->withUri($request->getUri()->withScheme('https'), true);
+        }
+
         $isAuth = $this->isAuthRoute($request->getUri()->getPath());
         $bucket = $isAuth ? 'auth:' . $ip : $ip . ':' . strtoupper($request->getMethod());
         $limit = $isAuth
@@ -40,6 +45,20 @@ final readonly class RateLimitMiddleware implements MiddlewareInterface
         return $response
             ->withHeader('X-RateLimit-Limit', (string) $limit)
             ->withHeader('X-RateLimit-Remaining', (string) $remaining);
+    }
+
+    private function isFromTrustedProxy(ServerRequestInterface $request): bool
+    {
+        $serverParams = $request->getServerParams();
+        $remoteAddr = is_string($serverParams['REMOTE_ADDR'] ?? null) && $serverParams['REMOTE_ADDR'] !== ''
+            ? trim($serverParams['REMOTE_ADDR'])
+            : '127.0.0.1';
+        $trustedProxies = array_map(
+            static fn(mixed $p): string => is_string($p) ? trim($p) : '',
+            $this->config->getArray(ConfigKey::SECURITY_TRUSTED_PROXIES),
+        );
+
+        return $trustedProxies !== [] && in_array($remoteAddr, $trustedProxies, true);
     }
 
     private function resolveClientIp(ServerRequestInterface $request): string
@@ -60,21 +79,26 @@ final readonly class RateLimitMiddleware implements MiddlewareInterface
                 $forwarded = $serverParams['HTTP_X_FORWARDED_FOR'];
             }
             if ($forwarded !== '') {
-                $parts = explode(',', $forwarded);
-                $candidate = trim($parts[0]);
-                if (filter_var($candidate, FILTER_VALIDATE_IP) !== false) {
-                    return $candidate;
+                $parts = array_reverse(explode(',', $forwarded));
+                foreach ($parts as $part) {
+                    $candidate = trim($part);
+                    if (filter_var($candidate, FILTER_VALIDATE_IP) !== false && !in_array($candidate, $trustedProxies, true)) {
+                        return $candidate;
+                    }
                 }
             }
         }
 
-        return $remoteAddr;
+        return filter_var($remoteAddr, FILTER_VALIDATE_IP) !== false ? $remoteAddr : '127.0.0.1';
     }
 
     private function isAuthRoute(string $path): bool
     {
         $trimmed = strtolower(trim($path, '/'));
 
-        return preg_match('#^(?:[a-z]{2}/)?(?:login|giris|register|kayit|logout|cikis)$#', $trimmed) === 1;
+        return preg_match(
+            '#^(?:[a-z]{2}/)?(?:login|giris|register|kayit|logout|cikis|auth/(?:login(?:/submit)?|register(?:/submit)?|password-reset(?:/request|/confirm)?|verify-email|logout)|giris/onay|kayit/olustur|sifre-sifirla(?:/talep|/onay)?|eposta-dogrula)$#',
+            $trimmed,
+        ) === 1;
     }
 }

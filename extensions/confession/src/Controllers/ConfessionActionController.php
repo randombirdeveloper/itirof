@@ -36,7 +36,7 @@ final readonly class ConfessionActionController
 
     public function storeConfession(CreateConfessionRequest $request, ServerRequestInterface $httpRequest): ResponseInterface
     {
-        $confession = $this->confessions->create($request, null, $this->clientIp($httpRequest));
+        $confession = $this->confessions->create($request, null, null);
         $dto = new ConfessionActionResponse(
             action: 'confession.store',
             message: $this->translator->get(ConfessionLang::MSG_CONFESSION_CREATED->value),
@@ -53,7 +53,7 @@ final readonly class ConfessionActionController
 
     public function storeComment(CreateCommentRequest $request, ServerRequestInterface $httpRequest): ResponseInterface
     {
-        $comment = $this->comments->create($request->id, $request, null, $this->clientIp($httpRequest));
+        $comment = $this->comments->create($request->id, $request, null, null);
         $dto = new ConfessionActionResponse(
             action: 'comment.store',
             message: $this->translator->get(ConfessionLang::MSG_COMMENT_CREATED->value),
@@ -113,6 +113,10 @@ final readonly class ConfessionActionController
 
     private function clientIp(ServerRequestInterface $request): ?string
     {
+        $attrIp = $request->getAttribute('client_ip');
+        if (is_string($attrIp) && $attrIp !== '') {
+            return $attrIp;
+        }
         $server = $request->getServerParams();
         $ip = $server['REMOTE_ADDR'] ?? null;
 

@@ -120,7 +120,7 @@ final readonly class CommentService
     public function create(int $confessionId, CreateCommentRequest $dto, ?int $userId = null, ?string $ip = null): Comment
     {
         $confession = $this->confessions->findById($confessionId);
-        if ($confession === null) {
+        if ($confession === null || !in_array($confession->status(), [\Extensions\Confession\Enums\ConfessionStatus::PUBLISHED, \Extensions\Confession\Enums\ConfessionStatus::FEATURED], true)) {
             throw new NotFoundException(\App\Enums\LangKey::ERROR_NOT_FOUND);
         }
 
@@ -129,6 +129,8 @@ final readonly class CommentService
             $parent = $this->comments->findById($parentId);
             if ($parent === null || $parent->confessionId() !== $confessionId) {
                 $parentId = null;
+            } elseif ($parent->parentId() !== null && $parent->parentId() > 0) {
+                $parentId = $parent->parentId();
             }
         }
 
@@ -142,13 +144,14 @@ final readonly class CommentService
         ));
         $requiresApproval = ($this->settings?->isModerationRequired() ?? false) || ($screening?->isFlagged() ?? false);
         $initialStatus = $requiresApproval ? CommentStatus::PENDING : CommentStatus::PUBLISHED;
+        $isOp = $userId !== null && $userId > 0 && $dto->is_op_reply > 0;
 
         $comment = $this->comments->save(new Comment([
             ConfessionColumn::CONFESSION_ID->value => $confessionId,
             ConfessionColumn::PARENT_ID->value => $parentId,
             ConfessionColumn::AUTHOR_ALIAS->value => $cleanAlias,
-            ConfessionColumn::AUTHOR_BADGE->value => $dto->is_op_reply > 0 ? 'OP' : null,
-            ConfessionColumn::IS_OP_REPLY->value => $dto->is_op_reply > 0 ? 1 : 0,
+            ConfessionColumn::AUTHOR_BADGE->value => $isOp ? 'OP' : null,
+            ConfessionColumn::IS_OP_REPLY->value => $isOp ? 1 : 0,
             ConfessionColumn::BODY->value => $cleanBody,
             ConfessionColumn::UPVOTE_COUNT->value => 1,
             ConfessionColumn::STATUS->value => $initialStatus->value,
@@ -170,7 +173,7 @@ final readonly class CommentService
                 'confession_id' => $confessionId,
                 'comment_id' => $comment->id() ?? 0,
             ],
-            $ip,
+            null,
         );
 
         return $comment;

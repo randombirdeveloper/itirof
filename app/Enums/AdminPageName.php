@@ -12,6 +12,7 @@ enum AdminPageName: string
     case USERS = 'admin.users';
     case ROLES = 'admin.roles';
     case AUDIT_LOGS = 'admin.audit_logs';
+    case LOGIN = 'admin.login';
 
     public function label(): string
     {
@@ -22,6 +23,7 @@ enum AdminPageName: string
             self::USERS => LangKey::ADMIN_PAGE_USERS->value,
             self::ROLES => LangKey::ADMIN_PAGE_ROLES->value,
             self::AUDIT_LOGS => LangKey::ADMIN_PAGE_AUDIT_LOGS->value,
+            self::LOGIN => LangKey::ADMIN_PAGE_LOGIN->value,
         };
     }
 }

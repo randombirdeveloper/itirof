@@ -70,6 +70,10 @@ final class MiddlewareRegistry
         }
 
         $meta = $attributes[0]->newInstance();
+        $existing = $this->entries[$meta->name->value] ?? null;
+        if (is_array($existing) && ($existing['extension'] ?? null) === null && $extensionNamespace !== null) {
+            return;
+        }
 
         $this->entries[$meta->name->value] = [
             'name' => $meta->name,

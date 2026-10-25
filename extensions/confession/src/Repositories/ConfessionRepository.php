@@ -183,6 +183,8 @@ final class ConfessionRepository extends BaseRepository
         $slugNeedle = strtolower(trim($slugKeyword));
         $items = $this->query()
             ->where(ConfessionColumn::STATUS, ConfessionStatus::PUBLISHED->value)
+            ->orderBy(ConfessionColumn::ID, SortDirection::DESC)
+            ->limit(200)
             ->findAll();
 
         $matched = [];
