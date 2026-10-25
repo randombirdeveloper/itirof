@@ -12,6 +12,7 @@ use App\DTO\Request\RegisterUserRequest;
 use App\Enums\HttpStatus;
 use App\Enums\Locale;
 use App\Http\JsonResponder;
+use App\Http\Message\Response;
 use Extensions\Auth\DTO\Request\PasswordResetConfirmRequest;
 use Extensions\Auth\DTO\Request\PasswordResetLinkRequest;
 use Extensions\Auth\DTO\Request\UpdateAuthSettingsRequest;
@@ -73,9 +74,14 @@ final readonly class AuthPortalController
         );
     }
 
-    public function updateSettings(UpdateAuthSettingsRequest $request): ResponseInterface
+    public function updateSettings(UpdateAuthSettingsRequest $request, ServerRequestInterface $httpRequest): ResponseInterface
     {
         $payload = $this->portal->updateSettings($request);
+        $target = $this->url(AuthRoute::ADMIN_INDEX->value);
+        if ($this->wantsHtml($httpRequest) && $target !== '') {
+            return new Response(HttpStatus::FOUND->value, ['Location' => $target]);
+        }
+
         $dto = new AuthPortalResponse(
             action: 'auth.settings.update',
             message: $this->translator->get(AuthLang::MSG_SETTINGS_SAVED->value),
@@ -168,6 +174,7 @@ final readonly class AuthPortalController
             'current_user' => $this->portal->currentUserSummary(),
             'allow_registration' => $settings['allow_registration'] ?? true,
             'allow_login' => $settings['allow_login'] ?? true,
+            'allow_password_reset' => $settings['allow_password_reset'] ?? true,
             'login_page_url' => $this->url(AuthRoute::LOGIN_PAGE->value),
             'register_page_url' => $this->url(AuthRoute::REGISTER_PAGE->value),
             'forgot_page_url' => $this->url(AuthRoute::FORGOT_PAGE->value),
@@ -197,5 +204,15 @@ final readonly class AuthPortalController
         $ip = $server['REMOTE_ADDR'] ?? null;
 
         return is_string($ip) ? $ip : null;
+    }
+
+    private function wantsHtml(ServerRequestInterface $request): bool
+    {
+        $accept = strtolower($request->getHeaderLine('Accept'));
+        $xhr = strtolower($request->getHeaderLine('X-Requested-With'));
+
+        return str_contains($accept, 'text/html')
+            && !str_contains($accept, 'application/json')
+            && $xhr !== 'xmlhttprequest';
     }
 }

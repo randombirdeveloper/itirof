@@ -17,6 +17,7 @@ return [
     'ext.auth.msg.settings_saved' => 'Üyelik ve giriş erişim ayarları güncellendi.',
     'ext.auth.msg.registration_closed' => 'Yeni üye kayıtları şu anda yönetim tarafından kapatılmıştır.',
     'ext.auth.msg.login_closed' => 'Üye hesaplarına giriş şu anda duraklatılmıştır. Yönetim paneli girişi bağımsız olarak açıktır.',
+    'ext.auth.msg.reset_closed' => 'Üye şifre sıfırlama işlemleri şu anda yönetim tarafından kapatılmıştır.',
     'ext.auth.form.email_label' => 'E-posta Adresi',
     'ext.auth.form.password_label' => 'Şifre',
     'ext.auth.form.name_label' => 'Görünen Ad',
@@ -33,5 +34,7 @@ return [
     'ext.auth.admin.allow_registration_desc' => 'Kapatıldığında ziyaretçiler sitede yeni üye hesabı oluşturamaz.',
     'ext.auth.admin.allow_login' => 'Normal Üye Hesabı Girişlerine İzin Ver',
     'ext.auth.admin.allow_login_desc' => 'Kapatıldığında normal üye girişi kapanır ancak Yönetim Merkezi girişi açık kalır.',
+    'ext.auth.admin.allow_reset' => 'Üye Şifre Sıfırlamaya İzin Ver',
+    'ext.auth.admin.allow_reset_desc' => 'Kapatıldığında önyüzdeki şifre sıfırlama anahtarı üretimi ve onayı durdurulur.',
     'ext.auth.admin.save_btn' => 'Erişim Ayarlarını Kaydet',
 ];

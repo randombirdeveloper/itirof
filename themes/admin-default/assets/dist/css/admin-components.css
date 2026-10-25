@@ -176,10 +176,7 @@
   color: var(--color-text-secondary);
 }
 
-.admin-inline-actions,
-.inline-form,
-.composer-meta-row,
-.card-meta {
+.admin-inline-actions, .inline-form, .composer-meta-row, .card-meta {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -193,15 +190,13 @@
   flex: 1 1 11.5rem;
 }
 
-.admin-grid-2,
-.admin-grid {
+.admin-grid-2, .admin-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
   gap: 1.25rem;
 }
 
-.admin-form,
-.composer-form-side {
+.admin-form, .composer-form-side, .card-body, .stack-form, .pb-palette, .pb-canvas, .pb-preview-stage {
   display: flex;
   flex-direction: column;
   gap: 1rem;
@@ -213,7 +208,7 @@
   gap: 0.38rem;
 }
 
-.confession-card {
+.confession-card, .pb-node-item, .pb-palette-add-form, .menu-editor-item {
   background-color: var(--color-surface-elevated);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
@@ -221,4 +216,64 @@
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
+}
+
+.cluster-row, .composer-footer-side, .menu-item-actions, .menu-create-form, .menu-rename-form, .menu-delete-form, .menu-item-add-form, .menu-item-update-form,
+.pb-create-slot-form, .pb-node-move-form, .pb-node-delete-form, .pb-save-draft-form, .pb-publish-form, .pb-rollback-form, .pb-editor-links, .pb-locale-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.menu-admin-list, .menu-editor-list, .pb-layout-list, .pb-node-list, .pb-version-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.menu-editor-list[data-level]:not([data-level="1"]), .pb-node-list .pb-node-list {
+  padding-left: 1.25rem;
+  border-left: 2px solid var(--color-border-accent);
+}
+
+.menu-admin-list li, .pb-layout-list li, .pb-version-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  background-color: var(--color-surface-elevated);
+}
+
+.pb-drag-handle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.3rem 0.7rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border-accent);
+  background-color: var(--color-primary-soft);
+  color: var(--color-primary);
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: grab;
+}
+
+.form-label, .pb-prop-label, .author-alias {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.card-excerpt {
+  margin: 0;
+  color: var(--color-text-secondary);
+  line-height: 1.6;
 }

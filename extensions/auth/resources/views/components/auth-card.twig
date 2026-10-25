@@ -7,13 +7,17 @@
             {{ ui_button({type: 'submit', variant: 'btn-secondary', label: t('ext.auth.form.logout_button', {}, 'vendor/auth'), icon: 'fa-solid fa-arrow-left'}) }}
         </form>
     {% else %}
-        <div class="tag-cloud">
-            {% if allow_login|default(true) %}
-                <a class="btn btn-primary" href="{{ login_page_url|default('#') }}">{{ t('ext.auth.form.login_button', {}, 'vendor/auth') }}</a>
-            {% endif %}
-            {% if allow_registration|default(true) %}
-                <a class="btn btn-secondary" href="{{ register_page_url|default('#') }}">{{ t('ext.auth.form.register_button', {}, 'vendor/auth') }}</a>
-            {% endif %}
-        </div>
+        {% if allow_login|default(true) or allow_registration|default(true) %}
+            <div class="tag-cloud">
+                {% if allow_login|default(true) %}
+                    <a class="btn btn-primary" href="{{ login_page_url|default('#') }}">{{ t('ext.auth.form.login_button', {}, 'vendor/auth') }}</a>
+                {% endif %}
+                {% if allow_registration|default(true) %}
+                    <a class="btn btn-secondary" href="{{ register_page_url|default('#') }}">{{ t('ext.auth.form.register_button', {}, 'vendor/auth') }}</a>
+                {% endif %}
+            </div>
+        {% else %}
+            <p class="sidebar-note" data-auth-closed="card">{{ t('ext.auth.msg.login_closed', {}, 'vendor/auth') }}</p>
+        {% endif %}
     {% endif %}
 </div>

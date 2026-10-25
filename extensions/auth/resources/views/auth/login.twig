@@ -24,7 +24,9 @@
                 {{ ui_input({id: 'auth-login-password', type: 'password', name: 'password', required: true, minlength: 1, maxlength: 255}) }}
             </div>
             <div class="composer-footer-side">
-                <a class="tag-pill" href="{{ forgot_page_url|default('#') }}">{{ t('ext.auth.page.forgot_title', {}, 'vendor/auth') }}</a>
+                {% if allow_password_reset|default(true) %}
+                    <a class="tag-pill" href="{{ forgot_page_url|default('#') }}">{{ t('ext.auth.page.forgot_title', {}, 'vendor/auth') }}</a>
+                {% endif %}
                 {% if allow_registration|default(true) %}
                     <a class="tag-pill" href="{{ register_page_url|default('#') }}">{{ t('ext.auth.page.register_title', {}, 'vendor/auth') }}</a>
                 {% endif %}

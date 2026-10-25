@@ -14,5 +14,7 @@ final readonly class UpdateAuthSettingsRequest
         public int $allow_registration = 0,
         #[Rule(RuleName::INTEGER)]
         public int $allow_login = 0,
+        #[Rule(RuleName::INTEGER)]
+        public int $allow_password_reset = 0,
     ) {}
 }

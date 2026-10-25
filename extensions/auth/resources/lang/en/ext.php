@@ -17,6 +17,7 @@ return [
     'ext.auth.msg.settings_saved' => 'Membership and login access settings have been updated.',
     'ext.auth.msg.registration_closed' => 'New member registrations are currently closed by the administrator.',
     'ext.auth.msg.login_closed' => 'Public member sign-in is currently paused. Control Center administrators may continue using the dedicated admin login screen.',
+    'ext.auth.msg.reset_closed' => 'Member password reset requests are currently disabled by the administrator.',
     'ext.auth.form.email_label' => 'Email Address',
     'ext.auth.form.password_label' => 'Password',
     'ext.auth.form.name_label' => 'Display Name',
@@ -33,5 +34,7 @@ return [
     'ext.auth.admin.allow_registration_desc' => 'When disabled, visitors cannot create new member accounts on the site.',
     'ext.auth.admin.allow_login' => 'Allow Member Account Sign-In',
     'ext.auth.admin.allow_login_desc' => 'When disabled, normal member login is closed while the Control Center admin login remains active.',
+    'ext.auth.admin.allow_reset' => 'Allow Member Password Reset',
+    'ext.auth.admin.allow_reset_desc' => 'When disabled, public password reset token generation and confirmation are paused.',
     'ext.auth.admin.save_btn' => 'Save Access Settings',
 ];

@@ -11,6 +11,8 @@ use App\Contracts\UserRepositoryInterface;
 use App\DTO\Request\LoginRequest;
 use App\DTO\Request\RegisterUserRequest;
 use App\Enums\ConfigKey;
+use App\Enums\LangKey;
+use App\Exceptions\AuthorizationException;
 use App\Services\EmailVerificationService;
 use App\Services\PasswordResetService;
 use App\Services\UserService;
@@ -52,10 +54,14 @@ final readonly class AuthPortalService
         $allowLogin = isset($map['allow_login'])
             ? $map['allow_login'] === '1'
             : $defaultLogin;
+        $allowReset = isset($map['allow_password_reset'])
+            ? $map['allow_password_reset'] === '1'
+            : true;
 
         return [
             'allow_registration' => $allowReg,
             'allow_login' => $allowLogin,
+            'allow_password_reset' => $allowReset,
         ];
     }
 
@@ -69,13 +75,20 @@ final readonly class AuthPortalService
         return (bool) ($this->getSettings()['allow_login'] ?? true);
     }
 
+    public function isPasswordResetAllowed(): bool
+    {
+        return (bool) ($this->getSettings()['allow_password_reset'] ?? true);
+    }
+
     public function updateSettings(UpdateAuthSettingsRequest $request): array
     {
         $allowReg = $request->allow_registration === 1;
         $allowLogin = $request->allow_login === 1;
+        $allowReset = $request->allow_password_reset === 1;
 
         $this->settings->upsert('allow_registration', $allowReg ? '1' : '0');
         $this->settings->upsert('allow_login', $allowLogin ? '1' : '0');
+        $this->settings->upsert('allow_password_reset', $allowReset ? '1' : '0');
 
         $this->config?->set(ConfigKey::AUTH_ALLOW_REGISTRATION, $allowReg);
         $this->config?->set(ConfigKey::AUTH_ALLOW_LOGIN, $allowLogin);
@@ -83,6 +96,7 @@ final readonly class AuthPortalService
         return [
             'allow_registration' => $allowReg,
             'allow_login' => $allowLogin,
+            'allow_password_reset' => $allowReset,
         ];
     }
 
@@ -128,6 +142,9 @@ final readonly class AuthPortalService
 
     public function requestPasswordReset(PasswordResetLinkRequest $dto, ?string $ipAddress = null): array
     {
+        if (!$this->isPasswordResetAllowed()) {
+            throw new AuthorizationException(LangKey::AUTH_LOGIN_DISABLED);
+        }
         $this->passwordResets->issueToken($dto->email, 1800, $ipAddress);
 
         return [
@@ -137,6 +154,9 @@ final readonly class AuthPortalService
 
     public function confirmPasswordReset(PasswordResetConfirmRequest $dto, ?string $ipAddress = null): array
     {
+        if (!$this->isPasswordResetAllowed()) {
+            throw new AuthorizationException(LangKey::AUTH_LOGIN_DISABLED);
+        }
         $this->passwordResets->resetPassword($dto->token, $dto->password, $ipAddress);
 
         return [

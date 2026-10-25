@@ -37,6 +37,15 @@
                     }) }}
                     <p class="section-subtitle">{{ t('ext.auth.admin.allow_login_desc', {}, 'vendor/auth') }}</p>
                 </div>
+                <div class="confession-card">
+                    {{ ui_checkbox({
+                        name: 'allow_password_reset',
+                        value: '1',
+                        checked: settings.allow_password_reset|default(true),
+                        label: t('ext.auth.admin.allow_reset', {}, 'vendor/auth')
+                    }) }}
+                    <p class="section-subtitle">{{ t('ext.auth.admin.allow_reset_desc', {}, 'vendor/auth') }}</p>
+                </div>
             </div>
             <div class="composer-footer-side">
                 {{ ui_button({

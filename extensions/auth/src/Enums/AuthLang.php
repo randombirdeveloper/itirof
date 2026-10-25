@@ -31,6 +31,7 @@ enum AuthLang: string
     case MSG_SETTINGS_SAVED = 'ext.auth.msg.settings_saved';
     case MSG_REGISTRATION_CLOSED = 'ext.auth.msg.registration_closed';
     case MSG_LOGIN_CLOSED = 'ext.auth.msg.login_closed';
+    case MSG_RESET_CLOSED = 'ext.auth.msg.reset_closed';
     case ADMIN_NAV_LABEL = 'ext.auth.admin.nav_label';
     case ADMIN_TITLE = 'ext.auth.admin.title';
     case ADMIN_SUBTITLE = 'ext.auth.admin.subtitle';
@@ -38,6 +39,8 @@ enum AuthLang: string
     case ADMIN_ALLOW_REGISTRATION_DESC = 'ext.auth.admin.allow_registration_desc';
     case ADMIN_ALLOW_LOGIN = 'ext.auth.admin.allow_login';
     case ADMIN_ALLOW_LOGIN_DESC = 'ext.auth.admin.allow_login_desc';
+    case ADMIN_ALLOW_RESET = 'ext.auth.admin.allow_reset';
+    case ADMIN_ALLOW_RESET_DESC = 'ext.auth.admin.allow_reset_desc';
     case ADMIN_SAVE_BTN = 'ext.auth.admin.save_btn';
 
     public function label(): string

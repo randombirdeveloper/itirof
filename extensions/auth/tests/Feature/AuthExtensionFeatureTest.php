@@ -230,12 +230,18 @@ final class AuthExtensionFeatureTest extends TestCase
         $blockedReg = $this->post('/en/auth/register/submit', ['name' => 'Blocked', 'email' => 'blocked@example.com', 'password' => 'StrongPass123!@#', 'locale' => 'en']);
         self::assertSame(HttpStatus::FORBIDDEN->value, $blockedReg->getStatusCode());
 
-        $portal->updateSettings(new \Extensions\Auth\DTO\Request\UpdateAuthSettingsRequest(allow_registration: 0, allow_login: 0));
+        $portal->updateSettings(new \Extensions\Auth\DTO\Request\UpdateAuthSettingsRequest(allow_registration: 0, allow_login: 0, allow_password_reset: 0));
         self::assertFalse($portal->isLoginAllowed());
+        self::assertFalse($portal->isPasswordResetAllowed());
 
         $loginPage = $this->get('/en/auth/login');
         self::assertSame(HttpStatus::OK->value, $loginPage->getStatusCode());
         self::assertStringContainsString('data-auth-closed="login"', (string) $loginPage->getBody());
+
+        $forgotPage = $this->get('/en/auth/forgot-password');
+        self::assertSame(HttpStatus::OK->value, $forgotPage->getStatusCode());
+        self::assertStringContainsString('data-auth-closed="reset"', (string) $forgotPage->getBody());
+        self::assertSame(HttpStatus::FORBIDDEN->value, $this->post('/en/auth/password-reset/request', ['email' => 'blocked@example.com'])->getStatusCode());
 
         $auth = $this->app->container()->get(\App\Contracts\AuthServiceInterface::class);
         $users = $this->app->container()->get(\App\Contracts\UserRepositoryInterface::class);
@@ -254,9 +260,10 @@ final class AuthExtensionFeatureTest extends TestCase
             \App\Enums\UserColumn::LOCALE->value => \App\Enums\Locale::EN,
         ]));
         $role = $roles->save(new \App\Entities\Role([\App\Enums\RoleColumn::SLUG->value => 'super_admin_test', \App\Enums\RoleColumn::NAME_KEY->value => 'Super Admin']));
-        $perm = $perms->findByKey(\App\Enums\PermissionKey::ADMIN_ACCESS->value)
-            ?? $perms->save(new \App\Entities\Permission([\App\Enums\PermissionColumn::KEY_NAME->value => \App\Enums\PermissionKey::ADMIN_ACCESS->value]));
-        $roles->grantPermission((int) $role->id(), (int) $perm->id());
+        foreach ([\App\Enums\PermissionKey::ADMIN_ACCESS->value, \Extensions\Auth\Enums\AuthPermission::MANAGE->value] as $pKey) {
+            $perm = $perms->findByKey($pKey) ?? $perms->save(new \App\Entities\Permission([\App\Enums\PermissionColumn::KEY_NAME->value => $pKey]));
+            $roles->grantPermission((int) $role->id(), (int) $perm->id());
+        }
         $users->assignRole((int) $adminUser->id(), (int) $role->id());
 
         $blockedMemberLogin = $this->post('/en/auth/login/submit', ['email' => 'admin.open@example.com', 'password' => 'StrongPass123!@#']);
@@ -264,6 +271,8 @@ final class AuthExtensionFeatureTest extends TestCase
 
         $adminLogin = $this->post('/en/admin/sign-in/submit', ['email' => 'admin.open@example.com', 'password' => 'StrongPass123!@#']);
         self::assertSame(HttpStatus::OK->value, $adminLogin->getStatusCode());
+        self::assertSame(HttpStatus::OK->value, $this->get('/en/admin/auth-portal')->getStatusCode());
+        self::assertSame(HttpStatus::OK->value, $this->post('/en/admin/auth-portal/settings', ['allow_registration' => 1, 'allow_login' => 1, 'allow_password_reset' => 1])->getStatusCode());
     }
 
     private function get(string $path): ResponseInterface
