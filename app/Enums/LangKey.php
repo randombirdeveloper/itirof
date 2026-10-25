@@ -39,6 +39,7 @@ enum LangKey: string
     case LOG_HOOK_ACTION_FAILED = 'errors.hook.action_failed';
     case LOG_HOOK_FILTER_FAILED = 'errors.hook.filter_failed';
     case ERROR_CACHE_INVALID_KEY = 'errors.cache.invalid_key';
+    case ERROR_CONTENT_REJECTED = 'errors.content.rejected';
 
     case HTTP_OK = 'enums.http_status.ok';
     case HTTP_CREATED = 'enums.http_status.created';
@@ -102,6 +103,9 @@ enum LangKey: string
     case ADMIN_PAGE_USERS = 'enums.admin_page_name.users';
     case ADMIN_PAGE_ROLES = 'enums.admin_page_name.roles';
     case ADMIN_PAGE_AUDIT_LOGS = 'enums.admin_page_name.audit_logs';
+    case SCREENING_ALLOWED = 'enums.screening_decision.allowed';
+    case SCREENING_FLAGGED = 'enums.screening_decision.flagged';
+    case SCREENING_REJECTED = 'enums.screening_decision.rejected';
 
     case AUTH_LOGIN_FAILED = 'auth.login.failed';
     case AUTH_LOGIN_LOCKED = 'auth.login.locked';

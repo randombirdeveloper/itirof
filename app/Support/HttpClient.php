@@ -20,6 +20,7 @@ final class HttpClient implements HttpClientInterface
     private ?Closure $dnsResolver = null;
     private ?Closure $transport = null;
     private string $lastResolveEntry = '';
+    private array $extraAllowedHosts = [];
 
     public function __construct(
         private readonly ConfigInterface $config = new ConfigRepository(),
@@ -33,6 +34,14 @@ final class HttpClient implements HttpClientInterface
     public function setTransport(Closure $transport): void
     {
         $this->transport = $transport;
+    }
+
+    public function allowHost(string $host): void
+    {
+        $clean = strtolower(trim($host));
+        if ($clean !== '' && !in_array($clean, $this->extraAllowedHosts, true)) {
+            $this->extraAllowedHosts[] = $clean;
+        }
     }
 
     public function lastResolveEntry(): string
@@ -58,9 +67,12 @@ final class HttpClient implements HttpClientInterface
             throw new SecurityException(LangKey::ERROR_SSRF_BLOCKED, HttpStatus::BAD_REQUEST);
         }
 
-        $allowedHosts = array_map(
-            static fn(mixed $h): string => is_string($h) ? strtolower(trim($h)) : '',
-            $this->config->getArray(ConfigKey::SECURITY_OUTBOUND_HOSTS),
+        $allowedHosts = array_merge(
+            array_map(
+                static fn(mixed $h): string => is_string($h) ? strtolower(trim($h)) : '',
+                $this->config->getArray(ConfigKey::SECURITY_OUTBOUND_HOSTS),
+            ),
+            $this->extraAllowedHosts,
         );
         if (!in_array($host, $allowedHosts, true)) {
             throw new SecurityException(LangKey::ERROR_SSRF_BLOCKED, HttpStatus::BAD_REQUEST, ['host' => $host]);
@@ -90,6 +102,30 @@ final class HttpClient implements HttpClientInterface
 
     public function get(string $url, array $headers = []): array
     {
+        return $this->sendRequest('GET', $url, null, $headers, 5);
+    }
+
+    public function postJson(string $url, array $payload, array $headers = [], int $timeoutSeconds = 5): array
+    {
+        $encoded = json_encode($payload, JSON_UNESCAPED_UNICODE);
+        if (!is_string($encoded)) {
+            throw new SecurityException(LangKey::ERROR_SSRF_BLOCKED, HttpStatus::BAD_REQUEST);
+        }
+        $mergedHeaders = array_merge(
+            ['Content-Type' => 'application/json', 'Accept' => 'application/json'],
+            $headers,
+        );
+
+        return $this->sendRequest('POST', $url, $encoded, $mergedHeaders, max(1, min(15, $timeoutSeconds)));
+    }
+
+    private function sendRequest(
+        string $method,
+        string $url,
+        ?string $bodyPayload,
+        array $headers,
+        int $timeoutSeconds,
+    ): array {
         $validatedUrl = $this->validateTargetUrl($url);
 
         $buffer = '';
@@ -106,7 +142,15 @@ final class HttpClient implements HttpClientInterface
         };
 
         if ($this->transport !== null) {
-            $result = ($this->transport)($validatedUrl, $headers, $this->lastResolveEntry, $writeCallback);
+            $result = ($this->transport)(
+                $validatedUrl,
+                $headers,
+                $this->lastResolveEntry,
+                $writeCallback,
+                $method,
+                $bodyPayload,
+                $timeoutSeconds,
+            );
             if ($exceeded) {
                 throw new SecurityException(LangKey::ERROR_SSRF_BLOCKED, HttpStatus::BAD_REQUEST);
             }
@@ -137,27 +181,30 @@ final class HttpClient implements HttpClientInterface
             }
         }
 
-        curl_setopt_array($ch, [
+        $options = [
             CURLOPT_RETURNTRANSFER => false,
             CURLOPT_FOLLOWLOCATION => false,
-            CURLOPT_CONNECTTIMEOUT => 3,
-            CURLOPT_TIMEOUT => 5,
+            CURLOPT_CONNECTTIMEOUT => min(3, $timeoutSeconds),
+            CURLOPT_TIMEOUT => $timeoutSeconds,
             CURLOPT_PROTOCOLS => CURLPROTO_HTTPS | CURLPROTO_HTTP,
             CURLOPT_HTTPHEADER => $formattedHeaders,
             CURLOPT_MAXFILESIZE => self::MAX_RESPONSE_BYTES,
             CURLOPT_RESOLVE => [$this->lastResolveEntry],
             CURLOPT_WRITEFUNCTION => $writeCallback,
-        ]);
+        ];
+        if ($method === 'POST') {
+            $options[CURLOPT_POST] = true;
+            $options[CURLOPT_POSTFIELDS] = $bodyPayload ?? '';
+        }
 
+        curl_setopt_array($ch, $options);
         curl_exec($ch);
         if ($exceeded) {
             throw new SecurityException(LangKey::ERROR_SSRF_BLOCKED, HttpStatus::BAD_REQUEST);
         }
 
-        $status = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
-
         return [
-            'status' => $status,
+            'status' => (int) curl_getinfo($ch, CURLINFO_HTTP_CODE),
             'body' => $buffer,
         ];
     }

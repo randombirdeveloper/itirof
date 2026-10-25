@@ -10,7 +10,7 @@
 | `Tests\Unit\Kernel\ApplicationAndErrorHandlerTest` | Unit | `Application::boot()`, `Logger` secret masking, `ErrorHandler` exception mapping |
 | `Tests\Unit\Http\Psr7MessageAndRouterTest` | Unit | PSR-7/17 immutability, `Router` compilation/locking, `RequestDtoFactory` validation |
 | `Tests\Unit\I18n\TranslatorAndLocaleTest` | Unit | Missing-key parity across locales, placeholders, unique route slugs, `LocaleResolver`, `LocalizedDate`, `Formatter` |
-| `Tests\Unit\Support\SupportServicesAndSecurityTest` | Unit | `SupportRegistry`, `Sanitizer`, `Slugger`, `Seo`, `Uploader` security, `HttpClient` SSRF/DNS rebinding, `RedirectGuard` |
+| `Tests\Unit\Support\SupportServicesAndSecurityTest` | Unit | `SupportRegistry`, `Sanitizer`, `Slugger`, `Seo`, `Uploader` security, `HttpClient` SSRF/DNS rebinding/`allowHost`/`postJson`, `RedirectGuard`, `ContentScreener` (`HookName::CONTENT_SCREEN`) |
 | `Tests\Unit\Security\SecurityCoreUnitTest` | Unit | `RedisCache` & `FileCache` isolation/TTL/atomic `incrementScoped`, `CacheDriver` binding, `SessionManager` strict mode/regeneration/timeouts, `CsrfGuard`, `AuthService` Argon2id/uniform errors, `PasswordResetService`, `EmailVerificationService`, `AuditLogger`, `RateLimiter` |
 | `Tests\Unit\Hooks\HookDispatcherTest` | Unit | Action/filter priorities, failure isolation, extension listener removal, Twig `hook()` function rendering |
 | `Tests\Unit\Assets\AssetLoaderTest` | Unit | Topological dependency sorting, SRI `sha384`, versioning, conditional loading, circular dependency detection, `ThemeManager` asset auto-registration, `asset_styles()`/`asset_scripts()` |

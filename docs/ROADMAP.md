@@ -179,8 +179,8 @@ The core stays domain-agnostic. Domain products are built as separate extensions
 
 ## Community & Moderation Extensions (`v1.7.0` — `docs/COMMUNITY_EXTENSIONS.md`)
 
-- [ ] **Phase 45 — Core Content Screening Pipeline & SSRF-Guarded JSON POST (`app/`):**
-  - [ ] Add `ScreeningDecision`, `ContentScreeningSubject`, `ContentScreeningResult`, `HookName::CONTENT_SCREEN`, `ContentScreenerInterface`/`ContentScreener`, and `HttpClientInterface::postJson()`
+- [x] **Phase 45 — Core Content Screening Pipeline & SSRF-Guarded JSON POST (`app/`):**
+  - [x] Add `ScreeningDecision`, `ContentScreeningSubject`, `ContentScreeningResult`, `HookName::CONTENT_SCREEN`, `ContentScreenerInterface`/`ContentScreener`, and `HttpClientInterface::postJson()`
 - [ ] **Phase 46 — Confession Screening Integration & Action Hook Points (`extensions/confession`):**
   - [ ] Screen confession and comment submissions via `ContentScreenerInterface` (`REJECTED` -> `422`, `FLAGGED` -> `PENDING`), add `confession.card.actions`, `confession.detail.actions`, and `comment.item.actions` hooks, and add `ConfessionReportTargetListener`
 - [ ] **Phase 47 — Banned Word Filter Extension (`extensions/wordfilter` — `vendor/wordfilter`):**

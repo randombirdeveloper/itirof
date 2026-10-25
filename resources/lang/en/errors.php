@@ -37,4 +37,5 @@ return [
     'errors.hook.action_failed' => 'Hook action listener failed.',
     'errors.hook.filter_failed' => 'Hook filter listener failed.',
     'errors.cache.invalid_key' => 'Invalid cache key.',
+    'errors.content.rejected' => 'The submitted content violates community guidelines and was rejected.',
 ];

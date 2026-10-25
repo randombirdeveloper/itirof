@@ -3,7 +3,7 @@
 > Read this file first on every command. Update it after every command. Detailed split sections live in `docs/memory/inventory.md` and `docs/memory/testing.md`.
 
 - **Last updated:** 2026-10-25
-- **Current roadmap phase:** Phase 44 complete (all phases 0–44 complete; full live UI/UX, accessibility, asset loading, and functional QA remediation verified end-to-end on `http://localhost:8081/`)
+- **Current roadmap phase:** Phase 45 complete (Core `ContentScreener`, `ContentScreeningSubject`, `ContentScreeningResult`, `HookName::CONTENT_SCREEN`, and `HttpClient::postJson` / `allowHost` implemented)
 - **Last commit:** `HEAD`
 
 ---

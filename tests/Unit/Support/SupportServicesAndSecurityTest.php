@@ -174,4 +174,79 @@ final class SupportServicesAndSecurityTest extends TestCase
             }
         }
     }
+
+    public function test_content_screener_and_http_client_post_json(): void
+    {
+        $app = new Application();
+        $app->boot();
+
+        $screener = $app->container()->get(\App\Contracts\ContentScreenerInterface::class);
+        self::assertInstanceOf(\App\Contracts\ContentScreenerInterface::class, $screener);
+
+        $subject = new \App\DTO\ContentScreeningSubject('confession.create', ['body' => 'clean text'], Locale::TR);
+        $allowed = $screener->screen($subject);
+        self::assertSame(\App\Enums\ScreeningDecision::ALLOWED, $allowed->decision);
+        self::assertFalse($allowed->isFlagged());
+        self::assertFalse($allowed->isRejected());
+
+        $hooks = $app->container()->get(\App\Contracts\HookDispatcherInterface::class);
+        self::assertInstanceOf(\App\Contracts\HookDispatcherInterface::class, $hooks);
+
+        $hooks->addFilter(
+            \App\Enums\HookName::CONTENT_SCREEN,
+            static fn(mixed $val): \App\DTO\ContentScreeningResult => \App\DTO\ContentScreeningResult::flagged('test-ai', 'body'),
+            50,
+            'Extensions\\TestFlag',
+        );
+        $flagged = $screener->screen($subject);
+        self::assertTrue($flagged->isFlagged());
+        self::assertSame('test-ai', $flagged->source);
+        $hooks->removeByExtension('Extensions\\TestFlag');
+
+        $hooks->addFilter(
+            \App\Enums\HookName::CONTENT_SCREEN,
+            static fn(mixed $val): \App\DTO\ContentScreeningResult => \App\DTO\ContentScreeningResult::rejected(
+                'body',
+                LangKey::ERROR_CONTENT_REJECTED->value,
+                'test-word',
+            ),
+            10,
+            'Extensions\\TestReject',
+        );
+        try {
+            $screener->screen($subject);
+            self::fail('Expected ValidationException on rejected content');
+        } catch (\App\Exceptions\ValidationException $exception) {
+            self::assertArrayHasKey('body', $exception->errors);
+            self::assertIsArray($exception->errors['body']);
+            self::assertContains(LangKey::ERROR_CONTENT_REJECTED->value, $exception->errors['body']);
+        } finally {
+            $hooks->removeByExtension('Extensions\\TestReject');
+        }
+
+        $client = $app->container()->get(HttpClient::class);
+        self::assertInstanceOf(HttpClient::class, $client);
+        $client->allowHost('api.moderation-provider.test');
+        $client->setDnsResolver(static fn(string $host): array => ['93.184.216.34']);
+        $capturedMethod = '';
+        $capturedPayload = '';
+        $client->setTransport(static function (
+            string $url,
+            array $headers,
+            string $resolve,
+            \Closure $write,
+            string $method = 'GET',
+            ?string $body = null,
+        ) use (&$capturedMethod, &$capturedPayload): array {
+            $capturedMethod = $method;
+            $capturedPayload = (string) $body;
+
+            return ['status' => 200, 'body' => '{"ok":true}'];
+        });
+
+        $postRes = $client->postJson('https://api.moderation-provider.test/v1/check', ['text' => 'merhaba'], ['Authorization' => 'Bearer secret'], 4);
+        self::assertSame(200, $postRes['status']);
+        self::assertSame('POST', $capturedMethod);
+        self::assertSame('{"text":"merhaba"}', $capturedPayload);
+    }
 }

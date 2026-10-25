@@ -54,4 +54,7 @@ return [
     'enums.admin_page_name.users' => 'Users',
     'enums.admin_page_name.roles' => 'Roles & Permissions',
     'enums.admin_page_name.audit_logs' => 'Audit Logs',
+    'enums.screening_decision.allowed' => 'Allowed',
+    'enums.screening_decision.flagged' => 'Flagged for Review',
+    'enums.screening_decision.rejected' => 'Rejected',
 ];
