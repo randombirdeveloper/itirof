@@ -52,5 +52,6 @@
         <button type="button" class="ig-action-btn action-bookmark" data-reaction-btn data-target-type="confession" data-target-id="{{ item.id }}" data-reaction-type="bookmark" aria-label="{{ item.serial_code }}" aria-pressed="false">
             <i class="fa-solid fa-bookmark" aria-hidden="true"></i>
         </button>
+        {{ hook('confession.card.actions', {'confession_id': item.id, 'serial_code': item.serial_code|default(''), 'locale': locale|default('en')}) }}
     </div>
 </article>

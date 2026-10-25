@@ -237,5 +237,22 @@ final class ConfessionServicesAndComponentDataTest extends TestCase
         self::assertIsArray($storyPayload);
         self::assertIsArray($storyPayload['stories'] ?? null);
         self::assertCount(5, $storyPayload['stories']);
+
+        $resolved = $hooks->filter('report.target.resolve', null, [
+            'target_type' => 'confession',
+            'target_id' => 1,
+            'locale' => 'tr',
+        ]);
+        self::assertIsArray($resolved);
+        self::assertTrue($resolved['exists'] ?? false);
+
+        $moderated = $hooks->filter('report.target.moderate', false, [
+            'target_type' => 'confession',
+            'target_id' => 1,
+            'action' => 'hide',
+            'actor_id' => null,
+            'ip' => '127.0.0.1',
+        ]);
+        self::assertTrue($moderated);
     }
 }

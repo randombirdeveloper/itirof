@@ -95,6 +95,7 @@ final class ConfessionProvider implements ExtensionProviderInterface
         $container->singleton(ConfessionMenuAndLayoutSeeder::class);
         $container->singleton(ConfessionDatabaseSeeder::class);
         $container->singleton(ConfessionComponentDataListener::class);
+        $container->singleton(\Extensions\Confession\Listeners\ConfessionReportTargetListener::class);
         $container->singleton(ConfessionPageController::class);
         $container->singleton(ConfessionActionController::class);
         $container->singleton(ConfessionAdminController::class);
@@ -119,6 +120,22 @@ final class ConfessionProvider implements ExtensionProviderInterface
             if ($faqSource instanceof PropOptionsSourceInterface) {
                 $registry->registerOptionsSource(self::EXTENSION_NAMESPACE, $faqSource);
             }
+        }
+
+        $reportListener = $container->get(\Extensions\Confession\Listeners\ConfessionReportTargetListener::class);
+        if ($reportListener instanceof \Extensions\Confession\Listeners\ConfessionReportTargetListener) {
+            $hooks->addFilter(
+                \Extensions\Confession\Enums\ConfessionHook::REPORT_TARGET_RESOLVE->value,
+                static fn(mixed $val, \App\Hooks\HookContext $ctx): mixed => $reportListener->resolveTarget($val, $ctx),
+                20,
+                self::EXTENSION_NAMESPACE,
+            );
+            $hooks->addFilter(
+                \Extensions\Confession\Enums\ConfessionHook::REPORT_TARGET_MODERATE->value,
+                static fn(mixed $val, \App\Hooks\HookContext $ctx): mixed => $reportListener->moderateTarget($val, $ctx),
+                20,
+                self::EXTENSION_NAMESPACE,
+            );
         }
 
         $router = $container->get(RouterInterface::class);

@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace Extensions\Confession\Services;
 
 use App\Contracts\AuditLoggerInterface;
+use App\Contracts\ContentScreenerInterface;
 use App\Contracts\ErrorHandlerInterface;
 use App\Contracts\RouterInterface;
 use App\Contracts\SanitizerInterface;
 use App\Contracts\TranslatorInterface;
+use App\DTO\ContentScreeningSubject;
 use App\Enums\Locale;
 use App\Enums\SecurityEvent;
 use App\Exceptions\NotFoundException;
@@ -34,6 +36,7 @@ final readonly class CommentService
         private AuditLoggerInterface $audit,
         private ?SettingService $settings = null,
         private ?ErrorHandlerInterface $errorHandler = null,
+        private ?ContentScreenerInterface $screener = null,
     ) {}
 
     public function getThreadForConfession(int $confessionId): array
@@ -129,16 +132,24 @@ final readonly class CommentService
             }
         }
 
-        $requiresApproval = $this->settings?->isModerationRequired() ?? false;
+        $cleanAlias = $this->sanitizer->cleanText($dto->author_alias);
+        $cleanBody = $this->sanitizer->cleanText($dto->body);
+        $screening = $this->screener?->screen(new ContentScreeningSubject(
+            'comment.create',
+            ['body' => $cleanBody, 'author_alias' => $cleanAlias],
+            $this->translator->locale(),
+            $userId,
+        ));
+        $requiresApproval = ($this->settings?->isModerationRequired() ?? false) || ($screening?->isFlagged() ?? false);
         $initialStatus = $requiresApproval ? CommentStatus::PENDING : CommentStatus::PUBLISHED;
 
         $comment = $this->comments->save(new Comment([
             ConfessionColumn::CONFESSION_ID->value => $confessionId,
             ConfessionColumn::PARENT_ID->value => $parentId,
-            ConfessionColumn::AUTHOR_ALIAS->value => $this->sanitizer->cleanText($dto->author_alias),
+            ConfessionColumn::AUTHOR_ALIAS->value => $cleanAlias,
             ConfessionColumn::AUTHOR_BADGE->value => $dto->is_op_reply > 0 ? 'OP' : null,
             ConfessionColumn::IS_OP_REPLY->value => $dto->is_op_reply > 0 ? 1 : 0,
-            ConfessionColumn::BODY->value => $this->sanitizer->cleanText($dto->body),
+            ConfessionColumn::BODY->value => $cleanBody,
             ConfessionColumn::UPVOTE_COUNT->value => 1,
             ConfessionColumn::STATUS->value => $initialStatus->value,
             ConfessionColumn::VERSION->value => 1,

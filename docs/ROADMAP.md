@@ -181,8 +181,8 @@ The core stays domain-agnostic. Domain products are built as separate extensions
 
 - [x] **Phase 45 — Core Content Screening Pipeline & SSRF-Guarded JSON POST (`app/`):**
   - [x] Add `ScreeningDecision`, `ContentScreeningSubject`, `ContentScreeningResult`, `HookName::CONTENT_SCREEN`, `ContentScreenerInterface`/`ContentScreener`, and `HttpClientInterface::postJson()`
-- [ ] **Phase 46 — Confession Screening Integration & Action Hook Points (`extensions/confession`):**
-  - [ ] Screen confession and comment submissions via `ContentScreenerInterface` (`REJECTED` -> `422`, `FLAGGED` -> `PENDING`), add `confession.card.actions`, `confession.detail.actions`, and `comment.item.actions` hooks, and add `ConfessionReportTargetListener`
+- [x] **Phase 46 — Confession Screening Integration & Action Hook Points (`extensions/confession`):**
+  - [x] Screen confession and comment submissions via `ContentScreenerInterface` (`REJECTED` -> `422`, `FLAGGED` -> `PENDING`), add `confession.card.actions`, `confession.detail.actions`, and `comment.item.actions` hooks, and add `ConfessionReportTargetListener`
 - [ ] **Phase 47 — Banned Word Filter Extension (`extensions/wordfilter` — `vendor/wordfilter`):**
   - [ ] 3 `wf_*` tables + entities + repositories, Turkish/leet/separator `TermNormalizer`, `HookName::CONTENT_SCREEN` priority `10` listener, and localized admin panel (`/tr/yonetim/yasakli-kelimeler*`, `/en/admin/word-filter*`)
 - [ ] **Phase 48 — Multi-Provider AI Moderation Extension (`extensions/aimoderation` — `vendor/aimoderation`):**

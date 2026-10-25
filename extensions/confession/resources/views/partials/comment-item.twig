@@ -20,6 +20,7 @@
                 <span>{{ t('theme.confession.reply_action') }}</span>
             </button>
         {% endif %}
+        {{ hook('comment.item.actions', {'comment_id': comment.id, 'locale': locale|default('en')}) }}
     </div>
     {% if allow_reply|default(false) and comment_action_url is defined and comment_action_url %}
         <form method="post" action="{{ comment_action_url }}" class="reply-box-inline" data-reply-box="reply-{{ comment.id }}" hidden>

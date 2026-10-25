@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace Extensions\Confession\Services;
 
 use App\Contracts\AuditLoggerInterface;
+use App\Contracts\ContentScreenerInterface;
 use App\Contracts\ErrorHandlerInterface;
 use App\Contracts\HookDispatcherInterface;
 use App\Contracts\RouterInterface;
 use App\Contracts\SanitizerInterface;
 use App\Contracts\SluggerInterface;
 use App\Contracts\TranslatorInterface;
+use App\DTO\ContentScreeningSubject;
 use App\Entities\EntityCollection;
 use App\Enums\Locale;
 use App\Enums\SecurityEvent;
@@ -51,6 +53,7 @@ final readonly class ConfessionService
         private ?SettingService $settings = null,
         private ?ErrorHandlerInterface $errorHandler = null,
         private ?HookDispatcherInterface $hooks = null,
+        private ?ContentScreenerInterface $screener = null,
     ) {}
 
     public function getFeed(?string $categorySlug = null, int $limit = 10, int $page = 1, ?Locale $locale = null, ?string $tagSlug = null): array
@@ -138,10 +141,7 @@ final readonly class ConfessionService
         $items = [];
         foreach ($this->roles->findAllOrderedWithTranslations() as $role) {
             if ($role instanceof AuthorRole) {
-                $items[] = [
-                    'id' => $role->id() ?? 0, 'slug' => $role->slug(),
-                    'name' => $this->roles->resolveName($role, $activeLocale), 'icon_class' => $role->iconClass(),
-                ];
+                $items[] = ['id' => $role->id() ?? 0, 'slug' => $role->slug(), 'name' => $this->roles->resolveName($role, $activeLocale), 'icon_class' => $role->iconClass()];
             }
         }
 
@@ -166,15 +166,24 @@ final readonly class ConfessionService
         if ($category === null || !$category->isActive()) {
             throw new ValidationException(['category_id' => [ConfessionLang::ERROR_INVALID_CATEGORY->value]]);
         }
-        $role = $this->roles->findById($dto->author_role_id);
-        if ($role === null) {
-            throw new ValidationException(['author_role_id' => [ConfessionLang::ERROR_INVALID_ROLE->value]]);
-        }
+        $role = $this->roles->findById($dto->author_role_id)
+            ?? throw new ValidationException(['author_role_id' => [ConfessionLang::ERROR_INVALID_ROLE->value]]);
 
         $cleanTitle = $this->sanitizer->cleanText($dto->title);
         $cleanBody = $this->sanitizer->cleanText($dto->body);
+        $cleanAlias = $this->sanitizer->cleanText($dto->author_alias);
+        $screening = $this->screener?->screen(new ContentScreeningSubject(
+            'confession.create',
+            [
+                'title' => $cleanTitle, 'body' => $cleanBody, 'author_alias' => $cleanAlias, 'tags' => $dto->tags,
+                'poll_question' => $dto->poll_question,
+                'poll_options' => implode(' ', [$dto->poll_option_1, $dto->poll_option_2, $dto->poll_option_3, $dto->poll_option_4]),
+            ],
+            $this->translator->locale(),
+            $userId,
+        ));
         $nextNumber = $this->confessions->nextSerialNumber();
-        $requiresApproval = $this->settings?->isModerationRequired() ?? false;
+        $requiresApproval = ($this->settings?->isModerationRequired() ?? false) || ($screening?->isFlagged() ?? false);
         $initialStatus = $requiresApproval ? ConfessionStatus::PENDING : ConfessionStatus::PUBLISHED;
 
         $confession = $this->confessions->save(new Confession([
@@ -182,7 +191,7 @@ final readonly class ConfessionService
             ConfessionColumn::SLUG->value => 'itiraf-' . $nextNumber . '-' . $this->slugger->slugify(mb_substr($cleanTitle, 0, 60)),
             ConfessionColumn::CATEGORY_ID->value => $category->id() ?? 1,
             ConfessionColumn::AUTHOR_ROLE_ID->value => $role->id() ?? 1,
-            ConfessionColumn::AUTHOR_ALIAS->value => $this->sanitizer->cleanText($dto->author_alias),
+            ConfessionColumn::AUTHOR_ALIAS->value => $cleanAlias,
             ConfessionColumn::TITLE->value => $cleanTitle,
             ConfessionColumn::EXCERPT->value => mb_substr($cleanBody, 0, 220),
             ConfessionColumn::BODY->value => $cleanBody,
@@ -204,19 +213,13 @@ final readonly class ConfessionService
         $confessionId = $confession->id() ?? 0;
         $this->attachParsedTags($confessionId, $dto->tags);
         $this->hooks?->filter(self::HOOK_CONFESSION_CREATED, $confessionId, [
-            'confession_id' => $confessionId,
-            'serial_code' => $confession->serialCode(),
+            'confession_id' => $confessionId, 'serial_code' => $confession->serialCode(),
             'poll_question' => $dto->poll_question,
             'poll_options' => [$dto->poll_option_1, $dto->poll_option_2, $dto->poll_option_3, $dto->poll_option_4],
             'locale' => $this->translator->locale()->value,
         ]);
         $this->settings?->flushViewCache();
-        $this->audit->record(
-            SecurityEvent::EXTENSION_ACTION,
-            $userId,
-            ['extension' => ConfessionProvider::VENDOR_NAMESPACE, 'action' => 'confession.create', 'id' => $confessionId],
-            $ip,
-        );
+        $this->audit->record(SecurityEvent::EXTENSION_ACTION, $userId, ['extension' => ConfessionProvider::VENDOR_NAMESPACE, 'action' => 'confession.create', 'id' => $confessionId], $ip);
 
         return $confession;
     }
