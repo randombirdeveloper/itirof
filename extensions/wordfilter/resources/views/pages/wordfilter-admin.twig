@@ -1,0 +1,87 @@
+{% extends 'components/admin/shell.twig' %}
+
+{% block title %}{{ page_title }}{% endblock %}
+
+{% block admin_content %}
+<div class="feed-col-stack">
+    <section class="card">
+        <div class="section-header">
+            <div>
+                <h1 class="section-title">{{ t('ext.wordfilter.admin.title', {}, 'vendor/wordfilter') }}</h1>
+                <p class="section-subtitle">{{ t('ext.wordfilter.admin.subtitle', {}, 'vendor/wordfilter') }}</p>
+            </div>
+            <span class="serial-badge"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> {{ total_hits|default(0) }}</span>
+        </div>
+    </section>
+
+    <section class="card">
+        <h2 class="section-title">{{ t('ext.wordfilter.admin.settings_title', {}, 'vendor/wordfilter') }}</h2>
+        <form method="post" action="{{ wordfilter_settings_url|default('') }}" class="composer-form-side">
+            {{ csrf() }}
+            <div class="form-grid-2">
+                <div class="form-field">
+                    <label class="checkbox-row">
+                        {{ ui_checkbox({name: 'enabled', value: '1', checked: settings.enabled|default(true)}) }}
+                        <span>{{ t('ext.wordfilter.admin.enabled', {}, 'vendor/wordfilter') }}</span>
+                    </label>
+                </div>
+                <div class="form-field">
+                    <label class="checkbox-row">
+                        {{ ui_checkbox({name: 'reveal_term', value: '1', checked: settings.reveal_term|default(true)}) }}
+                        <span>{{ t('ext.wordfilter.admin.reveal_term', {}, 'vendor/wordfilter') }}</span>
+                    </label>
+                </div>
+            </div>
+            <div>
+                {{ ui_button({type: 'submit', variant: 'secondary', icon: 'fa-solid fa-floppy-disk', label: t('ext.wordfilter.admin.save_settings_btn', {}, 'vendor/wordfilter')}) }}
+            </div>
+        </form>
+    </section>
+
+    <section class="card">
+        <h2 class="section-title">{{ t('ext.wordfilter.admin.create_title', {}, 'vendor/wordfilter') }}</h2>
+        <form method="post" action="{{ wordfilter_store_url|default('') }}" class="composer-form-side">
+            {{ csrf() }}
+            <div class="form-field">
+                <label>{{ t('ext.wordfilter.admin.terms_label', {}, 'vendor/wordfilter') }}</label>
+                {{ ui_textarea({name: 'terms', rows: 3, required: true, maxlength: 2000, placeholder: t('ext.wordfilter.admin.terms_placeholder', {}, 'vendor/wordfilter')}) }}
+            </div>
+            <div class="form-field">
+                <label>{{ t('ext.wordfilter.admin.match_mode', {}, 'vendor/wordfilter') }}</label>
+                {{ ui_select({name: 'match_mode', options: match_modes, selected: 'word'}) }}
+            </div>
+            <div>
+                {{ ui_button({type: 'submit', variant: 'primary', icon: 'fa-solid fa-plus', label: t('ext.wordfilter.admin.create_btn', {}, 'vendor/wordfilter')}) }}
+            </div>
+        </form>
+    </section>
+
+    <section class="card">
+        <h2 class="section-title">{{ t('ext.wordfilter.admin.list_title', {}, 'vendor/wordfilter') }}</h2>
+        <div class="feed-col-stack">
+            {% for item in terms|default([]) %}
+                <div class="confession-card" data-admin-wordfilter-id="{{ item.id }}">
+                    <div class="card-meta">
+                        <span class="serial-badge">{{ item.term }}</span>
+                        <span class="status-badge">{{ item.match_mode }}</span>
+                        <span class="status-badge">{{ item.is_active ? t('ext.wordfilter.admin.active', {}, 'vendor/wordfilter') : t('ext.wordfilter.admin.inactive', {}, 'vendor/wordfilter') }}</span>
+                        <span class="status-badge"><i class="fa-solid fa-ban" aria-hidden="true"></i> {{ item.hit_count }}</span>
+                    </div>
+                    <div class="composer-meta-row">
+                        <form method="post" action="{{ wordfilter_toggle_url|default('') }}">
+                            {{ csrf() }}
+                            {{ ui_input({type: 'hidden', name: 'term_id', value: item.id}) }}
+                            {{ ui_button({type: 'submit', variant: 'secondary', icon: 'fa-solid fa-power-off', label: t('ext.wordfilter.admin.toggle_btn', {}, 'vendor/wordfilter')}) }}
+                        </form>
+                        <form method="post" action="{{ wordfilter_delete_url|default('') }}">
+                            {{ csrf() }}
+                            {{ ui_input({type: 'hidden', name: 'term_id', value: item.id}) }}
+                            {{ ui_button({type: 'submit', variant: 'ghost', icon: 'fa-solid fa-trash', label: t('ext.wordfilter.admin.delete_btn', {}, 'vendor/wordfilter')}) }}
+                        </form>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </section>
+</div>
+{% endblock %}

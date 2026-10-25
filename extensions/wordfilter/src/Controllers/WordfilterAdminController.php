@@ -1,0 +1,164 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Extensions\Wordfilter\Controllers;
+
+use App\Contracts\AuditLoggerInterface;
+use App\Contracts\RouterInterface;
+use App\Contracts\TranslatorInterface;
+use App\Contracts\ViewRendererInterface;
+use App\Enums\HttpStatus;
+use App\Enums\RouteName;
+use App\Enums\SecurityEvent;
+use App\Http\JsonResponder;
+use Extensions\Wordfilter\DTO\Request\DeleteWordfilterTermRequest;
+use Extensions\Wordfilter\DTO\Request\StoreWordfilterTermRequest;
+use Extensions\Wordfilter\DTO\Request\ToggleWordfilterTermRequest;
+use Extensions\Wordfilter\DTO\Request\UpdateWordfilterSettingsRequest;
+use Extensions\Wordfilter\DTO\Response\WordfilterActionResponse;
+use Extensions\Wordfilter\Enums\WordfilterLang;
+use Extensions\Wordfilter\Enums\WordfilterMatchMode;
+use Extensions\Wordfilter\Enums\WordfilterRoute;
+use Extensions\Wordfilter\Services\WordfilterService;
+use Extensions\Wordfilter\WordfilterProvider;
+use Psr\Http\Message\ResponseInterface;
+use Psr\Http\Message\ServerRequestInterface;
+
+final readonly class WordfilterAdminController
+{
+    public const string ADMIN_VIEW = 'pages/wordfilter-admin.twig';
+
+    public function __construct(
+        private WordfilterService $service,
+        private ViewRendererInterface $view,
+        private TranslatorInterface $translator,
+        private ?RouterInterface $router = null,
+        private ?AuditLoggerInterface $audit = null,
+        private JsonResponder $responder = new JsonResponder(),
+    ) {}
+
+    public function index(): ResponseInterface
+    {
+        $locale = $this->translator->locale();
+        $data = $this->service->listForAdmin();
+
+        return $this->view->renderResponse(
+            self::ADMIN_VIEW,
+            [
+                'page_name' => WordfilterRoute::ADMIN_INDEX->value,
+                'page_title' => $this->translator->get(WordfilterLang::ADMIN_TITLE->value, [], $locale, WordfilterProvider::VENDOR_NAMESPACE),
+                'home_url' => $this->url(RouteName::HOME->value),
+                'wordfilter_store_url' => $this->url(WordfilterRoute::ADMIN_STORE->value),
+                'wordfilter_toggle_url' => $this->url(WordfilterRoute::ADMIN_TOGGLE->value),
+                'wordfilter_delete_url' => $this->url(WordfilterRoute::ADMIN_DELETE->value),
+                'wordfilter_settings_url' => $this->url(WordfilterRoute::ADMIN_SETTINGS->value),
+                'terms' => $data['terms'] ?? [],
+                'recent_hits' => $data['recent_hits'] ?? [],
+                'total_hits' => $data['total_hits'] ?? 0,
+                'settings' => $data['settings'] ?? ['enabled' => true, 'reveal_term' => true],
+                'match_modes' => array_map(fn(WordfilterMatchMode $m): array => [
+                    'value' => $m->value,
+                    'label' => $this->translator->get($m->label(), [], $locale, WordfilterProvider::VENDOR_NAMESPACE),
+                ], WordfilterMatchMode::cases()),
+            ],
+        );
+    }
+
+    public function store(StoreWordfilterTermRequest $request, ServerRequestInterface $httpRequest): ResponseInterface
+    {
+        $locale = $this->translator->locale();
+        $result = $this->service->storeTerms($request);
+        $this->audit?->record(
+            SecurityEvent::EXTENSION_ACTION,
+            null,
+            ['extension' => WordfilterProvider::VENDOR_NAMESPACE, 'action' => WordfilterRoute::ADMIN_STORE->value, 'count' => $result['count'] ?? 0],
+            $this->clientIp($httpRequest),
+        );
+
+        $dto = new WordfilterActionResponse(
+            action: WordfilterRoute::ADMIN_STORE->value,
+            message: $this->translator->get(WordfilterLang::MSG_CREATED->value, [], $locale, WordfilterProvider::VENDOR_NAMESPACE),
+            payload: $result,
+        );
+
+        return $this->responder->respond($dto, HttpStatus::CREATED);
+    }
+
+    public function toggle(ToggleWordfilterTermRequest $request, ServerRequestInterface $httpRequest): ResponseInterface
+    {
+        $locale = $this->translator->locale();
+        $updated = $this->service->toggleTerm($request);
+        $this->audit?->record(
+            SecurityEvent::EXTENSION_ACTION,
+            null,
+            ['extension' => WordfilterProvider::VENDOR_NAMESPACE, 'action' => WordfilterRoute::ADMIN_TOGGLE->value, 'term_id' => $request->term_id],
+            $this->clientIp($httpRequest),
+        );
+
+        $dto = new WordfilterActionResponse(
+            action: WordfilterRoute::ADMIN_TOGGLE->value,
+            message: $this->translator->get(WordfilterLang::MSG_UPDATED->value, [], $locale, WordfilterProvider::VENDOR_NAMESPACE),
+            payload: $updated,
+        );
+
+        return $this->responder->respond($dto, HttpStatus::OK);
+    }
+
+    public function delete(DeleteWordfilterTermRequest $request, ServerRequestInterface $httpRequest): ResponseInterface
+    {
+        $locale = $this->translator->locale();
+        $this->service->deleteTerm($request);
+        $this->audit?->record(
+            SecurityEvent::EXTENSION_ACTION,
+            null,
+            ['extension' => WordfilterProvider::VENDOR_NAMESPACE, 'action' => WordfilterRoute::ADMIN_DELETE->value, 'term_id' => $request->term_id],
+            $this->clientIp($httpRequest),
+        );
+
+        $dto = new WordfilterActionResponse(
+            action: WordfilterRoute::ADMIN_DELETE->value,
+            message: $this->translator->get(WordfilterLang::MSG_DELETED->value, [], $locale, WordfilterProvider::VENDOR_NAMESPACE),
+            payload: ['term_id' => $request->term_id],
+        );
+
+        return $this->responder->respond($dto, HttpStatus::OK);
+    }
+
+    public function updateSettings(UpdateWordfilterSettingsRequest $request, ServerRequestInterface $httpRequest): ResponseInterface
+    {
+        $locale = $this->translator->locale();
+        $settings = $this->service->updateSettings($request);
+        $this->audit?->record(
+            SecurityEvent::EXTENSION_ACTION,
+            null,
+            ['extension' => WordfilterProvider::VENDOR_NAMESPACE, 'action' => WordfilterRoute::ADMIN_SETTINGS->value],
+            $this->clientIp($httpRequest),
+        );
+
+        $dto = new WordfilterActionResponse(
+            action: WordfilterRoute::ADMIN_SETTINGS->value,
+            message: $this->translator->get(WordfilterLang::MSG_SETTINGS_SAVED->value, [], $locale, WordfilterProvider::VENDOR_NAMESPACE),
+            payload: $settings,
+        );
+
+        return $this->responder->respond($dto, HttpStatus::OK);
+    }
+
+    private function url(string $routeName, array $params = []): string
+    {
+        if ($this->router === null || !isset($this->router->routes()[$routeName])) {
+            return '';
+        }
+
+        return $this->router->url($routeName, $params, $this->translator->locale());
+    }
+
+    private function clientIp(ServerRequestInterface $request): ?string
+    {
+        $server = $request->getServerParams();
+        $ip = $server['REMOTE_ADDR'] ?? null;
+
+        return is_string($ip) ? $ip : null;
+    }
+}

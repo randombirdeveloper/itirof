@@ -183,8 +183,8 @@ The core stays domain-agnostic. Domain products are built as separate extensions
   - [x] Add `ScreeningDecision`, `ContentScreeningSubject`, `ContentScreeningResult`, `HookName::CONTENT_SCREEN`, `ContentScreenerInterface`/`ContentScreener`, and `HttpClientInterface::postJson()`
 - [x] **Phase 46 — Confession Screening Integration & Action Hook Points (`extensions/confession`):**
   - [x] Screen confession and comment submissions via `ContentScreenerInterface` (`REJECTED` -> `422`, `FLAGGED` -> `PENDING`), add `confession.card.actions`, `confession.detail.actions`, and `comment.item.actions` hooks, and add `ConfessionReportTargetListener`
-- [ ] **Phase 47 — Banned Word Filter Extension (`extensions/wordfilter` — `vendor/wordfilter`):**
-  - [ ] 3 `wf_*` tables + entities + repositories, Turkish/leet/separator `TermNormalizer`, `HookName::CONTENT_SCREEN` priority `10` listener, and localized admin panel (`/tr/yonetim/yasakli-kelimeler*`, `/en/admin/word-filter*`)
+- [x] **Phase 47 — Banned Word Filter Extension (`extensions/wordfilter` — `vendor/wordfilter`):**
+  - [x] 3 `wf_*` tables + entities + repositories, Turkish/leet/separator `TermNormalizer`, `HookName::CONTENT_SCREEN` priority `10` listener, and localized admin panel (`/tr/yonetim/yasakli-kelimeler*`, `/en/admin/word-filter*`)
 - [ ] **Phase 48 — Multi-Provider AI Moderation Extension (`extensions/aimoderation` — `vendor/aimoderation`):**
   - [ ] 3 `am_*` tables + entities + repositories, 6 AI providers (`DeepSeek`, `OpenAI`, `xAI Grok`, `Mistral`, `Anthropic Claude`, `Google Gemini`), env-only API keys, verdict caching, daily cap & failure policy, and localized admin panel (`/tr/yonetim/yapay-zeka-moderasyonu*`, `/en/admin/ai-moderation*`)
 - [ ] **Phase 49 — Content Reporting Extension (`extensions/report` — `vendor/report`):**

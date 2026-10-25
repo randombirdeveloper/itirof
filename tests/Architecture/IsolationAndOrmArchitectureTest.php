@@ -14,12 +14,6 @@ use App\Enums\TableName;
 use App\Exceptions\FrameworkException;
 use App\Repositories\BaseRepository;
 use BackedEnum;
-use Extensions\Announcement\Enums\AnnouncementTable;
-use Extensions\Confession\Enums\ConfessionTable;
-use Extensions\Example\Enums\ExampleTable;
-use Extensions\Menu\Enums\MenuTable;
-use Extensions\Pagebuilder\Enums\PagebuilderTable;
-use Extensions\Poll\Enums\PollTable;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
@@ -147,7 +141,14 @@ final class IsolationAndOrmArchitectureTest extends TestCase
             }
         }
 
-        foreach ([TableName::class, ExampleTable::class, MenuTable::class, PagebuilderTable::class, ConfessionTable::class, PollTable::class, AnnouncementTable::class] as $enumClass) {
+        $tableEnums = [TableName::class];
+        foreach (glob($root . '/extensions/*/src/Enums/*Table.php') ?: [] as $enumFile) {
+            $enumClass = $this->classNameFromFile($enumFile);
+            if ($enumClass !== null && enum_exists($enumClass)) {
+                $tableEnums[] = $enumClass;
+            }
+        }
+        foreach ($tableEnums as $enumClass) {
             foreach ($enumClass::cases() as $case) {
                 self::assertInstanceOf(BackedEnum::class, $case);
                 $tableName = (string) $case->value;
