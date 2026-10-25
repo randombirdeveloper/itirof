@@ -159,8 +159,7 @@ final readonly class CommentService
         ]));
 
         if ($initialStatus === CommentStatus::PUBLISHED) {
-            $confession->set(ConfessionColumn::COMMENT_COUNT, $confession->commentCount() + 1);
-            $this->confessions->save($confession);
+            $this->confessions->incrementCommentCount($confessionId, 1);
         }
         $this->settings?->flushViewCache();
 

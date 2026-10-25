@@ -76,45 +76,54 @@ final readonly class ShipService
         $existing = $this->pairs->findByPair($request->male_name_id, $request->female_name_id);
         if ($existing instanceof ShipPair) {
             $pairId = (int) ($existing->id() ?? 0);
-            if ($pairId > 0 && !$this->votes->findExisting($pairId, $voterHash) instanceof ShipVote) {
-                $this->votes->save(new ShipVote([
-                    ShipColumn::SHIP_ID->value => $pairId,
-                    ShipColumn::VOTER_HASH->value => substr($voterHash, 0, 64),
-                    ShipColumn::VERSION->value => 1,
-                ]));
-                $existing->fill([ShipColumn::VOTE_COUNT->value => $existing->voteCount() + 1]);
-                $existing = $this->pairs->save($existing);
+            if ($pairId > 0) {
+                $existing = $this->pairs->transaction(function () use ($existing, $pairId, $voterHash): ShipPair {
+                    if ($this->votes->findExisting($pairId, $voterHash) instanceof ShipVote) {
+                        return $existing;
+                    }
+                    $this->votes->save(new ShipVote([
+                        ShipColumn::SHIP_ID->value => $pairId,
+                        ShipColumn::VOTER_HASH->value => substr($voterHash, 0, 64),
+                        ShipColumn::VERSION->value => 1,
+                    ]));
+
+                    return $this->pairs->incrementVoteCount($pairId, 1) ?? $existing;
+                });
             }
 
-            return $this->formatPair($existing);
+            return $this->formatPair($existing instanceof ShipPair ? $existing : new ShipPair());
         }
 
         $score = 65 + (abs(crc32($male->normalizedName() . ':' . $female->normalizedName())) % 35);
         $nickname = $this->buildPortmanteau($male->name(), $female->name());
 
-        $pair = $this->pairs->save(new ShipPair([
-            ShipColumn::MALE_NAME_ID->value => $request->male_name_id,
-            ShipColumn::FEMALE_NAME_ID->value => $request->female_name_id,
-            ShipColumn::MALE_NAME_TEXT->value => $male->name(),
-            ShipColumn::FEMALE_NAME_TEXT->value => $female->name(),
-            ShipColumn::SHIP_NICKNAME->value => $nickname,
-            ShipColumn::NOTE->value => mb_substr($note, 0, 160, 'UTF-8'),
-            ShipColumn::COMPATIBILITY_SCORE->value => $score,
-            ShipColumn::VOTE_COUNT->value => 1,
-            ShipColumn::STATUS->value => $status,
-            ShipColumn::VERSION->value => 1,
-        ]));
-
-        $pairId = (int) ($pair->id() ?? 0);
-        if ($pairId > 0) {
-            $this->votes->save(new ShipVote([
-                ShipColumn::SHIP_ID->value => $pairId,
-                ShipColumn::VOTER_HASH->value => substr($voterHash, 0, 64),
+        $pair = $this->pairs->transaction(function () use ($request, $male, $female, $nickname, $note, $score, $status, $voterHash): ShipPair {
+            $created = $this->pairs->save(new ShipPair([
+                ShipColumn::MALE_NAME_ID->value => $request->male_name_id,
+                ShipColumn::FEMALE_NAME_ID->value => $request->female_name_id,
+                ShipColumn::MALE_NAME_TEXT->value => $male->name(),
+                ShipColumn::FEMALE_NAME_TEXT->value => $female->name(),
+                ShipColumn::SHIP_NICKNAME->value => $nickname,
+                ShipColumn::NOTE->value => mb_substr($note, 0, 160, 'UTF-8'),
+                ShipColumn::COMPATIBILITY_SCORE->value => $score,
+                ShipColumn::VOTE_COUNT->value => 1,
+                ShipColumn::STATUS->value => $status,
                 ShipColumn::VERSION->value => 1,
             ]));
-        }
 
-        return $this->formatPair($pair);
+            $pairId = (int) ($created->id() ?? 0);
+            if ($pairId > 0) {
+                $this->votes->save(new ShipVote([
+                    ShipColumn::SHIP_ID->value => $pairId,
+                    ShipColumn::VOTER_HASH->value => substr($voterHash, 0, 64),
+                    ShipColumn::VERSION->value => 1,
+                ]));
+            }
+
+            return $created;
+        });
+
+        return $this->formatPair($pair instanceof ShipPair ? $pair : new ShipPair());
     }
 
     public function toggleVote(ToggleShipVoteRequest $request, string $voterHash): array
@@ -124,29 +133,32 @@ final readonly class ShipService
             throw new NotFoundException(LangKey::ERROR_NOT_FOUND);
         }
 
-        $existing = $this->votes->findExisting($request->ship_id, $voterHash);
-        $voted = true;
-        if ($existing instanceof ShipVote) {
-            $this->votes->delete($existing);
-            $newCount = max(0, $pair->voteCount() - 1);
-            $voted = false;
-        } else {
-            $this->votes->save(new ShipVote([
-                ShipColumn::SHIP_ID->value => $request->ship_id,
-                ShipColumn::VOTER_HASH->value => substr($voterHash, 0, 64),
-                ShipColumn::VERSION->value => 1,
-            ]));
-            $newCount = $pair->voteCount() + 1;
-        }
+        $result = $this->pairs->transaction(function () use ($request, $voterHash, $pair): array {
+            $existing = $this->votes->findExisting($request->ship_id, $voterHash);
+            $voted = true;
+            $delta = 1;
+            if ($existing instanceof ShipVote) {
+                $this->votes->delete($existing);
+                $voted = false;
+                $delta = -1;
+            } else {
+                $this->votes->save(new ShipVote([
+                    ShipColumn::SHIP_ID->value => $request->ship_id,
+                    ShipColumn::VOTER_HASH->value => substr($voterHash, 0, 64),
+                    ShipColumn::VERSION->value => 1,
+                ]));
+            }
 
-        $pair->fill([ShipColumn::VOTE_COUNT->value => $newCount]);
-        $saved = $this->pairs->save($pair);
+            $saved = $this->pairs->incrementVoteCount($request->ship_id, $delta) ?? $pair;
 
-        return [
-            'ship_id' => (int) ($saved->id() ?? 0),
-            'voted' => $voted,
-            'vote_count' => $saved->voteCount(),
-        ];
+            return [
+                'ship_id' => (int) ($saved->id() ?? 0),
+                'voted' => $voted,
+                'vote_count' => $saved->voteCount(),
+            ];
+        });
+
+        return is_array($result) ? $result : [];
     }
 
     public function listPublic(int $limit = 24): array

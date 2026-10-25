@@ -203,6 +203,17 @@ final class QueryBuilder
         );
     }
 
+    public function increment(BackedEnum|string $column, int $delta = 1): int
+    {
+        if ($this->wheres === []) {
+            throw new DatabaseException(LangKey::ERROR_DATABASE_QUERY);
+        }
+        $col = $this->normalizeCol($column);
+        $sql = 'UPDATE ' . $this->tableName . ' SET ' . $col . ' = CASE WHEN ' . $col . ' + ? < 0 THEN 0 ELSE ' . $col . ' + ? END' . $this->compileWhereSql();
+
+        return $this->connection->execute($sql, array_merge([$delta, $delta], $this->compileWhereBindings()));
+    }
+
     public function delete(): int
     {
         if ($this->wheres === []) {

@@ -160,6 +160,13 @@ final class EntityQuery
         return $this->update($values);
     }
 
+    public function increment(BackedEnum|string $column, int $delta = 1): int
+    {
+        $this->applySoftDeleteFilter();
+
+        return $this->builder->increment($column, $delta);
+    }
+
     public function delete(): int
     {
         if (is_subclass_of($this->entityClass, BaseEntity::class) && $this->entityClass::usesSoftDeletes()) {

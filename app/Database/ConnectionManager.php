@@ -80,16 +80,22 @@ final class ConnectionManager implements ConnectionInterface
     public function transaction(callable $callback): mixed
     {
         $pdo = $this->pdo();
-        $pdo->beginTransaction();
+        if ($pdo->inTransaction()) {
+            return $callback($this);
+        }
 
         try {
+            $pdo->beginTransaction();
             $result = $callback($this);
             $pdo->commit();
 
             return $result;
         } catch (Throwable $exception) {
-            if ($pdo->inTransaction()) {
+            if ($this->pdo?->inTransaction() === true) {
                 $pdo->rollBack();
+            }
+            if ($exception instanceof PDOException) {
+                throw new DatabaseException(LangKey::ERROR_DATABASE_QUERY, HttpStatus::INTERNAL_SERVER_ERROR, [], $exception);
             }
 
             throw $exception;
@@ -127,23 +133,27 @@ final class ConnectionManager implements ConnectionInterface
             PDO::ATTR_EMULATE_PREPARES => false,
         ];
 
-        if ($driver === 'sqlite') {
-            $dbName = $this->config->getString(ConfigKey::DB_NAME, ':memory:');
-            $this->pdo = new PDO('sqlite:' . $dbName, null, null, $options);
-            $this->pdo->exec('PRAGMA foreign_keys = ON');
+        try {
+            if ($driver === 'sqlite') {
+                $dbName = $this->config->getString(ConfigKey::DB_NAME, ':memory:');
+                $this->pdo = new PDO('sqlite:' . $dbName, null, null, $options);
+                $this->pdo->exec('PRAGMA foreign_keys = ON');
+
+                return $this->pdo;
+            }
+
+            $host = $this->config->getString(ConfigKey::DB_HOST, 'mariadb');
+            $port = $this->config->getInt(ConfigKey::DB_PORT, 3306);
+            $dbName = $this->config->getString(ConfigKey::DB_NAME, 'framework');
+            $user = $this->config->getString(ConfigKey::DB_USER, 'framework_user');
+            $password = $this->config->getString(ConfigKey::DB_PASSWORD, '');
+
+            $dsn = sprintf('mysql:host=%s;port=%d;dbname=%s;charset=utf8mb4', $host, $port, $dbName);
+            $this->pdo = new PDO($dsn, $user, $password, $options);
 
             return $this->pdo;
+        } catch (PDOException $exception) {
+            throw new DatabaseException(LangKey::ERROR_DATABASE_QUERY, HttpStatus::INTERNAL_SERVER_ERROR, [], $exception);
         }
-
-        $host = $this->config->getString(ConfigKey::DB_HOST, 'mariadb');
-        $port = $this->config->getInt(ConfigKey::DB_PORT, 3306);
-        $dbName = $this->config->getString(ConfigKey::DB_NAME, 'framework');
-        $user = $this->config->getString(ConfigKey::DB_USER, 'framework_user');
-        $password = $this->config->getString(ConfigKey::DB_PASSWORD, '');
-
-        $dsn = sprintf('mysql:host=%s;port=%d;dbname=%s;charset=utf8mb4', $host, $port, $dbName);
-        $this->pdo = new PDO($dsn, $user, $password, $options);
-
-        return $this->pdo;
     }
 }

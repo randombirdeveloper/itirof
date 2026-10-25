@@ -63,6 +63,13 @@ final class PollOptionRepository extends BaseRepository
         return $fallback;
     }
 
+    public function incrementVoteCount(int $id, int $delta = 1): void
+    {
+        if ($delta !== 0) {
+            $this->query()->where(PollColumn::ID, $id)->increment(PollColumn::VOTE_COUNT, $delta);
+        }
+    }
+
     public function save(PollOption $option): PollOption
     {
         return $option->save();

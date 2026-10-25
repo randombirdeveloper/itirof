@@ -156,9 +156,30 @@ final class ConfessionRepository extends BaseRepository
 
     public function incrementViewCount(Confession $confession): Confession
     {
+        $id = $confession->id();
+        if ($id !== null) {
+            $this->query()->where(ConfessionColumn::ID, $id)->increment(ConfessionColumn::VIEW_COUNT, 1);
+        }
         $confession->set(ConfessionColumn::VIEW_COUNT, $confession->viewCount() + 1);
 
-        return $confession->save();
+        return $confession;
+    }
+
+    public function incrementUpvoteCount(int $id, int $delta): int
+    {
+        if ($delta !== 0) {
+            $this->query()->where(ConfessionColumn::ID, $id)->increment(ConfessionColumn::UPVOTE_COUNT, $delta);
+        }
+        $fresh = $this->findById($id);
+
+        return $fresh instanceof Confession ? $fresh->upvoteCount() : 0;
+    }
+
+    public function incrementCommentCount(int $id, int $delta = 1): void
+    {
+        if ($delta !== 0) {
+            $this->query()->where(ConfessionColumn::ID, $id)->increment(ConfessionColumn::COMMENT_COUNT, $delta);
+        }
     }
 
     public function findRecentForAdmin(int $limit = 50, ?ConfessionStatus $status = null): EntityCollection
@@ -181,32 +202,31 @@ final class ConfessionRepository extends BaseRepository
             return [];
         }
         $slugNeedle = strtolower(trim($slugKeyword));
-        $items = $this->query()
-            ->where(ConfessionColumn::STATUS, ConfessionStatus::PUBLISHED->value)
-            ->orderBy(ConfessionColumn::ID, SortDirection::DESC)
-            ->limit(200)
-            ->findAll();
+        $escapedNeedle = '%' . str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $needle) . '%';
+        $escapedSlug = '%' . str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $slugNeedle !== '' ? $slugNeedle : $needle) . '%';
 
         $matched = [];
-        foreach ($items as $item) {
-            if (!$item instanceof Confession || $item->id() === null) {
-                continue;
-            }
-            $haystack = mb_strtolower(implode(' ', [
-                $item->serialCode(),
-                $item->slug(),
-                $item->title(),
-                $item->excerpt(),
-                $item->body(),
-                $item->authorAlias(),
-            ]), 'UTF-8');
-
-            if (mb_strpos($haystack, $needle, 0, 'UTF-8') !== false || ($slugNeedle !== '' && str_contains($haystack, $slugNeedle))) {
-                $matched[] = $item->id();
+        $searches = [
+            [ConfessionColumn::BODY, $escapedNeedle],
+            [ConfessionColumn::TITLE, $escapedNeedle],
+            [ConfessionColumn::SLUG, $escapedSlug],
+            [ConfessionColumn::SERIAL_CODE, $escapedNeedle],
+        ];
+        foreach ($searches as [$column, $pattern]) {
+            $items = $this->query()
+                ->where(ConfessionColumn::STATUS, ConfessionStatus::PUBLISHED->value)
+                ->where($column, $pattern, SqlOperator::LIKE)
+                ->orderBy(ConfessionColumn::ID, SortDirection::DESC)
+                ->limit(100)
+                ->findAll();
+            foreach ($items as $item) {
+                if ($item instanceof Confession && $item->id() !== null) {
+                    $matched[$item->id()] = $item->id();
+                }
             }
         }
 
-        return $matched;
+        return array_values($matched);
     }
 
     public function save(Confession $confession): Confession

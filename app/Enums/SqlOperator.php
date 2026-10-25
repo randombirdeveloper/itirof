@@ -13,6 +13,7 @@ enum SqlOperator: string
     case GT = '>';
     case GTE = '>=';
     case IN = 'IN';
+    case LIKE = 'LIKE';
     case IS_NULL = 'IS NULL';
     case IS_NOT_NULL = 'IS NOT NULL';
 

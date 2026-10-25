@@ -3,7 +3,7 @@
 > Read this file first on every command. Update it after every command. Detailed split sections live in `docs/memory/inventory.md`, `docs/memory/testing.md`, and `docs/memory/decisions.md`.
 
 - **Last updated:** 2026-10-26
-- **Current roadmap phase:** Phase 61 complete (`v1.9.4-dev` — `AssetLoader` Static Digest Cache, Active-Theme-First Asset Resolution, and Shared `assets_dist` Volume in `docker-compose.prod.yml`)
+- **Current roadmap phase:** Phase 62 complete (`v1.9.5-dev` — Nested Transaction Support, Atomic `QueryBuilder`/`EntityQuery::increment()`, Transactional Poll/Ship/Confession Counter Increments, and SQL `LIKE` Keyword Search)
 - **Last commit:** `HEAD`
 
 ## 1. Project Summary
@@ -16,7 +16,7 @@ Domain-agnostic PHP framework (`app/framework`, root namespace `App\`). No fixed
 |---|---|---|
 | PHP / MariaDB / Redis | PHP `8.5.11` CLI (`8.4.1-fpm-alpine3.20`), MariaDB `11.4.4`, Redis `7.4.1` | Strict PSR-4 (`App\`) + dynamic `Extensions\*` |
 | Twig / Composer | Twig `v3.30.0` (autoescape on), Composer `2.10.3` | Zero inline styles/scripts (`data-*` only) |
-| QA Suite | PHPUnit `12.5.40` (`145` tests, `591,804` assertions), PHPStan `2.3.1` (`level: max`), PHP-CS-Fixer `v3.75.0` (`@PER-CS2.0`) | Zero errors, zero warnings |
+| QA Suite | PHPUnit `12.5.40` (`145` tests, `593,143` assertions), PHPStan `2.3.1` (`level: max`), PHP-CS-Fixer `v3.75.0` (`@PER-CS2.0`) | Zero errors, zero warnings |
 
 ## 3. Directory Map
 
@@ -51,11 +51,11 @@ See [`docs/memory/inventory.md`](docs/memory/inventory.md) for the full Layer Ma
 
 ## 12. Test Inventory & 13. Architectural Decisions
 
-See [`docs/memory/testing.md`](docs/memory/testing.md) (`145` tests, `591,804` assertions) and [`docs/memory/decisions.md`](docs/memory/decisions.md).
+See [`docs/memory/testing.md`](docs/memory/testing.md) (`145` tests, `593,143` assertions) and [`docs/memory/decisions.md`](docs/memory/decisions.md).
 
 ## 14. Open Tasks & 15. Known Issues
 
-- **Open Tasks:** Audit optimization phases 62–64 in progress.
+- **Open Tasks:** Audit optimization phases 63–64 in progress.
 - **Known Issues:** None.
 
 ## 16. Assumptions & Security Notes
@@ -72,4 +72,5 @@ See [`docs/memory/testing.md`](docs/memory/testing.md) (`145` tests, `591,804` a
 | 2026-10-26 | Phase 58: Recursive PSR-7 `$_FILES` normalization in `HttpFactory::fromGlobals()` (`UploadedFileInterface` trees) and Nginx `client_max_body_size 10m` alignment with `php.ini` | `app/Http/Message/HttpFactory.php`, `docker/nginx/default.conf`, `deploy/hosting/nginx.vps.conf`, `tests/Unit/Http/Psr7MessageAndRouterTest.php`, `MEMORY.md` | `7509bce` |
 | 2026-10-26 | Phase 59: Single-pass route resolution (`RouterInterface::matchOrNull()`), `MiddlewareGroup` pipeline filtering, early `request_id`/`X-Forwarded-Proto`/`user_locale` handling, and route-aware `RateLimitMiddleware` covering `RouteName::ADMIN_LOGIN_ACTION` | `app/Contracts/RouterInterface.php`, `app/Http/Routing/Router.php`, `app/Kernel/HttpKernel.php`, `app/I18n/LocaleResolver.php`, `app/Middleware/{ErrorHandlingMiddleware,SecurityHeadersMiddleware,RateLimitMiddleware,AuthenticationMiddleware,AuthorizationMiddleware}.php`, `tests/Feature/{Http/HttpPipelineFeatureTest,Security/SecurityPipelineFeatureTest}.php`, `MEMORY.md` | `8e74ffe` |
 | 2026-10-26 | Phase 60: Cryptographically random fallback password in `FranchiseProvisioner`, live `RedisCache` multisite `clientKey` isolation & scoped `clear()`, `FileCache::pruneExpired()` garbage collection, and CI `REDIS_LIVE_TESTS` | `extensions/franchise/src/Services/FranchiseProvisioner.php`, `app/Cache/{RedisCache,FileCache}.php`, `.github/workflows/ci.yml`, `tests/Unit/Support/SiteContextTest.php`, `MEMORY.md` | `56e5629` |
-| 2026-10-26 | Phase 61: `AssetLoader` in-memory `digestCache` (single disk read/hash for SRI + version query param), active-theme-first asset resolution, and shared `assets_dist` volume in `docker-compose.prod.yml` | `app/Assets/AssetLoader.php`, `docker-compose.prod.yml`, `tests/Unit/Assets/AssetLoaderTest.php`, `MEMORY.md` | `HEAD` |
+| 2026-10-26 | Phase 61: `AssetLoader` in-memory `digestCache` (single disk read/hash for SRI + version query param), active-theme-first asset resolution, and shared `assets_dist` volume in `docker-compose.prod.yml` | `app/Assets/AssetLoader.php`, `docker-compose.prod.yml`, `tests/Unit/Assets/AssetLoaderTest.php`, `MEMORY.md` | `6b86283` |
+| 2026-10-26 | Phase 62: Nested transaction support & `PDOException` wrapping in `ConnectionManager`, atomic `QueryBuilder`/`EntityQuery::increment()`, transactional atomic counters across `confession`, `poll`, and `ship`, and SQL `SqlOperator::LIKE` keyword matching | `app/Database/{ConnectionManager,QueryBuilder}.php`, `app/Entities/EntityQuery.php`, `app/Enums/SqlOperator.php`, `extensions/{confession,poll,ship}/*`, `tests/Integration/Database/OrmAndMigrationsIntegrationTest.php`, `MEMORY.md` | `HEAD` |

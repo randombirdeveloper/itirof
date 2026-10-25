@@ -159,6 +159,13 @@ final class PollRepository extends BaseRepository
         return $fallback;
     }
 
+    public function incrementTotalVotes(int $id, int $delta = 1): void
+    {
+        if ($delta !== 0) {
+            $this->query()->where(PollColumn::ID, $id)->increment(PollColumn::TOTAL_VOTES, $delta);
+        }
+    }
+
     public function save(Poll $poll): Poll
     {
         return $poll->save();

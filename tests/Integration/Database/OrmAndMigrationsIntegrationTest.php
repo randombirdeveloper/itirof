@@ -110,6 +110,17 @@ final class OrmAndMigrationsIntegrationTest extends TestCase
             self::assertSame(LangKey::ERROR_MASS_ASSIGNMENT, $exception->langKey);
         }
 
+        $nestedResult = $this->connection->transaction(fn(): mixed => $this->connection->transaction(function () use ($userId): string {
+            User::where(UserColumn::ID, $userId)->increment('version', 2);
+
+            return 'committed';
+        }));
+        self::assertSame('committed', $nestedResult);
+        $reloadedAfterIncrement = User::find($userId);
+        self::assertInstanceOf(User::class, $reloadedAfterIncrement);
+        $versionVal = $reloadedAfterIncrement->get('version');
+        self::assertSame(4, is_numeric($versionVal) ? (int) $versionVal : 0);
+
         $page = User::orderBy(UserColumn::ID, SortDirection::DESC)->paginate(10, 1);
         self::assertSame(1, $page['total']);
 

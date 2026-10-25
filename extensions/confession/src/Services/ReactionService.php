@@ -76,27 +76,15 @@ final readonly class ReactionService
             if ($confession === null) {
                 throw new ValidationException(['target_id' => [ConfessionLang::ERROR_INVALID_TARGET->value]]);
             }
-            if ($delta === 0) {
-                return $confession->upvoteCount();
-            }
-            $updated = max(0, $confession->upvoteCount() + $delta);
-            $confession->set(ConfessionColumn::UPVOTE_COUNT, $updated);
-            $this->confessions->save($confession);
 
-            return $updated;
+            return $delta === 0 ? $confession->upvoteCount() : $this->confessions->incrementUpvoteCount($targetId, $delta);
         }
 
         $comment = $this->comments->findById($targetId);
         if ($comment === null) {
             throw new ValidationException(['target_id' => [ConfessionLang::ERROR_INVALID_TARGET->value]]);
         }
-        if ($delta === 0) {
-            return $comment->upvoteCount();
-        }
-        $updated = max(0, $comment->upvoteCount() + $delta);
-        $comment->set(ConfessionColumn::UPVOTE_COUNT, $updated);
-        $this->comments->save($comment);
 
-        return $updated;
+        return $delta === 0 ? $comment->upvoteCount() : $this->comments->incrementUpvoteCount($targetId, $delta);
     }
 }

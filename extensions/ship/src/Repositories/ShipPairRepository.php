@@ -20,14 +20,15 @@ final class ShipPairRepository extends BaseRepository
 
     public function findById(int $id): ?ShipPair
     {
-        $row = ShipPair::find($id);
+        $row = $this->query()->find($id);
 
         return $row instanceof ShipPair ? $row : null;
     }
 
     public function findByPair(int $maleNameId, int $femaleNameId): ?ShipPair
     {
-        $row = ShipPair::where(ShipColumn::MALE_NAME_ID, $maleNameId)
+        $row = $this->query()
+            ->where(ShipColumn::MALE_NAME_ID, $maleNameId)
             ->where(ShipColumn::FEMALE_NAME_ID, $femaleNameId)
             ->first();
 
@@ -36,7 +37,8 @@ final class ShipPairRepository extends BaseRepository
 
     public function findApprovedLeaderboard(int $limit = 30): EntityCollection
     {
-        return ShipPair::where(ShipColumn::STATUS, ShipStatus::APPROVED->value)
+        return $this->query()
+            ->where(ShipColumn::STATUS, ShipStatus::APPROVED->value)
             ->orderBy(ShipColumn::VOTE_COUNT, SortDirection::DESC)
             ->orderBy(ShipColumn::COMPATIBILITY_SCORE, SortDirection::DESC)
             ->limit(max(1, min(100, $limit)))
@@ -45,10 +47,20 @@ final class ShipPairRepository extends BaseRepository
 
     public function findAllForAdmin(int $limit = 100): EntityCollection
     {
-        return ShipPair::orderBy(ShipColumn::VOTE_COUNT, SortDirection::DESC)
+        return $this->query()
+            ->orderBy(ShipColumn::VOTE_COUNT, SortDirection::DESC)
             ->orderBy(ShipColumn::ID, SortDirection::DESC)
             ->limit(max(1, min(200, $limit)))
             ->findAll();
+    }
+
+    public function incrementVoteCount(int $id, int $delta = 1): ?ShipPair
+    {
+        if ($delta !== 0) {
+            $this->query()->where(ShipColumn::ID, $id)->increment(ShipColumn::VOTE_COUNT, $delta);
+        }
+
+        return $this->findById($id);
     }
 
     public function save(ShipPair $pair): ShipPair

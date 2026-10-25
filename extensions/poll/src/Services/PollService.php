@@ -115,20 +115,19 @@ final readonly class PollService
         $optionId = $option->id() ?? 0;
         $fingerprint = $voterFingerprint !== '' ? $voterFingerprint : hash('sha256', ($ip ?? 'anon') . ':' . $pollId);
 
-        if ($poll->allowMultiple()) {
-            if ($this->votes->hasVotedOption($pollId, $optionId, $fingerprint)) {
-                throw new ValidationException(['option_id' => [PollLang::ERROR_ALREADY_VOTED->value]]);
+        $this->polls->transaction(function () use ($poll, $pollId, $optionId, $fingerprint): void {
+            if ($poll->allowMultiple()) {
+                if ($this->votes->hasVotedOption($pollId, $optionId, $fingerprint)) {
+                    throw new ValidationException(['option_id' => [PollLang::ERROR_ALREADY_VOTED->value]]);
+                }
+            } elseif ($this->votes->findVotedOptionId($pollId, $fingerprint) !== null) {
+                throw new ValidationException(['poll_id' => [PollLang::ERROR_ALREADY_VOTED->value]]);
             }
-        } elseif ($this->votes->findVotedOptionId($pollId, $fingerprint) !== null) {
-            throw new ValidationException(['poll_id' => [PollLang::ERROR_ALREADY_VOTED->value]]);
-        }
 
-        $this->votes->recordVote($pollId, $optionId, $fingerprint);
-        $option->fill([PollColumn::VOTE_COUNT->value => $option->voteCount() + 1]);
-        $this->options->save($option);
-
-        $poll->fill([PollColumn::TOTAL_VOTES->value => $poll->totalVotes() + 1]);
-        $updatedPoll = $this->polls->save($poll);
+            $this->votes->recordVote($pollId, $optionId, $fingerprint);
+            $this->options->incrementVoteCount($optionId, 1);
+            $this->polls->incrementTotalVotes($pollId, 1);
+        });
 
         $this->audit->record(
             SecurityEvent::EXTENSION_ACTION,
@@ -137,7 +136,7 @@ final readonly class PollService
             $ip,
         );
 
-        $reloaded = $this->polls->findById($pollId) ?? $updatedPoll;
+        $reloaded = $this->polls->findById($pollId) ?? $poll;
 
         return $this->formatPoll($reloaded, $this->translator->locale(), $fingerprint);
     }

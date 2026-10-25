@@ -66,6 +66,16 @@ final class CommentRepository extends BaseRepository
             ->count();
     }
 
+    public function incrementUpvoteCount(int $id, int $delta): int
+    {
+        if ($delta !== 0) {
+            $this->query()->where(ConfessionColumn::ID, $id)->increment(ConfessionColumn::UPVOTE_COUNT, $delta);
+        }
+        $fresh = $this->findById($id);
+
+        return $fresh instanceof Comment ? $fresh->upvoteCount() : 0;
+    }
+
     public function save(Comment $comment): Comment
     {
         return $comment->save();
