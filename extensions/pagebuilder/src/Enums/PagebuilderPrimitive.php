@@ -10,4 +10,8 @@ enum PagebuilderPrimitive: string
     case ROW = 'row';
     case COLUMN = 'column';
     case SECTION = 'section';
+    public function label(): string
+    {
+        return $this->value;
+    }
 }

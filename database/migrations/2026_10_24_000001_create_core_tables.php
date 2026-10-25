@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 use App\Contracts\MigrationInterface;
 use App\Database\SchemaBuilder;
+use App\Enums\AuditLogColumn;
+use App\Enums\ExtensionColumn;
+use App\Enums\PasswordResetColumn;
 use App\Enums\PermissionColumn;
 use App\Enums\PivotColumn;
 use App\Enums\RoleColumn;
@@ -60,33 +63,33 @@ return new class implements MigrationInterface {
             ->build();
 
         $schema->create(TableName::PASSWORD_RESETS)
-            ->id(PivotColumn::ID)
-            ->int(PivotColumn::USER_ID)
-            ->string('token_hash', 255)
-            ->string('expires_at', 40)
-            ->nullableString('used_at', 40)
+            ->id(PasswordResetColumn::ID)
+            ->int(PasswordResetColumn::USER_ID)
+            ->string(PasswordResetColumn::TOKEN_HASH, 255)
+            ->string(PasswordResetColumn::EXPIRES_AT, 40)
+            ->nullableString(PasswordResetColumn::USED_AT, 40)
             ->optimisticLock()
             ->timestamps()
             ->softDeletes()
             ->build();
 
         $schema->create(TableName::AUDIT_LOGS)
-            ->id(PivotColumn::ID)
-            ->nullableInt(PivotColumn::USER_ID)
-            ->string('event', 120)
-            ->text('context_json')
-            ->nullableString('ip_address', 64)
+            ->id(AuditLogColumn::ID)
+            ->nullableInt(AuditLogColumn::USER_ID)
+            ->string(AuditLogColumn::EVENT, 120)
+            ->text(AuditLogColumn::CONTEXT_JSON)
+            ->nullableString(AuditLogColumn::IP_ADDRESS, 64)
             ->optimisticLock()
             ->timestamps()
             ->softDeletes()
             ->build();
 
         $schema->create(TableName::EXTENSIONS)
-            ->id(PivotColumn::ID)
-            ->string('name', 100)
-            ->unique('name')
-            ->string('extension_version', 40)
-            ->string('status', 40)
+            ->id(ExtensionColumn::ID)
+            ->string(ExtensionColumn::NAME, 100)
+            ->unique(ExtensionColumn::NAME)
+            ->string(ExtensionColumn::EXTENSION_VERSION, 40)
+            ->string(ExtensionColumn::STATUS, 40)
             ->optimisticLock()
             ->timestamps()
             ->softDeletes()

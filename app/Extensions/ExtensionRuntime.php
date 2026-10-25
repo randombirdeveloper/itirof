@@ -6,7 +6,6 @@ namespace App\Extensions;
 
 use App\Contracts\ExtensionRepositoryInterface;
 use App\Contracts\LoggerFactoryInterface;
-use App\Database\ConnectionManager;
 use App\Database\SchemaBuilder;
 use App\Entities\ExtensionRecord;
 use App\Enums\ExtensionStatus;
@@ -27,7 +26,7 @@ final class ExtensionRuntime
     public function __construct(
         private readonly ExtensionRegistrar $registrar = new ExtensionRegistrar(),
         private readonly ExtensionRepositoryInterface $extensions = new ExtensionRepository(),
-        private readonly ?SchemaBuilder $schema = null,
+        private readonly SchemaBuilder $schema = new SchemaBuilder(),
         ?LoggerFactoryInterface $loggerFactory = null,
     ) {
         $this->logger = ($loggerFactory ?? new LoggerFactory(persistToFile: false))->channel(LogChannel::APP);
@@ -36,8 +35,7 @@ final class ExtensionRuntime
     public function bootAttached(): void
     {
         try {
-            $schema = $this->schema ?? new SchemaBuilder(new ConnectionManager());
-            if (!$schema->hasTable(TableName::EXTENSIONS)) {
+            if (!$this->schema->hasTable(TableName::EXTENSIONS)) {
                 return;
             }
             $records = $this->extensions->findAllAttached();
@@ -187,7 +185,7 @@ final class ExtensionRuntime
     {
         $this->statuses[$name] = ExtensionStatus::FAILED;
         $this->statuses[$slug] = ExtensionStatus::FAILED;
-        $this->logger->error('Extension runtime boot failed', [
+        $this->logger->error(LangKey::LOG_EXTENSION_BOOT_FAILED->value, [
             'extension' => $name,
             'slug' => $slug,
             'error' => $exception->getMessage(),

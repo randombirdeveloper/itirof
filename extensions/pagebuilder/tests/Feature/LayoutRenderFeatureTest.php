@@ -219,7 +219,7 @@ final class LayoutRenderFeatureTest extends TestCase
         self::assertInstanceOf(HookDispatcherInterface::class, $hooks);
 
         $receivedContext = null;
-        $hooks->addFilter(HookName::COMPONENT_DATA, static function (mixed $value, \App\Hooks\HookContext $context) use (&$receivedContext): array {
+        $hooks->addFilter(\Extensions\Pagebuilder\Enums\PagebuilderHook::COMPONENT_DATA->value, static function (mixed $value, \App\Hooks\HookContext $context) use (&$receivedContext): array {
             $receivedContext = $context->all();
             $data = is_array($value) ? $value : [];
             $data['injected'] = 'ok';

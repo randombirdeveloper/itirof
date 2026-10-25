@@ -48,7 +48,7 @@ final class Translator implements TranslatorInterface
         }
 
         if ($template === null) {
-            $this->loggerFactory->channel(LogChannel::APP)->warning('Missing translation key', [
+            $this->loggerFactory->channel(LogChannel::APP)->warning(LangKey::LOG_TRANSLATION_MISSING->value, [
                 'key' => $rawKey,
                 'locale' => $targetLocale->value,
                 'namespace' => $namespace,

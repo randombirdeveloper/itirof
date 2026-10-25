@@ -3,7 +3,6 @@ FROM nginxinc/nginx-unprivileged:${NGINX_IMAGE_TAG}
 
 COPY docker/nginx/default.conf /etc/nginx/conf.d/default.conf
 COPY --chown=nginx:nginx public /var/www/html/public
-COPY --chown=nginx:nginx assets/dist /var/www/html/public/assets/dist
 
 USER nginx
 

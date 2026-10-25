@@ -10,6 +10,7 @@ use App\Contracts\HookDispatcherInterface;
 use App\Contracts\PropOptionsSourceInterface;
 use App\Contracts\RouterInterface;
 use App\Contracts\ThemeComponentRegistryInterface;
+use App\Enums\HookName;
 use App\Enums\HttpMethod;
 use App\Enums\MiddlewareGroup;
 use App\Enums\PropType;
@@ -60,24 +61,7 @@ final class MenuProvider implements ExtensionProviderInterface
             $registry->registerExtension(self::EXTENSION_NAMESPACE, $this->menuComponentDefinition());
         }
 
-        $hooks->addAction(
-            MenuHook::RENDER->value,
-            static function (HookContext $context) use ($container): string {
-                $renderer = $container->get(MenuRenderer::class);
-                if (!$renderer instanceof MenuRenderer) {
-                    return '';
-                }
-                $slug = $context->get('menu', '');
-                $orientation = $context->get('orientation', MenuOrientation::HORIZONTAL->value);
-
-                return $renderer->render(
-                    is_string($slug) ? $slug : '',
-                    is_string($orientation) ? $orientation : MenuOrientation::HORIZONTAL->value,
-                );
-            },
-            10,
-            self::EXTENSION_NAMESPACE,
-        );
+        $this->registerHookListeners($container, $hooks);
 
         $router = $container->get(RouterInterface::class);
         if ($router instanceof RouterInterface) {
@@ -86,6 +70,53 @@ final class MenuProvider implements ExtensionProviderInterface
     }
 
     public function detach(ContainerInterface $container, HookDispatcherInterface $hooks): void {}
+
+    private function registerHookListeners(ContainerInterface $container, HookDispatcherInterface $hooks): void
+    {
+        $hooks->addAction(
+            MenuHook::RENDER->value,
+            fn(HookContext $ctx): string => $this->renderHookMenu($container, $ctx),
+            10,
+            self::EXTENSION_NAMESPACE,
+        );
+
+        $hooks->addAction(
+            HookName::HEADER_AFTER,
+            fn(HookContext $ctx): string => in_array($ctx->get('location', ''), ['desktop', 'mobile'], true)
+                ? $this->renderHookMenu($container, $ctx, 'header-main')
+                : '',
+            10,
+            self::EXTENSION_NAMESPACE,
+        );
+
+        $hooks->addAction(
+            HookName::FOOTER_BEFORE,
+            function (HookContext $ctx) use ($container): string {
+                $map = ['sections' => 'footer-sections', 'legal' => 'footer-legal', 'contact' => 'footer-contact'];
+                $loc = $ctx->get('location', '');
+                $slug = is_string($loc) ? ($map[$loc] ?? '') : '';
+
+                return $slug !== '' ? $this->renderHookMenu($container, $ctx, $slug) : '';
+            },
+            10,
+            self::EXTENSION_NAMESPACE,
+        );
+    }
+
+    private function renderHookMenu(ContainerInterface $container, HookContext $context, string $defaultSlug = ''): string
+    {
+        $renderer = $container->get(MenuRenderer::class);
+        if (!$renderer instanceof MenuRenderer) {
+            return '';
+        }
+        $slug = $context->get('menu', $defaultSlug);
+        $orientation = $context->get('orientation', MenuOrientation::HORIZONTAL->value);
+
+        return $renderer->render(
+            is_string($slug) ? $slug : '',
+            is_string($orientation) ? $orientation : MenuOrientation::HORIZONTAL->value,
+        );
+    }
 
     private function registerRoutes(RouterInterface $router): void
     {

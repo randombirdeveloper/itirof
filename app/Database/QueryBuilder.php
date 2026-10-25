@@ -14,6 +14,7 @@ final class QueryBuilder
     private string $tableName;
     private array $columns = ['*'];
     private array $wheres = [];
+    private array $groups = [];
     private array $orders = [];
     private ?int $limitValue = null;
     private ?int $offsetValue = null;
@@ -22,7 +23,8 @@ final class QueryBuilder
         private readonly ConnectionInterface $connection,
         BackedEnum|string $table,
     ) {
-        $this->tableName = $this->sanitizeIdentifier($table instanceof BackedEnum ? (string) $table->value : $table);
+        $raw = $table instanceof BackedEnum ? (string) $table->value : $table;
+        $this->tableName = (string) preg_replace('/[^a-zA-Z0-9_.]/', '', $raw);
     }
 
     public function select(BackedEnum|string ...$columns): self
@@ -45,45 +47,56 @@ final class QueryBuilder
 
     public function where(BackedEnum|string $column, mixed $value, SqlOperator $operator = SqlOperator::EQ): self
     {
-        $colName = $this->sanitizeIdentifier($column instanceof BackedEnum ? (string) $column->value : $column);
         $normalizedVal = $value instanceof BackedEnum ? $value->value : $value;
-        $this->wheres[] = ['type' => 'basic', 'column' => $colName, 'operator' => $operator, 'value' => $normalizedVal];
+        $this->wheres[] = ['type' => 'basic', 'column' => $this->normalizeCol($column), 'operator' => $operator, 'value' => $normalizedVal];
+
+        return $this;
+    }
+
+    public function whereCurrentDatabase(BackedEnum|string $column): self
+    {
+        $this->wheres[] = ['type' => 'current_db', 'column' => $this->normalizeCol($column)];
 
         return $this;
     }
 
     public function whereIn(BackedEnum|string $column, array $values): self
     {
-        $colName = $this->sanitizeIdentifier($column instanceof BackedEnum ? (string) $column->value : $column);
-        $normalized = [];
-        foreach ($values as $value) {
-            $normalized[] = $value instanceof BackedEnum ? $value->value : $value;
-        }
-        $this->wheres[] = ['type' => 'in', 'column' => $colName, 'values' => $normalized];
+        $normalized = array_map(static fn(mixed $v): mixed => $v instanceof BackedEnum ? $v->value : $v, $values);
+        $this->wheres[] = ['type' => 'in', 'column' => $this->normalizeCol($column), 'values' => $normalized];
 
         return $this;
     }
 
     public function whereNull(BackedEnum|string $column): self
     {
-        $colName = $this->sanitizeIdentifier($column instanceof BackedEnum ? (string) $column->value : $column);
-        $this->wheres[] = ['type' => 'null', 'column' => $colName, 'operator' => SqlOperator::IS_NULL];
+        $this->wheres[] = ['type' => 'null', 'column' => $this->normalizeCol($column), 'operator' => SqlOperator::IS_NULL];
 
         return $this;
     }
 
     public function whereNotNull(BackedEnum|string $column): self
     {
-        $colName = $this->sanitizeIdentifier($column instanceof BackedEnum ? (string) $column->value : $column);
-        $this->wheres[] = ['type' => 'null', 'column' => $colName, 'operator' => SqlOperator::IS_NOT_NULL];
+        $this->wheres[] = ['type' => 'null', 'column' => $this->normalizeCol($column), 'operator' => SqlOperator::IS_NOT_NULL];
+
+        return $this;
+    }
+
+    public function groupBy(BackedEnum|string ...$columns): self
+    {
+        foreach ($columns as $col) {
+            $sanitized = $this->normalizeCol($col);
+            if ($sanitized !== '' && !in_array($sanitized, $this->groups, true)) {
+                $this->groups[] = $sanitized;
+            }
+        }
 
         return $this;
     }
 
     public function orderBy(BackedEnum|string $column, SortDirection $direction = SortDirection::ASC): self
     {
-        $colName = $this->sanitizeIdentifier($column instanceof BackedEnum ? (string) $column->value : $column);
-        $this->orders[] = $colName . ' ' . $direction->value;
+        $this->orders[] = $this->normalizeCol($column) . ' ' . $direction->value;
 
         return $this;
     }
@@ -107,6 +120,9 @@ final class QueryBuilder
         $selectCols = implode(', ', array_filter($this->columns, 'is_string'));
         $sql = 'SELECT ' . $selectCols . ' FROM ' . $this->tableName . $this->compileWhereSql();
 
+        if ($this->groups !== []) {
+            $sql .= ' GROUP BY ' . implode(', ', array_filter($this->groups, 'is_string'));
+        }
         if ($this->orders !== []) {
             $sql .= ' ORDER BY ' . implode(', ', array_filter($this->orders, 'is_string'));
         }
@@ -122,8 +138,7 @@ final class QueryBuilder
 
     public function first(): ?array
     {
-        $clone = clone $this;
-        $rows = $clone->limit(1)->get();
+        $rows = (clone $this)->limit(1)->get();
         $first = $rows[0] ?? null;
 
         return is_array($first) ? $first : null;
@@ -138,6 +153,24 @@ final class QueryBuilder
         return is_array($first) && is_numeric($first['aggregate_count'] ?? null)
             ? (int) $first['aggregate_count']
             : 0;
+    }
+
+    public function countByGroup(BackedEnum|string $column): array
+    {
+        $colName = $this->normalizeCol($column);
+        $sql = 'SELECT ' . $colName . ' AS group_key, COUNT(*) AS aggregate_count FROM '
+            . $this->tableName . $this->compileWhereSql() . ' GROUP BY ' . $colName;
+        $rows = $this->connection->select($sql, $this->compileWhereBindings());
+        $counts = [];
+        foreach ($rows as $row) {
+            $rawKey = is_array($row) ? ($row['group_key'] ?? null) : null;
+            if (is_int($rawKey) || is_string($rawKey)) {
+                $key = is_numeric($rawKey) ? (int) $rawKey : $rawKey;
+                $counts[$key] = is_numeric($row['aggregate_count'] ?? null) ? (int) $row['aggregate_count'] : 0;
+            }
+        }
+
+        return $counts;
     }
 
     public function insert(array $values): int
@@ -202,25 +235,21 @@ final class QueryBuilder
             $type = $where['type'] ?? '';
             $col = is_string($where['column'] ?? null) ? $where['column'] : '';
 
+            if ($type === 'current_db') {
+                $clauses[] = $col . ' = DATABASE()';
+                continue;
+            }
             if ($type === 'null' && isset($where['operator']) && $where['operator'] instanceof SqlOperator) {
                 $clauses[] = $col . ' ' . $where['operator']->value;
                 continue;
             }
-
             if ($type === 'in') {
                 $vals = is_array($where['values'] ?? null) ? $where['values'] : [];
-                if ($vals === []) {
-                    $clauses[] = '1 = 0';
-                    continue;
-                }
-                $marks = implode(', ', array_fill(0, count($vals), '?'));
-                $clauses[] = $col . ' IN (' . $marks . ')';
+                $clauses[] = $vals === [] ? '1 = 0' : $col . ' IN (' . implode(', ', array_fill(0, count($vals), '?')) . ')';
                 continue;
             }
 
-            $op = isset($where['operator']) && $where['operator'] instanceof SqlOperator
-                ? $where['operator']->value
-                : SqlOperator::EQ->value;
+            $op = isset($where['operator']) && $where['operator'] instanceof SqlOperator ? $where['operator']->value : SqlOperator::EQ->value;
             $clauses[] = $col . ' ' . $op . ' ?';
         }
 
@@ -235,12 +264,11 @@ final class QueryBuilder
                 continue;
             }
             $type = $where['type'] ?? '';
-            if ($type === 'null') {
+            if ($type === 'null' || $type === 'current_db') {
                 continue;
             }
             if ($type === 'in') {
-                $vals = is_array($where['values'] ?? null) ? $where['values'] : [];
-                foreach ($vals as $v) {
+                foreach (is_array($where['values'] ?? null) ? $where['values'] : [] as $v) {
                     $bindings[] = $v;
                 }
                 continue;
@@ -249,6 +277,11 @@ final class QueryBuilder
         }
 
         return $bindings;
+    }
+
+    private function normalizeCol(BackedEnum|string $column): string
+    {
+        return $this->sanitizeIdentifier($column instanceof BackedEnum ? (string) $column->value : $column);
     }
 
     private function sanitizeIdentifier(string $identifier): string

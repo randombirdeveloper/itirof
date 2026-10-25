@@ -4,15 +4,21 @@ declare(strict_types=1);
 
 namespace App\Repositories;
 
+use App\Contracts\ConnectionInterface;
 use App\Contracts\PermissionRepositoryInterface;
 use App\Entities\EntityCollection;
 use App\Entities\Permission;
 use App\Enums\PermissionColumn;
-use App\Enums\PivotColumn;
-use App\Enums\TableName;
 
 final class PermissionRepository extends BaseRepository implements PermissionRepositoryInterface
 {
+    public function __construct(
+        ?ConnectionInterface $connection = null,
+        private readonly RolePermissionRepository $rolePermissions = new RolePermissionRepository(),
+    ) {
+        parent::__construct($connection);
+    }
+
     protected function entityClass(): string
     {
         return Permission::class;
@@ -20,14 +26,14 @@ final class PermissionRepository extends BaseRepository implements PermissionRep
 
     public function findByKey(string $key): ?Permission
     {
-        $entity = Permission::query()->where(PermissionColumn::KEY_NAME, $key)->first();
+        $entity = $this->query()->where(PermissionColumn::KEY_NAME, $key)->first();
 
         return $entity instanceof Permission ? $entity : null;
     }
 
     public function findByExtension(string $extension): EntityCollection
     {
-        return Permission::query()->where(PermissionColumn::EXTENSION, $extension)->findAll();
+        return $this->query()->where(PermissionColumn::EXTENSION, $extension)->findAll();
     }
 
     public function save(Permission $permission): Permission
@@ -44,9 +50,7 @@ final class PermissionRepository extends BaseRepository implements PermissionRep
             }
             $permId = $permission->id();
             if ($permId !== null) {
-                $this->connection->table(TableName::ROLE_PERMISSIONS)
-                    ->where(PivotColumn::PERMISSION_ID, $permId)
-                    ->delete();
+                $this->rolePermissions->deleteByPermissionId($permId);
                 $permission->forceDelete();
             }
         }

@@ -7,6 +7,7 @@ namespace App\Entities;
 use App\Attributes\Fillable;
 use App\Attributes\Hidden;
 use App\Attributes\Table;
+use App\Enums\EntityMetadataColumn;
 use App\Enums\LangKey;
 use App\Enums\PivotColumn;
 use App\Enums\RelationType;
@@ -50,28 +51,36 @@ trait EntityRelationTrait
             : null;
     }
 
-    protected function hasOne(string $related, BackedEnum|string $foreignKey, BackedEnum|string $localKey = 'id'): Relation
+    protected function hasOne(string $related, BackedEnum|string $foreignKey, BackedEnum|string $localKey = EntityMetadataColumn::ID): Relation
     {
         return new Relation(RelationType::HAS_ONE, $this, $related, $foreignKey, $localKey);
     }
 
-    protected function hasMany(string $related, BackedEnum|string $foreignKey, BackedEnum|string $localKey = 'id'): Relation
+    protected function hasMany(string $related, BackedEnum|string $foreignKey, BackedEnum|string $localKey = EntityMetadataColumn::ID): Relation
     {
         return new Relation(RelationType::HAS_MANY, $this, $related, $foreignKey, $localKey);
     }
 
-    protected function belongsTo(string $related, BackedEnum|string $foreignKey, BackedEnum|string $ownerKey = 'id'): Relation
+    protected function belongsTo(string $related, BackedEnum|string $foreignKey, BackedEnum|string $ownerKey = EntityMetadataColumn::ID): Relation
     {
         return new Relation(RelationType::BELONGS_TO, $this, $related, $foreignKey, $ownerKey);
     }
 
     protected function belongsToMany(
         string $related,
-        BackedEnum|string $pivotTable,
+        string $pivotEntityClass,
         BackedEnum|string $foreignPivotKey = PivotColumn::USER_ID,
         BackedEnum|string $relatedPivotKey = PivotColumn::ROLE_ID,
     ): Relation {
-        return new Relation(RelationType::BELONGS_TO_MANY, $this, $related, $foreignPivotKey, 'id', $pivotTable, $relatedPivotKey);
+        return new Relation(
+            RelationType::BELONGS_TO_MANY,
+            $this,
+            $related,
+            $foreignPivotKey,
+            EntityMetadataColumn::ID,
+            $pivotEntityClass,
+            $relatedPivotKey,
+        );
     }
 
     private function fillableColumns(): array

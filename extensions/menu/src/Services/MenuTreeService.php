@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Extensions\Menu\Services;
 
-use App\Contracts\ConnectionInterface;
 use App\Enums\LangKey;
 use App\Exceptions\NotFoundException;
 use App\Exceptions\ValidationException;
@@ -24,7 +23,6 @@ final readonly class MenuTreeService
     public const int MAX_DEPTH = 5;
 
     public function __construct(
-        private ConnectionInterface $connection,
         private MenuRepository $menus,
         private MenuItemRepository $items,
         private MenuItemTranslationRepository $translations,
@@ -38,17 +36,41 @@ final readonly class MenuTreeService
         return $this->menus->save(new Menu([MenuColumn::SLUG->value => $slug]));
     }
 
+    public function seedMenuIfAbsent(string $slug, array $items): void
+    {
+        if ($this->menus->findBySlug($slug) !== null) {
+            return;
+        }
+        $menuId = $this->menus->save(new Menu([MenuColumn::SLUG->value => $slug]))->id();
+        if ($menuId === null) {
+            return;
+        }
+        foreach ($items as $position => $itemData) {
+            if (!is_array($itemData)) {
+                continue;
+            }
+            $item = $this->items->save(new MenuItem([
+                MenuColumn::MENU_ID->value => $menuId,
+                MenuColumn::PARENT_ID->value => null,
+                MenuColumn::POSITION->value => (int) $position,
+                MenuColumn::TARGET_TYPE->value => MenuTargetType::ROUTE,
+                MenuColumn::TARGET_VALUE->value => is_string($itemData['target'] ?? null) ? $itemData['target'] : '',
+            ]));
+            $this->saveLabels($item->id() ?? 0, is_array($itemData['labels'] ?? null) ? $itemData['labels'] : []);
+        }
+    }
+
     public function renameMenu(int $menuId, string $slug): Menu
     {
         $menu = $this->requireMenu($menuId);
         $this->assertValidSlug($slug, $menuId);
 
-        return $menu->update([MenuColumn::SLUG->value => $slug]);
+        return $this->menus->save($menu->fill([MenuColumn::SLUG->value => $slug]));
     }
 
     public function deleteMenu(int $menuId): void
     {
-        $this->connection->transaction(function () use ($menuId): void {
+        $this->menus->transaction(function () use ($menuId): void {
             $menu = $this->requireMenu($menuId);
             $state = $this->stateFor($menuId);
             $this->translations->deleteByItemIds($state->ids());
@@ -65,7 +87,7 @@ final readonly class MenuTreeService
     {
         $validatedTarget = $this->targetValidator->validate($targetType, $targetValue);
 
-        $result = $this->connection->transaction(function () use ($menuId, $parentId, $targetType, $validatedTarget, $labels): MenuItem {
+        $result = $this->menus->transaction(function () use ($menuId, $parentId, $targetType, $validatedTarget, $labels): MenuItem {
             $this->requireMenu($menuId);
             $state = $this->stateFor($menuId);
             if ($parentId !== null) {
@@ -94,12 +116,12 @@ final readonly class MenuTreeService
     {
         $validatedTarget = $this->targetValidator->validate($targetType, $targetValue);
 
-        $result = $this->connection->transaction(function () use ($menuId, $itemId, $targetType, $validatedTarget, $labels): MenuItem {
+        $result = $this->menus->transaction(function () use ($menuId, $itemId, $targetType, $validatedTarget, $labels): MenuItem {
             $item = $this->requireMenuItem($menuId, $itemId);
-            $updated = $item->update([
+            $updated = $this->items->save($item->fill([
                 MenuColumn::TARGET_TYPE->value => $targetType,
                 MenuColumn::TARGET_VALUE->value => $validatedTarget,
-            ]);
+            ]));
             $this->saveLabels($itemId, $labels);
 
             return $updated;
@@ -110,7 +132,7 @@ final readonly class MenuTreeService
 
     public function moveItem(int $menuId, int $itemId, ?int $newParentId, int $newPosition): void
     {
-        $this->connection->transaction(function () use ($menuId, $itemId, $newParentId, $newPosition): void {
+        $this->menus->transaction(function () use ($menuId, $itemId, $newParentId, $newPosition): void {
             $state = $this->stateFor($menuId);
             $moving = $state->require($itemId);
             $state->assertValidMoveTarget($itemId, $newParentId, self::MAX_DEPTH);
@@ -165,7 +187,7 @@ final readonly class MenuTreeService
 
     public function deleteSubtree(int $menuId, int $itemId): void
     {
-        $this->connection->transaction(function () use ($menuId, $itemId): void {
+        $this->menus->transaction(function () use ($menuId, $itemId): void {
             $state = $this->stateFor($menuId);
             $item = $state->require($itemId);
             $parentId = $item->parentId();

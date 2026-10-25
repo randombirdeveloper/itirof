@@ -6,16 +6,21 @@ namespace App\Entities;
 
 use App\Attributes\Fillable;
 use App\Attributes\Table;
-use App\Enums\PivotColumn;
+use App\Enums\AuditLogColumn;
 use App\Enums\TableName;
 use App\Enums\UserColumn;
 
 #[Table(TableName::AUDIT_LOGS)]
-#[Fillable(PivotColumn::USER_ID, 'event', 'context_json', 'ip_address')]
+#[Fillable(
+    AuditLogColumn::USER_ID,
+    AuditLogColumn::EVENT,
+    AuditLogColumn::CONTEXT_JSON,
+    AuditLogColumn::IP_ADDRESS,
+)]
 final class AuditLog extends BaseEntity
 {
     public function user(): Relation
     {
-        return $this->belongsTo(User::class, PivotColumn::USER_ID, UserColumn::ID);
+        return $this->belongsTo(User::class, AuditLogColumn::USER_ID, UserColumn::ID);
     }
 }

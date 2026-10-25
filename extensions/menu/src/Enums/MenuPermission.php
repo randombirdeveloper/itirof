@@ -8,4 +8,8 @@ enum MenuPermission: string
 {
     case VIEW = 'menu.view';
     case MANAGE = 'menu.manage';
+    public function label(): string
+    {
+        return $this->value;
+    }
 }

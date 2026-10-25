@@ -66,9 +66,9 @@ final readonly class AuthService implements AuthServiceInterface
         }
 
         if (password_needs_rehash($storedHash, PASSWORD_ARGON2ID, self::ARGON_OPTIONS)) {
-            $user->update([
+            $this->users->save($user->fill([
                 UserColumn::PASSWORD_HASH->value => $this->hashPassword($plainPassword),
-            ]);
+            ]));
         }
 
         $this->session->regenerateId();

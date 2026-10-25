@@ -6,6 +6,7 @@ namespace App\Entities;
 
 use App\Contracts\ConnectionInterface;
 use App\Database\ConnectionManager;
+use App\Enums\EntityMetadataColumn;
 use App\Enums\HttpStatus;
 use App\Enums\LangKey;
 use App\Enums\SortDirection;
@@ -144,7 +145,7 @@ abstract class BaseEntity
 
     public function id(): ?int
     {
-        $val = $this->get('id');
+        $val = $this->get(EntityMetadataColumn::ID);
 
         return is_numeric($val) ? (int) $val : null;
     }
@@ -152,20 +153,18 @@ abstract class BaseEntity
     public function save(): static
     {
         $now = (new DateTimeImmutable('now', new DateTimeZone('UTC')))->format(DATE_ATOM);
-        $table = static::tableName();
-        $conn = self::connection();
 
         if (!$this->exists) {
             if (static::usesTimestamps()) {
-                $this->attributes['created_at'] ??= $now;
-                $this->attributes['updated_at'] = $now;
+                $this->attributes[EntityMetadataColumn::CREATED_AT->value] ??= $now;
+                $this->attributes[EntityMetadataColumn::UPDATED_AT->value] = $now;
             }
             if (static::usesOptimisticLock()) {
-                $this->attributes['version'] = is_numeric($this->attributes['version'] ?? null)
-                    ? (int) $this->attributes['version']
+                $this->attributes[EntityMetadataColumn::VERSION->value] = is_numeric($this->attributes[EntityMetadataColumn::VERSION->value] ?? null)
+                    ? (int) $this->attributes[EntityMetadataColumn::VERSION->value]
                     : 1;
             }
-            $this->attributes['id'] = $conn->table($table)->insert($this->attributes);
+            $this->attributes[EntityMetadataColumn::ID->value] = static::query()->insert($this->attributes);
             $this->original = $this->attributes;
             $this->exists = true;
 
@@ -174,19 +173,21 @@ abstract class BaseEntity
 
         $id = $this->id() ?? throw new DatabaseException(LangKey::ERROR_DATABASE_QUERY);
         if (static::usesTimestamps()) {
-            $this->attributes['updated_at'] = $now;
+            $this->attributes[EntityMetadataColumn::UPDATED_AT->value] = $now;
         }
 
-        $builder = $conn->table($table)->where('id', $id);
+        $query = static::query()->withTrashed()->where(EntityMetadataColumn::ID, $id);
         if (static::usesOptimisticLock()) {
-            $currentVersion = is_numeric($this->original['version'] ?? null) ? (int) $this->original['version'] : 1;
-            $this->attributes['version'] = $currentVersion + 1;
-            $builder->where('version', $currentVersion);
+            $currentVersion = is_numeric($this->original[EntityMetadataColumn::VERSION->value] ?? null)
+                ? (int) $this->original[EntityMetadataColumn::VERSION->value]
+                : 1;
+            $this->attributes[EntityMetadataColumn::VERSION->value] = $currentVersion + 1;
+            $query->where(EntityMetadataColumn::VERSION, $currentVersion);
         }
 
         $payload = $this->attributes;
-        unset($payload['id']);
-        $affected = $builder->update($payload);
+        unset($payload[EntityMetadataColumn::ID->value]);
+        $affected = $query->updateValues($payload);
 
         if (static::usesOptimisticLock() && $affected === 0) {
             throw new DatabaseException(LangKey::ERROR_OPTIMISTIC_LOCK, HttpStatus::CONFLICT);
@@ -211,8 +212,10 @@ abstract class BaseEntity
 
         if (static::usesSoftDeletes()) {
             $now = (new DateTimeImmutable('now', new DateTimeZone('UTC')))->format(DATE_ATOM);
-            $this->attributes['deleted_at'] = $now;
-            self::connection()->table(static::tableName())->where('id', $id)->update(['deleted_at' => $now]);
+            $this->attributes[EntityMetadataColumn::DELETED_AT->value] = $now;
+            static::query()->withTrashed()->where(EntityMetadataColumn::ID, $id)->updateValues([
+                EntityMetadataColumn::DELETED_AT->value => $now,
+            ]);
 
             return true;
         }
@@ -226,7 +229,7 @@ abstract class BaseEntity
         if ($id === null) {
             return false;
         }
-        self::connection()->table(static::tableName())->where('id', $id)->delete();
+        static::query()->withTrashed()->where(EntityMetadataColumn::ID, $id)->forceDelete();
         $this->exists = false;
 
         return true;

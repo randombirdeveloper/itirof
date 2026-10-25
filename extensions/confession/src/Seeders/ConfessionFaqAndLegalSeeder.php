@@ -10,12 +10,23 @@ use Extensions\Confession\Entities\KvkkMatrixRow;
 use Extensions\Confession\Entities\KvkkMatrixTranslation;
 use Extensions\Confession\Enums\ConfessionColumn;
 use Extensions\Confession\Enums\FaqGroup;
+use Extensions\Confession\Repositories\FaqRepository;
+use Extensions\Confession\Repositories\FaqTranslationRepository;
+use Extensions\Confession\Repositories\KvkkMatrixRepository;
+use Extensions\Confession\Repositories\KvkkMatrixTranslationRepository;
 
 final class ConfessionFaqAndLegalSeeder
 {
+    public function __construct(
+        private readonly FaqRepository $faqs = new FaqRepository(),
+        private readonly FaqTranslationRepository $faqTranslations = new FaqTranslationRepository(),
+        private readonly KvkkMatrixRepository $kvkkRows = new KvkkMatrixRepository(),
+        private readonly KvkkMatrixTranslationRepository $kvkkTranslations = new KvkkMatrixTranslationRepository(),
+    ) {}
+
     public function seed(): void
     {
-        if (Faq::count() > 0) {
+        if ($this->faqs->count() > 0) {
             return;
         }
 
@@ -78,25 +89,25 @@ final class ConfessionFaqAndLegalSeeder
         ];
 
         foreach ($items as [$group, $pos, $qTr, $aTr, $qEn, $aEn]) {
-            $faq = (new Faq([
+            $faq = $this->faqs->save(new Faq([
                 ConfessionColumn::GROUP_KEY->value => $group,
                 ConfessionColumn::POSITION->value => $pos,
                 ConfessionColumn::IS_ACTIVE->value => 1,
-            ]))->save();
+            ]));
 
             $fid = $faq->id() ?? 0;
-            (new FaqTranslation([
+            $this->faqTranslations->save(new FaqTranslation([
                 ConfessionColumn::FAQ_ID->value => $fid,
                 ConfessionColumn::LOCALE->value => 'tr',
                 ConfessionColumn::QUESTION->value => $qTr,
                 ConfessionColumn::ANSWER->value => $aTr,
-            ]))->save();
-            (new FaqTranslation([
+            ]));
+            $this->faqTranslations->save(new FaqTranslation([
                 ConfessionColumn::FAQ_ID->value => $fid,
                 ConfessionColumn::LOCALE->value => 'en',
                 ConfessionColumn::QUESTION->value => $qEn,
                 ConfessionColumn::ANSWER->value => $aEn,
-            ]))->save();
+            ]));
         }
     }
 
@@ -139,28 +150,28 @@ final class ConfessionFaqAndLegalSeeder
         ];
 
         foreach ($rows as [$pos, $catTr, $purpTr, $legTr, $retTr, $catEn, $purpEn, $legEn, $retEn]) {
-            $row = (new KvkkMatrixRow([
+            $row = $this->kvkkRows->save(new KvkkMatrixRow([
                 ConfessionColumn::POSITION->value => $pos,
                 ConfessionColumn::IS_ACTIVE->value => 1,
-            ]))->save();
+            ]));
 
             $rid = $row->id() ?? 0;
-            (new KvkkMatrixTranslation([
+            $this->kvkkTranslations->save(new KvkkMatrixTranslation([
                 ConfessionColumn::ROW_ID->value => $rid,
                 ConfessionColumn::LOCALE->value => 'tr',
                 ConfessionColumn::DATA_CATEGORY->value => $catTr,
                 ConfessionColumn::PURPOSE->value => $purpTr,
                 ConfessionColumn::LEGAL_BASIS->value => $legTr,
                 ConfessionColumn::RETENTION_PERIOD->value => $retTr,
-            ]))->save();
-            (new KvkkMatrixTranslation([
+            ]));
+            $this->kvkkTranslations->save(new KvkkMatrixTranslation([
                 ConfessionColumn::ROW_ID->value => $rid,
                 ConfessionColumn::LOCALE->value => 'en',
                 ConfessionColumn::DATA_CATEGORY->value => $catEn,
                 ConfessionColumn::PURPOSE->value => $purpEn,
                 ConfessionColumn::LEGAL_BASIS->value => $legEn,
                 ConfessionColumn::RETENTION_PERIOD->value => $retEn,
-            ]))->save();
+            ]));
         }
     }
 }

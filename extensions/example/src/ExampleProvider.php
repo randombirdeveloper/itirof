@@ -8,11 +8,13 @@ use App\Contracts\ContainerInterface;
 use App\Contracts\ExtensionProviderInterface;
 use App\Contracts\HookDispatcherInterface;
 use Extensions\Example\Listeners\HeaderBadge;
+use Extensions\Example\Repositories\ExampleItemRepository;
 
 final class ExampleProvider implements ExtensionProviderInterface
 {
     public function register(ContainerInterface $container): void
     {
+        $container->singleton(ExampleItemRepository::class);
         $container->singleton(HeaderBadge::class);
     }
 

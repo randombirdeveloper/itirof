@@ -8,4 +8,8 @@ enum MenuOrientation: string
 {
     case HORIZONTAL = 'horizontal';
     case VERTICAL = 'vertical';
+    public function label(): string
+    {
+        return $this->value;
+    }
 }

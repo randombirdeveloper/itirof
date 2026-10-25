@@ -4,11 +4,12 @@ declare(strict_types=1);
 
 namespace Extensions\Confession\Seeders;
 
-use Extensions\Confession\Entities\Setting;
+use Extensions\Confession\Repositories\SettingRepository;
 
 final class ConfessionDatabaseSeeder
 {
     public function __construct(
+        private readonly SettingRepository $settings = new SettingRepository(),
         private readonly ConfessionTaxonomySeeder $taxonomySeeder = new ConfessionTaxonomySeeder(),
         private readonly ConfessionContentSeeder $contentSeeder = new ConfessionContentSeeder(),
         private readonly ConfessionFaqAndLegalSeeder $faqSeeder = new ConfessionFaqAndLegalSeeder(),
@@ -17,7 +18,7 @@ final class ConfessionDatabaseSeeder
 
     public function run(): void
     {
-        if (Setting::count() === 0) {
+        if ($this->settings->count() === 0) {
             $taxonomies = $this->taxonomySeeder->seed();
             $this->contentSeeder->seed(
                 is_array($taxonomies['categories'] ?? null) ? $taxonomies['categories'] : [],

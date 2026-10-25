@@ -12,9 +12,26 @@ use Extensions\Confession\Entities\Setting;
 use Extensions\Confession\Entities\SettingTranslation;
 use Extensions\Confession\Entities\Tag;
 use Extensions\Confession\Enums\ConfessionColumn;
+use Extensions\Confession\Repositories\AuthorRoleRepository;
+use Extensions\Confession\Repositories\AuthorRoleTranslationRepository;
+use Extensions\Confession\Repositories\CategoryRepository;
+use Extensions\Confession\Repositories\CategoryTranslationRepository;
+use Extensions\Confession\Repositories\SettingRepository;
+use Extensions\Confession\Repositories\SettingTranslationRepository;
+use Extensions\Confession\Repositories\TagRepository;
 
 final class ConfessionTaxonomySeeder
 {
+    public function __construct(
+        private readonly SettingRepository $settings = new SettingRepository(),
+        private readonly SettingTranslationRepository $settingTranslations = new SettingTranslationRepository(),
+        private readonly CategoryRepository $categories = new CategoryRepository(),
+        private readonly CategoryTranslationRepository $categoryTranslations = new CategoryTranslationRepository(),
+        private readonly AuthorRoleRepository $roles = new AuthorRoleRepository(),
+        private readonly AuthorRoleTranslationRepository $roleTranslations = new AuthorRoleTranslationRepository(),
+        private readonly TagRepository $tags = new TagRepository(),
+    ) {}
+
     public function seed(): array
     {
         $this->seedSettings();
@@ -39,24 +56,24 @@ final class ConfessionTaxonomySeeder
         ];
 
         foreach ($rows as [$group, $key, $trVal, $enVal]) {
-            $setting = (new Setting([
+            $setting = $this->settings->save(new Setting([
                 ConfessionColumn::GROUP_KEY->value => $group,
                 ConfessionColumn::KEY_NAME->value => $key,
                 ConfessionColumn::VALUE_TYPE->value => 'string',
                 ConfessionColumn::IS_TRANSLATABLE->value => 1,
-            ]))->save();
+            ]));
 
             $sid = $setting->id() ?? 0;
-            (new SettingTranslation([
+            $this->settingTranslations->save(new SettingTranslation([
                 ConfessionColumn::SETTING_ID->value => $sid,
                 ConfessionColumn::LOCALE->value => 'tr',
                 ConfessionColumn::VALUE_TEXT->value => $trVal,
-            ]))->save();
-            (new SettingTranslation([
+            ]));
+            $this->settingTranslations->save(new SettingTranslation([
                 ConfessionColumn::SETTING_ID->value => $sid,
                 ConfessionColumn::LOCALE->value => 'en',
                 ConfessionColumn::VALUE_TEXT->value => $enVal,
-            ]))->save();
+            ]));
         }
     }
 
@@ -72,27 +89,27 @@ final class ConfessionTaxonomySeeder
 
         $map = [];
         foreach ($defs as [$slug, $icon, $accent, $pos, $trName, $enName]) {
-            $cat = (new Category([
+            $cat = $this->categories->save(new Category([
                 ConfessionColumn::SLUG->value => $slug,
                 ConfessionColumn::ICON_CLASS->value => $icon,
                 ConfessionColumn::ACCENT_VARIANT->value => $accent,
                 ConfessionColumn::POSITION->value => $pos,
                 ConfessionColumn::IS_ACTIVE->value => 1,
-            ]))->save();
+            ]));
 
             $cid = $cat->id() ?? 0;
-            (new CategoryTranslation([
+            $this->categoryTranslations->save(new CategoryTranslation([
                 ConfessionColumn::CATEGORY_ID->value => $cid,
                 ConfessionColumn::LOCALE->value => 'tr',
                 ConfessionColumn::NAME->value => $trName,
                 ConfessionColumn::DESCRIPTION->value => $trName,
-            ]))->save();
-            (new CategoryTranslation([
+            ]));
+            $this->categoryTranslations->save(new CategoryTranslation([
                 ConfessionColumn::CATEGORY_ID->value => $cid,
                 ConfessionColumn::LOCALE->value => 'en',
                 ConfessionColumn::NAME->value => $enName,
                 ConfessionColumn::DESCRIPTION->value => $enName,
-            ]))->save();
+            ]));
             $map[$slug] = $cat;
         }
 
@@ -111,23 +128,23 @@ final class ConfessionTaxonomySeeder
 
         $map = [];
         foreach ($defs as [$slug, $icon, $pos, $trName, $enName]) {
-            $role = (new AuthorRole([
+            $role = $this->roles->save(new AuthorRole([
                 ConfessionColumn::SLUG->value => $slug,
                 ConfessionColumn::ICON_CLASS->value => $icon,
                 ConfessionColumn::POSITION->value => $pos,
-            ]))->save();
+            ]));
 
             $rid = $role->id() ?? 0;
-            (new AuthorRoleTranslation([
+            $this->roleTranslations->save(new AuthorRoleTranslation([
                 ConfessionColumn::ROLE_ID->value => $rid,
                 ConfessionColumn::LOCALE->value => 'tr',
                 ConfessionColumn::NAME->value => $trName,
-            ]))->save();
-            (new AuthorRoleTranslation([
+            ]));
+            $this->roleTranslations->save(new AuthorRoleTranslation([
                 ConfessionColumn::ROLE_ID->value => $rid,
                 ConfessionColumn::LOCALE->value => 'en',
                 ConfessionColumn::NAME->value => $enName,
-            ]))->save();
+            ]));
             $map[$slug] = $role;
         }
 
@@ -147,11 +164,11 @@ final class ConfessionTaxonomySeeder
 
         $map = [];
         foreach ($defs as [$slug, $name, $count]) {
-            $map[$slug] = (new Tag([
+            $map[$slug] = $this->tags->save(new Tag([
                 ConfessionColumn::SLUG->value => $slug,
                 ConfessionColumn::NAME->value => $name,
                 ConfessionColumn::USAGE_COUNT->value => $count,
-            ]))->save();
+            ]));
         }
 
         return $map;

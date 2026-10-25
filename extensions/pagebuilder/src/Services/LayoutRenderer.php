@@ -11,12 +11,12 @@ use App\Contracts\ThemeComponentRegistryInterface;
 use App\Contracts\TranslatorInterface;
 use App\Contracts\ViewRendererInterface;
 use App\Enums\CacheKey;
-use App\Enums\HookName;
 use App\Enums\Locale;
 use App\Enums\LogChannel;
 use App\Extensions\ComponentDefinition;
 use App\Extensions\PropDefinition;
 use App\Extensions\ThemeManager;
+use Extensions\Pagebuilder\Enums\PagebuilderHook;
 use Extensions\Pagebuilder\Repositories\LayoutRepository;
 use Extensions\Pagebuilder\Repositories\LayoutVersionRepository;
 use JsonException;
@@ -145,7 +145,7 @@ final class LayoutRenderer
         $resolvedProps = $this->resolvePropsForLocale($definition, $rawProps, $locale);
         $componentData = [];
         if ($this->hooks !== null) {
-            $filtered = $this->hooks->filter(HookName::COMPONENT_DATA, [], [
+            $filtered = $this->hooks->filter(PagebuilderHook::COMPONENT_DATA->value, [], [
                 'component' => $definition->name,
                 'props' => $resolvedProps,
                 'locale' => $locale->value,

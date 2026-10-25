@@ -31,4 +31,7 @@ return [
     'errors.security.ssrf_blocked' => 'Outbound request blocked by security policy.',
     'errors.security.open_redirect' => 'External redirect blocked by security policy.',
     'errors.user.not_found' => 'User was not found.',
+    'errors.extension.boot_failed' => 'Extension runtime boot failed.',
+    'errors.component.collision' => 'Component name collision detected; higher-precedence component wins.',
+    'errors.translation.missing' => 'Missing translation key.',
 ];

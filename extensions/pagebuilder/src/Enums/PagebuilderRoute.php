@@ -18,4 +18,8 @@ enum PagebuilderRoute: string
     case ADMIN_ROLLBACK = 'ext.pagebuilder.admin.rollback';
     case ADMIN_VERSIONS = 'ext.pagebuilder.admin.versions';
     case ADMIN_PREVIEW = 'ext.pagebuilder.admin.preview';
+    public function label(): string
+    {
+        return $this->value;
+    }
 }

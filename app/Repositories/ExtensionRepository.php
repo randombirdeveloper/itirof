@@ -9,7 +9,6 @@ use App\Entities\EntityCollection;
 use App\Entities\ExtensionRecord;
 use App\Enums\ExtensionColumn;
 use App\Enums\ExtensionStatus;
-use App\Enums\TableName;
 
 final class ExtensionRepository extends BaseRepository implements ExtensionRepositoryInterface
 {
@@ -20,14 +19,14 @@ final class ExtensionRepository extends BaseRepository implements ExtensionRepos
 
     public function findByName(string $name): ?ExtensionRecord
     {
-        $entity = ExtensionRecord::query()->where(ExtensionColumn::NAME, $name)->first();
+        $entity = $this->query()->where(ExtensionColumn::NAME, $name)->first();
 
         return $entity instanceof ExtensionRecord ? $entity : null;
     }
 
     public function findAllAttached(): EntityCollection
     {
-        return ExtensionRecord::query()
+        return $this->query()
             ->where(ExtensionColumn::STATUS, ExtensionStatus::ATTACHED)
             ->findAll();
     }
@@ -39,8 +38,9 @@ final class ExtensionRepository extends BaseRepository implements ExtensionRepos
 
     public function deleteByName(string $name): void
     {
-        $this->connection->table(TableName::EXTENSIONS)
+        $this->query()
+            ->withTrashed()
             ->where(ExtensionColumn::NAME, $name)
-            ->delete();
+            ->forceDelete();
     }
 }

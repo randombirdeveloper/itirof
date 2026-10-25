@@ -11,7 +11,6 @@ services:
       - "${HTTP_PORT}:8080"
     volumes:
       - ./public:/var/www/html/public:ro
-      - ./assets/dist:/var/www/html/public/assets/dist:ro
     depends_on:
       php:
         condition: service_healthy
@@ -89,6 +88,12 @@ services:
       - /run/mysqld
     cap_drop:
       - ALL
+    cap_add:
+      - CHOWN
+      - DAC_OVERRIDE
+      - FOWNER
+      - SETGID
+      - SETUID
     security_opt:
       - no-new-privileges:true
     healthcheck:
@@ -109,6 +114,12 @@ services:
       - backend
     cap_drop:
       - ALL
+    cap_add:
+      - CHOWN
+      - DAC_OVERRIDE
+      - FOWNER
+      - SETGID
+      - SETUID
     security_opt:
       - no-new-privileges:true
     healthcheck:
@@ -124,7 +135,7 @@ services:
     environment:
       PMA_HOST: mariadb
     ports:
-      - "127.0.0.1:8081:80"
+      - "127.0.0.1:8082:80"
     depends_on:
       mariadb:
         condition: service_healthy

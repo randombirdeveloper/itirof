@@ -18,7 +18,7 @@ final class Role extends BaseEntity
     {
         return $this->belongsToMany(
             Permission::class,
-            TableName::ROLE_PERMISSIONS,
+            RolePermission::class,
             PivotColumn::ROLE_ID,
             PivotColumn::PERMISSION_ID,
         );
@@ -28,7 +28,7 @@ final class Role extends BaseEntity
     {
         return $this->belongsToMany(
             User::class,
-            TableName::USER_ROLES,
+            UserRole::class,
             PivotColumn::ROLE_ID,
             PivotColumn::USER_ID,
         );

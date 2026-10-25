@@ -31,13 +31,13 @@ final readonly class UserService
 
     public function register(RegisterUserRequest $dto): UserResponse
     {
-        $user = (new User())->fill([
+        $user = $this->users->save((new User())->fill([
             UserColumn::NAME->value => $dto->name,
             UserColumn::EMAIL->value => strtolower(trim($dto->email)),
             UserColumn::PASSWORD_HASH->value => $this->auth->hashPassword($dto->password),
             UserColumn::STATUS->value => UserStatus::PENDING,
             UserColumn::LOCALE->value => $dto->locale,
-        ])->save();
+        ]));
 
         return $this->mapper->toResponse($user);
     }

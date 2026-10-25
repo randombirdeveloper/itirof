@@ -195,7 +195,7 @@ final class Confession extends BaseEntity
     {
         return $this->belongsToMany(
             Tag::class,
-            ConfessionTable::CONFESSION_TAGS,
+            ConfessionTag::class,
             ConfessionColumn::CONFESSION_ID,
             ConfessionColumn::TAG_ID,
         );

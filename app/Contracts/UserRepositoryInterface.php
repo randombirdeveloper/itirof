@@ -13,6 +13,8 @@ interface UserRepositoryInterface
 
     public function findWithRoles(int $id): ?User;
 
+    public function findWithRolesAndPermissions(int $id): ?User;
+
     public function findByEmail(string $email): ?User;
 
     public function existsByEmail(string $email): bool;

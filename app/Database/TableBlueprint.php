@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Database;
 
+use App\Enums\EntityMetadataColumn;
 use BackedEnum;
 use Closure;
 
@@ -20,7 +21,7 @@ final class TableBlueprint
         private readonly ?Closure $builderCallback = null,
     ) {}
 
-    public function id(BackedEnum|string $column = 'id'): self
+    public function id(BackedEnum|string $column = EntityMetadataColumn::ID): self
     {
         $name = $this->col($column);
         if ($this->driver === 'sqlite') {
@@ -126,7 +127,7 @@ final class TableBlueprint
     public function foreign(
         BackedEnum|string $column,
         BackedEnum|string $refTable,
-        BackedEnum|string $refColumn = 'id',
+        BackedEnum|string $refColumn = EntityMetadataColumn::ID,
         string $onDelete = 'CASCADE',
     ): self {
         $colName = $this->col($column);
@@ -145,22 +146,22 @@ final class TableBlueprint
 
     public function timestamps(): self
     {
-        $this->nullableString('created_at', 40);
-        $this->nullableString('updated_at', 40);
+        $this->nullableString(EntityMetadataColumn::CREATED_AT, 40);
+        $this->nullableString(EntityMetadataColumn::UPDATED_AT, 40);
 
         return $this;
     }
 
     public function softDeletes(): self
     {
-        $this->nullableString('deleted_at', 40);
+        $this->nullableString(EntityMetadataColumn::DELETED_AT, 40);
 
         return $this;
     }
 
     public function optimisticLock(): self
     {
-        $this->int('version', 1);
+        $this->int(EntityMetadataColumn::VERSION, 1);
 
         return $this;
     }

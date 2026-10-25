@@ -9,5 +9,8 @@ enum ViewName: string
     case LAYOUT = 'layout.twig';
     case HOME = 'home.twig';
     case USER_SHOW = 'user/show.twig';
-    case EXT_EXAMPLE_BADGE = 'badge.twig';
+    public function label(): string
+    {
+        return $this->value;
+    }
 }

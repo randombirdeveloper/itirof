@@ -15,4 +15,8 @@ enum MenuRoute: string
     case ADMIN_ITEM_UPDATE = 'ext.menu.admin.item.update';
     case ADMIN_ITEM_MOVE = 'ext.menu.admin.item.move';
     case ADMIN_ITEM_DELETE = 'ext.menu.admin.item.delete';
+    public function label(): string
+    {
+        return $this->value;
+    }
 }

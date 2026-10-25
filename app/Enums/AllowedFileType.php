@@ -33,4 +33,8 @@ enum AllowedFileType: string
             self::TXT => ['txt'],
         };
     }
+    public function label(): string
+    {
+        return $this->value;
+    }
 }

@@ -13,7 +13,6 @@ enum RouteName: string
     case AUTH_LOGIN = 'auth.login';
     case AUTH_REGISTER = 'auth.register';
     case AUTH_LOGOUT = 'auth.logout';
-    case EXT_EXAMPLE_STATUS = 'example.status';
 
     public function slugKey(): LangKey
     {
@@ -25,7 +24,6 @@ enum RouteName: string
             self::AUTH_LOGIN => LangKey::ROUTE_AUTH_LOGIN,
             self::AUTH_REGISTER => LangKey::ROUTE_AUTH_REGISTER,
             self::AUTH_LOGOUT => LangKey::ROUTE_AUTH_LOGOUT,
-            self::EXT_EXAMPLE_STATUS => LangKey::ROUTE_EXT_EXAMPLE,
         };
     }
 

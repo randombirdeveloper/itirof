@@ -8,6 +8,4 @@ return [
     'common.status.ok' => 'Operational',
     'common.confirm_delete' => 'Are you sure you want to delete this item?',
     'common.delete' => 'Delete',
-    'ext.example.badge' => 'Example Extension Active',
-    'ext.example.title' => 'Example Status',
 ];

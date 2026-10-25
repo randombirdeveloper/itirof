@@ -8,7 +8,6 @@ use App\Config\FileConfig;
 use App\Database\ConnectionManager;
 use App\Database\MigrationRunner;
 use App\Entities\BaseEntity;
-use App\Enums\HookName;
 use App\Enums\Locale;
 use App\Extensions\ExtensionManager;
 use App\Hooks\HookDispatcher;
@@ -190,7 +189,7 @@ final class ConfessionServicesAndComponentDataTest extends TestCase
         $faqGroups = $faqOptions->options();
         self::assertCount(3, $faqGroups);
 
-        $feedPayload = $hooks->filter(HookName::COMPONENT_DATA, [], [
+        $feedPayload = $hooks->filter('component.data', [], [
             'component' => 'confession-feed',
             'props' => ['category_slug' => 'all', 'per_page' => 5],
             'slot_context' => [],
@@ -204,7 +203,7 @@ final class ConfessionServicesAndComponentDataTest extends TestCase
         self::assertCount(5, $feedPayload['categories']);
         self::assertCount(5, $feedPayload['roles']);
 
-        $storyPayload = $hooks->filter(HookName::COMPONENT_DATA, [], [
+        $storyPayload = $hooks->filter('component.data', [], [
             'component' => 'story-stage',
             'props' => ['limit' => 5],
             'slot_context' => [],

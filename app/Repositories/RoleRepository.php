@@ -4,16 +4,22 @@ declare(strict_types=1);
 
 namespace App\Repositories;
 
+use App\Contracts\ConnectionInterface;
 use App\Contracts\RoleRepositoryInterface;
 use App\Entities\EntityCollection;
 use App\Entities\Role;
-use App\Enums\PivotColumn;
 use App\Enums\RoleColumn;
 use App\Enums\RoleRelation;
-use App\Enums\TableName;
 
 final class RoleRepository extends BaseRepository implements RoleRepositoryInterface
 {
+    public function __construct(
+        ?ConnectionInterface $connection = null,
+        private readonly RolePermissionRepository $rolePermissions = new RolePermissionRepository(),
+    ) {
+        parent::__construct($connection);
+    }
+
     protected function entityClass(): string
     {
         return Role::class;
@@ -21,14 +27,14 @@ final class RoleRepository extends BaseRepository implements RoleRepositoryInter
 
     public function findBySlug(string $slug): ?Role
     {
-        $entity = Role::query()->where(RoleColumn::SLUG, $slug)->first();
+        $entity = $this->query()->where(RoleColumn::SLUG, $slug)->first();
 
         return $entity instanceof Role ? $entity : null;
     }
 
     public function findAllWithPermissions(): EntityCollection
     {
-        return Role::query()->with([RoleRelation::PERMISSIONS])->findAll();
+        return $this->query()->with([RoleRelation::PERMISSIONS])->findAll();
     }
 
     public function save(Role $role): Role
@@ -38,16 +44,6 @@ final class RoleRepository extends BaseRepository implements RoleRepositoryInter
 
     public function grantPermission(int $roleId, int $permissionId): void
     {
-        $exists = $this->connection->table(TableName::ROLE_PERMISSIONS)
-            ->where(PivotColumn::ROLE_ID, $roleId)
-            ->where(PivotColumn::PERMISSION_ID, $permissionId)
-            ->count() > 0;
-
-        if (!$exists) {
-            $this->connection->table(TableName::ROLE_PERMISSIONS)->insert([
-                PivotColumn::ROLE_ID->value => $roleId,
-                PivotColumn::PERMISSION_ID->value => $permissionId,
-            ]);
-        }
+        $this->rolePermissions->grant($roleId, $permissionId);
     }
 }

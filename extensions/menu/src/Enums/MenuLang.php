@@ -44,4 +44,8 @@ enum MenuLang: string
     case ROUTE_ADMIN_ITEM_UPDATE = 'ext.menu.route.admin_item_update';
     case ROUTE_ADMIN_ITEM_MOVE = 'ext.menu.route.admin_item_move';
     case ROUTE_ADMIN_ITEM_DELETE = 'ext.menu.route.admin_item_delete';
+    public function label(): string
+    {
+        return $this->value;
+    }
 }

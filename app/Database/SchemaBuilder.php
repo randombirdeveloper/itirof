@@ -10,7 +10,7 @@ use BackedEnum;
 final readonly class SchemaBuilder
 {
     public function __construct(
-        private ConnectionInterface $connection,
+        private ConnectionInterface $connection = new ConnectionManager(),
     ) {}
 
     public function create(BackedEnum|string $table, ?callable $callback = null): TableBlueprint
@@ -42,20 +42,18 @@ final readonly class SchemaBuilder
     {
         $tableName = $this->sanitize($table instanceof BackedEnum ? (string) $table->value : $table);
         if ($this->connection->driver() === 'sqlite') {
-            $rows = $this->connection->select(
-                'SELECT name FROM sqlite_master WHERE type = ? AND name = ?',
-                ['table', $tableName],
-            );
-
-            return $rows !== [];
+            return $this->connection->table('sqlite_master')
+                ->select('name')
+                ->where('type', 'table')
+                ->where('name', $tableName)
+                ->first() !== null;
         }
 
-        $rows = $this->connection->select(
-            'SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ?',
-            [$tableName],
-        );
-
-        return $rows !== [];
+        return $this->connection->table('information_schema.TABLES')
+            ->select('TABLE_NAME')
+            ->whereCurrentDatabase('TABLE_SCHEMA')
+            ->where('TABLE_NAME', $tableName)
+            ->first() !== null;
     }
 
     private function executeCreate(string $tableName, TableBlueprint $blueprint): void

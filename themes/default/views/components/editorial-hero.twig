@@ -10,13 +10,13 @@
     </div>
     <div class="hero-actions">
         {% if props.primary_label is defined and props.primary_label %}
-            <a href="{{ props.primary_href|default('#confession-composer') }}" class="btn btn-primary">
+            <a href="{{ props.primary_href|default('#') }}" class="btn btn-primary">
                 <i class="icon-pen-nib" aria-hidden="true"></i>
                 <span>{{ props.primary_label }}</span>
             </a>
         {% endif %}
         {% if props.secondary_label is defined and props.secondary_label %}
-            <a href="{{ props.secondary_href|default('#confession-feed') }}" class="btn btn-ghost">
+            <a href="{{ props.secondary_href|default('#') }}" class="btn btn-ghost">
                 <span>{{ props.secondary_label }}</span>
             </a>
         {% endif %}

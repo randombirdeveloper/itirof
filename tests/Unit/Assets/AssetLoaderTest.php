@@ -98,7 +98,7 @@ final class AssetLoaderTest extends TestCase
         self::assertStringContainsString('integrity="sha384-', $styles);
         self::assertStringContainsString('nonce="nonce-test"', $styles);
         self::assertStringContainsString('/assets/dist/modules/ThemeToggle.js?v=', $scripts);
-        self::assertStringContainsString('/assets/dist/modules/StoryCarousel.js?v=', $scripts);
+        self::assertStringContainsString('/assets/dist/modules/WidgetTabs.js?v=', $scripts);
         self::assertStringContainsString('/assets/dist/theme.js?v=', $scripts);
         self::assertStringContainsString('integrity="sha384-', $scripts);
         self::assertStringContainsString('nonce="nonce-test"', $scripts);

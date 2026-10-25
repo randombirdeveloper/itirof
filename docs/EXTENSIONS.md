@@ -72,13 +72,14 @@ Extension code uses its own PSR-4 namespace, declared in the manifest, for examp
     "routes": "src/routes.php",
     "middleware": [],
     "assets": {"css": ["assets/dist/example.css"], "js": ["assets/dist/example.js"]},
+    "components": [],
     "translations": "resources/lang",
     "views": "resources/views",
     "integrity": {"algorithm": "sha256", "hash": "<package hash>", "signature": "<detached signature>"}
 }
 ```
 
-Validation rejects unknown keys, invalid versions, namespaces outside the extension, and any path that escapes the extension directory.
+Validation rejects unknown keys, invalid versions, namespaces outside the extension, and any path that escapes the extension directory. `ExtensionRegistrar` dynamically registers each extension's PSR-4 namespace, manifest `components`, and manifest `assets` on `attach`, and removes its components, assets, hooks, and translations on `detach`.
 
 ---
 

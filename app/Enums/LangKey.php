@@ -33,6 +33,9 @@ enum LangKey: string
     case ERROR_UPLOAD_TOO_LARGE = 'errors.upload.too_large';
     case ERROR_SSRF_BLOCKED = 'errors.security.ssrf_blocked';
     case ERROR_OPEN_REDIRECT = 'errors.security.open_redirect';
+    case LOG_EXTENSION_BOOT_FAILED = 'errors.extension.boot_failed';
+    case LOG_COMPONENT_COLLISION = 'errors.component.collision';
+    case LOG_TRANSLATION_MISSING = 'errors.translation.missing';
 
     case HTTP_OK = 'enums.http_status.ok';
     case HTTP_CREATED = 'enums.http_status.created';
@@ -105,7 +108,6 @@ enum LangKey: string
     case ROUTE_AUTH_LOGIN = 'routes.auth.login';
     case ROUTE_AUTH_REGISTER = 'routes.auth.register';
     case ROUTE_AUTH_LOGOUT = 'routes.auth.logout';
-    case ROUTE_EXT_EXAMPLE = 'routes.example.status';
 
     case COMMON_WELCOME = 'common.welcome';
     case COMMON_ABOUT_TITLE = 'common.about.title';
@@ -122,9 +124,6 @@ enum LangKey: string
     case CLI_MAKE_DONE = 'cli.make.done';
     case CLI_ASSETS_PUBLISHED = 'cli.assets.published';
     case CLI_UNKNOWN_COMMAND = 'cli.unknown_command';
-
-    case EXT_EXAMPLE_BADGE = 'ext.example.badge';
-    case EXT_EXAMPLE_TITLE = 'ext.example.title';
 
     public function label(): string
     {

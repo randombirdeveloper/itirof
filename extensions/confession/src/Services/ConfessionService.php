@@ -165,7 +165,7 @@ final readonly class ConfessionService
 
         $cleanTitle = $this->sanitizer->cleanText($dto->title);
         $cleanBody = $this->sanitizer->cleanText($dto->body);
-        $nextNumber = 8500 + Confession::count() + 1;
+        $nextNumber = 8500 + $this->confessions->count() + 1;
 
         $confession = $this->confessions->save(new Confession([
             ConfessionColumn::SERIAL_CODE->value => '#' . $nextNumber,
@@ -205,9 +205,9 @@ final readonly class ConfessionService
 
     public function formatConfession(Confession $confession, Locale $locale): array
     {
-        $category = $confession->relation('category');
-        $role = $confession->relation('authorRole');
-        $tagsRel = $confession->relation('tags');
+        $category = $confession->relation(\Extensions\Confession\Enums\ConfessionRelation::CATEGORY);
+        $role = $confession->relation(\Extensions\Confession\Enums\ConfessionRelation::AUTHOR_ROLE);
+        $tagsRel = $confession->relation(\Extensions\Confession\Enums\ConfessionRelation::TAGS);
 
         $tagList = [];
         if ($tagsRel instanceof EntityCollection) {

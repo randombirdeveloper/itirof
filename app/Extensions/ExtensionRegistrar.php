@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Extensions;
 
+use App\Assets\AssetLoader;
 use App\Config\FileConfig;
 use App\Config\FileLoader;
+use App\Contracts\AssetLoaderInterface;
 use App\Contracts\ContainerInterface;
 use App\Contracts\ExtensionProviderInterface;
 use App\Contracts\FileLoaderInterface;
@@ -39,6 +41,8 @@ final class ExtensionRegistrar
         private readonly TwigRenderer $twig = new TwigRenderer(),
         private readonly TranslatorInterface $translator = new Translator(),
         private readonly ThemeComponentRegistryInterface $components = new ThemeComponentRegistry(),
+        private readonly AssetLoaderInterface $assets = new AssetLoader(),
+        private readonly ComponentManifestValidator $componentValidator = new ComponentManifestValidator(),
     ) {}
 
     public function loadManifest(string $slug): array
@@ -147,6 +151,8 @@ final class ExtensionRegistrar
         }
 
         $this->registerManifestHooks($manifest, $namespace);
+        $this->registerManifestAssets($slug, $manifest, $namespace);
+        $this->registerManifestComponents($manifest, $namespace, is_dir($viewsDir) ? [$viewsDir] : []);
 
         if ($providerClass !== '' && class_exists($providerClass)) {
             $provider = $this->container->get($providerClass);
@@ -175,6 +181,7 @@ final class ExtensionRegistrar
         $this->middleware->removeByExtension($namespace);
         $this->router->removeByExtension($namespace);
         $this->components->removeByExtension($namespace);
+        $this->assets->removeByExtension($namespace);
 
         $viewsDir = $this->fileConfig->path(FileConfig::EXTENSIONS, $slug . '/' . $this->strField($manifest, 'views', 'resources/views'));
         $this->twig->removePath($viewsDir);
@@ -202,6 +209,47 @@ final class ExtensionRegistrar
                             : $this->hooks->addFilter($hookName, $listenerClass, 50, $namespace);
                     }
                 }
+            }
+        }
+    }
+
+    private function registerManifestAssets(string $slug, array $manifest, string $namespace): void
+    {
+        $assets = is_array($manifest['assets'] ?? null) ? $manifest['assets'] : [];
+        $prevStyle = null;
+        foreach (is_array($assets['css'] ?? null) ? $assets['css'] : [] as $idx => $cssPath) {
+            if (is_string($cssPath) && $cssPath !== '') {
+                $handle = 'ext-' . $slug . '-css-' . $idx;
+                $this->assets->registerStyle($handle, $cssPath, $prevStyle !== null ? [$prevStyle] : [], extensionNamespace: $namespace);
+                $prevStyle = $handle;
+            }
+        }
+        $prevScript = null;
+        foreach (is_array($assets['js'] ?? null) ? $assets['js'] : [] as $idx => $jsPath) {
+            if (is_string($jsPath) && $jsPath !== '') {
+                $handle = 'ext-' . $slug . '-js-' . $idx;
+                $this->assets->registerScript($handle, $jsPath, $prevScript !== null ? [$prevScript] : [], extensionNamespace: $namespace);
+                $prevScript = $handle;
+            }
+        }
+    }
+
+    private function registerManifestComponents(array $manifest, string $namespace, array $viewDirectories): void
+    {
+        $rawComponents = is_array($manifest['components'] ?? null) ? $manifest['components'] : [];
+        if ($rawComponents === []) {
+            return;
+        }
+        $definitions = $this->componentValidator->validateComponents(
+            $rawComponents,
+            $viewDirectories,
+            $this->translator,
+            array_keys($this->components->all()),
+            $namespace,
+        );
+        foreach ($definitions as $definition) {
+            if ($definition instanceof ComponentDefinition) {
+                $this->components->registerExtension($namespace, $definition, $viewDirectories);
             }
         }
     }

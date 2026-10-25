@@ -10,6 +10,7 @@ use App\Repositories\BaseRepository;
 use Extensions\Confession\Entities\Comment;
 use Extensions\Confession\Enums\CommentStatus;
 use Extensions\Confession\Enums\ConfessionColumn;
+use Extensions\Confession\Enums\ConfessionRelation;
 
 final class CommentRepository extends BaseRepository
 {
@@ -39,9 +40,9 @@ final class CommentRepository extends BaseRepository
         return $this->query()
             ->where(ConfessionColumn::STATUS, CommentStatus::PUBLISHED->value)
             ->orderBy(ConfessionColumn::ID, SortDirection::DESC)
-            ->with(['confession'])
-            ->findAll()
-            ->slice(0, max(1, $limit));
+            ->with([ConfessionRelation::CONFESSION])
+            ->limit(max(1, $limit))
+            ->findAll();
     }
 
     public function save(Comment $comment): Comment

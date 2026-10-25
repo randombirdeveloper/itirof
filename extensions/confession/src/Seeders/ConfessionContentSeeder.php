@@ -7,16 +7,24 @@ namespace Extensions\Confession\Seeders;
 use App\Entities\BaseEntity;
 use Extensions\Confession\Entities\Comment;
 use Extensions\Confession\Entities\Confession;
-use Extensions\Confession\Entities\ConfessionTag;
 use Extensions\Confession\Entities\Tag;
 use Extensions\Confession\Enums\CommentStatus;
 use Extensions\Confession\Enums\ConfessionColumn;
 use Extensions\Confession\Enums\ConfessionStatus;
 use Extensions\Confession\Enums\PopularPeriod;
 use Extensions\Confession\Enums\StoryMood;
+use Extensions\Confession\Repositories\CommentRepository;
+use Extensions\Confession\Repositories\ConfessionRepository;
+use Extensions\Confession\Repositories\ConfessionTagRepository;
 
 final class ConfessionContentSeeder
 {
+    public function __construct(
+        private readonly ConfessionRepository $confessions = new ConfessionRepository(),
+        private readonly ConfessionTagRepository $confessionTags = new ConfessionTagRepository(),
+        private readonly CommentRepository $comments = new CommentRepository(),
+    ) {}
+
     public function seed(array $categories, array $roles, array $tags): void
     {
         $confessions = $this->seedConfessions($categories, $roles, $tags);
@@ -85,7 +93,7 @@ final class ConfessionContentSeeder
             $serial, $slug, $catId, $roleId, $alias, $title, $excerpt, $body,
             $isStory, $mood, $avatarIcon, $isFeatured, $isPick, $period, $views, $upvotes, $comments, $shares, $tagSlugs,
         ]) {
-            $confession = (new Confession([
+            $confession = $this->confessions->save(new Confession([
                 ConfessionColumn::SERIAL_CODE->value => $serial,
                 ConfessionColumn::SLUG->value => $slug,
                 ConfessionColumn::CATEGORY_ID->value => $catId,
@@ -107,16 +115,13 @@ final class ConfessionContentSeeder
                 ConfessionColumn::STATUS->value => ConfessionStatus::PUBLISHED->value,
                 ConfessionColumn::PUBLISHED_AT->value => '2026-10-24T12:00:00+00:00',
                 ConfessionColumn::VERSION->value => 1,
-            ]))->save();
+            ]));
 
             $cid = $confession->id() ?? 0;
             foreach ($tagSlugs as $tSlug) {
                 $tag = $tags[$tSlug] ?? null;
                 if ($tag instanceof Tag && $tag->id() !== null) {
-                    (new ConfessionTag([
-                        ConfessionColumn::CONFESSION_ID->value => $cid,
-                        ConfessionColumn::TAG_ID->value => $tag->id(),
-                    ]))->save();
+                    $this->confessionTags->attach($cid, $tag->id());
                 }
             }
             $saved[] = $confession;
@@ -132,7 +137,7 @@ final class ConfessionContentSeeder
         }
         $cid = $firstConfession->id();
 
-        $parent = (new Comment([
+        $parent = $this->comments->save(new Comment([
             ConfessionColumn::CONFESSION_ID->value => $cid,
             ConfessionColumn::PARENT_ID->value => null,
             ConfessionColumn::AUTHOR_ALIAS->value => 'ButikSahibi_16',
@@ -142,9 +147,9 @@ final class ConfessionContentSeeder
             ConfessionColumn::UPVOTE_COUNT->value => 42,
             ConfessionColumn::STATUS->value => CommentStatus::PUBLISHED->value,
             ConfessionColumn::VERSION->value => 1,
-        ]))->save();
+        ]));
 
-        (new Comment([
+        $this->comments->save(new Comment([
             ConfessionColumn::CONFESSION_ID->value => $cid,
             ConfessionColumn::PARENT_ID->value => $parent->id(),
             ConfessionColumn::AUTHOR_ALIAS->value => 'TekstilSatıcısı_34',
@@ -154,9 +159,9 @@ final class ConfessionContentSeeder
             ConfessionColumn::UPVOTE_COUNT->value => 19,
             ConfessionColumn::STATUS->value => CommentStatus::PUBLISHED->value,
             ConfessionColumn::VERSION->value => 1,
-        ]))->save();
+        ]));
 
-        (new Comment([
+        $this->comments->save(new Comment([
             ConfessionColumn::CONFESSION_ID->value => $cid,
             ConfessionColumn::PARENT_ID->value => null,
             ConfessionColumn::AUTHOR_ALIAS->value => 'KargoOperasyon_01',
@@ -166,7 +171,7 @@ final class ConfessionContentSeeder
             ConfessionColumn::UPVOTE_COUNT->value => 15,
             ConfessionColumn::STATUS->value => CommentStatus::PUBLISHED->value,
             ConfessionColumn::VERSION->value => 1,
-        ]))->save();
+        ]));
     }
 
     private function entityId(array $map, string $slug): int

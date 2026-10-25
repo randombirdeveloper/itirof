@@ -8,4 +8,8 @@ enum PagebuilderRelation: string
 {
     case VERSIONS = 'versions';
     case LAYOUT = 'layout';
+    public function label(): string
+    {
+        return $this->value;
+    }
 }

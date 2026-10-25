@@ -9,7 +9,6 @@ use App\Enums\Locale;
 use App\Repositories\BaseRepository;
 use Extensions\Menu\Entities\MenuItemTranslation;
 use Extensions\Menu\Enums\MenuColumn;
-use Extensions\Menu\Enums\MenuTable;
 
 final class MenuItemTranslationRepository extends BaseRepository
 {
@@ -53,9 +52,9 @@ final class MenuItemTranslationRepository extends BaseRepository
 
     public function deleteByItemId(int $itemId): void
     {
-        $this->connection->table(MenuTable::MENU_ITEM_TRANSLATIONS->value)
+        $this->query()
             ->where(MenuColumn::ITEM_ID, $itemId)
-            ->delete();
+            ->forceDelete();
     }
 
     public function deleteByItemIds(array $itemIds): void
@@ -63,8 +62,8 @@ final class MenuItemTranslationRepository extends BaseRepository
         if ($itemIds === []) {
             return;
         }
-        $this->connection->table(MenuTable::MENU_ITEM_TRANSLATIONS->value)
+        $this->query()
             ->whereIn(MenuColumn::ITEM_ID, $itemIds)
-            ->delete();
+            ->forceDelete();
     }
 }

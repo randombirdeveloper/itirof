@@ -4,17 +4,24 @@ declare(strict_types=1);
 
 namespace App\Repositories;
 
+use App\Contracts\ConnectionInterface;
 use App\Contracts\UserRepositoryInterface;
 use App\Entities\EntityCollection;
 use App\Entities\User;
-use App\Enums\PivotColumn;
-use App\Enums\TableName;
+use App\Enums\RoleRelation;
 use App\Enums\UserColumn;
 use App\Enums\UserRelation;
 use App\Enums\UserStatus;
 
 final class UserRepository extends BaseRepository implements UserRepositoryInterface
 {
+    public function __construct(
+        ?ConnectionInterface $connection = null,
+        private readonly UserRoleRepository $userRoles = new UserRoleRepository(),
+    ) {
+        parent::__construct($connection);
+    }
+
     protected function entityClass(): string
     {
         return User::class;
@@ -22,33 +29,42 @@ final class UserRepository extends BaseRepository implements UserRepositoryInter
 
     public function findById(int $id): ?User
     {
-        $entity = User::find($id);
+        $entity = $this->query()->find($id);
 
         return $entity instanceof User ? $entity : null;
     }
 
     public function findWithRoles(int $id): ?User
     {
-        $entity = User::query()->with([UserRelation::ROLES])->find($id);
+        $entity = $this->query()->with([UserRelation::ROLES])->find($id);
+
+        return $entity instanceof User ? $entity : null;
+    }
+
+    public function findWithRolesAndPermissions(int $id): ?User
+    {
+        $entity = $this->query()
+            ->with([UserRelation::ROLES->value . '.' . RoleRelation::PERMISSIONS->value])
+            ->find($id);
 
         return $entity instanceof User ? $entity : null;
     }
 
     public function findByEmail(string $email): ?User
     {
-        $entity = User::query()->where(UserColumn::EMAIL, $email)->first();
+        $entity = $this->query()->where(UserColumn::EMAIL, $email)->first();
 
         return $entity instanceof User ? $entity : null;
     }
 
     public function existsByEmail(string $email): bool
     {
-        return User::query()->where(UserColumn::EMAIL, $email)->count() > 0;
+        return $this->query()->where(UserColumn::EMAIL, $email)->count() > 0;
     }
 
     public function findAllPending(): EntityCollection
     {
-        return User::query()
+        return $this->query()
             ->where(UserColumn::STATUS, UserStatus::PENDING)
             ->with([UserRelation::ROLES])
             ->findAll();
@@ -56,7 +72,7 @@ final class UserRepository extends BaseRepository implements UserRepositoryInter
 
     public function findAllWithRoles(): EntityCollection
     {
-        return User::query()->with([UserRelation::ROLES])->findAll();
+        return $this->query()->with([UserRelation::ROLES])->findAll();
     }
 
     public function save(User $user): User
@@ -66,16 +82,6 @@ final class UserRepository extends BaseRepository implements UserRepositoryInter
 
     public function assignRole(int $userId, int $roleId): void
     {
-        $exists = $this->connection->table(TableName::USER_ROLES)
-            ->where(PivotColumn::USER_ID, $userId)
-            ->where(PivotColumn::ROLE_ID, $roleId)
-            ->count() > 0;
-
-        if (!$exists) {
-            $this->connection->table(TableName::USER_ROLES)->insert([
-                PivotColumn::USER_ID->value => $userId,
-                PivotColumn::ROLE_ID->value => $roleId,
-            ]);
-        }
+        $this->userRoles->assign($userId, $roleId);
     }
 }

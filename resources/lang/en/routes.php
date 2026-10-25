@@ -10,5 +10,4 @@ return [
     'routes.auth.login' => 'login',
     'routes.auth.register' => 'register',
     'routes.auth.logout' => 'logout',
-    'routes.example.status' => 'example-status',
 ];

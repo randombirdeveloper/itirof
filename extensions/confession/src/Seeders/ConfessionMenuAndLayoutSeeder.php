@@ -5,112 +5,51 @@ declare(strict_types=1);
 namespace Extensions\Confession\Seeders;
 
 use App\Database\SchemaBuilder;
-use App\Entities\BaseEntity;
 use App\Enums\Locale;
 use Extensions\Confession\Enums\ConfessionRoute;
-use Extensions\Menu\Entities\Menu;
-use Extensions\Menu\Entities\MenuItem;
-use Extensions\Menu\Entities\MenuItemTranslation;
-use Extensions\Menu\Enums\MenuColumn;
 use Extensions\Menu\Enums\MenuTable;
-use Extensions\Menu\Enums\MenuTargetType;
-use Extensions\Pagebuilder\Entities\Layout;
-use Extensions\Pagebuilder\Entities\LayoutVersion;
-use Extensions\Pagebuilder\Enums\PagebuilderColumn;
+use Extensions\Menu\Services\MenuTreeService;
 use Extensions\Pagebuilder\Enums\PagebuilderTable;
+use Extensions\Pagebuilder\Services\LayoutService;
 
 final class ConfessionMenuAndLayoutSeeder
 {
+    public function __construct(
+        private readonly ?SchemaBuilder $schema = null,
+        private readonly ?MenuTreeService $menuService = null,
+        private readonly ?LayoutService $layoutService = null,
+    ) {}
+
     public function seed(): void
     {
-        $schema = $this->resolveSchema();
-        if ($schema === null) {
+        if ($this->schema === null) {
             return;
         }
 
-        if (class_exists(Menu::class) && $schema->hasTable(MenuTable::MENUS)) {
-            $this->seedMenus();
+        if ($this->menuService !== null && $this->schema->hasTable(MenuTable::MENUS)) {
+            $this->seedMenus($this->menuService);
         }
 
-        if (class_exists(Layout::class) && $schema->hasTable(PagebuilderTable::LAYOUTS)) {
-            $this->seedLayouts();
-        }
-    }
-
-    private function resolveSchema(): ?SchemaBuilder
-    {
-        try {
-            return new SchemaBuilder(BaseEntity::connection());
-        } catch (\Throwable) {
-            return null;
+        if ($this->layoutService !== null && $this->schema->hasTable(PagebuilderTable::LAYOUTS)) {
+            $this->seedLayouts($this->layoutService);
         }
     }
 
-    private function seedMenus(): void
+    private function seedMenus(MenuTreeService $menuService): void
     {
         foreach ($this->menuDefinitions() as $slug => $items) {
-            if (!is_array($items) || Menu::query()->where(MenuColumn::SLUG, $slug)->first() !== null) {
-                continue;
-            }
-            $menu = (new Menu([MenuColumn::SLUG->value => $slug]))->save();
-            $menuId = $menu->id();
-            if ($menuId === null) {
-                continue;
-            }
-            foreach ($items as $position => $itemData) {
-                if (!is_array($itemData)) {
-                    continue;
-                }
-                $item = (new MenuItem([
-                    MenuColumn::MENU_ID->value => $menuId,
-                    MenuColumn::PARENT_ID->value => null,
-                    MenuColumn::POSITION->value => (int) $position,
-                    MenuColumn::TARGET_TYPE->value => MenuTargetType::ROUTE,
-                    MenuColumn::TARGET_VALUE->value => is_string($itemData['target'] ?? null) ? $itemData['target'] : '',
-                ]))->save();
-                $itemId = $item->id();
-                $labels = is_array($itemData['labels'] ?? null) ? $itemData['labels'] : [];
-                if ($itemId === null) {
-                    continue;
-                }
-                foreach ($labels as $locale => $label) {
-                    if (is_string($locale) && is_string($label)) {
-                        (new MenuItemTranslation([
-                            MenuColumn::ITEM_ID->value => $itemId,
-                            MenuColumn::LOCALE->value => $locale,
-                            MenuColumn::LABEL->value => $label,
-                        ]))->save();
-                    }
-                }
+            if (is_array($items)) {
+                $menuService->seedMenuIfAbsent($slug, $items);
             }
         }
     }
 
-    private function seedLayouts(): void
+    private function seedLayouts(LayoutService $layoutService): void
     {
         foreach ($this->slotTrees() as $slot => $tree) {
-            if (Layout::query()->where(PagebuilderColumn::SLOT, $slot)->first() !== null) {
-                continue;
+            if (is_array($tree)) {
+                $layoutService->seedPublishedSlotIfAbsent($slot, $tree, 'Initial confession default theme layout');
             }
-            $encoded = (string) json_encode($tree, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-            $layout = (new Layout([
-                PagebuilderColumn::SLOT->value => $slot,
-                PagebuilderColumn::DRAFT_TREE->value => $encoded,
-                PagebuilderColumn::PUBLISHED_VERSION_ID->value => null,
-                PagebuilderColumn::VERSION->value => 1,
-            ]))->save();
-            $layoutId = $layout->id();
-            if ($layoutId === null) {
-                continue;
-            }
-            $version = (new LayoutVersion([
-                PagebuilderColumn::LAYOUT_ID->value => $layoutId,
-                PagebuilderColumn::VERSION_NO->value => 1,
-                PagebuilderColumn::TREE->value => $encoded,
-                PagebuilderColumn::CREATED_BY->value => 0,
-                PagebuilderColumn::NOTE->value => 'Initial confession default theme layout',
-            ]))->save();
-            $layout->update([PagebuilderColumn::PUBLISHED_VERSION_ID->value => $version->id()]);
         }
     }
 

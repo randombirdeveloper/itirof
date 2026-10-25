@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Entities;
 
 use App\Contracts\ConnectionInterface;
+use App\Enums\EntityMetadataColumn;
 use App\Enums\RelationType;
 use BackedEnum;
 
@@ -12,7 +13,7 @@ final readonly class Relation
 {
     public string $foreignKeyName;
     public string $localKeyName;
-    public string $pivotTableName;
+    public string $pivotEntityClass;
     public string $relatedPivotKeyName;
 
     public function __construct(
@@ -20,13 +21,13 @@ final readonly class Relation
         public BaseEntity $parent,
         public string $relatedClass,
         BackedEnum|string $foreignKey,
-        BackedEnum|string $localKey = 'id',
-        BackedEnum|string $pivotTable = '',
+        BackedEnum|string $localKey = EntityMetadataColumn::ID,
+        string $pivotEntityClass = '',
         BackedEnum|string $relatedPivotKey = '',
     ) {
         $this->foreignKeyName = $foreignKey instanceof BackedEnum ? (string) $foreignKey->value : $foreignKey;
         $this->localKeyName = $localKey instanceof BackedEnum ? (string) $localKey->value : $localKey;
-        $this->pivotTableName = $pivotTable instanceof BackedEnum ? (string) $pivotTable->value : $pivotTable;
+        $this->pivotEntityClass = $pivotEntityClass;
         $this->relatedPivotKeyName = $relatedPivotKey instanceof BackedEnum ? (string) $relatedPivotKey->value : $relatedPivotKey;
     }
 
@@ -112,14 +113,17 @@ final readonly class Relation
 
     private function loadBelongsToManySingle(ConnectionInterface $connection, mixed $localVal): EntityCollection
     {
-        $pivots = $connection->table($this->pivotTableName)
+        $pivots = (new EntityQuery($this->pivotEntityClass, $connection))
             ->where($this->foreignKeyName, $localVal)
-            ->get();
+            ->findAll();
 
         $relatedIds = [];
-        foreach ($pivots as $row) {
-            if (is_array($row) && isset($row[$this->relatedPivotKeyName])) {
-                $relatedIds[] = $row[$this->relatedPivotKeyName];
+        foreach ($pivots as $pivot) {
+            if ($pivot instanceof BaseEntity) {
+                $rId = $pivot->get($this->relatedPivotKeyName);
+                if (is_int($rId) || is_string($rId)) {
+                    $relatedIds[] = $rId;
+                }
             }
         }
 
@@ -185,18 +189,18 @@ final readonly class Relation
             return;
         }
 
-        $pivotRows = $connection->table($this->pivotTableName)
+        $pivots = (new EntityQuery($this->pivotEntityClass, $connection))
             ->whereIn($this->foreignKeyName, array_values(array_unique($parentIds)))
-            ->get();
+            ->findAll();
 
         $relatedIds = [];
         $pivotMap = [];
-        foreach ($pivotRows as $row) {
-            if (!is_array($row)) {
+        foreach ($pivots as $pivot) {
+            if (!$pivot instanceof BaseEntity) {
                 continue;
             }
-            $pId = $row[$this->foreignKeyName] ?? null;
-            $rId = $row[$this->relatedPivotKeyName] ?? null;
+            $pId = $pivot->get($this->foreignKeyName);
+            $rId = $pivot->get($this->relatedPivotKeyName);
             if ((is_int($pId) || is_string($pId)) && (is_int($rId) || is_string($rId))) {
                 $relatedIds[] = $rId;
                 $pivotMap[(string) $pId][] = (string) $rId;

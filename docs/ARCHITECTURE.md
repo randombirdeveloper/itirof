@@ -162,7 +162,7 @@ final class User extends BaseEntity
 
     public function roles(): Relation
     {
-        return $this->belongsToMany(Role::class, TableName::USER_ROLES);
+        return $this->belongsToMany(Role::class, UserRole::class);
     }
 }
 ```

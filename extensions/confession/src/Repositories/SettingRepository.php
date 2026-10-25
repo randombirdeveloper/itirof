@@ -10,6 +10,7 @@ use App\Repositories\BaseRepository;
 use Extensions\Confession\Entities\Setting;
 use Extensions\Confession\Entities\SettingTranslation;
 use Extensions\Confession\Enums\ConfessionColumn;
+use Extensions\Confession\Enums\ConfessionRelation;
 
 final class SettingRepository extends BaseRepository
 {
@@ -20,14 +21,14 @@ final class SettingRepository extends BaseRepository
 
     public function findAllWithTranslations(): EntityCollection
     {
-        return $this->query()->with(['translations'])->findAll();
+        return $this->query()->with([ConfessionRelation::TRANSLATIONS])->findAll();
     }
 
     public function findGroupMap(string $groupKey, Locale $locale): array
     {
         $settings = $this->query()
             ->where(ConfessionColumn::GROUP_KEY, $groupKey)
-            ->with(['translations'])
+            ->with([ConfessionRelation::TRANSLATIONS])
             ->findAll();
 
         $map = [];
@@ -57,7 +58,7 @@ final class SettingRepository extends BaseRepository
 
     public function resolveValue(Setting $setting, Locale $locale): string
     {
-        $translations = $setting->relation('translations');
+        $translations = $setting->relation(ConfessionRelation::TRANSLATIONS);
         if (!$translations instanceof EntityCollection) {
             return '';
         }
@@ -76,5 +77,10 @@ final class SettingRepository extends BaseRepository
         }
 
         return $fallback;
+    }
+
+    public function save(Setting $setting): Setting
+    {
+        return $setting->save();
     }
 }

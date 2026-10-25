@@ -9,9 +9,7 @@ use App\Contracts\AuditLoggerInterface;
 use App\Contracts\ContainerInterface;
 use App\Contracts\ExtensionRepositoryInterface;
 use App\Contracts\PermissionRepositoryInterface;
-use App\Database\ConnectionManager;
 use App\Database\MigrationRunner;
-use App\Database\SchemaBuilder;
 use App\Entities\ExtensionRecord;
 use App\Entities\Permission;
 use App\Enums\ExtensionColumn;
@@ -27,6 +25,8 @@ use App\Services\AuditLogger;
 
 final class ExtensionManager
 {
+    private readonly ExtensionDependencyGuard $guard;
+
     public function __construct(
         private readonly ContainerInterface $container = new Container(),
         private readonly FileConfig $fileConfig = new FileConfig(),
@@ -35,8 +35,11 @@ final class ExtensionManager
         private readonly PermissionRepositoryInterface $permissions = new PermissionRepository(),
         private readonly AuditLoggerInterface $audit = new AuditLogger(),
         private readonly ?MigrationRunner $migrationRunner = null,
-        private readonly ?ExtensionDependencyGuard $dependencyGuard = null,
-    ) {}
+        ?ExtensionDependencyGuard $dependencyGuard = null,
+        private readonly MigrationRunner $fallbackRunner = new MigrationRunner(),
+    ) {
+        $this->guard = $dependencyGuard ?? new ExtensionDependencyGuard($this->extensions, $this->registrar);
+    }
 
     public function loadManifest(string $slug): array
     {
@@ -145,7 +148,7 @@ final class ExtensionManager
 
     private function guard(): ExtensionDependencyGuard
     {
-        return $this->dependencyGuard ?? new ExtensionDependencyGuard($this->extensions, $this->registrar);
+        return $this->guard;
     }
 
     private function syncPermissions(string $extensionName, array $manifest): void
@@ -177,11 +180,7 @@ final class ExtensionManager
             return $this->migrationRunner;
         }
         $runner = $this->container->has(MigrationRunner::class) ? $this->container->get(MigrationRunner::class) : null;
-        if ($runner instanceof MigrationRunner) {
-            return $runner;
-        }
-        $conn = new ConnectionManager();
 
-        return new MigrationRunner($conn, new SchemaBuilder($conn));
+        return $runner instanceof MigrationRunner ? $runner : $this->fallbackRunner;
     }
 }

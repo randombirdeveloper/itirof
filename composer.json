@@ -25,20 +25,12 @@
   },
   "autoload": {
     "psr-4": {
-      "App\\": "app/",
-      "Extensions\\Confession\\": "extensions/confession/src/",
-      "Extensions\\Example\\": "extensions/example/src/",
-      "Extensions\\Menu\\": "extensions/menu/src/",
-      "Extensions\\Pagebuilder\\": "extensions/pagebuilder/src/"
+      "App\\": "app/"
     }
   },
   "autoload-dev": {
     "psr-4": {
-      "Tests\\": "tests/",
-      "Extensions\\Confession\\Tests\\": "extensions/confession/tests/",
-      "Extensions\\Example\\Tests\\": "extensions/example/tests/",
-      "Extensions\\Menu\\Tests\\": "extensions/menu/tests/",
-      "Extensions\\Pagebuilder\\Tests\\": "extensions/pagebuilder/tests/"
+      "Tests\\": "tests/"
     }
   },
   "scripts": {

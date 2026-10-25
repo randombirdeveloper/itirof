@@ -17,7 +17,7 @@ return [
     ConfigKey::APP_NAME->value => 'framework',
     ConfigKey::APP_ENV->value => $environment->value,
     ConfigKey::APP_DEBUG->value => !$isProduction,
-    ConfigKey::APP_URL->value => $env->get('APP_URL', 'http://localhost:8080'),
+    ConfigKey::APP_URL->value => $env->get('APP_URL', 'http://localhost:8081'),
     ConfigKey::APP_LOCALE->value => $env->get('APP_LOCALE', Locale::EN->value),
     ConfigKey::APP_FALLBACK_LOCALE->value => $env->get('APP_FALLBACK_LOCALE', Locale::EN->value),
     ConfigKey::APP_SUPPORTED_LOCALES->value => [Locale::EN->value, Locale::TR->value],

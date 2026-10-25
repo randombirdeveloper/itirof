@@ -10,4 +10,8 @@ enum MenuRelation: string
     case MENU = 'menu';
     case TRANSLATIONS = 'translations';
     case ITEM = 'item';
+    public function label(): string
+    {
+        return $this->value;
+    }
 }

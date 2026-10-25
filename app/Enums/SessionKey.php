@@ -11,4 +11,8 @@ enum SessionKey: string
     case LOCALE = 'locale';
     case CREATED_AT = 'created_at';
     case LAST_ACTIVE_AT = 'last_active_at';
+    public function label(): string
+    {
+        return $this->value;
+    }
 }

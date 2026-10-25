@@ -11,6 +11,7 @@ use App\Repositories\BaseRepository;
 use Extensions\Confession\Entities\Category;
 use Extensions\Confession\Entities\CategoryTranslation;
 use Extensions\Confession\Enums\ConfessionColumn;
+use Extensions\Confession\Enums\ConfessionRelation;
 
 final class CategoryRepository extends BaseRepository
 {
@@ -21,7 +22,7 @@ final class CategoryRepository extends BaseRepository
 
     public function findById(int $id): ?Category
     {
-        $entity = $this->query()->with(['translations'])->find($id);
+        $entity = $this->query()->with([ConfessionRelation::TRANSLATIONS])->find($id);
 
         return $entity instanceof Category ? $entity : null;
     }
@@ -30,7 +31,7 @@ final class CategoryRepository extends BaseRepository
     {
         $entity = $this->query()
             ->where(ConfessionColumn::SLUG, $slug)
-            ->with(['translations'])
+            ->with([ConfessionRelation::TRANSLATIONS])
             ->first();
 
         return $entity instanceof Category ? $entity : null;
@@ -41,13 +42,13 @@ final class CategoryRepository extends BaseRepository
         return $this->query()
             ->where(ConfessionColumn::IS_ACTIVE, 1)
             ->orderBy(ConfessionColumn::POSITION, SortDirection::ASC)
-            ->with(['translations'])
+            ->with([ConfessionRelation::TRANSLATIONS])
             ->findAll();
     }
 
     public function resolveName(Category $category, Locale $locale): string
     {
-        $translations = $category->relation('translations');
+        $translations = $category->relation(ConfessionRelation::TRANSLATIONS);
         if (!$translations instanceof EntityCollection) {
             return $category->slug();
         }
@@ -66,5 +67,10 @@ final class CategoryRepository extends BaseRepository
         }
 
         return $fallback;
+    }
+
+    public function save(Category $category): Category
+    {
+        return $category->save();
     }
 }

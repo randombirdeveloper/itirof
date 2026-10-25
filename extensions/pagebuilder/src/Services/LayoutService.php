@@ -6,7 +6,6 @@ namespace Extensions\Pagebuilder\Services;
 
 use App\Contracts\AuditLoggerInterface;
 use App\Contracts\CacheStoreInterface;
-use App\Contracts\ConnectionInterface;
 use App\Enums\CacheKey;
 use App\Enums\HttpStatus;
 use App\Enums\LangKey;
@@ -30,7 +29,6 @@ final readonly class LayoutService
     private const int MAX_NOTE_LENGTH = 255;
 
     public function __construct(
-        private ConnectionInterface $connection,
         private LayoutRepository $layouts,
         private LayoutVersionRepository $versions,
         private NodeTreeValidator $validator,
@@ -62,6 +60,31 @@ final readonly class LayoutService
         ], $userId, $ip);
 
         return $layout;
+    }
+
+    public function seedPublishedSlotIfAbsent(string $slot, array $tree, string $note = ''): void
+    {
+        if ($this->layouts->findBySlot($slot) !== null) {
+            return;
+        }
+        $encoded = (string) json_encode($tree, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        $layout = $this->layouts->save(new Layout([
+            PagebuilderColumn::SLOT->value => $slot,
+            PagebuilderColumn::DRAFT_TREE->value => $encoded,
+            PagebuilderColumn::PUBLISHED_VERSION_ID->value => null,
+            PagebuilderColumn::VERSION->value => 1,
+        ]));
+        if ($layout->id() === null) {
+            return;
+        }
+        $version = $this->versions->save(new LayoutVersion([
+            PagebuilderColumn::LAYOUT_ID->value => $layout->id(),
+            PagebuilderColumn::VERSION_NO->value => 1,
+            PagebuilderColumn::TREE->value => $encoded,
+            PagebuilderColumn::CREATED_BY->value => 0,
+            PagebuilderColumn::NOTE->value => $note,
+        ]));
+        $this->layouts->save($layout->set(PagebuilderColumn::PUBLISHED_VERSION_ID, $version->id()));
     }
 
     public function saveDraft(
@@ -98,7 +121,7 @@ final readonly class LayoutService
         $encodedTree = $this->encodeTree($normalized);
         $cleanNote = mb_substr(trim($note), 0, self::MAX_NOTE_LENGTH);
 
-        $version = $this->connection->transaction(function () use ($layout, $layoutId, $encodedTree, $cleanNote, $userId): LayoutVersion {
+        $version = $this->layouts->transaction(function () use ($layout, $layoutId, $encodedTree, $cleanNote, $userId): LayoutVersion {
             $versionNo = $this->versions->nextVersionNumber($layoutId);
             $created = $this->versions->save(new LayoutVersion([
                 PagebuilderColumn::LAYOUT_ID->value => $layoutId,
@@ -138,7 +161,7 @@ final readonly class LayoutService
             throw new NotFoundException(LangKey::ERROR_NOT_FOUND, ['version' => PagebuilderLang::ERROR_VERSION_NOT_FOUND->value]);
         }
 
-        $saved = $this->connection->transaction(function () use ($layout, $version): Layout {
+        $saved = $this->layouts->transaction(function () use ($layout, $version): Layout {
             $layout->set(PagebuilderColumn::DRAFT_TREE, $version->tree());
 
             return $this->layouts->save($layout);

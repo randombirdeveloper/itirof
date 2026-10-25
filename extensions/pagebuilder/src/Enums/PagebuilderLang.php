@@ -60,4 +60,8 @@ enum PagebuilderLang: string
     case ROUTE_ADMIN_ROLLBACK = 'ext.pagebuilder.route.admin_rollback';
     case ROUTE_ADMIN_VERSIONS = 'ext.pagebuilder.route.admin_versions';
     case ROUTE_ADMIN_PREVIEW = 'ext.pagebuilder.route.admin_preview';
+    public function label(): string
+    {
+        return $this->value;
+    }
 }

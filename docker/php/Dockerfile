@@ -7,7 +7,10 @@ RUN apk add --no-cache fcgi icu-dev libzip-dev oniguruma-dev $PHPIZE_DEPS \
     && docker-php-ext-install pdo_mysql opcache intl mbstring zip \
     && apk del $PHPIZE_DEPS \
     && addgroup -g 10001 app \
-    && adduser -D -u 10001 -G app app
+    && adduser -D -u 10001 -G app app \
+    && mkdir -p /var/www/html/storage/cache /var/www/html/storage/logs /var/www/html/storage/uploads \
+    && chown -R app:app /var/www/html/storage \
+    && chmod -R 0777 /var/www/html/storage
 
 COPY docker/php/php.ini /usr/local/etc/php/conf.d/zz-app.ini
 COPY docker/php/php-fpm.conf /usr/local/etc/php-fpm.d/zz-app.conf

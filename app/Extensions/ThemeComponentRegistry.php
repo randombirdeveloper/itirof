@@ -11,6 +11,7 @@ use App\Contracts\PropOptionsSourceInterface;
 use App\Contracts\ThemeComponentRegistryInterface;
 use App\Contracts\TranslatorInterface;
 use App\Enums\CacheKey;
+use App\Enums\LangKey;
 use App\Enums\LogChannel;
 use App\Logging\LoggerFactory;
 
@@ -150,7 +151,7 @@ final class ThemeComponentRegistry implements ThemeComponentRegistryInterface
                     $existing = $resolved[$definition->name];
                     $winnerOrigin = $existing instanceof ComponentDefinition ? $existing->origin : 'theme';
                     $this->loggerFactory->channel(LogChannel::EXTENSION)->warning(
-                        'Component name collision detected; higher-precedence component wins',
+                        LangKey::LOG_COMPONENT_COLLISION->value,
                         [
                             'component' => $definition->name,
                             'winner_origin' => $winnerOrigin,

@@ -79,7 +79,7 @@ final readonly class CommentService
             if (!$comment instanceof Comment) {
                 continue;
             }
-            $confession = $comment->relation('confession');
+            $confession = $comment->relation(\Extensions\Confession\Enums\ConfessionRelation::CONFESSION);
             $slug = $confession instanceof Confession ? $confession->slug() : '';
             $serial = $confession instanceof Confession ? $confession->serialCode() : '';
             $detailUrl = '#';

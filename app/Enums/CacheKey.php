@@ -21,4 +21,8 @@ enum CacheKey: string
 
         return $safeHost . '.' . $locale->value . '.' . $this->value . '.' . $safeId;
     }
+    public function label(): string
+    {
+        return $this->value;
+    }
 }

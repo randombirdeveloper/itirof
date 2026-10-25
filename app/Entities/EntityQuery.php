@@ -6,9 +6,13 @@ namespace App\Entities;
 
 use App\Contracts\ConnectionInterface;
 use App\Database\QueryBuilder;
+use App\Enums\EntityMetadataColumn;
 use App\Enums\SortDirection;
 use App\Enums\SqlOperator;
+use App\Exceptions\DatabaseException;
 use BackedEnum;
+use DateTimeImmutable;
+use DateTimeZone;
 
 final class EntityQuery
 {
@@ -64,9 +68,30 @@ final class EntityQuery
         return $this;
     }
 
+    public function groupBy(BackedEnum|string ...$columns): self
+    {
+        $this->builder->groupBy(...$columns);
+
+        return $this;
+    }
+
+    public function limit(int $limit): self
+    {
+        $this->builder->limit($limit);
+
+        return $this;
+    }
+
+    public function offset(int $offset): self
+    {
+        $this->builder->offset($offset);
+
+        return $this;
+    }
+
     public function find(int $id): ?BaseEntity
     {
-        return $this->where('id', $id)->first();
+        return $this->where(EntityMetadataColumn::ID, $id)->first();
     }
 
     public function first(): ?BaseEntity
@@ -78,7 +103,7 @@ final class EntityQuery
         }
 
         $entity = $this->hydrateOne($row);
-        $this->eagerLoadRelations([$entity]);
+        $this->eagerLoadRelations([$entity], $this->eagerRelations);
 
         return $entity;
     }
@@ -94,7 +119,7 @@ final class EntityQuery
             }
         }
 
-        $this->eagerLoadRelations($models);
+        $this->eagerLoadRelations($models, $this->eagerRelations);
 
         return new EntityCollection($models);
     }
@@ -109,6 +134,46 @@ final class EntityQuery
         $this->applySoftDeleteFilter();
 
         return $this->builder->count();
+    }
+
+    public function countByGroup(BackedEnum|string $column): array
+    {
+        $this->applySoftDeleteFilter();
+
+        return $this->builder->countByGroup($column);
+    }
+
+    public function insert(array $values): int
+    {
+        return $this->builder->insert($values);
+    }
+
+    public function update(array $values): int
+    {
+        $this->applySoftDeleteFilter();
+
+        return $this->builder->update($values);
+    }
+
+    public function updateValues(array $values): int
+    {
+        return $this->update($values);
+    }
+
+    public function delete(): int
+    {
+        if (is_subclass_of($this->entityClass, BaseEntity::class) && $this->entityClass::usesSoftDeletes()) {
+            $now = (new DateTimeImmutable('now', new DateTimeZone('UTC')))->format(DATE_ATOM);
+
+            return $this->update([EntityMetadataColumn::DELETED_AT->value => $now]);
+        }
+
+        return $this->forceDelete();
+    }
+
+    public function forceDelete(): int
+    {
+        return $this->builder->delete();
     }
 
     public function paginate(int $perPage = 15, int $page = 1): array
@@ -131,8 +196,8 @@ final class EntityQuery
 
     private function applySoftDeleteFilter(): void
     {
-        if (!$this->includeTrashed && $this->entityClass::usesSoftDeletes()) {
-            $this->builder->whereNull('deleted_at');
+        if (!$this->includeTrashed && is_subclass_of($this->entityClass, BaseEntity::class) && $this->entityClass::usesSoftDeletes()) {
+            $this->builder->whereNull(EntityMetadataColumn::DELETED_AT);
         }
     }
 
@@ -141,15 +206,15 @@ final class EntityQuery
         $class = $this->entityClass;
         $entity = new $class();
         if (!$entity instanceof BaseEntity) {
-            throw new \App\Exceptions\DatabaseException();
+            throw new DatabaseException();
         }
 
         return $entity->hydrate($row);
     }
 
-    private function eagerLoadRelations(array $models): void
+    private function eagerLoadRelations(array $models, array $relations): void
     {
-        if ($models === [] || $this->eagerRelations === []) {
+        if ($models === [] || $relations === []) {
             return;
         }
 
@@ -158,13 +223,46 @@ final class EntityQuery
             return;
         }
 
-        foreach ($this->eagerRelations as $relationName) {
-            if (!is_string($relationName) || !method_exists($sample, $relationName)) {
+        $loadedRoots = [];
+        $nestedByRoot = [];
+
+        foreach ($relations as $relationPath) {
+            if (!is_string($relationPath) || $relationPath === '') {
                 continue;
             }
-            $relation = $sample->{$relationName}();
-            if ($relation instanceof Relation) {
-                $relation->eagerLoad($models, $relationName, $this->connection);
+            $parts = explode('.', $relationPath, 2);
+            $root = $parts[0];
+            if (!in_array($root, $loadedRoots, true) && method_exists($sample, $root)) {
+                $relation = $sample->{$root}();
+                if ($relation instanceof Relation) {
+                    $relation->eagerLoad($models, $root, $this->connection);
+                    $loadedRoots[] = $root;
+                }
+            }
+            if (isset($parts[1]) && $parts[1] !== '') {
+                $nestedByRoot[$root][] = $parts[1];
+            }
+        }
+
+        foreach ($nestedByRoot as $root => $nestedPaths) {
+            $children = [];
+            foreach ($models as $model) {
+                if (!$model instanceof BaseEntity) {
+                    continue;
+                }
+                $relVal = $model->relation($root);
+                if ($relVal instanceof BaseEntity) {
+                    $children[] = $relVal;
+                } elseif ($relVal instanceof EntityCollection) {
+                    foreach ($relVal->all() as $child) {
+                        if ($child instanceof BaseEntity) {
+                            $children[] = $child;
+                        }
+                    }
+                }
+            }
+            if ($children !== []) {
+                $this->eagerLoadRelations($children, $nestedPaths);
             }
         }
     }

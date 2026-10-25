@@ -120,7 +120,7 @@ final readonly class Authorizer implements AuthorizerInterface
             return array_values(array_filter($cached, 'is_string'));
         }
 
-        $user = $this->users->findById($userId);
+        $user = $this->users->findWithRolesAndPermissions($userId);
         if ($user === null) {
             return [];
         }

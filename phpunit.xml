@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
-         bootstrap="vendor/autoload.php"
+         bootstrap="tests/bootstrap.php"
          colors="true"
          cacheDirectory="storage/cache/tools/phpunit"
          executionOrder="depends,defects"
@@ -32,5 +32,8 @@
     </source>
     <php>
         <env name="APP_ENV" value="testing"/>
+        <env name="DB_DRIVER" value="sqlite"/>
+        <env name="DB_NAME" value=":memory:"/>
+        <env name="CACHE_DRIVER" value="file"/>
     </php>
 </phpunit>

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Extensions\Confession\Repositories;
 
+use App\Contracts\ConnectionInterface;
 use App\Entities\EntityCollection;
 use App\Enums\SortDirection;
 use App\Repositories\BaseRepository;
@@ -13,6 +14,13 @@ use Extensions\Confession\Enums\ConfessionColumn;
 
 final class TagRepository extends BaseRepository
 {
+    public function __construct(
+        ?ConnectionInterface $connection = null,
+        private readonly ConfessionTagRepository $confessionTags = new ConfessionTagRepository(),
+    ) {
+        parent::__construct($connection);
+    }
+
     protected function entityClass(): string
     {
         return Tag::class;
@@ -22,8 +30,8 @@ final class TagRepository extends BaseRepository
     {
         return $this->query()
             ->orderBy(ConfessionColumn::USAGE_COUNT, SortDirection::DESC)
-            ->findAll()
-            ->slice(0, max(1, $limit));
+            ->limit(max(1, $limit))
+            ->findAll();
     }
 
     public function findOrCreateBySlugAndName(string $slug, string $name): Tag
@@ -44,17 +52,11 @@ final class TagRepository extends BaseRepository
 
     public function attachToConfession(int $confessionId, int $tagId): ConfessionTag
     {
-        $existing = ConfessionTag::where(ConfessionColumn::CONFESSION_ID, $confessionId)
-            ->where(ConfessionColumn::TAG_ID, $tagId)
-            ->first();
+        return $this->confessionTags->attach($confessionId, $tagId);
+    }
 
-        if ($existing instanceof ConfessionTag) {
-            return $existing;
-        }
-
-        return (new ConfessionTag([
-            ConfessionColumn::CONFESSION_ID->value => $confessionId,
-            ConfessionColumn::TAG_ID->value => $tagId,
-        ]))->save();
+    public function save(Tag $tag): Tag
+    {
+        return $tag->save();
     }
 }

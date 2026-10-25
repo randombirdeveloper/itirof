@@ -11,6 +11,7 @@ use App\Repositories\BaseRepository;
 use Extensions\Confession\Entities\AuthorRole;
 use Extensions\Confession\Entities\AuthorRoleTranslation;
 use Extensions\Confession\Enums\ConfessionColumn;
+use Extensions\Confession\Enums\ConfessionRelation;
 
 final class AuthorRoleRepository extends BaseRepository
 {
@@ -21,7 +22,7 @@ final class AuthorRoleRepository extends BaseRepository
 
     public function findById(int $id): ?AuthorRole
     {
-        $entity = $this->query()->with(['translations'])->find($id);
+        $entity = $this->query()->with([ConfessionRelation::TRANSLATIONS])->find($id);
 
         return $entity instanceof AuthorRole ? $entity : null;
     }
@@ -30,7 +31,7 @@ final class AuthorRoleRepository extends BaseRepository
     {
         $entity = $this->query()
             ->where(ConfessionColumn::SLUG, $slug)
-            ->with(['translations'])
+            ->with([ConfessionRelation::TRANSLATIONS])
             ->first();
 
         return $entity instanceof AuthorRole ? $entity : null;
@@ -40,13 +41,13 @@ final class AuthorRoleRepository extends BaseRepository
     {
         return $this->query()
             ->orderBy(ConfessionColumn::POSITION, SortDirection::ASC)
-            ->with(['translations'])
+            ->with([ConfessionRelation::TRANSLATIONS])
             ->findAll();
     }
 
     public function resolveName(AuthorRole $role, Locale $locale): string
     {
-        $translations = $role->relation('translations');
+        $translations = $role->relation(ConfessionRelation::TRANSLATIONS);
         if (!$translations instanceof EntityCollection) {
             return $role->slug();
         }
@@ -65,5 +66,10 @@ final class AuthorRoleRepository extends BaseRepository
         }
 
         return $fallback;
+    }
+
+    public function save(AuthorRole $role): AuthorRole
+    {
+        return $role->save();
     }
 }

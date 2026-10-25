@@ -8,6 +8,4 @@ return [
     'common.status.ok' => 'Çalışıyor',
     'common.confirm_delete' => 'Bu öğeyi silmek istediğinizden emin misiniz?',
     'common.delete' => 'Sil',
-    'ext.example.badge' => 'Örnek Eklenti Aktif',
-    'ext.example.title' => 'Örnek Durum',
 ];

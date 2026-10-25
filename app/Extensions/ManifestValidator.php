@@ -27,6 +27,7 @@ final readonly class ManifestValidator
         'assets',
         'translations',
         'views',
+        'components',
         'integrity',
     ];
 
@@ -109,6 +110,16 @@ final readonly class ManifestValidator
                     }
                 }
             }
+        }
+
+        if (array_key_exists('components', $manifest)) {
+            if (!is_array($manifest['components'])) {
+                throw new ExtensionException(LangKey::ERROR_COMPONENT_INVALID, parameters: ['field' => 'components']);
+            }
+            $this->componentValidator->validateComponents(
+                $manifest['components'],
+                origin: $namespace,
+            );
         }
     }
 

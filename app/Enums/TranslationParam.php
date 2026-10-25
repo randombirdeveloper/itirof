@@ -13,4 +13,8 @@ enum TranslationParam: string
     case LOCALE = 'locale';
     case COMMAND = 'command';
     case MINUTES = 'minutes';
+    public function label(): string
+    {
+        return $this->value;
+    }
 }

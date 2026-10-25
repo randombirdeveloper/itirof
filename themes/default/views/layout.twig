@@ -15,7 +15,7 @@
     {% include 'partials/header.twig' %}
     {{ hook('header.after') }}
     {{ hook('main.before') }}
-    <main class="main-content site-main container" data-module="ConfessionActions" data-csrf-token="{{ csrf_token() }}" data-reaction-endpoint="{{ reaction_url|default('') }}">
+    <main class="main-content site-main container">
         {% block content %}{% endblock %}
     </main>
     {{ hook('main.after') }}

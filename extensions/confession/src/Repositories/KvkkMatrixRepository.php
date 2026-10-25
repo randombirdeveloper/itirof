@@ -11,6 +11,7 @@ use App\Repositories\BaseRepository;
 use Extensions\Confession\Entities\KvkkMatrixRow;
 use Extensions\Confession\Entities\KvkkMatrixTranslation;
 use Extensions\Confession\Enums\ConfessionColumn;
+use Extensions\Confession\Enums\ConfessionRelation;
 
 final class KvkkMatrixRepository extends BaseRepository
 {
@@ -24,13 +25,13 @@ final class KvkkMatrixRepository extends BaseRepository
         return $this->query()
             ->where(ConfessionColumn::IS_ACTIVE, 1)
             ->orderBy(ConfessionColumn::POSITION, SortDirection::ASC)
-            ->with(['translations'])
+            ->with([ConfessionRelation::TRANSLATIONS])
             ->findAll();
     }
 
     public function resolveRowFields(KvkkMatrixRow $row, Locale $locale): array
     {
-        $translations = $row->relation('translations');
+        $translations = $row->relation(ConfessionRelation::TRANSLATIONS);
         if (!$translations instanceof EntityCollection) {
             return ['data_category' => '', 'purpose' => '', 'legal_basis' => '', 'retention_period' => ''];
         }
@@ -55,5 +56,10 @@ final class KvkkMatrixRepository extends BaseRepository
         }
 
         return $fallback;
+    }
+
+    public function save(KvkkMatrixRow $row): KvkkMatrixRow
+    {
+        return $row->save();
     }
 }

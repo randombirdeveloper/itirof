@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Extensions\Confession\Services;
 
-use App\Contracts\ConnectionInterface;
 use App\Exceptions\ValidationException;
 use Extensions\Confession\DTO\Request\ToggleReactionRequest;
 use Extensions\Confession\Entities\Reaction;
@@ -19,7 +18,6 @@ use Extensions\Confession\Repositories\ReactionRepository;
 final readonly class ReactionService
 {
     public function __construct(
-        private ConnectionInterface $connection,
         private ReactionRepository $reactions,
         private ConfessionRepository $confessions,
         private CommentRepository $comments,
@@ -35,7 +33,7 @@ final readonly class ReactionService
 
         $actorHash = hash('sha256', 'cf_actor:' . $actorSeed);
 
-        $result = $this->connection->transaction(function () use ($targetType, $dto, $reactionType, $actorHash): array {
+        $result = $this->reactions->transaction(function () use ($targetType, $dto, $reactionType, $actorHash): array {
             $existing = $this->reactions->findExisting($targetType, $dto->target_id, $reactionType, $actorHash);
             $delta = 1;
             $active = true;

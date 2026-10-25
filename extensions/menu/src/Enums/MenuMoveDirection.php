@@ -10,4 +10,8 @@ enum MenuMoveDirection: string
     case DOWN = 'down';
     case IN = 'in';
     case OUT = 'out';
+    public function label(): string
+    {
+        return $this->value;
+    }
 }

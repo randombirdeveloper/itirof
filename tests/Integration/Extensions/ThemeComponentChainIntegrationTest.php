@@ -43,8 +43,8 @@ final class ThemeComponentChainIntegrationTest extends TestCase
         self::assertInstanceOf(ThemeComponentRegistryInterface::class, $registry);
 
         $all = $registry->all();
-        self::assertCount(22, $all);
-        foreach (['heading', 'text', 'button', 'card', 'editorial-hero', 'story-stage', 'confession-feed', 'confession-composer', 'faq-accordion', 'sidebar-categories', 'sidebar-tags', 'sidebar-popular', 'sidebar-recent-comments', 'confession-detail-card', 'comment-thread', 'reputation-summary', 'related-confessions', 'process-steps', 'callout-banner', 'appeal-form', 'kvkk-data-matrix', 'sidebar-info-card'] as $expectedName) {
+        self::assertCount(8, $all);
+        foreach (['heading', 'text', 'button', 'card', 'editorial-hero', 'process-steps', 'callout-banner', 'sidebar-info-card'] as $expectedName) {
             self::assertArrayHasKey($expectedName, $all);
         }
 

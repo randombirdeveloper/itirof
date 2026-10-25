@@ -9,7 +9,6 @@ use App\Contracts\PermissionRepositoryInterface;
 use App\Contracts\TranslatorInterface;
 use App\Database\ConnectionManager;
 use App\Database\MigrationRunner;
-use App\Database\QueryBuilder;
 use App\Entities\BaseEntity;
 use App\Enums\ExtensionStatus;
 use App\Enums\Locale;
@@ -22,7 +21,6 @@ use Extensions\Menu\Enums\MenuColumn;
 use Extensions\Menu\Enums\MenuLang;
 use Extensions\Menu\Enums\MenuPermission;
 use Extensions\Menu\Enums\MenuRelation;
-use Extensions\Menu\Enums\MenuTable;
 use Extensions\Menu\Enums\MenuTargetType;
 use Extensions\Menu\Repositories\MenuItemRepository;
 use Extensions\Menu\Repositories\MenuItemTranslationRepository;
@@ -69,28 +67,31 @@ final class MenuLifecycleIntegrationTest extends TestCase
         self::assertNotNull($permRepo->findByKey(MenuPermission::VIEW->value));
         self::assertNotNull($permRepo->findByKey(MenuPermission::MANAGE->value));
 
-        $menusQuery = new QueryBuilder($this->connection, MenuTable::MENUS);
-        $menuId = $menusQuery->insert([
+        $menu = (new Menu([
             MenuColumn::SLUG->value => 'header-nav',
-        ]);
+        ]))->save();
+        $menuId = $menu->id();
+        self::assertNotNull($menuId);
         self::assertGreaterThan(0, $menuId);
 
-        $itemsQuery = new QueryBuilder($this->connection, MenuTable::MENU_ITEMS);
-        $itemId = $itemsQuery->insert([
+        $item = (new MenuItem([
             MenuColumn::MENU_ID->value => $menuId,
             MenuColumn::PARENT_ID->value => null,
             MenuColumn::POSITION->value => 0,
-            MenuColumn::TARGET_TYPE->value => 'path',
+            MenuColumn::TARGET_TYPE->value => MenuTargetType::PATH,
             MenuColumn::TARGET_VALUE->value => '/about',
-        ]);
+        ]))->save();
+        $itemId = $item->id();
+        self::assertNotNull($itemId);
         self::assertGreaterThan(0, $itemId);
 
-        $transQuery = new QueryBuilder($this->connection, MenuTable::MENU_ITEM_TRANSLATIONS);
-        $transId = $transQuery->insert([
+        $trans = (new MenuItemTranslation([
             MenuColumn::ITEM_ID->value => $itemId,
             MenuColumn::LOCALE->value => Locale::EN->value,
             MenuColumn::LABEL->value => 'About Us',
-        ]);
+        ]))->save();
+        $transId = $trans->id();
+        self::assertNotNull($transId);
         self::assertGreaterThan(0, $transId);
 
         $attached = $manager->attach('menu');

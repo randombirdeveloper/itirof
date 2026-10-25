@@ -66,10 +66,10 @@ final readonly class EmailVerificationService
         }
 
         $now = (new DateTimeImmutable('now', new DateTimeZone('UTC')))->format(DATE_ATOM);
-        $user->update([
+        $this->users->save($user->fill([
             UserColumn::STATUS->value => UserStatus::ACTIVE,
             UserColumn::EMAIL_VERIFIED_AT->value => $now,
-        ]);
+        ]));
 
         $this->audit->record(SecurityEvent::EMAIL_VERIFIED, $user->id(), [], $ipAddress);
 

@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace App\Kernel\Providers;
 
 use App\Config\ConfigRepository;
+use App\Contracts\AuditLogRepositoryInterface;
 use App\Contracts\ConfigInterface;
 use App\Contracts\ConnectionInterface;
 use App\Contracts\ContainerInterface;
 use App\Contracts\ExtensionRepositoryInterface;
+use App\Contracts\PasswordResetRepositoryInterface;
 use App\Contracts\PermissionRepositoryInterface;
 use App\Contracts\RoleRepositoryInterface;
 use App\Contracts\ServiceProviderInterface;
@@ -18,10 +20,15 @@ use App\Database\MigrationRunner;
 use App\Database\SchemaBuilder;
 use App\Database\SeederRunner;
 use App\Entities\BaseEntity;
+use App\Repositories\AuditLogRepository;
 use App\Repositories\ExtensionRepository;
+use App\Repositories\MigrationRepository;
+use App\Repositories\PasswordResetRepository;
 use App\Repositories\PermissionRepository;
+use App\Repositories\RolePermissionRepository;
 use App\Repositories\RoleRepository;
 use App\Repositories\UserRepository;
+use App\Repositories\UserRoleRepository;
 
 final class DatabaseServiceProvider implements ServiceProviderInterface
 {
@@ -35,8 +42,12 @@ final class DatabaseServiceProvider implements ServiceProviderInterface
         $container->singleton(ConnectionInterface::class, ConnectionManager::class);
 
         $container->singleton(SchemaBuilder::class);
+        $container->singleton(MigrationRepository::class);
         $container->singleton(MigrationRunner::class);
         $container->singleton(SeederRunner::class);
+
+        $container->singleton(UserRoleRepository::class);
+        $container->singleton(RolePermissionRepository::class);
 
         $container->singleton(UserRepository::class);
         $container->singleton(UserRepositoryInterface::class, UserRepository::class);
@@ -49,6 +60,12 @@ final class DatabaseServiceProvider implements ServiceProviderInterface
 
         $container->singleton(ExtensionRepository::class);
         $container->singleton(ExtensionRepositoryInterface::class, ExtensionRepository::class);
+
+        $container->singleton(AuditLogRepository::class);
+        $container->singleton(AuditLogRepositoryInterface::class, AuditLogRepository::class);
+
+        $container->singleton(PasswordResetRepository::class);
+        $container->singleton(PasswordResetRepositoryInterface::class, PasswordResetRepository::class);
     }
 
     public function boot(ContainerInterface $container): void

@@ -9,19 +9,27 @@ use App\Config\FileLoader;
 use App\Contracts\ConnectionInterface;
 use App\Contracts\FileLoaderInterface;
 use App\Contracts\MigrationInterface;
-use App\Enums\SortDirection;
+use App\Enums\MigrationColumn;
 use App\Enums\TableName;
+use App\Repositories\MigrationRepository;
 use DateTimeImmutable;
 use DateTimeZone;
 
 final readonly class MigrationRunner
 {
+    private SchemaBuilder $schema;
+    private MigrationRepository $migrations;
+
     public function __construct(
-        private ConnectionInterface $connection,
-        private SchemaBuilder $schema,
+        private ConnectionInterface $connection = new ConnectionManager(),
+        ?SchemaBuilder $schema = null,
         private FileConfig $fileConfig = new FileConfig(),
         private FileLoaderInterface $fileLoader = new FileLoader(),
-    ) {}
+        ?MigrationRepository $migrations = null,
+    ) {
+        $this->schema = $schema ?? new SchemaBuilder($this->connection);
+        $this->migrations = $migrations ?? new MigrationRepository($this->connection);
+    }
 
     public function migrate(?string $directory = null): array
     {
@@ -47,10 +55,10 @@ final readonly class MigrationRunner
             $migration = $this->loadMigration($file);
             if ($migration instanceof MigrationInterface) {
                 $migration->up($this->schema);
-                $this->connection->table(TableName::MIGRATIONS)->insert([
-                    'migration' => $name,
-                    'ran_at' => (new DateTimeImmutable('now', new DateTimeZone('UTC')))->format(DATE_ATOM),
-                ]);
+                $this->migrations->record(
+                    $name,
+                    (new DateTimeImmutable('now', new DateTimeZone('UTC')))->format(DATE_ATOM),
+                );
                 $executed[] = $name;
             }
         }
@@ -80,7 +88,7 @@ final readonly class MigrationRunner
             $migration = $this->loadMigration($file);
             if ($migration instanceof MigrationInterface) {
                 $migration->down($this->schema);
-                $this->connection->table(TableName::MIGRATIONS)->where('migration', $name)->delete();
+                $this->migrations->deleteByName($name);
                 $rolledBack[] = $name;
             }
         }
@@ -91,26 +99,15 @@ final readonly class MigrationRunner
     private function ensureMigrationsTable(): void
     {
         $this->schema->create(TableName::MIGRATIONS, static function (TableBlueprint $table): void {
-            $table->id();
-            $table->string('migration', 190)->unique('migration');
-            $table->string('ran_at', 40);
+            $table->id(MigrationColumn::ID);
+            $table->string(MigrationColumn::MIGRATION, 190)->unique(MigrationColumn::MIGRATION);
+            $table->string(MigrationColumn::RAN_AT, 40);
         });
     }
 
     private function ranMigrations(): array
     {
-        $rows = $this->connection->table(TableName::MIGRATIONS)
-            ->orderBy('id', SortDirection::ASC)
-            ->get();
-
-        $names = [];
-        foreach ($rows as $row) {
-            if (is_array($row) && isset($row['migration']) && is_string($row['migration'])) {
-                $names[] = $row['migration'];
-            }
-        }
-
-        return $names;
+        return $this->migrations->getRanNamesOrdered();
     }
 
     private function loadMigration(string $path): ?MigrationInterface

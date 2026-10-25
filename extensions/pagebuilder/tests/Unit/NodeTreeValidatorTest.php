@@ -11,9 +11,7 @@ use App\Entities\BaseEntity;
 use App\Exceptions\ValidationException;
 use App\Extensions\ExtensionManager;
 use App\Kernel\Application;
-use Extensions\Menu\Entities\Menu;
-use Extensions\Menu\Enums\MenuColumn;
-use Extensions\Menu\Repositories\MenuRepository;
+use Extensions\Menu\Services\MenuTreeService;
 use Extensions\Pagebuilder\Services\NodeTreeValidator;
 use PHPUnit\Framework\TestCase;
 
@@ -41,9 +39,9 @@ final class NodeTreeValidatorTest extends TestCase
         $manager->install('pagebuilder');
         $manager->attach('pagebuilder');
 
-        $menus = $app->container()->get(MenuRepository::class);
-        self::assertInstanceOf(MenuRepository::class, $menus);
-        $menus->save(new Menu([MenuColumn::SLUG->value => 'main-nav']));
+        $menus = $app->container()->get(MenuTreeService::class);
+        self::assertInstanceOf(MenuTreeService::class, $menus);
+        $menus->seedMenuIfAbsent('main-nav', []);
 
         $validator = $app->container()->get(NodeTreeValidator::class);
         self::assertInstanceOf(NodeTreeValidator::class, $validator);

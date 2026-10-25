@@ -6,14 +6,16 @@ namespace App\Services;
 
 use App\Contracts\AuditLoggerInterface;
 use App\Contracts\AuthServiceInterface;
+use App\Contracts\PasswordResetRepositoryInterface;
 use App\Contracts\SessionInterface;
 use App\Contracts\UserRepositoryInterface;
 use App\Entities\PasswordResetToken;
 use App\Enums\LangKey;
-use App\Enums\PivotColumn;
+use App\Enums\PasswordResetColumn;
 use App\Enums\SecurityEvent;
 use App\Enums\UserColumn;
 use App\Exceptions\AuthenticationException;
+use App\Repositories\PasswordResetRepository;
 use App\Repositories\UserRepository;
 use DateTimeImmutable;
 use DateTimeZone;
@@ -25,6 +27,7 @@ final readonly class PasswordResetService
         private SessionInterface $session,
         private UserRepositoryInterface $users = new UserRepository(),
         private AuditLoggerInterface $audit = new AuditLogger(),
+        private PasswordResetRepositoryInterface $resets = new PasswordResetRepository(),
     ) {}
 
     public function issueToken(string $email, int $ttlSeconds = 1800, ?string $ipAddress = null): ?string
@@ -38,12 +41,12 @@ final readonly class PasswordResetService
         $tokenHash = hash('sha256', $plainToken);
         $expiresAt = (new DateTimeImmutable('+' . $ttlSeconds . ' seconds', new DateTimeZone('UTC')))->format(DATE_ATOM);
 
-        (new PasswordResetToken())->fill([
-            PivotColumn::USER_ID->value => $user->id(),
-            'token_hash' => $tokenHash,
-            'expires_at' => $expiresAt,
-            'used_at' => null,
-        ])->save();
+        $this->resets->save((new PasswordResetToken())->fill([
+            PasswordResetColumn::USER_ID->value => $user->id(),
+            PasswordResetColumn::TOKEN_HASH->value => $tokenHash,
+            PasswordResetColumn::EXPIRES_AT->value => $expiresAt,
+            PasswordResetColumn::USED_AT->value => null,
+        ]));
 
         $this->audit->record(SecurityEvent::PASSWORD_RESET_REQUESTED, $user->id(), [], $ipAddress);
 
@@ -57,19 +60,18 @@ final readonly class PasswordResetService
         }
 
         $candidateHash = hash('sha256', $plainToken);
-        $records = PasswordResetToken::findBy('token_hash', $candidateHash);
-        $record = $records->first();
+        $record = $this->resets->findByTokenHash($candidateHash);
 
         if (!$record instanceof PasswordResetToken) {
             throw new AuthenticationException(LangKey::AUTH_PASSWORD_RESET_INVALID);
         }
 
-        $storedHash = $record->get('token_hash');
+        $storedHash = $record->get(PasswordResetColumn::TOKEN_HASH);
         if (!is_string($storedHash) || !hash_equals($storedHash, $candidateHash) || $record->isUsed()) {
             throw new AuthenticationException(LangKey::AUTH_PASSWORD_RESET_INVALID);
         }
 
-        $expiresAt = $record->get('expires_at');
+        $expiresAt = $record->get(PasswordResetColumn::EXPIRES_AT);
         $expiresStr = is_string($expiresAt) && $expiresAt !== '' ? $expiresAt : '1970-01-01T00:00:00Z';
         $now = new DateTimeImmutable('now', new DateTimeZone('UTC'));
         $expiry = new DateTimeImmutable($expiresStr, new DateTimeZone('UTC'));
@@ -77,16 +79,18 @@ final readonly class PasswordResetService
             throw new AuthenticationException(LangKey::AUTH_PASSWORD_RESET_INVALID);
         }
 
-        $userId = $record->get(PivotColumn::USER_ID);
+        $userId = $record->get(PasswordResetColumn::USER_ID);
         $user = is_numeric($userId) ? $this->users->findById((int) $userId) : null;
         if ($user === null) {
             throw new AuthenticationException(LangKey::AUTH_PASSWORD_RESET_INVALID);
         }
 
-        $record->update(['used_at' => $now->format(DATE_ATOM)]);
-        $user->update([
+        $this->resets->save($record->fill([
+            PasswordResetColumn::USED_AT->value => $now->format(DATE_ATOM),
+        ]));
+        $this->users->save($user->fill([
             UserColumn::PASSWORD_HASH->value => $this->auth->hashPassword($newPassword),
-        ]);
+        ]));
 
         $this->session->destroy();
         $this->audit->record(SecurityEvent::PASSWORD_RESET_COMPLETED, $user->id(), [], $ipAddress);

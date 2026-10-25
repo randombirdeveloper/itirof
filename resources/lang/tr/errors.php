@@ -31,4 +31,7 @@ return [
     'errors.security.ssrf_blocked' => 'Giden istek güvenlik politikası tarafından engellendi.',
     'errors.security.open_redirect' => 'Harici yönlendirme güvenlik politikası tarafından engellendi.',
     'errors.user.not_found' => 'Kullanıcı bulunamadı.',
+    'errors.extension.boot_failed' => 'Eklenti çalışma zamanı başlatma işlemi başarısız oldu.',
+    'errors.component.collision' => 'Bileşen adı çakışması tespit edildi; yüksek öncelikli bileşen seçildi.',
+    'errors.translation.missing' => 'Çeviri anahtarı bulunamadı.',
 ];

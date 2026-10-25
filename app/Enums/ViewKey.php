@@ -11,4 +11,8 @@ enum ViewKey: string
     case LOCALE = 'locale';
     case TITLE = 'title';
     case CSRF_TOKEN = 'csrf_token';
+    public function label(): string
+    {
+        return $this->value;
+    }
 }
