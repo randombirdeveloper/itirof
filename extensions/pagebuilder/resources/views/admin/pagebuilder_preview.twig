@@ -1,5 +1,11 @@
-<section class="pb-admin-preview" data-layout-id="{{ layout.id }}" data-slot="{{ layout.slot }}">
-    <h1>{{ t('ext.pagebuilder.ui.preview') }}: {{ layout.slot }}</h1>
-    <div class="pb-preview-stage">{{ rendered_html }}</div>
-    <a href="{{ route('ext.pagebuilder.admin.editor', {id: layout.id}) }}">{{ t('ext.pagebuilder.ui.editor') }}</a>
+{% extends 'components/admin/shell.twig' %}
+
+{% block admin_content %}
+<section class="pb-admin-preview card" data-layout-id="{{ layout.id }}" data-slot="{{ layout.slot }}">
+    <div class="card-body">
+        <h1>{{ t('ext.pagebuilder.ui.preview') }}: {{ layout.slot }}</h1>
+        <div class="pb-preview-stage">{{ rendered_html }}</div>
+        <a href="{{ route('ext.pagebuilder.admin.editor', {id: layout.id}) }}">{{ t('ext.pagebuilder.ui.editor') }}</a>
+    </div>
 </section>
+{% endblock %}

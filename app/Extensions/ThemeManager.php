@@ -85,8 +85,12 @@ final class ThemeManager
 
         $primary = is_array($chain[0] ?? null) ? $chain[0] : [];
         $this->activeTheme = $themeSlug;
+        $this->activeManifest = is_array($primary['manifest'] ?? null) ? $primary['manifest'] : [];
+        if ($this->registeredAdminViewDirs !== [] && $this->activeAdminTheme !== '') {
+            $this->activateAdmin($this->activeAdminTheme);
+        }
 
-        return $this->activeManifest = is_array($primary['manifest'] ?? null) ? $primary['manifest'] : [];
+        return $this->activeManifest;
     }
 
     public function activateAdmin(string $themeSlug = 'admin-default'): array

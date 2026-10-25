@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Extensions\Confession;
 
+use App\Contracts\AdminNavigationRegistryInterface;
 use App\Contracts\ContainerInterface;
 use App\Contracts\ExtensionProviderInterface;
 use App\Contracts\HookDispatcherInterface;
@@ -11,8 +12,10 @@ use App\Contracts\PropOptionsSourceInterface;
 use App\Contracts\RouterInterface;
 use App\Contracts\SeederInterface;
 use App\Contracts\ThemeComponentRegistryInterface;
+use App\Enums\AdminNavGroup;
 use App\Enums\HttpMethod;
 use App\Enums\MiddlewareGroup;
+use App\Extensions\AdminNavItem;
 use App\Http\Routing\RouteDefinition;
 use Extensions\Confession\Controllers\ConfessionActionController;
 use Extensions\Confession\Controllers\ConfessionAdminController;
@@ -121,6 +124,24 @@ final class ConfessionProvider implements ExtensionProviderInterface
         $router = $container->get(RouterInterface::class);
         if ($router instanceof RouterInterface) {
             $this->registerRoutes($router);
+        }
+
+        if ($container->has(AdminNavigationRegistryInterface::class)) {
+            $adminNav = $container->get(AdminNavigationRegistryInterface::class);
+            if ($adminNav instanceof AdminNavigationRegistryInterface) {
+                $adminNav->register(new AdminNavItem(
+                    key: 'ext.confession',
+                    pageName: ConfessionRoute::ADMIN_INDEX,
+                    routeName: ConfessionRoute::ADMIN_INDEX,
+                    labelKey: ConfessionLang::UI_TITLE->value,
+                    iconClass: 'fa-solid fa-comments',
+                    group: AdminNavGroup::CONTENT,
+                    order: 30,
+                    permission: ConfessionPermission::VIEW,
+                    extensionNamespace: self::EXTENSION_NAMESPACE,
+                    translationNamespace: self::VENDOR_NAMESPACE,
+                ));
+            }
         }
     }
 

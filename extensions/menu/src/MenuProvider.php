@@ -4,16 +4,19 @@ declare(strict_types=1);
 
 namespace Extensions\Menu;
 
+use App\Contracts\AdminNavigationRegistryInterface;
 use App\Contracts\ContainerInterface;
 use App\Contracts\ExtensionProviderInterface;
 use App\Contracts\HookDispatcherInterface;
 use App\Contracts\PropOptionsSourceInterface;
 use App\Contracts\RouterInterface;
 use App\Contracts\ThemeComponentRegistryInterface;
+use App\Enums\AdminNavGroup;
 use App\Enums\HookName;
 use App\Enums\HttpMethod;
 use App\Enums\MiddlewareGroup;
 use App\Enums\PropType;
+use App\Extensions\AdminNavItem;
 use App\Extensions\ComponentDefinition;
 use App\Extensions\PropDefinition;
 use App\Hooks\HookContext;
@@ -66,6 +69,24 @@ final class MenuProvider implements ExtensionProviderInterface
         $router = $container->get(RouterInterface::class);
         if ($router instanceof RouterInterface) {
             $this->registerRoutes($router);
+        }
+
+        if ($container->has(AdminNavigationRegistryInterface::class)) {
+            $adminNav = $container->get(AdminNavigationRegistryInterface::class);
+            if ($adminNav instanceof AdminNavigationRegistryInterface) {
+                $adminNav->register(new AdminNavItem(
+                    key: 'ext.menu',
+                    pageName: MenuRoute::ADMIN_INDEX,
+                    routeName: MenuRoute::ADMIN_INDEX,
+                    labelKey: MenuLang::UI_TITLE->value,
+                    iconClass: 'fa-solid fa-bars',
+                    group: AdminNavGroup::CONTENT,
+                    order: 10,
+                    permission: MenuPermission::VIEW,
+                    extensionNamespace: self::EXTENSION_NAMESPACE,
+                    translationNamespace: 'vendor/menu',
+                ));
+            }
         }
     }
 

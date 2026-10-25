@@ -21,6 +21,7 @@ use Extensions\Pagebuilder\DTO\Request\UpdateNodePropsRequest;
 use Extensions\Pagebuilder\DTO\Response\PagebuilderActionResponse;
 use Extensions\Pagebuilder\Entities\Layout;
 use Extensions\Pagebuilder\Entities\LayoutVersion;
+use Extensions\Pagebuilder\Enums\PagebuilderRoute;
 use Extensions\Pagebuilder\Repositories\LayoutRepository;
 use Extensions\Pagebuilder\Repositories\LayoutVersionRepository;
 
@@ -52,7 +53,10 @@ final readonly class LayoutEditorService
             }
         }
 
-        return ['layouts' => $rows];
+        return [
+            'page_name' => PagebuilderRoute::ADMIN_INDEX->value,
+            'layouts' => $rows,
+        ];
     }
 
     public function editorViewData(int $layoutId): array
@@ -68,6 +72,7 @@ final readonly class LayoutEditorService
         }
 
         return [
+            'page_name' => PagebuilderRoute::ADMIN_INDEX->value,
             'layout' => [
                 'id' => $layout->id() ?? 0,
                 'slot' => $layout->slot(),
@@ -99,6 +104,7 @@ final readonly class LayoutEditorService
         }
 
         return [
+            'page_name' => PagebuilderRoute::ADMIN_INDEX->value,
             'layout' => [
                 'id' => $layout->id() ?? 0,
                 'slot' => $layout->slot(),
@@ -115,6 +121,7 @@ final readonly class LayoutEditorService
         $html = $this->renderer->renderDraftLayout($layoutId);
 
         return [
+            'page_name' => PagebuilderRoute::ADMIN_INDEX->value,
             'layout' => [
                 'id' => $layout->id() ?? 0,
                 'slot' => $layout->slot(),

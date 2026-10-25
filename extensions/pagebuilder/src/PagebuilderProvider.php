@@ -4,14 +4,17 @@ declare(strict_types=1);
 
 namespace Extensions\Pagebuilder;
 
+use App\Contracts\AdminNavigationRegistryInterface;
 use App\Contracts\AssetLoaderInterface;
 use App\Contracts\ContainerInterface;
 use App\Contracts\ExtensionProviderInterface;
 use App\Contracts\HookDispatcherInterface;
 use App\Contracts\RouterInterface;
 use App\Contracts\ThemeComponentRegistryInterface;
+use App\Enums\AdminNavGroup;
 use App\Enums\HttpMethod;
 use App\Enums\MiddlewareGroup;
+use App\Extensions\AdminNavItem;
 use App\Extensions\ComponentDefinition;
 use App\Http\Routing\RouteDefinition;
 use Extensions\Pagebuilder\Controllers\PagebuilderAdminController;
@@ -63,6 +66,24 @@ final class PagebuilderProvider implements ExtensionProviderInterface
         $router = $container->get(RouterInterface::class);
         if ($router instanceof RouterInterface) {
             $this->registerRoutes($router);
+        }
+
+        if ($container->has(AdminNavigationRegistryInterface::class)) {
+            $adminNav = $container->get(AdminNavigationRegistryInterface::class);
+            if ($adminNav instanceof AdminNavigationRegistryInterface) {
+                $adminNav->register(new AdminNavItem(
+                    key: 'ext.pagebuilder',
+                    pageName: PagebuilderRoute::ADMIN_INDEX,
+                    routeName: PagebuilderRoute::ADMIN_INDEX,
+                    labelKey: PagebuilderLang::UI_TITLE->value,
+                    iconClass: 'fa-solid fa-table-columns',
+                    group: AdminNavGroup::CONTENT,
+                    order: 20,
+                    permission: PagebuilderPermission::VIEW,
+                    extensionNamespace: self::EXTENSION_NAMESPACE,
+                    translationNamespace: 'vendor/pagebuilder',
+                ));
+            }
         }
     }
 

@@ -21,6 +21,7 @@ use Extensions\Menu\DTO\Response\MenuAdminActionResponse;
 use Extensions\Menu\Entities\Menu;
 use Extensions\Menu\Enums\MenuLang;
 use Extensions\Menu\Enums\MenuMoveDirection;
+use Extensions\Menu\Enums\MenuRoute;
 use Extensions\Menu\Enums\MenuTargetType;
 use Extensions\Menu\Repositories\MenuRepository;
 
@@ -46,7 +47,10 @@ final readonly class MenuAdminService
             }
         }
 
-        return ['menus' => $rows];
+        return [
+            'page_name' => MenuRoute::ADMIN_INDEX->value,
+            'menus' => $rows,
+        ];
     }
 
     public function editMenuViewData(int $menuId): array
@@ -57,6 +61,7 @@ final readonly class MenuAdminService
         }
 
         return [
+            'page_name' => MenuRoute::ADMIN_INDEX->value,
             'menu' => [
                 'id' => $menu->id(),
                 'slug' => $menu->slug(),

@@ -43,6 +43,7 @@ final readonly class ConfessionAdminController
         return $this->view->renderResponse(
             self::ADMIN_VIEW,
             array_merge($data, [
+                'page_name' => ConfessionRoute::ADMIN_INDEX->value,
                 'page_title' => $this->translator->get(ConfessionLang::PAGE_ADMIN_TITLE->value),
                 'status_filter' => $statusFilter ?? '',
                 'home_url' => $this->url(ConfessionRoute::HOME->value),
