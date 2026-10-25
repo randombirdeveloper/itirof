@@ -64,10 +64,21 @@ final readonly class LayoutService
 
     public function seedPublishedSlotIfAbsent(string $slot, array $tree, string $note = ''): void
     {
-        if ($this->layouts->findBySlot($slot) !== null) {
+        $encoded = (string) json_encode($tree, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        $existing = $this->layouts->findBySlot($slot);
+        if ($existing !== null) {
+            if ($existing->version() <= 2 && $existing->draftTree() !== $encoded && $existing->id() !== null) {
+                $this->layouts->save($existing->set(PagebuilderColumn::DRAFT_TREE, $encoded));
+                $pubId = $existing->publishedVersionId();
+                $version = $pubId !== null ? $this->versions->findForLayout($existing->id(), $pubId) : null;
+                if ($version !== null) {
+                    $this->versions->save($version->set(PagebuilderColumn::TREE, $encoded));
+                }
+                $this->cache->deleteScoped(CacheKey::VIEW, self::SLOT_VERSION_CACHE_PREFIX . $slot);
+            }
+
             return;
         }
-        $encoded = (string) json_encode($tree, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
         $layout = $this->layouts->save(new Layout([
             PagebuilderColumn::SLOT->value => $slot,
             PagebuilderColumn::DRAFT_TREE->value => $encoded,

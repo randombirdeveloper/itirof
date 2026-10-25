@@ -32,6 +32,23 @@ final class ConfessionContentSeeder
         $this->seedComments($first instanceof Confession ? $first : null);
     }
 
+    public function syncExistingIcons(): void
+    {
+        $storyIcons = [
+            'itiraf-2418-dahiliye-vizitinde-nadir-sendrom' => 'fa-solid fa-stethoscope',
+            'itiraf-2397-yagmurda-semsiyesini-paylasan-meslektas' => 'fa-solid fa-heart',
+            'itiraf-2415-amfi-1-bordo-stetoskop-ve-anatomi-notlari' => 'fa-solid fa-key',
+            'itiraf-2411-kutuphane-ikinci-kat-anatomi-atlasi' => 'fa-solid fa-book-open',
+            'itiraf-2404-biyokimya-dersinde-filtre-kahve-cevabi' => 'fa-solid fa-mug-hot',
+        ];
+        foreach ($storyIcons as $slug => $icon) {
+            $confession = $this->confessions->findBySlug($slug);
+            if ($confession !== null && $confession->storyAvatarIcon() !== $icon) {
+                $this->confessions->save($confession->set(ConfessionColumn::STORY_AVATAR_ICON, $icon));
+            }
+        }
+    }
+
     private function seedConfessions(array $categories, array $roles, array $tags): array
     {
         $catLove = $this->entityId($categories, 'ask-iliskiler');

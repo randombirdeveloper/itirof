@@ -151,6 +151,37 @@ final class ConfessionTaxonomySeeder
         return $map;
     }
 
+    public function syncExistingIcons(): void
+    {
+        $categoryIcons = [
+            'ask-iliskiler' => 'fa-solid fa-heart',
+            'kayip-esya' => 'fa-solid fa-key',
+            'tip-hastane' => 'fa-solid fa-stethoscope',
+            'kutuphane-ders' => 'fa-solid fa-book-open',
+            'kampus-yurt' => 'fa-solid fa-mug-hot',
+        ];
+        foreach ($categoryIcons as $slug => $icon) {
+            $category = $this->categories->findBySlug($slug);
+            if ($category !== null && $category->iconClass() !== $icon) {
+                $this->categories->save($category->set(ConfessionColumn::ICON_CLASS, $icon));
+            }
+        }
+
+        $roleIcons = [
+            'donem-3-tip' => 'fa-solid fa-stethoscope',
+            'donem-4-stajyer' => 'fa-solid fa-user-graduate',
+            'intorn' => 'fa-solid fa-stethoscope',
+            'donem-2' => 'fa-solid fa-book-open',
+            'donem-1' => 'fa-solid fa-graduation-cap',
+        ];
+        foreach ($roleIcons as $slug => $icon) {
+            $role = $this->roles->findBySlug($slug);
+            if ($role !== null && $role->iconClass() !== $icon) {
+                $this->roles->save($role->set(ConfessionColumn::ICON_CLASS, $icon));
+            }
+        }
+    }
+
     private function seedTags(): array
     {
         $defs = [

@@ -26,6 +26,9 @@ final class ConfessionDatabaseSeeder implements SeederInterface
                 is_array($taxonomies['roles'] ?? null) ? $taxonomies['roles'] : [],
                 is_array($taxonomies['tags'] ?? null) ? $taxonomies['tags'] : [],
             );
+        } else {
+            $this->taxonomySeeder->syncExistingIcons();
+            $this->contentSeeder->syncExistingIcons();
         }
 
         $this->faqSeeder->seed();

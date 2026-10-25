@@ -124,6 +124,13 @@ final class ConfessionLifecycleAndSchemaTest extends TestCase
         self::assertInstanceOf(\Extensions\Confession\Entities\Category::class, $firstCat);
         self::assertSame('Aşk & İlişkiler', $categories->resolveName($firstCat, Locale::TR));
         self::assertSame('Love & Relationships', $categories->resolveName($firstCat, Locale::EN));
+        self::assertSame('fa-solid fa-heart', $firstCat->iconClass());
+
+        $categories->save($firstCat->set(\Extensions\Confession\Enums\ConfessionColumn::ICON_CLASS, 'heart'));
+        $seeder->run();
+        $reloadedCat = $categories->findBySlug('ask-iliskiler');
+        self::assertNotNull($reloadedCat);
+        self::assertSame('fa-solid fa-heart', $reloadedCat->iconClass());
 
         $allRoles = $roles->findAllOrderedWithTranslations();
         self::assertCount(5, $allRoles);
