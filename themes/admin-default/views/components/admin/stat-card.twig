@@ -1,0 +1,9 @@
+<article class="admin-stat-card" data-stat-card="{{ key|default('metric') }}">
+    <div>
+        <div class="admin-stat-label">{{ label }}</div>
+        <div class="admin-stat-value">{{ value }}</div>
+    </div>
+    <span class="admin-stat-icon" aria-hidden="true">
+        <i class="{{ icon|default('fa-solid fa-chart-line') }}"></i>
+    </span>
+</article>

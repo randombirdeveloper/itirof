@@ -1,0 +1,23 @@
+<header class="admin-page-header">
+    <div class="admin-page-title-wrap">
+        {% if icon is defined and icon %}
+            <span class="admin-page-icon" aria-hidden="true"><i class="{{ icon }}"></i></span>
+        {% endif %}
+        <div>
+            <h1 class="admin-page-title">{{ title }}</h1>
+            {% if subtitle is defined and subtitle %}
+                <p class="admin-page-subtitle">{{ subtitle }}</p>
+            {% endif %}
+        </div>
+    </div>
+    {% block page_actions %}
+        {% if action_href is defined and action_href and action_label is defined and action_label %}
+            <div class="admin-page-actions">
+                <a href="{{ action_href }}" class="btn btn-primary btn-sm">
+                    {% if action_icon is defined and action_icon %}<i class="{{ action_icon }}" aria-hidden="true"></i>{% endif %}
+                    <span>{{ action_label }}</span>
+                </a>
+            </div>
+        {% endif %}
+    {% endblock %}
+</header>

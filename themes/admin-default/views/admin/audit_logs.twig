@@ -1,0 +1,37 @@
+{% extends 'components/admin/shell.twig' %}
+
+{% block admin_content %}
+    {% embed 'components/admin/panel-card.twig' with {
+        title: t('theme.admin.audit_stream'),
+        icon: 'fa-solid fa-clipboard-list'
+    } %}
+        {% block panel_body %}
+            {% embed 'components/admin/data-table.twig' with {
+                headers: [
+                    t('theme.admin.col_id'),
+                    t('theme.admin.col_event'),
+                    t('theme.admin.col_actor'),
+                    t('theme.admin.col_ip')
+                ],
+                rows: audit_logs|default([])
+            } %}
+                {% block table_rows %}
+                    {% for item in audit_logs|default([]) %}
+                        <tr data-audit-row="{{ item.id }}">
+                            <td>#{{ item.id }}</td>
+                            <td>
+                                {% include 'components/admin/badge.twig' with {
+                                    label: item.event,
+                                    variant: 'primary',
+                                    icon: 'fa-solid fa-shield-halved'
+                                } only %}
+                            </td>
+                            <td>{{ item.actor_id|default('-') }}</td>
+                            <td>{{ item.ip_address|default('-') }}</td>
+                        </tr>
+                    {% endfor %}
+                {% endblock %}
+            {% endembed %}
+        {% endblock %}
+    {% endembed %}
+{% endblock %}

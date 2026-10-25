@@ -1,0 +1,15 @@
+<section class="admin-panel-card{% if class is defined and class %} {{ class }}{% endif %}">
+    {% if title is defined and title %}
+        <header class="admin-panel-header">
+            <h2 class="admin-panel-title">
+                {% if icon is defined and icon %}<i class="{{ icon }}" aria-hidden="true"></i>{% endif %}
+                <span>{{ title }}</span>
+            </h2>
+            {% block panel_actions %}{% endblock %}
+        </header>
+    {% endif %}
+    <div class="admin-panel-body">
+        {% block panel_body %}{{ body|default('') }}{% endblock %}
+    </div>
+    {% block panel_footer %}{% endblock %}
+</section>

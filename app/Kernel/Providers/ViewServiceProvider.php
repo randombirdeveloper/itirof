@@ -156,7 +156,11 @@ final class ViewServiceProvider implements ServiceProviderInterface
                 $activeTheme = $config instanceof ConfigInterface
                     ? $config->getString(ConfigKey::VIEW_ACTIVE_THEME, 'default')
                     : 'default';
+                $adminTheme = $config instanceof ConfigInterface
+                    ? $config->getString(ConfigKey::VIEW_ADMIN_THEME, 'admin-default')
+                    : 'admin-default';
                 $themes->activate($activeTheme);
+                $themes->activateAdmin($adminTheme);
             }
         }
 

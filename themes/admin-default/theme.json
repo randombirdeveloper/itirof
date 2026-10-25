@@ -1,0 +1,23 @@
+{
+  "name": "vendor/admin-default-theme",
+  "version": "1.0.0",
+  "type": "theme",
+  "parent": "default",
+  "views": "views",
+  "assets": {
+    "css": [
+      "css/admin-shell.css",
+      "css/admin-sidebar.css",
+      "css/admin-components.css"
+    ],
+    "js": [
+      "modules/AdminSidebar.js"
+    ]
+  },
+  "translations": "resources/lang",
+  "hooks_provided": [
+    "head.end", "body.start", "header.before", "header.after",
+    "main.before", "main.after", "sidebar.before", "sidebar.after",
+    "footer.before", "footer.after", "body.end"
+  ]
+}

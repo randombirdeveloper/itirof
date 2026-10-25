@@ -1,0 +1,70 @@
+{% extends 'components/admin/shell.twig' %}
+
+{% block admin_content %}
+    {% embed 'components/admin/panel-card.twig' with {
+        title: t('theme.admin.extension_directory'),
+        icon: 'fa-solid fa-puzzle-piece'
+    } %}
+        {% block panel_body %}
+            {% embed 'components/admin/data-table.twig' with {
+                headers: [
+                    t('theme.admin.col_slug'),
+                    t('theme.admin.col_name'),
+                    t('theme.admin.col_version'),
+                    t('theme.admin.col_status'),
+                    t('theme.admin.col_actions')
+                ],
+                rows: extensions|default([])
+            } %}
+                {% block table_rows %}
+                    {% for ext in extensions|default([]) %}
+                        <tr data-extension-row="{{ ext.slug }}">
+                            <td><strong>{{ ext.slug }}</strong></td>
+                            <td>{{ ext.name }}</td>
+                            <td>{{ ext.version }}</td>
+                            <td>
+                                {% include 'components/admin/badge.twig' with {
+                                    label: ext.status_label,
+                                    variant: ext.attached ? 'success' : 'neutral',
+                                    icon: ext.attached ? 'fa-solid fa-plug-circle-check' : 'fa-solid fa-plug'
+                                } only %}
+                            </td>
+                            <td>
+                                <div class="admin-inline-actions">
+                                    {% if ext.attached %}
+                                        <form method="post" action="{{ route('admin.extensions.action') }}">
+                                            {{ csrf() }}
+                                            {{ ui_input({type: 'hidden', name: 'slug', value: ext.slug}) }}
+                                            {{ ui_input({type: 'hidden', name: 'operation', value: 'detach'}) }}
+                                            {{ ui_button({type: 'submit', variant: 'ghost btn-sm', icon: 'fa-solid fa-link-slash', label: t('common.admin.ext_detach')}) }}
+                                        </form>
+                                    {% elseif ext.installed %}
+                                        <form method="post" action="{{ route('admin.extensions.action') }}">
+                                            {{ csrf() }}
+                                            {{ ui_input({type: 'hidden', name: 'slug', value: ext.slug}) }}
+                                            {{ ui_input({type: 'hidden', name: 'operation', value: 'attach'}) }}
+                                            {{ ui_button({type: 'submit', variant: 'primary btn-sm', icon: 'fa-solid fa-link', label: t('common.admin.ext_attach')}) }}
+                                        </form>
+                                        <form method="post" action="{{ route('admin.extensions.action') }}">
+                                            {{ csrf() }}
+                                            {{ ui_input({type: 'hidden', name: 'slug', value: ext.slug}) }}
+                                            {{ ui_input({type: 'hidden', name: 'operation', value: 'uninstall'}) }}
+                                            {{ ui_button({type: 'submit', variant: 'ghost btn-sm', icon: 'fa-solid fa-trash', label: t('common.admin.ext_uninstall')}) }}
+                                        </form>
+                                    {% else %}
+                                        <form method="post" action="{{ route('admin.extensions.action') }}">
+                                            {{ csrf() }}
+                                            {{ ui_input({type: 'hidden', name: 'slug', value: ext.slug}) }}
+                                            {{ ui_input({type: 'hidden', name: 'operation', value: 'install'}) }}
+                                            {{ ui_button({type: 'submit', variant: 'secondary btn-sm', icon: 'fa-solid fa-download', label: t('common.admin.ext_install')}) }}
+                                        </form>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                {% endblock %}
+            {% endembed %}
+        {% endblock %}
+    {% endembed %}
+{% endblock %}

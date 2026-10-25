@@ -1,0 +1,11 @@
+<div class="admin-tabs-container" data-module="WidgetTabs">
+    <div class="widget-tabs" role="tablist">
+        {% for tab in tabs|default([]) %}
+            <button type="button" class="widget-tab-btn{% if loop.first or tab.active|default(false) %} is-active{% endif %}" data-tab-target="{{ tab.key }}" role="tab" aria-selected="{{ (loop.first or tab.active|default(false)) ? 'true' : 'false' }}">
+                {% if tab.icon is defined and tab.icon %}<i class="{{ tab.icon }}" aria-hidden="true"></i>{% endif %}
+                <span>{{ tab.label }}</span>
+            </button>
+        {% endfor %}
+    </div>
+    {% block tab_panels %}{% endblock %}
+</div>

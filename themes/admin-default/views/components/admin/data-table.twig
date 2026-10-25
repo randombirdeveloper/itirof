@@ -1,0 +1,31 @@
+<div class="admin-table-wrap">
+    {% if rows is defined and rows is empty %}
+        {% include 'components/admin/empty-state.twig' with {
+            message: empty_message|default(t('common.admin.empty_state')),
+            icon: empty_icon|default('fa-solid fa-inbox')
+        } only %}
+    {% else %}
+        <table class="admin-table">
+            {% if headers is defined and headers is not empty %}
+                <thead>
+                    <tr>
+                        {% for header in headers %}
+                            <th scope="col">{{ header }}</th>
+                        {% endfor %}
+                    </tr>
+                </thead>
+            {% endif %}
+            <tbody>
+                {% block table_rows %}
+                    {% for row in rows|default([]) %}
+                        <tr>
+                            {% for cell in row %}
+                                <td>{{ cell }}</td>
+                            {% endfor %}
+                        </tr>
+                    {% endfor %}
+                {% endblock %}
+            </tbody>
+        </table>
+    {% endif %}
+</div>

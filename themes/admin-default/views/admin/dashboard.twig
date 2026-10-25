@@ -1,0 +1,117 @@
+{% extends 'components/admin/shell.twig' %}
+
+{% block admin_content %}
+    <div class="admin-stats-grid">
+        {% include 'components/admin/stat-card.twig' with {
+            key: 'users',
+            label: t('common.admin.stat_users'),
+            value: stats.users_count|default(0),
+            icon: 'fa-solid fa-users'
+        } only %}
+        {% include 'components/admin/stat-card.twig' with {
+            key: 'roles',
+            label: t('common.admin.stat_roles'),
+            value: stats.roles_count|default(0),
+            icon: 'fa-solid fa-user-shield'
+        } only %}
+        {% include 'components/admin/stat-card.twig' with {
+            key: 'extensions',
+            label: t('common.admin.stat_extensions'),
+            value: stats.extensions_count|default(0),
+            icon: 'fa-solid fa-puzzle-piece'
+        } only %}
+        {% include 'components/admin/stat-card.twig' with {
+            key: 'audit',
+            label: t('common.admin.stat_audit'),
+            value: stats.audit_count|default(0),
+            icon: 'fa-solid fa-clipboard-list'
+        } only %}
+    </div>
+
+    <div class="admin-grid-2">
+        {% embed 'components/admin/panel-card.twig' with {
+            title: t('theme.admin.system_overview'),
+            icon: 'fa-solid fa-server'
+        } %}
+            {% block panel_body %}
+                <div class="admin-inline-actions">
+                    {% include 'components/admin/badge.twig' with {
+                        label: t('theme.admin.frontend_theme') ~ ': ' ~ (active_theme|default('default')),
+                        variant: 'primary',
+                        icon: 'fa-solid fa-palette'
+                    } only %}
+                    {% include 'components/admin/badge.twig' with {
+                        label: t('theme.admin.admin_theme') ~ ': ' ~ (active_admin_theme|default('admin-default')),
+                        variant: 'success',
+                        icon: 'fa-solid fa-sliders'
+                    } only %}
+                    {% include 'components/admin/badge.twig' with {
+                        label: t('common.status.ok'),
+                        variant: 'success',
+                        icon: 'fa-solid fa-circle-check'
+                    } only %}
+                </div>
+            {% endblock %}
+        {% endembed %}
+
+        {% embed 'components/admin/panel-card.twig' with {
+            title: t('theme.admin.quick_actions'),
+            icon: 'fa-solid fa-bolt'
+        } %}
+            {% block panel_body %}
+                <div class="admin-inline-actions">
+                    <a href="{{ route('admin.extensions') }}" class="btn btn-secondary btn-sm">
+                        <i class="fa-solid fa-puzzle-piece" aria-hidden="true"></i>
+                        <span>{{ t('enums.admin_page_name.extensions') }}</span>
+                    </a>
+                    <a href="{{ route('admin.themes') }}" class="btn btn-secondary btn-sm">
+                        <i class="fa-solid fa-palette" aria-hidden="true"></i>
+                        <span>{{ t('enums.admin_page_name.themes') }}</span>
+                    </a>
+                    <a href="{{ route('admin.users') }}" class="btn btn-secondary btn-sm">
+                        <i class="fa-solid fa-users" aria-hidden="true"></i>
+                        <span>{{ t('enums.admin_page_name.users') }}</span>
+                    </a>
+                    <a href="{{ route('admin.roles') }}" class="btn btn-secondary btn-sm">
+                        <i class="fa-solid fa-user-shield" aria-hidden="true"></i>
+                        <span>{{ t('enums.admin_page_name.roles') }}</span>
+                    </a>
+                </div>
+            {% endblock %}
+        {% endembed %}
+    </div>
+
+    {% embed 'components/admin/panel-card.twig' with {
+        title: t('theme.admin.recent_audit'),
+        icon: 'fa-solid fa-clock-rotate-left'
+    } %}
+        {% block panel_body %}
+            {% embed 'components/admin/data-table.twig' with {
+                headers: [
+                    t('theme.admin.col_id'),
+                    t('theme.admin.col_event'),
+                    t('theme.admin.col_actor'),
+                    t('theme.admin.col_ip')
+                ],
+                rows: recent_audits|default([])
+            } %}
+                {% block table_rows %}
+                    {% for log in recent_audits|default([]) %}
+                        <tr>
+                            <td>#{{ log.id }}</td>
+                            <td>
+                                {% include 'components/admin/badge.twig' with {
+                                    label: log.event,
+                                    variant: 'primary',
+                                    icon: 'fa-solid fa-shield-halved'
+                                } only %}
+                            </td>
+                            <td>{{ log.actor_id|default('-') }}</td>
+                            <td>{{ log.ip_address|default('-') }}</td>
+                        </tr>
+                    {% endfor %}
+                {% endblock %}
+            {% endembed %}
+        {% endblock %}
+    {% endembed %}
+{% endblock %}

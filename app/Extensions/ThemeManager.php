@@ -18,12 +18,17 @@ use App\View\TwigRenderer;
 final class ThemeManager
 {
     private string $activeTheme = 'default';
+    private string $activeAdminTheme = 'admin-default';
     private array $activeManifest = [];
+    private array $activeAdminManifest = [];
     private array $activeComponents = [];
     private string $activeChainHash = '';
     private array $registeredViewDirs = [];
     private array $registeredTransNamespaces = [];
     private array $registeredAssetNamespaces = [];
+    private array $registeredAdminViewDirs = [];
+    private array $registeredAdminTransNamespaces = [];
+    private array $registeredAdminAssetNamespaces = [];
 
     public function __construct(
         private readonly FileConfig $fileConfig = new FileConfig(),
@@ -42,7 +47,7 @@ final class ThemeManager
         }
 
         $chain = $this->resolveThemeChain($themeSlug);
-        $this->clearRegisteredPathsAndTranslations();
+        $this->clearRegistered($this->registeredViewDirs, $this->registeredTransNamespaces, $this->registeredAssetNamespaces);
 
         $orderedViews = [];
         $hashParts = [];
@@ -55,14 +60,12 @@ final class ThemeManager
             $manifest = is_array($item['manifest'] ?? null) ? $item['manifest'] : [];
             $hashParts[] = $slug . ':' . json_encode($manifest);
 
-            $viewsRel = is_string($manifest['views'] ?? null) ? $manifest['views'] : 'views';
-            $viewDir = $this->fileConfig->path(FileConfig::THEMES, $slug . '/' . $viewsRel);
+            $viewDir = $this->fileConfig->path(FileConfig::THEMES, $slug . '/' . (is_string($manifest['views'] ?? null) ? $manifest['views'] : 'views'));
             if (is_dir($viewDir)) {
                 $orderedViews[] = $viewDir;
             }
 
-            $transRel = is_string($manifest['translations'] ?? null) ? $manifest['translations'] : 'resources/lang';
-            $transDir = $this->fileConfig->path(FileConfig::THEMES, $slug . '/' . $transRel);
+            $transDir = $this->fileConfig->path(FileConfig::THEMES, $slug . '/' . (is_string($manifest['translations'] ?? null) ? $manifest['translations'] : 'resources/lang'));
             if (is_dir($transDir)) {
                 $ns = 'theme.' . $slug;
                 $this->translator->registerNamespace($ns, $transDir);
@@ -82,14 +85,71 @@ final class ThemeManager
 
         $primary = is_array($chain[0] ?? null) ? $chain[0] : [];
         $this->activeTheme = $themeSlug;
-        $this->activeManifest = is_array($primary['manifest'] ?? null) ? $primary['manifest'] : [];
 
-        return $this->activeManifest;
+        return $this->activeManifest = is_array($primary['manifest'] ?? null) ? $primary['manifest'] : [];
+    }
+
+    public function activateAdmin(string $themeSlug = 'admin-default'): array
+    {
+        if (preg_match('/^[a-z0-9_-]+$/', $themeSlug) !== 1) {
+            throw new ExtensionException(LangKey::ERROR_EXTENSION_INVALID, parameters: ['theme' => $themeSlug]);
+        }
+
+        $chain = $this->resolveThemeChain($themeSlug);
+        $this->clearRegistered($this->registeredAdminViewDirs, $this->registeredAdminTransNamespaces, $this->registeredAdminAssetNamespaces);
+
+        foreach (array_reverse($chain) as $item) {
+            $slug = is_array($item) && is_string($item['slug'] ?? null) ? $item['slug'] : '';
+            $manifest = is_array($item) && is_array($item['manifest'] ?? null) ? $item['manifest'] : [];
+            if ($slug === '' || $slug === $this->activeTheme) {
+                continue;
+            }
+            $viewDir = $this->fileConfig->path(FileConfig::THEMES, $slug . '/' . (is_string($manifest['views'] ?? null) ? $manifest['views'] : 'views'));
+            if (is_dir($viewDir)) {
+                $this->twig->addPath($viewDir, prepend: true);
+                $this->registeredAdminViewDirs[] = $viewDir;
+            }
+            $transDir = $this->fileConfig->path(FileConfig::THEMES, $slug . '/' . (is_string($manifest['translations'] ?? null) ? $manifest['translations'] : 'resources/lang'));
+            if (is_dir($transDir)) {
+                $ns = 'theme.' . $slug;
+                $this->translator->registerNamespace($ns, $transDir);
+                $this->registeredAdminTransNamespaces[] = $ns;
+            }
+            $this->registerThemeAssets($slug, $manifest, isAdmin: true);
+        }
+
+        $primary = is_array($chain[0] ?? null) ? $chain[0] : [];
+        $this->activeAdminTheme = $themeSlug;
+
+        return $this->activeAdminManifest = is_array($primary['manifest'] ?? null) ? $primary['manifest'] : [];
     }
 
     public function activeTheme(): string
     {
         return $this->activeTheme;
+    }
+
+    public function activeAdminTheme(): string
+    {
+        return $this->activeAdminTheme;
+    }
+
+    public function activeAdminManifest(): array
+    {
+        return $this->activeAdminManifest;
+    }
+
+    public function discoverThemes(): array
+    {
+        $root = $this->fileConfig->path(FileConfig::THEMES);
+        $dirs = is_dir($root) ? glob($root . '/*/theme.json') : [];
+        $themes = [];
+        foreach (is_array($dirs) ? $dirs : [] as $manifestFile) {
+            $slug = basename(dirname($manifestFile));
+            $themes[$slug] = $this->fileLoader->loadJson($manifestFile);
+        }
+
+        return $themes;
     }
 
     public function activeManifest(): array
@@ -109,64 +169,63 @@ final class ThemeManager
         return $this->activeTheme . '.' . $hash;
     }
 
-    private function registerThemeAssets(string $slug, array $manifest): void
+    private function registerThemeAssets(string $slug, array $manifest, bool $isAdmin = false): void
     {
         $assets = is_array($manifest['assets'] ?? null) ? $manifest['assets'] : [];
         $assetNs = 'theme.' . $slug;
-        $this->registeredAssetNamespaces[] = $assetNs;
+        if ($isAdmin) {
+            $this->registeredAdminAssetNamespaces[] = $assetNs;
+        } else {
+            $this->registeredAssetNamespaces[] = $assetNs;
+        }
 
         $prevStyle = null;
         foreach (is_array($assets['css'] ?? null) ? $assets['css'] : [] as $idx => $cssPath) {
-            if (!is_string($cssPath) || $cssPath === '') {
-                continue;
+            if (is_string($cssPath) && $cssPath !== '') {
+                $handle = 'theme-' . $slug . '-css-' . $idx;
+                $this->assets->registerStyle($handle, $cssPath, $prevStyle !== null ? [$prevStyle] : [], extensionNamespace: $assetNs);
+                $prevStyle = $handle;
             }
-            $handle = 'theme-' . $slug . '-css-' . $idx;
-            $this->assets->registerStyle($handle, $cssPath, $prevStyle !== null ? [$prevStyle] : [], extensionNamespace: $assetNs);
-            $prevStyle = $handle;
         }
 
         $prevScript = null;
         foreach (is_array($assets['js'] ?? null) ? $assets['js'] : [] as $idx => $jsPath) {
-            if (!is_string($jsPath) || $jsPath === '') {
-                continue;
+            if (is_string($jsPath) && $jsPath !== '') {
+                $handle = 'theme-' . $slug . '-js-' . $idx;
+                $this->assets->registerScript($handle, $jsPath, $prevScript !== null ? [$prevScript] : [], extensionNamespace: $assetNs);
+                $prevScript = $handle;
             }
-            $handle = 'theme-' . $slug . '-js-' . $idx;
-            $this->assets->registerScript($handle, $jsPath, $prevScript !== null ? [$prevScript] : [], extensionNamespace: $assetNs);
-            $prevScript = $handle;
         }
     }
 
-    private function clearRegisteredPathsAndTranslations(): void
+    private function clearRegistered(array &$views, array &$trans, array &$assets): void
     {
-        foreach ($this->registeredViewDirs as $dir) {
+        foreach ($views as $dir) {
             if (is_string($dir)) {
                 $this->twig->removePath($dir);
             }
         }
-        foreach ($this->registeredTransNamespaces as $ns) {
+        foreach ($trans as $ns) {
             if (is_string($ns)) {
                 $this->translator->unregisterNamespace($ns);
             }
         }
-        foreach ($this->registeredAssetNamespaces as $assetNs) {
+        foreach ($assets as $assetNs) {
             if (is_string($assetNs)) {
                 $this->assets->removeByExtension($assetNs);
             }
         }
-        $this->registeredViewDirs = [];
-        $this->registeredTransNamespaces = [];
-        $this->registeredAssetNamespaces = [];
+        $views = [];
+        $trans = [];
+        $assets = [];
     }
 
     private function mergeChainComponents(array $chain): array
     {
         $merged = [];
         foreach (array_reverse($chain) as $item) {
-            if (!is_array($item)) {
-                continue;
-            }
-            $slug = is_string($item['slug'] ?? null) ? $item['slug'] : '';
-            $manifest = is_array($item['manifest'] ?? null) ? $item['manifest'] : [];
+            $slug = is_array($item) && is_string($item['slug'] ?? null) ? $item['slug'] : '';
+            $manifest = is_array($item) && is_array($item['manifest'] ?? null) ? $item['manifest'] : [];
             $rawComponents = is_array($manifest['components'] ?? null) ? $manifest['components'] : [];
             if ($rawComponents === []) {
                 continue;
@@ -196,8 +255,7 @@ final class ThemeManager
         }
 
         $visited[] = $themeSlug;
-        $manifestPath = $this->fileConfig->path(FileConfig::THEMES, $themeSlug . '/theme.json');
-        $manifest = $this->fileLoader->loadJson($manifestPath);
+        $manifest = $this->fileLoader->loadJson($this->fileConfig->path(FileConfig::THEMES, $themeSlug . '/theme.json'));
 
         $parentChain = [];
         $parent = $manifest['parent'] ?? null;
@@ -208,16 +266,9 @@ final class ThemeManager
             $parentChain = $this->resolveThemeChain($parent, $visited);
         }
 
-        $knownNames = $this->extractChainComponentNames($parentChain);
-        $this->validator->validateTheme($manifest, knownComponentNames: $knownNames);
+        $this->validator->validateTheme($manifest, knownComponentNames: $this->extractChainComponentNames($parentChain));
 
-        return array_merge(
-            [[
-                'slug' => $themeSlug,
-                'manifest' => $manifest,
-            ]],
-            $parentChain,
-        );
+        return array_merge([['slug' => $themeSlug, 'manifest' => $manifest]], $parentChain);
     }
 
     private function extractChainComponentNames(array $chain): array

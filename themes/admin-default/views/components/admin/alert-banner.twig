@@ -1,0 +1,7 @@
+<div class="admin-alert-banner admin-alert-{{ variant|default('info') }}" role="status" aria-live="polite">
+    <i class="{{ icon|default('fa-solid fa-circle-info') }}" aria-hidden="true"></i>
+    <div>
+        {% if title is defined and title %}<strong>{{ title }}</strong> {% endif %}
+        <span>{{ message }}</span>
+    </div>
+</div>

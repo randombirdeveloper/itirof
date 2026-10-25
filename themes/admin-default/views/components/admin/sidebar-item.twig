@@ -1,0 +1,16 @@
+<li class="admin-sidebar-item{% if item.active %} is-active{% endif %}" data-admin-nav-key="{{ item.key }}" data-admin-page="{{ item.page_name }}">
+    <a class="admin-sidebar-link{% if item.active %} is-active{% endif %}" href="{{ item.url }}"{% if item.active %} aria-current="page"{% endif %} title="{{ item.label }}">
+        <span class="admin-sidebar-icon" aria-hidden="true"><i class="{{ item.icon_class }}"></i></span>
+        <span class="admin-sidebar-label">{{ item.label }}</span>
+        {% if item.badge_text is defined and item.badge_text %}
+            <span class="admin-sidebar-badge">{{ item.badge_text }}</span>
+        {% endif %}
+    </a>
+    {% if item.children is defined and item.children is not empty %}
+        <ul class="admin-sidebar-sublist" role="list">
+            {% for child in item.children %}
+                {% include 'components/admin/sidebar-item.twig' with { item: child } only %}
+            {% endfor %}
+        </ul>
+    {% endif %}
+</li>

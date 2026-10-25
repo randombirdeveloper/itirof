@@ -1,0 +1,14 @@
+<nav class="admin-breadcrumb" aria-label="Breadcrumb">
+    <a href="{{ route('admin.dashboard') }}">
+        <i class="fa-solid fa-gauge-high" aria-hidden="true"></i>
+        <span>{{ t('enums.admin_page_name.dashboard') }}</span>
+    </a>
+    {% for crumb in breadcrumbs|default([]) %}
+        <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+        {% if crumb.url is defined and crumb.url %}
+            <a href="{{ crumb.url }}">{{ crumb.label }}</a>
+        {% else %}
+            <span aria-current="page">{{ crumb.label }}</span>
+        {% endif %}
+    {% endfor %}
+</nav>

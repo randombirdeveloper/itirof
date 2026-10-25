@@ -1,0 +1,4 @@
+<span class="admin-badge admin-badge-{{ variant|default('neutral') }}">
+    {% if icon is defined and icon %}<i class="{{ icon }}" aria-hidden="true"></i>{% endif %}
+    <span>{{ label }}</span>
+</span>

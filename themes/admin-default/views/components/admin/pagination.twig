@@ -1,0 +1,13 @@
+{% if pages is defined and pages is not empty %}
+<nav class="admin-pagination" aria-label="Pagination">
+    <ul class="admin-inline-actions" role="list">
+        {% for p in pages %}
+            <li>
+                <a href="{{ p.url }}" class="btn btn-sm {{ p.active|default(false) ? 'btn-primary' : 'btn-ghost' }}"{% if p.active|default(false) %} aria-current="page"{% endif %}>
+                    {{ p.label }}
+                </a>
+            </li>
+        {% endfor %}
+    </ul>
+</nav>
+{% endif %}

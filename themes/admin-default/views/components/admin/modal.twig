@@ -1,0 +1,11 @@
+<aside class="floating-widget admin-modal" data-dialog-panel="{{ modal_id|default('adminModal') }}" aria-hidden="true">
+    <div class="widget-header">
+        <span class="widget-title">{{ title|default('') }}</span>
+        <button type="button" class="btn btn-ghost btn-icon btn-sm" data-dialog-close aria-label="{{ t('theme.shell.close') }}">
+            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+        </button>
+    </div>
+    <div class="admin-panel-body">
+        {% block modal_body %}{{ body|default('') }}{% endblock %}
+    </div>
+</aside>
