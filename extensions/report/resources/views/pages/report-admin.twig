@@ -1,0 +1,132 @@
+{% extends 'components/admin/shell.twig' %}
+
+{% block title %}{{ page_title }}{% endblock %}
+
+{% block admin_content %}
+<div class="feed-col-stack">
+    <section class="card">
+        <div class="section-header">
+            <div>
+                <h1 class="section-title">{{ t('ext.report.admin.title', {}, 'vendor/report') }}</h1>
+                <p class="section-subtitle">{{ t('ext.report.admin.subtitle', {}, 'vendor/report') }}</p>
+            </div>
+            <span class="serial-badge"><i class="fa-solid fa-flag" aria-hidden="true"></i> {{ cases|default([])|length }}</span>
+        </div>
+    </section>
+
+    <section class="card">
+        <h2 class="section-title">{{ t('ext.report.admin.settings_title', {}, 'vendor/report') }}</h2>
+        <form method="post" action="{{ report_settings_url|default('') }}" class="composer-form-side">
+            {{ csrf() }}
+            <div class="form-grid-2">
+                <div class="form-field">
+                    <label class="checkbox-row">
+                        {{ ui_checkbox({name: 'enabled', value: '1', checked: settings.enabled|default(true)}) }}
+                        <span>{{ t('ext.report.admin.enabled', {}, 'vendor/report') }}</span>
+                    </label>
+                </div>
+                <div class="form-field">
+                    <label>{{ t('ext.report.admin.auto_hide_threshold', {}, 'vendor/report') }}</label>
+                    {{ ui_input({type: 'number', name: 'auto_hide_threshold', value: settings.auto_hide_threshold|default(3), required: true}) }}
+                </div>
+            </div>
+            <div>
+                {{ ui_button({type: 'submit', variant: 'secondary', icon: 'fa-solid fa-floppy-disk', label: t('ext.report.admin.save_settings_btn', {}, 'vendor/report')}) }}
+            </div>
+        </form>
+    </section>
+
+    <section class="card">
+        <h2 class="section-title">{{ t('ext.report.admin.cases_title', {}, 'vendor/report') }}</h2>
+        <div class="feed-col-stack">
+            {% for item in cases|default([]) %}
+                <div class="confession-card" data-admin-report-case="{{ item.id }}">
+                    <div class="card-meta">
+                        <span class="serial-badge">{{ item.target_type }} #{{ item.target_id }}</span>
+                        <span class="status-badge">{{ item.top_category }}</span>
+                        <span class="status-badge"><i class="fa-solid fa-users" aria-hidden="true"></i> {{ item.report_count }}</span>
+                        <span class="status-badge"><i class="fa-solid fa-bolt" aria-hidden="true"></i> {{ item.max_severity }}/5</span>
+                        <span class="status-badge">{{ status_labels[item.status]|default(item.status) }}</span>
+                    </div>
+                    <p class="card-body"><strong>{{ item.target_title }}</strong> — {{ item.target_excerpt }}</p>
+                    {% if item.notes|default([]) is not empty %}
+                        <ul class="tag-row">
+                            {% for note in item.notes %}
+                                <li class="tag-chip">{{ note }}</li>
+                            {% endfor %}
+                        </ul>
+                    {% endif %}
+                    <form method="post" action="{{ report_resolve_url|default('') }}" class="composer-meta-row">
+                        {{ csrf() }}
+                        {{ ui_input({type: 'hidden', name: 'case_id', value: item.id}) }}
+                        {{ ui_select({name: 'resolution_action', options: resolution_actions, selected: 'resolve'}) }}
+                        {{ ui_input({name: 'resolution_note', value: item.resolution_note|default(''), placeholder: t('ext.report.admin.resolution_note', {}, 'vendor/report')}) }}
+                        {{ ui_button({type: 'submit', variant: 'primary', icon: 'fa-solid fa-gavel', label: t('ext.report.admin.apply_btn', {}, 'vendor/report')}) }}
+                    </form>
+                </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="card">
+        <h2 class="section-title">{{ t('ext.report.admin.category_create_title', {}, 'vendor/report') }}</h2>
+        <form method="post" action="{{ report_category_store_url|default('') }}" class="composer-form-side">
+            {{ csrf() }}
+            <div class="form-grid-2">
+                <div class="form-field">
+                    <label>{{ t('ext.report.admin.name_tr', {}, 'vendor/report') }}</label>
+                    {{ ui_input({name: 'name_tr', required: true, maxlength: 120}) }}
+                </div>
+                <div class="form-field">
+                    <label>{{ t('ext.report.admin.name_en', {}, 'vendor/report') }}</label>
+                    {{ ui_input({name: 'name_en', required: true, maxlength: 120}) }}
+                </div>
+                <div class="form-field">
+                    <label>{{ t('ext.report.admin.desc_tr', {}, 'vendor/report') }}</label>
+                    {{ ui_input({name: 'description_tr', maxlength: 255}) }}
+                </div>
+                <div class="form-field">
+                    <label>{{ t('ext.report.admin.desc_en', {}, 'vendor/report') }}</label>
+                    {{ ui_input({name: 'description_en', maxlength: 255}) }}
+                </div>
+                <div class="form-field">
+                    <label>{{ t('ext.report.admin.severity', {}, 'vendor/report') }}</label>
+                    {{ ui_input({type: 'number', name: 'severity', value: '3', required: true}) }}
+                </div>
+            </div>
+            <div>
+                {{ ui_button({type: 'submit', variant: 'primary', icon: 'fa-solid fa-plus', label: t('ext.report.admin.create_category_btn', {}, 'vendor/report')}) }}
+            </div>
+        </form>
+    </section>
+
+    <section class="card">
+        <h2 class="section-title">{{ t('ext.report.admin.categories_title', {}, 'vendor/report') }}</h2>
+        <div class="feed-col-stack">
+            {% for cat in categories|default([]) %}
+                <div class="confession-card" data-admin-report-category="{{ cat.id }}">
+                    <div class="card-meta">
+                        <span class="serial-badge">{{ cat.name }}</span>
+                        <span class="status-badge">{{ cat.slug }}</span>
+                        <span class="status-badge"><i class="fa-solid fa-bolt" aria-hidden="true"></i> {{ cat.severity }}/5</span>
+                        <span class="status-badge">{{ cat.is_active ? t('ext.report.admin.active', {}, 'vendor/report') : t('ext.report.admin.inactive', {}, 'vendor/report') }}</span>
+                    </div>
+                    <p class="card-body">{{ cat.description }}</p>
+                    <div class="composer-meta-row">
+                        <form method="post" action="{{ report_category_toggle_url|default('') }}">
+                            {{ csrf() }}
+                            {{ ui_input({type: 'hidden', name: 'category_id', value: cat.id}) }}
+                            {{ ui_button({type: 'submit', variant: 'secondary', icon: 'fa-solid fa-power-off', label: t('ext.report.admin.toggle_btn', {}, 'vendor/report')}) }}
+                        </form>
+                        <form method="post" action="{{ report_category_delete_url|default('') }}">
+                            {{ csrf() }}
+                            {{ ui_input({type: 'hidden', name: 'category_id', value: cat.id}) }}
+                            {{ ui_button({type: 'submit', variant: 'ghost', icon: 'fa-solid fa-trash', label: t('ext.report.admin.delete_btn', {}, 'vendor/report')}) }}
+                        </form>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </section>
+</div>
+{% endblock %}

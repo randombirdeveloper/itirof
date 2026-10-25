@@ -65,7 +65,7 @@ final class TranslatorAndLocaleTest extends TestCase
             self::assertSame(count($values), count(array_unique($values)), 'Duplicate route slugs in locale ' . $locale->value);
         }
 
-        foreach (['menu', 'pagebuilder', 'confession', 'auth', 'poll', 'announcement', 'wordfilter', 'aimoderation'] as $extSlug) {
+        foreach (['menu', 'pagebuilder', 'confession', 'auth', 'poll', 'announcement', 'wordfilter', 'aimoderation', 'report'] as $extSlug) {
             $enExtRoutes = $loader->loadPhpArray($fileConfig->path(FileConfig::EXTENSIONS, $extSlug . '/resources/lang/en/routes.php'));
             $trExtRoutes = $loader->loadPhpArray($fileConfig->path(FileConfig::EXTENSIONS, $extSlug . '/resources/lang/tr/routes.php'));
             self::assertNotEmpty($enExtRoutes);

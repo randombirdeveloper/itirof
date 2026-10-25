@@ -1,0 +1,13 @@
+{{ ui_button({
+    type: 'button',
+    variant: 'ghost',
+    size: 'sm',
+    icon: 'fa-regular fa-flag',
+    label: t('ext.report.public.button_label', {}, 'vendor/report'),
+    class: 'action-pill report-trigger-btn',
+    data: {
+        'report-trigger': '1',
+        'target-type': target_type|default('confession'),
+        'target-id': target_id|default(0)
+    }
+}) }}

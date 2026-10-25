@@ -50,6 +50,7 @@
 | `Announcement`, `AnnouncementTranslation` | `AnnouncementTable::*` (`2` `an_*` tables) | `translations` (`hasMany`) | Eager via `AnnouncementRepository` (`with([AnnouncementRelation::TRANSLATIONS])`) |
 | `WordfilterTerm`, `WordfilterSetting`, `WordfilterHit` | `WordfilterTable::*` (`3` `wf_*` tables) | — | Direct ORM via `WordfilterTermRepository`, `WordfilterSettingRepository`, `WordfilterHitRepository` |
 | `AimoderationSetting`, `AimoderationVerdict`, `AimoderationUsage` | `AimoderationTable::*` (`3` `am_*` tables) | — | Direct ORM via `AimoderationSettingRepository`, `AimoderationVerdictRepository`, `AimoderationUsageRepository` |
+| `ReportCategory`, `ReportCategoryTranslation`, `ReportCase`, `ReportEntry`, `ReportSetting` | `ReportTable::*` (`5` `rp_*` tables) | `translations` (`hasMany`), `entries` (`hasMany`) | Eager via `ReportCategoryRepository` and `ReportCaseRepository` |
 
 ---
 
@@ -71,3 +72,4 @@
 | `AnnouncementRoute::ADMIN_*` (4 routes, `isAdmin: true`) | `/en/admin/announcements*`, `/tr/yonetim/duyurular*` | `null` | `MiddlewareGroup::WEB` | `AnnouncementAdminController` |
 | `WordfilterRoute::ADMIN_*` (5 routes, `isAdmin: true`) | `/en/admin/word-filter*`, `/tr/yonetim/yasakli-kelimeler*` | `null` | `MiddlewareGroup::WEB` | `WordfilterAdminController` |
 | `AimoderationRoute::ADMIN_*` (3 routes, `isAdmin: true`) | `/en/admin/ai-moderation*`, `/tr/yonetim/yapay-zeka-moderasyonu*` | `null` | `MiddlewareGroup::WEB` | `AimoderationAdminController` |
+| `ReportRoute::{SUBMIT,ADMIN_*}` (7 routes; 6 `isAdmin: true`) | `/en/actions/report`, `/tr/islem/bildir`, `/en/admin/reports*`, `/tr/yonetim/raporlar*` | `null` | `MiddlewareGroup::WEB` | `ReportActionController`, `ReportAdminController` |

@@ -3,7 +3,7 @@
 > Read this file first on every command. Update it after every command. Detailed split sections live in `docs/memory/inventory.md` and `docs/memory/testing.md`.
 
 - **Last updated:** 2026-10-25
-- **Current roadmap phase:** Phase 48 complete (`extensions/aimoderation` — `vendor/aimoderation` implemented and verified)
+- **Current roadmap phase:** Phase 49 complete (`extensions/report` — `vendor/report` implemented and verified)
 - **Last commit:** `HEAD`
 
 ---
@@ -24,7 +24,7 @@ Domain-agnostic PHP framework (`app/framework`, root namespace `App\`). No fixed
 | Twig | `v3.30.0` | autoescape on |
 | phpMyAdmin | `5.2.1` | `dev` profile only |
 | Composer | `2.10.3` | `composer audit` in CI |
-| PHPUnit | `12.5.40` | Unit, Integration, Feature, Architecture (`125` tests) |
+| PHPUnit | `12.5.40` | Unit, Integration, Feature, Architecture (`132` tests) |
 | PHPStan | `2.3.1` | `level: max` |
 | PHP-CS-Fixer | `v3.75.0` | `@PER-CS2.0` |
 
@@ -54,7 +54,7 @@ Root namespace: `App\` (PSR-4). Extension namespaces (`Extensions\*`) are regist
 | `app/Support` | `SupportRegistry`, `Sanitizer`, `LocalizedDate`, `Uploader`, `Seo`, `Slugger`, `Formatter`, `HttpClient` | active |
 | `app/Security` | `SessionManager`, `CsrfGuard`, `RateLimiter`, `RedirectGuard` | active |
 | `app/Controllers`, `app/Services`, `app/Repositories`, `app/Entities`, `app/DTO`, `app/Mappers`, `app/Enums`, `app/Middleware` | Core HTTP/ORM/Security/Admin pipeline (`AdminDashboardController`, `AdminExtensionController`, `AdminThemeController`, `AdminAccessController`, `AdminDashboardService`, `AdminAccessService`) | active |
-| `extensions/`, `themes/` | `extensions/{example,auth,menu,pagebuilder,confession,poll,announcement}`, `themes/{default,admin-default,admin-ocean}` | active |
+| `extensions/`, `themes/` | `extensions/{example,auth,menu,pagebuilder,confession,poll,announcement,wordfilter,aimoderation,report}`, `themes/{default,admin-default,admin-ocean}` | active |
 | `docs/memory/` | Split memory tables (`docs/memory/inventory.md`, `docs/memory/testing.md`, `docs/memory/decisions.md`) | active |
 
 ---
@@ -88,6 +88,7 @@ See [`docs/memory/inventory.md`](docs/memory/inventory.md) for the full Layer Ma
 | `extensions/announcement` | Extension (`vendor/announcement`, Phase 43) | active | `dependencies: {"vendor/pagebuilder": "^1.0"}`; 2 fluent `an_*` tables + 2 entities + 2 repositories, Pagebuilder components `announcement-banner` & `sidebar-announcement-card` strictly using theme design tokens across all 4 surface modes & 5 accent palettes with `page_scope` visibility (`all`, `home`, `submit`, `detail`, `appeal`, `kvkk`), 4 admin child routes (`AnnouncementRoute::ADMIN_*`), and `AdminNavItem` (`ext.announcement`) |
 | `extensions/wordfilter` | Extension (`vendor/wordfilter`, Phase 47) | active | 3 fluent `wf_*` tables + 3 entities + 3 repositories, Turkish/leet/separator `TermNormalizer`, `HookName::CONTENT_SCREEN` priority `10` listener (`WordfilterScreenListener`), 5 admin child routes (`WordfilterRoute::ADMIN_*`), and `AdminNavItem` (`ext.wordfilter`) |
 | `extensions/aimoderation` | Extension (`vendor/aimoderation`, Phase 48) | active | 3 fluent `am_*` tables + 3 entities + 3 repositories, 6 AI providers (`DeepSeek`, `OpenAI`, `xAI Grok`, `Mistral`, `Anthropic Claude`, `Google Gemini`), env-only API keys (`AI_MODERATION_*_API_KEY`), verdict caching, daily cap & failure policy, `HookName::CONTENT_SCREEN` priority `50` listener (`AimoderationScreenListener`), 3 admin child routes (`AimoderationRoute::ADMIN_*`), and `AdminNavItem` (`ext.aimoderation`) |
+| `extensions/report` | Extension (`vendor/report`, Phase 49) | active | 5 fluent `rp_*` tables + 5 entities + 5 repositories, decoupled `report.target.resolve`/`report.target.moderate` filter hooks, action button & modal (`ReportActionHookListener`, `ReportModalHookListener`, `ReportDialog.js`), auto-hide threshold, public `ReportRoute::SUBMIT`, 6 admin child routes (`ReportRoute::ADMIN_*`), and `AdminNavItem` (`ext.report`) |
 
 ---
 

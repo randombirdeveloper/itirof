@@ -187,8 +187,8 @@ The core stays domain-agnostic. Domain products are built as separate extensions
   - [x] 3 `wf_*` tables + entities + repositories, Turkish/leet/separator `TermNormalizer`, `HookName::CONTENT_SCREEN` priority `10` listener, and localized admin panel (`/tr/yonetim/yasakli-kelimeler*`, `/en/admin/word-filter*`)
 - [x] **Phase 48 — Multi-Provider AI Moderation Extension (`extensions/aimoderation` — `vendor/aimoderation`):**
   - [x] 3 `am_*` tables + entities + repositories, 6 AI providers (`DeepSeek`, `OpenAI`, `xAI Grok`, `Mistral`, `Anthropic Claude`, `Google Gemini`), env-only API keys, verdict caching, daily cap & failure policy, and localized admin panel (`/tr/yonetim/yapay-zeka-moderasyonu*`, `/en/admin/ai-moderation*`)
-- [ ] **Phase 49 — Content Reporting Extension (`extensions/report` — `vendor/report`):**
-  - [ ] 5 `rp_*` tables + entities + repositories, decoupled `report.target.resolve`/`report.target.moderate` hooks, report modal & `ReportDialog.js`, auto-hide threshold, and localized admin panel (`/tr/yonetim/raporlar*`, `/en/admin/reports*`)
+- [x] **Phase 49 — Content Reporting Extension (`extensions/report` — `vendor/report`):**
+  - [x] 5 `rp_*` tables + entities + repositories, decoupled `report.target.resolve`/`report.target.moderate` hooks, report modal & `ReportDialog.js`, auto-hide threshold, and localized admin panel (`/tr/yonetim/raporlar*`, `/en/admin/reports*`)
 - [ ] **Phase 50 — Curated Name Ship Extension (`extensions/ship` — `vendor/ship`):**
   - [ ] 4 `sh_*` tables + entities + repositories, 1,000 popular male + 1,000 popular female first-name seeder (surname/free-text forbidden), `/tr/shipler` & `/en/ships` page, Pagebuilder components (`ship-board`, `sidebar-ship-card`), `ShipActions.js`, and localized admin panel (`/tr/yonetim/shipler*`, `/en/admin/ships*`)
 - [ ] **Phase 51 — `v1.7.0` Security, Query Budget & Architecture Hardening:**

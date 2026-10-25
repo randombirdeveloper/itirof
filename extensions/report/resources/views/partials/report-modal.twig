@@ -1,0 +1,55 @@
+<div class="report-modal-backdrop" data-ext="vendor/report" data-module="ReportDialog" data-csrf-token="{{ csrf_token() }}" hidden>
+    <div class="report-modal-dialog card" role="dialog" aria-modal="true" aria-labelledby="report-modal-title">
+        <div class="section-header">
+            <div>
+                <h2 id="report-modal-title" class="section-title">{{ t('ext.report.public.modal_title', {}, 'vendor/report') }}</h2>
+                <p class="section-subtitle">{{ t('ext.report.public.modal_subtitle', {}, 'vendor/report') }}</p>
+            </div>
+            {{ ui_button({
+                type: 'button',
+                variant: 'ghost',
+                size: 'sm',
+                icon: 'fa-solid fa-xmark',
+                aria_label: t('ext.report.public.cancel_btn', {}, 'vendor/report'),
+                data: {'report-close': '1'}
+            }) }}
+        </div>
+
+        <form method="post" action="{{ report_submit_url|default('') }}" class="composer-form-side" data-report-form="1">
+            {{ csrf() }}
+            {{ ui_input({type: 'hidden', name: 'target_type', value: 'confession', data: {'report-type-input': '1'}}) }}
+            {{ ui_input({type: 'hidden', name: 'target_id', value: '0', data: {'report-id-input': '1'}}) }}
+
+            <div class="form-field">
+                <label>{{ t('ext.report.public.category_label', {}, 'vendor/report') }}</label>
+                {{ ui_select({name: 'category_id', options: report_category_options|default([]), required: true}) }}
+            </div>
+
+            <div class="form-field">
+                <label>{{ t('ext.report.public.details_label', {}, 'vendor/report') }}</label>
+                {{ ui_textarea({
+                    name: 'details',
+                    rows: 3,
+                    maxlength: 600,
+                    placeholder: t('ext.report.public.details_placeholder', {}, 'vendor/report')
+                }) }}
+            </div>
+
+            <div class="composer-meta-row">
+                {{ ui_button({
+                    type: 'button',
+                    variant: 'ghost',
+                    icon: 'fa-solid fa-xmark',
+                    label: t('ext.report.public.cancel_btn', {}, 'vendor/report'),
+                    data: {'report-close': '1'}
+                }) }}
+                {{ ui_button({
+                    type: 'submit',
+                    variant: 'primary',
+                    icon: 'fa-solid fa-paper-plane',
+                    label: t('ext.report.public.submit_btn', {}, 'vendor/report')
+                }) }}
+            </div>
+        </form>
+    </div>
+</div>

@@ -1,0 +1,28 @@
+.report-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgba(15, 23, 42, 0.72);
+  backdrop-filter: blur(4px);
+}
+
+.report-modal-backdrop[hidden] {
+  display: none;
+}
+
+.report-modal-dialog {
+  width: 100%;
+  max-width: 30rem;
+}
+
+.report-trigger-btn {
+  opacity: 0.85;
+}
+
+.report-trigger-btn:hover {
+  opacity: 1;
+}
