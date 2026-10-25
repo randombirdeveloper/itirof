@@ -98,4 +98,18 @@ return [
         'col_retention' => 'Retention Period',
         'col_status' => 'Security Status',
     ],
+    'admin' => [
+        'title' => 'Confession Moderation & Settings',
+        'subtitle' => 'Review pending confessions, comments, legal appeals, and platform moderation settings.',
+        'confessions_heading' => 'Confessions Queue',
+        'comments_heading' => 'Comments Queue',
+        'appeals_heading' => 'Content Removal Appeals',
+        'settings_heading' => 'Moderation & Platform Settings',
+        'require_approval_label' => 'Require moderator approval before publishing new confessions and comments',
+        'update_button' => 'Update',
+        'save_setting_button' => 'Save Setting',
+        'setting_key_label' => 'Setting Key',
+        'setting_value_label' => 'Setting Value',
+        'empty_queue' => 'No records found in this queue.',
+    ],
 ];

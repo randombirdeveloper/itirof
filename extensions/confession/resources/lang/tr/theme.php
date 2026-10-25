@@ -98,4 +98,18 @@ return [
         'col_retention' => 'Saklama Süresi',
         'col_status' => 'Güvenlik Durumu',
     ],
+    'admin' => [
+        'title' => 'İtiraf Moderasyon ve Ayar Paneli',
+        'subtitle' => 'Bekleyen itirafları, yorumları, kaldırma başvurularını ve moderasyon ayarlarını yönetin.',
+        'confessions_heading' => 'İtiraf Moderasyon Kuyruğu',
+        'comments_heading' => 'Yorum Moderasyon Kuyruğu',
+        'appeals_heading' => 'İçerik Kaldırma Başvuruları',
+        'settings_heading' => 'Moderasyon ve Platform Ayarları',
+        'require_approval_label' => 'Yeni itiraf ve yorumları yayınlamadan önce moderatör onayı zorunlu olsun',
+        'update_button' => 'Güncelle',
+        'save_setting_button' => 'Ayarı Kaydet',
+        'setting_key_label' => 'Ayar Anahtarı',
+        'setting_value_label' => 'Ayar Değeri',
+        'empty_queue' => 'Bu kuyrukta kayıt bulunamadı.',
+    ],
 ];

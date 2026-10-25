@@ -14,8 +14,10 @@ use App\Enums\HttpMethod;
 use App\Enums\MiddlewareGroup;
 use App\Http\Routing\RouteDefinition;
 use Extensions\Confession\Controllers\ConfessionActionController;
+use Extensions\Confession\Controllers\ConfessionAdminController;
 use Extensions\Confession\Controllers\ConfessionPageController;
 use Extensions\Confession\Enums\ConfessionLang;
+use Extensions\Confession\Enums\ConfessionPermission;
 use Extensions\Confession\Enums\ConfessionRoute;
 use Extensions\Confession\Listeners\ConfessionComponentDataListener;
 use Extensions\Confession\Repositories\AppealRepository;
@@ -42,6 +44,7 @@ use Extensions\Confession\Seeders\ConfessionTaxonomySeeder;
 use Extensions\Confession\Services\AppealService;
 use Extensions\Confession\Services\CategoryOptionsSource;
 use Extensions\Confession\Services\CommentService;
+use Extensions\Confession\Services\ConfessionAdminService;
 use Extensions\Confession\Services\ConfessionService;
 use Extensions\Confession\Services\FaqGroupOptionsSource;
 use Extensions\Confession\Services\FaqService;
@@ -74,6 +77,7 @@ final class ConfessionProvider implements ExtensionProviderInterface
         $container->singleton(KvkkMatrixTranslationRepository::class);
         $container->singleton(SettingService::class);
         $container->singleton(ConfessionService::class);
+        $container->singleton(ConfessionAdminService::class);
         $container->singleton(StoryService::class);
         $container->singleton(CommentService::class);
         $container->singleton(ReactionService::class);
@@ -89,6 +93,7 @@ final class ConfessionProvider implements ExtensionProviderInterface
         $container->singleton(ConfessionComponentDataListener::class);
         $container->singleton(ConfessionPageController::class);
         $container->singleton(ConfessionActionController::class);
+        $container->singleton(ConfessionAdminController::class);
 
         $container->tag(PropOptionsSourceInterface::class, [
             CategoryOptionsSource::class,
@@ -130,6 +135,11 @@ final class ConfessionProvider implements ExtensionProviderInterface
         $this->addRoute($router, ConfessionRoute::ACTION_REACT, HttpMethod::POST, ConfessionLang::ROUTE_ACTION_REACT, ConfessionActionController::class, 'toggleReaction');
         $this->addRoute($router, ConfessionRoute::ACTION_APPEAL, HttpMethod::POST, ConfessionLang::ROUTE_ACTION_APPEAL, ConfessionActionController::class, 'storeAppeal');
         $this->addRoute($router, ConfessionRoute::ACTION_APPEAL_STATUS, HttpMethod::POST, ConfessionLang::ROUTE_ACTION_APPEAL_STATUS, ConfessionActionController::class, 'lookupAppeal');
+        $this->addRoute($router, ConfessionRoute::ADMIN_INDEX, HttpMethod::GET, ConfessionLang::ROUTE_ADMIN_INDEX, ConfessionAdminController::class, 'index', [], ConfessionPermission::VIEW);
+        $this->addRoute($router, ConfessionRoute::ADMIN_CONFESSION_STATUS, HttpMethod::POST, ConfessionLang::ROUTE_ADMIN_CONFESSION_STATUS, ConfessionAdminController::class, 'updateConfessionStatus', [], ConfessionPermission::MODERATE);
+        $this->addRoute($router, ConfessionRoute::ADMIN_COMMENT_STATUS, HttpMethod::POST, ConfessionLang::ROUTE_ADMIN_COMMENT_STATUS, ConfessionAdminController::class, 'updateCommentStatus', [], ConfessionPermission::MODERATE);
+        $this->addRoute($router, ConfessionRoute::ADMIN_APPEAL_STATUS, HttpMethod::POST, ConfessionLang::ROUTE_ADMIN_APPEAL_STATUS, ConfessionAdminController::class, 'updateAppealStatus', [], ConfessionPermission::MODERATE);
+        $this->addRoute($router, ConfessionRoute::ADMIN_SETTINGS_UPDATE, HttpMethod::POST, ConfessionLang::ROUTE_ADMIN_SETTINGS_UPDATE, ConfessionAdminController::class, 'updateSettings', [], ConfessionPermission::SETTINGS);
     }
 
     private function addRoute(
@@ -140,6 +150,7 @@ final class ConfessionProvider implements ExtensionProviderInterface
         string $controller,
         string $action,
         array $constraints = [],
+        ?ConfessionPermission $permission = null,
     ): void {
         $router->add(new RouteDefinition(
             name: $name->value,
@@ -150,6 +161,7 @@ final class ConfessionProvider implements ExtensionProviderInterface
             group: MiddlewareGroup::WEB,
             constraints: $constraints,
             localized: true,
+            permission: $permission?->value,
             extensionNamespace: self::EXTENSION_NAMESPACE,
         ));
     }

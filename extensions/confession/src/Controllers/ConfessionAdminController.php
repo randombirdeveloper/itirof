@@ -1,0 +1,143 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Extensions\Confession\Controllers;
+
+use App\Contracts\RouterInterface;
+use App\Contracts\TranslatorInterface;
+use App\Contracts\ViewRendererInterface;
+use App\Enums\HttpStatus;
+use App\Http\JsonResponder;
+use Extensions\Confession\DTO\Request\ModerateCommentRequest;
+use Extensions\Confession\DTO\Request\ModerateConfessionRequest;
+use Extensions\Confession\DTO\Request\ResolveAppealRequest;
+use Extensions\Confession\DTO\Request\UpdateConfessionSettingRequest;
+use Extensions\Confession\DTO\Response\ConfessionActionResponse;
+use Extensions\Confession\Enums\ConfessionLang;
+use Extensions\Confession\Enums\ConfessionRoute;
+use Extensions\Confession\Services\ConfessionAdminService;
+use Psr\Http\Message\ResponseInterface;
+use Psr\Http\Message\ServerRequestInterface;
+use Throwable;
+
+final readonly class ConfessionAdminController
+{
+    public const string ADMIN_VIEW = 'pages/admin.twig';
+
+    public function __construct(
+        private ConfessionAdminService $admin,
+        private ViewRendererInterface $view,
+        private TranslatorInterface $translator,
+        private ?RouterInterface $router = null,
+        private JsonResponder $responder = new JsonResponder(),
+    ) {}
+
+    public function index(?ServerRequestInterface $request = null): ResponseInterface
+    {
+        $query = $request?->getQueryParams() ?? [];
+        $statusFilter = isset($query['status']) && is_string($query['status'])
+            ? (preg_replace('/[^a-z]/', '', strtolower(trim($query['status']))) ?: null)
+            : null;
+        $data = $this->admin->dashboardData($statusFilter);
+
+        return $this->view->renderResponse(
+            self::ADMIN_VIEW,
+            array_merge($data, [
+                'page_title' => $this->translator->get(ConfessionLang::PAGE_ADMIN_TITLE->value),
+                'status_filter' => $statusFilter ?? '',
+                'home_url' => $this->url(ConfessionRoute::HOME->value),
+                'admin_url' => $this->url(ConfessionRoute::ADMIN_INDEX->value),
+                'confession_status_url' => $this->url(ConfessionRoute::ADMIN_CONFESSION_STATUS->value),
+                'comment_status_url' => $this->url(ConfessionRoute::ADMIN_COMMENT_STATUS->value),
+                'appeal_status_url' => $this->url(ConfessionRoute::ADMIN_APPEAL_STATUS->value),
+                'settings_update_url' => $this->url(ConfessionRoute::ADMIN_SETTINGS_UPDATE->value),
+            ]),
+        );
+    }
+
+    public function updateConfessionStatus(ModerateConfessionRequest $request, ServerRequestInterface $httpRequest): ResponseInterface
+    {
+        $confession = $this->admin->moderateConfession($request, $this->clientIp($httpRequest));
+        $dto = new ConfessionActionResponse(
+            action: 'confession.moderate',
+            message: $this->translator->get(ConfessionLang::MSG_CONFESSION_MODERATED->value),
+            payload: [
+                'id' => $confession->id() ?? 0,
+                'serial_code' => $confession->serialCode(),
+                'status' => $confession->status()->value,
+            ],
+        );
+
+        return $this->responder->respond($dto, HttpStatus::OK);
+    }
+
+    public function updateCommentStatus(ModerateCommentRequest $request, ServerRequestInterface $httpRequest): ResponseInterface
+    {
+        $comment = $this->admin->moderateComment($request, $this->clientIp($httpRequest));
+        $dto = new ConfessionActionResponse(
+            action: 'comment.moderate',
+            message: $this->translator->get(ConfessionLang::MSG_COMMENT_MODERATED->value),
+            payload: [
+                'id' => $comment->id() ?? 0,
+                'confession_id' => $comment->confessionId(),
+                'status' => $comment->status()->value,
+            ],
+        );
+
+        return $this->responder->respond($dto, HttpStatus::OK);
+    }
+
+    public function updateAppealStatus(ResolveAppealRequest $request, ServerRequestInterface $httpRequest): ResponseInterface
+    {
+        $appeal = $this->admin->resolveAppeal($request, $this->clientIp($httpRequest));
+        $dto = new ConfessionActionResponse(
+            action: 'appeal.moderate',
+            message: $this->translator->get(ConfessionLang::MSG_APPEAL_MODERATED->value),
+            payload: [
+                'id' => $appeal->id() ?? 0,
+                'tracking_code' => $appeal->trackingCode(),
+                'status' => $appeal->status()->value,
+            ],
+        );
+
+        return $this->responder->respond($dto, HttpStatus::OK);
+    }
+
+    public function updateSettings(UpdateConfessionSettingRequest $request, ServerRequestInterface $httpRequest): ResponseInterface
+    {
+        $setting = $this->admin->updateSetting($request, $this->clientIp($httpRequest));
+        $dto = new ConfessionActionResponse(
+            action: 'setting.update',
+            message: $this->translator->get(ConfessionLang::MSG_SETTING_UPDATED->value),
+            payload: [
+                'id' => $setting->id() ?? 0,
+                'key_name' => $setting->keyName(),
+                'value_text' => $request->value_text,
+            ],
+        );
+
+        return $this->responder->respond($dto, HttpStatus::OK);
+    }
+
+    private function url(string $routeName, array $params = []): string
+    {
+        if ($this->router === null) {
+            return '';
+        }
+
+        try {
+            return $this->router->url($routeName, $params);
+        } catch (Throwable) {
+            return '';
+        }
+    }
+
+    private function clientIp(ServerRequestInterface $request): ?string
+    {
+        $server = $request->getServerParams();
+        $ip = $server['REMOTE_ADDR'] ?? null;
+
+        return is_string($ip) ? $ip : null;
+    }
+}

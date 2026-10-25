@@ -1,0 +1,117 @@
+{% extends 'layout.twig' %}
+
+{% block title %}{{ page_title }}{% endblock %}
+
+{% block content %}
+<div class="feed-col-stack" data-module="ConfessionAdmin">
+    <section class="card">
+        <div class="section-header">
+            <h1 class="section-title">{{ t('theme.admin.title', {}, 'vendor/confession') }}</h1>
+            <p class="section-subtitle">{{ t('theme.admin.subtitle', {}, 'vendor/confession') }}</p>
+        </div>
+        <form method="post" action="{{ settings_update_url|default('') }}" data-confession-admin-form="setting">
+            {{ csrf() }}
+            <input type="hidden" name="key_name" value="moderation.require_approval">
+            <input type="hidden" name="group_key" value="moderation">
+            <div class="form-row">
+                <label class="form-label" for="require-approval-select">{{ t('theme.admin.require_approval_label', {}, 'vendor/confession') }}</label>
+                <select id="require-approval-select" class="form-select" name="value_text">
+                    <option value="0"{% if not require_approval %} selected{% endif %}>0</option>
+                    <option value="1"{% if require_approval %} selected{% endif %}>1</option>
+                </select>
+                <button type="submit" class="btn btn-primary">{{ t('theme.admin.save_setting_button', {}, 'vendor/confession') }}</button>
+            </div>
+        </form>
+    </section>
+
+    <section class="card">
+        <h2 class="section-title">{{ t('theme.admin.confessions_heading', {}, 'vendor/confession') }}</h2>
+        {% if confessions is empty %}
+            <p class="section-subtitle">{{ t('theme.admin.empty_queue', {}, 'vendor/confession') }}</p>
+        {% else %}
+            <div class="feed-col-stack">
+                {% for item in confessions %}
+                <div class="confession-card" data-admin-confession-id="{{ item.id }}">
+                    <div class="card-meta">
+                        <span class="serial-badge">{{ item.serial_code }}</span>
+                        <span class="author-alias">{{ item.author_alias }}</span>
+                        <span class="status-badge">{{ item.status_label }}</span>
+                    </div>
+                    <p class="card-excerpt">{{ item.title }}</p>
+                    <form method="post" action="{{ confession_status_url|default('') }}" data-confession-admin-form="confession">
+                        {{ csrf() }}
+                        <input type="hidden" name="id" value="{{ item.id }}">
+                        <select class="form-select" name="status">
+                            {% for opt in confession_statuses %}
+                                <option value="{{ opt.value }}"{% if opt.value == item.status %} selected{% endif %}>{{ opt.label }}</option>
+                            {% endfor %}
+                        </select>
+                        <button type="submit" class="btn btn-secondary">{{ t('theme.admin.update_button', {}, 'vendor/confession') }}</button>
+                    </form>
+                </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    </section>
+
+    <section class="card">
+        <h2 class="section-title">{{ t('theme.admin.comments_heading', {}, 'vendor/confession') }}</h2>
+        {% if comments is empty %}
+            <p class="section-subtitle">{{ t('theme.admin.empty_queue', {}, 'vendor/confession') }}</p>
+        {% else %}
+            <div class="feed-col-stack">
+                {% for comment in comments %}
+                <div class="confession-card" data-admin-comment-id="{{ comment.id }}">
+                    <div class="card-meta">
+                        <span class="serial-badge">{{ comment.confession_serial }}</span>
+                        <span class="author-alias">{{ comment.author_alias }}</span>
+                        <span class="status-badge">{{ comment.status_label }}</span>
+                    </div>
+                    <p class="card-excerpt">{{ comment.body }}</p>
+                    <form method="post" action="{{ comment_status_url|default('') }}" data-confession-admin-form="comment">
+                        {{ csrf() }}
+                        <input type="hidden" name="id" value="{{ comment.id }}">
+                        <select class="form-select" name="status">
+                            {% for opt in comment_statuses %}
+                                <option value="{{ opt.value }}"{% if opt.value == comment.status %} selected{% endif %}>{{ opt.label }}</option>
+                            {% endfor %}
+                        </select>
+                        <button type="submit" class="btn btn-secondary">{{ t('theme.admin.update_button', {}, 'vendor/confession') }}</button>
+                    </form>
+                </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    </section>
+
+    <section class="card">
+        <h2 class="section-title">{{ t('theme.admin.appeals_heading', {}, 'vendor/confession') }}</h2>
+        {% if appeals is empty %}
+            <p class="section-subtitle">{{ t('theme.admin.empty_queue', {}, 'vendor/confession') }}</p>
+        {% else %}
+            <div class="feed-col-stack">
+                {% for appeal in appeals %}
+                <div class="confession-card" data-admin-appeal-id="{{ appeal.id }}">
+                    <div class="card-meta">
+                        <span class="serial-badge">{{ appeal.tracking_code }}</span>
+                        <span class="author-alias">{{ appeal.confession_ref }}</span>
+                        <span class="status-badge">{{ appeal.status_label }}</span>
+                    </div>
+                    <p class="card-excerpt">{{ appeal.reason }} — {{ appeal.contact_email }}</p>
+                    <form method="post" action="{{ appeal_status_url|default('') }}" data-confession-admin-form="appeal">
+                        {{ csrf() }}
+                        <input type="hidden" name="id" value="{{ appeal.id }}">
+                        <select class="form-select" name="status">
+                            {% for opt in appeal_statuses %}
+                                <option value="{{ opt.value }}"{% if opt.value == appeal.status %} selected{% endif %}>{{ opt.label }}</option>
+                            {% endfor %}
+                        </select>
+                        <button type="submit" class="btn btn-secondary">{{ t('theme.admin.update_button', {}, 'vendor/confession') }}</button>
+                    </form>
+                </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}
