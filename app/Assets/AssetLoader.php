@@ -16,6 +16,7 @@ use App\Exceptions\ConfigException;
 
 final class AssetLoader implements AssetLoaderInterface
 {
+    private static array $digestCache = [];
     private array $styles = [];
     private array $scripts = [];
     private array $activeConditions = [];
@@ -115,14 +116,9 @@ final class AssetLoader implements AssetLoaderInterface
 
     public function computeSri(string $relativeDistPath): ?string
     {
-        $fullPath = $this->resolveAssetFile($relativeDistPath);
-        if ($fullPath === null) {
-            return null;
-        }
-        $content = $this->fileLoader->readFile($fullPath);
-        $rawHash = hash('sha384', $content, true);
+        $sri = $this->digestFor($relativeDistPath)['sri'] ?? null;
 
-        return 'sha384-' . base64_encode($rawHash);
+        return is_string($sri) ? $sri : null;
     }
 
     public function renderStyles(?string $nonce = null): string
@@ -230,13 +226,28 @@ final class AssetLoader implements AssetLoaderInterface
 
     private function versionHash(string $cleanPath): ?string
     {
-        $fullPath = $this->resolveAssetFile($cleanPath);
+        $ver = $this->digestFor($cleanPath)['ver'] ?? null;
+
+        return is_string($ver) ? $ver : null;
+    }
+
+    private function digestFor(string $relativeDistPath): ?array
+    {
+        $fullPath = $this->resolveAssetFile($relativeDistPath);
         if ($fullPath === null) {
             return null;
         }
+        $mtime = is_file($fullPath) ? (int) filemtime($fullPath) : 0;
+        $cacheKey = $fullPath . ':' . $mtime;
+        if (isset(self::$digestCache[$cacheKey]) && is_array(self::$digestCache[$cacheKey])) {
+            return self::$digestCache[$cacheKey];
+        }
         $content = $this->fileLoader->readFile($fullPath);
 
-        return substr(hash('sha256', $content), 0, 10);
+        return self::$digestCache[$cacheKey] = [
+            'sri' => 'sha384-' . base64_encode(hash('sha384', $content, true)),
+            'ver' => substr(hash('sha256', $content), 0, 10),
+        ];
     }
 
     private function resolveAssetFile(string $relativeDistPath): ?string
@@ -246,11 +257,22 @@ final class AssetLoader implements AssetLoaderInterface
         if (str_starts_with($clean, $distPrefix)) {
             $clean = substr($clean, strlen($distPrefix));
         }
-        foreach ([FileConfig::ASSETS_DIST, FileConfig::PUBLIC_ASSETS_DIST] as $base) {
-            $candidate = $this->fileConfig->path($base, $clean);
+        $rootCandidate = $this->fileConfig->path(FileConfig::ASSETS_DIST, $clean);
+        if ($this->fileLoader->exists($rootCandidate)) {
+            return $rootCandidate;
+        }
+        $preferredThemes = ($this->activeConditions['admin'] ?? false) === true
+            ? [$this->config->getString(ConfigKey::VIEW_ADMIN_THEME, 'admin-default'), $this->config->getString(ConfigKey::VIEW_ACTIVE_THEME, 'default')]
+            : [$this->config->getString(ConfigKey::VIEW_ACTIVE_THEME, 'default'), $this->config->getString(ConfigKey::VIEW_ADMIN_THEME, 'admin-default')];
+        foreach ($preferredThemes as $themeSlug) {
+            $candidate = $this->fileConfig->path(FileConfig::THEMES, trim($themeSlug, '/') . '/' . FileConfig::ASSETS_DIST . '/' . $clean);
             if ($this->fileLoader->exists($candidate)) {
                 return $candidate;
             }
+        }
+        $publicCandidate = $this->fileConfig->path(FileConfig::PUBLIC_ASSETS_DIST, $clean);
+        if ($this->fileLoader->exists($publicCandidate)) {
+            return $publicCandidate;
         }
         foreach ([FileConfig::THEMES, FileConfig::EXTENSIONS] as $group) {
             $dirs = glob($this->fileConfig->path($group) . '/*/' . FileConfig::ASSETS_DIST . '/' . $clean);

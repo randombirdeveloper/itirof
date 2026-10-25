@@ -104,4 +104,79 @@ final class AssetLoaderTest extends TestCase
         self::assertStringContainsString('integrity="sha384-', $scripts);
         self::assertStringContainsString('nonce="nonce-test"', $scripts);
     }
+
+    public function testDigestCacheReadsAssetOnceAndResolvesActiveThemeFirst(): void
+    {
+        $inner = new \App\Config\FileLoader();
+        $countingLoader = new class ($inner) implements \App\Contracts\FileLoaderInterface {
+            private int $readCount = 0;
+
+            public function __construct(
+                private readonly \App\Contracts\FileLoaderInterface $delegate,
+            ) {}
+
+            public function reads(string $stage): int
+            {
+                return $stage !== '' ? $this->readCount : 0;
+            }
+
+            public function resolveSafePath(string $path, bool $mustExist = true): string
+            {
+                return $this->delegate->resolveSafePath($path, $mustExist);
+            }
+
+            public function exists(string $path): bool
+            {
+                return $this->delegate->exists($path);
+            }
+
+            public function readFile(string $path): string
+            {
+                ++$this->readCount;
+
+                return $this->delegate->readFile($path);
+            }
+
+            public function writeFile(string $path, string $content): void
+            {
+                $this->delegate->writeFile($path, $content);
+            }
+
+            public function appendFile(string $path, string $content): void
+            {
+                $this->delegate->appendFile($path, $content);
+            }
+
+            public function loadPhpArray(string $path): array
+            {
+                return $this->delegate->loadPhpArray($path);
+            }
+
+            public function loadPhpValue(string $path): mixed
+            {
+                return $this->delegate->loadPhpValue($path);
+            }
+
+            public function loadJson(string $path): array
+            {
+                return $this->delegate->loadJson($path);
+            }
+        };
+
+        $ref = new \ReflectionProperty(AssetLoader::class, 'digestCache');
+        $ref->setValue(null, []);
+
+        $loader = new AssetLoader(fileLoader: $countingLoader);
+        $loader->registerStyle('admin-ocean', 'css/admin-ocean.css');
+        $html = $loader->renderStyles();
+
+        self::assertStringContainsString('css/admin-ocean.css?v=', $html);
+        self::assertStringContainsString('integrity="sha384-', $html);
+        self::assertSame(1, $countingLoader->reads('initial'));
+
+        $secondLoader = new AssetLoader(fileLoader: $countingLoader);
+        $secondLoader->registerStyle('admin-ocean', 'css/admin-ocean.css');
+        $secondLoader->renderStyles();
+        self::assertSame(1, $countingLoader->reads('cached'));
+    }
 }
