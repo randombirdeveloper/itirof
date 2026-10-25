@@ -45,6 +45,7 @@ Read only what the task needs. `MEMORY.md` is always read first.
 | `docs/HOSTING.md` | Secondary non-Docker hosting (cPanel/Plesk/VPS) specification |
 | `docs/PAGEBUILDER.md` | Binding implementation plan for the Menu and Pagebuilder extensions |
 | `docs/ADMIN_PANEL.md` | Binding implementation plan for the modular Admin Panel, dynamic sidebar, and admin theme architecture |
+| `docs/UI_COMPONENTS.md` | Binding specification and implementation plan for the Unified Custom UI Component Library (`ui_input`, `ui_select`, `ui_textarea`, `ui_checkbox`, `ui_button`) |
 
 ---
 
@@ -191,7 +192,7 @@ Request → Middleware → Controller → Service → Repository → Entity (Mod
 - Autoescape stays ON. `|raw` only for sanitized content with a stated reason.
 - Text comes from `{{ t('key') }}`. Template paths resolve through `FileConfig`.
 - **Full Component Decomposition:** Every UI section across public themes, extensions, and the admin panel (topbar, sidebar, page header, stat cards, panel cards, data tables, badges, pagination, tabs, modals, alerts, empty states) MUST be broken into small, reusable Twig components (`components/admin/*`, `components/form/*`, `components/*`). Monolithic templates are forbidden.
-- **Centralized Form Components (No Raw Form Controls):** Raw `<input>`, `<textarea>`, `<select>`, and `<input type="checkbox">` elements MUST NOT be used directly in any theme, extension, or admin/management panel template. Every `input`, `textarea`, `select`, and `checkbox` control MUST be implemented as a reusable UI component and managed from a single central location so markup, styling, validation attributes, and accessibility are controlled centrally.
+- **Centralized Custom UI Form Component Library (No Raw or Classic Native Controls):** Raw `<input>`, `<textarea>`, `<select>`, and `<input type="checkbox">` elements MUST NOT be used directly in any theme, extension, or admin/management panel template, and classic native browser dropdowns/inputs/checkboxes MUST NOT be exposed as the visual UI. Every `input` (`ui_input`), `textarea` (`ui_textarea`), `select` (`ui_select`), `checkbox`/`switch` (`ui_checkbox`), and `button` (`ui_button`) MUST be rendered from `resources/views/components/form/*.twig` as a custom-styled, interactive UI component shell (`data-module="UiSelect"`, `data-module="UiInput"`, `data-module="UiTextarea"`) styled by the unified UI library (`themes/default/assets/dist/css/ui-controls.css` and `themes/default/assets/dist/modules/Ui*.js`, inherited by all child/admin themes). Details: `docs/UI_COMPONENTS.md`.
 - **Standard Font Awesome Only (No Unicode Icons):** Unicode/emoji icons or CSS Unicode glyph mappings (e.g., `content: "✓"`, `"🔥"`, `"✒"`, or custom `.icon-*` Unicode pseudo-elements) MUST NOT be used anywhere. Standard **Font Awesome** (`fa-solid`, `fa-regular`, `fa-brands`) MUST be used consistently across all themes, extensions, components, and admin panels.
 
 ---

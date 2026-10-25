@@ -9,6 +9,7 @@
       "css/tokens.css",
       "css/base.css",
       "css/icons.css",
+      "css/ui-controls.css",
       "css/layout.css",
       "css/hero-stories.css",
       "css/widgets-sidebar.css",
@@ -21,6 +22,9 @@
       "modules/ThemeToggle.js",
       "modules/WidgetTabs.js",
       "modules/DialogModal.js",
+      "modules/UiSelect.js",
+      "modules/UiInput.js",
+      "modules/UiTextarea.js",
       "theme.js"
     ]
   },

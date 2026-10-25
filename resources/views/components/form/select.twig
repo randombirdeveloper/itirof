@@ -1,16 +1,73 @@
-{% set field_class = 'ui-select' ~ (class is defined and class ? ' ' ~ class : '') %}
-<select{% if id is defined and id %} id="{{ id }}"{% endif %} name="{{ name }}" class="{{ field_class }}"{% if aria_label is defined and aria_label %} aria-label="{{ aria_label }}"{% endif %}{% if required|default(false) %} required{% endif %}{% if data is defined and data is iterable %}{% for k, v in data %}{% if v is same as(true) %} data-{{ k }}{% elseif v is not same as(false) and v is not null %} data-{{ k }}="{{ v }}"{% endif %}{% endfor %}{% endif %}>
-    {% for key, opt in options|default([]) %}
-        {% if opt is iterable %}
-            {% set opt_val = opt.value is defined ? opt.value : (opt.id is defined ? opt.id : key) %}
-            {% set opt_label = opt.label is defined ? opt.label : (opt.name is defined ? opt.name : opt_val) %}
-        {% elseif use_scalar_options|default(false) %}
-            {% set opt_val = opt %}
-            {% set opt_label = opt %}
-        {% else %}
-            {% set opt_val = key %}
-            {% set opt_label = opt %}
+{% set active_label = placeholder|default('') %}
+{% set has_match = false %}
+{% for key, opt in options|default([]) %}
+    {% if opt is iterable %}
+        {% set check_val = opt.value is defined ? opt.value : (opt.id is defined ? opt.id : key) %}
+        {% set check_label = opt.label is defined ? opt.label : (opt.name is defined ? opt.name : check_val) %}
+    {% elseif use_scalar_options|default(false) %}
+        {% set check_val = opt %}
+        {% set check_label = opt %}
+    {% else %}
+        {% set check_val = key %}
+        {% set check_label = opt %}
+    {% endif %}
+    {% if not has_match and active_label == '' %}
+        {% set active_label = check_label %}
+    {% endif %}
+    {% if selected is defined and selected is not null and (selected ~ '') == (check_val ~ '') %}
+        {% set active_label = check_label %}
+        {% set has_match = true %}
+    {% endif %}
+{% endfor %}
+{% set show_search = searchable is defined ? searchable : ((options|default([])|length) > 5) %}
+<div class="ui-select-shell{% if size is defined and size %} ui-select-{{ size }}{% endif %}{% if class is defined and class %} {{ class }}{% endif %}" data-module="UiSelect" data-ui-select>
+    <select{% if id is defined and id %} id="{{ id }}"{% endif %} name="{{ name }}" class="ui-select ui-select-native" data-ui-select-native tabindex="-1" aria-hidden="true"{% if aria_label is defined and aria_label %} aria-label="{{ aria_label }}"{% endif %}{% if required|default(false) %} required{% endif %}{% if data is defined and data is iterable %}{% for k, v in data %}{% if v is same as(true) %} data-{{ k }}{% elseif v is not same as(false) and v is not null %} data-{{ k }}="{{ v }}"{% endif %}{% endfor %}{% endif %}>
+        {% for key, opt in options|default([]) %}
+            {% if opt is iterable %}
+                {% set opt_val = opt.value is defined ? opt.value : (opt.id is defined ? opt.id : key) %}
+                {% set opt_label = opt.label is defined ? opt.label : (opt.name is defined ? opt.name : opt_val) %}
+            {% elseif use_scalar_options|default(false) %}
+                {% set opt_val = opt %}
+                {% set opt_label = opt %}
+            {% else %}
+                {% set opt_val = key %}
+                {% set opt_label = opt %}
+            {% endif %}
+            <option value="{{ opt_val }}"{% if selected is defined and selected is not null and (selected ~ '') == (opt_val ~ '') %} selected{% endif %}>{{ opt_label }}</option>
+        {% endfor %}
+    </select>
+    <button type="button" class="ui-select-trigger" data-ui-select-trigger role="combobox" aria-haspopup="listbox" aria-expanded="false"{% if aria_label is defined and aria_label %} aria-label="{{ aria_label }}"{% endif %}>
+        <span class="ui-select-trigger-main">
+            <i class="{{ icon|default('fa-solid fa-sliders') }} ui-select-lead-icon" aria-hidden="true"></i>
+            <span class="ui-select-label" data-ui-select-label>{{ active_label }}</span>
+        </span>
+        <i class="fa-solid fa-chevron-down ui-select-chevron" aria-hidden="true"></i>
+    </button>
+    <div class="ui-select-popover" data-ui-select-popover hidden>
+        {% if show_search %}
+            <div class="ui-select-search">
+                <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                <input type="text" class="ui-select-search-input" data-ui-select-search autocomplete="off" aria-label="{{ aria_label|default(name) }}">
+            </div>
         {% endif %}
-        <option value="{{ opt_val }}"{% if selected is defined and selected is not null and (selected ~ '') == (opt_val ~ '') %} selected{% endif %}>{{ opt_label }}</option>
-    {% endfor %}
-</select>
+        <div class="ui-select-listbox" role="listbox" data-ui-select-list>
+            {% for key, opt in options|default([]) %}
+                {% if opt is iterable %}
+                    {% set opt_val = opt.value is defined ? opt.value : (opt.id is defined ? opt.id : key) %}
+                    {% set opt_label = opt.label is defined ? opt.label : (opt.name is defined ? opt.name : opt_val) %}
+                {% elseif use_scalar_options|default(false) %}
+                    {% set opt_val = opt %}
+                    {% set opt_label = opt %}
+                {% else %}
+                    {% set opt_val = key %}
+                    {% set opt_label = opt %}
+                {% endif %}
+                {% set is_sel = (selected is defined and selected is not null and (selected ~ '') == (opt_val ~ '')) or (not has_match and loop.first) %}
+                <button type="button" role="option" class="ui-select-option{% if is_sel %} is-selected{% endif %}" data-ui-select-option data-value="{{ opt_val }}" data-label="{{ opt_label }}" aria-selected="{{ is_sel ? 'true' : 'false' }}">
+                    <span class="ui-select-option-text">{{ opt_label }}</span>
+                    <i class="fa-solid fa-check ui-select-option-check" aria-hidden="true"></i>
+                </button>
+            {% endfor %}
+        </div>
+    </div>
+</div>

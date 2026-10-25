@@ -1,2 +1,10 @@
-{% set field_class = 'ui-checkbox' ~ (class is defined and class ? ' ' ~ class : '') %}
-<input type="checkbox"{% if id is defined and id %} id="{{ id }}"{% endif %} name="{{ name }}" value="{{ value|default('1') }}" class="{{ field_class }}"{% if aria_label is defined and aria_label %} aria-label="{{ aria_label }}"{% endif %}{% if checked|default(false) %} checked{% endif %}{% if required|default(false) %} required{% endif %}{% if data is defined and data is iterable %}{% for k, v in data %}{% if v is same as(true) %} data-{{ k }}{% elseif v is not same as(false) and v is not null %} data-{{ k }}="{{ v }}"{% endif %}{% endfor %}{% endif %}>
+{% set check_variant = variant|default('checkbox') %}
+<span class="ui-check-shell{% if check_variant == 'switch' %} ui-check-switch{% endif %}{% if class is defined and class %} {{ class }}{% endif %}">
+    <input type="checkbox"{% if id is defined and id %} id="{{ id }}"{% endif %} name="{{ name }}" value="{{ value|default('1') }}" class="ui-checkbox ui-check-native"{% if aria_label is defined and aria_label %} aria-label="{{ aria_label }}"{% endif %}{% if checked|default(false) %} checked{% endif %}{% if required|default(false) %} required{% endif %}{% if data is defined and data is iterable %}{% for k, v in data %}{% if v is same as(true) %} data-{{ k }}{% elseif v is not same as(false) and v is not null %} data-{{ k }}="{{ v }}"{% endif %}{% endfor %}{% endif %}>
+    {% if check_variant == 'switch' %}
+        <span class="ui-switch-track" aria-hidden="true"><span class="ui-switch-thumb"></span></span>
+    {% else %}
+        <span class="ui-check-box" aria-hidden="true"><i class="fa-solid fa-check ui-check-icon"></i></span>
+    {% endif %}
+    {% if label is defined and label %}<span class="ui-check-text">{{ label }}</span>{% endif %}
+</span>

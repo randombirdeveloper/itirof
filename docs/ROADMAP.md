@@ -154,3 +154,19 @@ The core stays domain-agnostic. Domain products are built as separate extensions
 - [x] **Phase 36 — Security, Accessibility, Query Budget & Architecture Hardening (`v1.4.0`):**
   - [x] Full 403/CSRF/IDOR matrix, architecture enforcement for `AdminSidebarRenderer`, `pageName` active check, centralized form components, PHPStan max, and release sync
 
+---
+
+## Unified Custom UI Component Library & Live Browser E2E Verification (`v1.5.0` — `docs/UI_COMPONENTS.md`)
+
+- [x] **Phase 37 — Custom UI Component Templates (`resources/views/components/form/*`):**
+  - [x] Upgrade `select.twig` (`ui_select`) to custom interactive `.ui-select-shell` (`data-module="UiSelect"`) with hidden `.ui-select-native`, custom `.ui-select-trigger`, floating `.ui-select-popover`, search filter, and `.ui-select-option` items with `fa-solid fa-check`
+  - [x] Upgrade `input.twig` (`ui_input`) to custom `.ui-input-shell` (`data-module="UiInput"`) with contextual Font Awesome leading icons, password show/hide toggle, search clear button, and number `-`/`+` stepper buttons
+  - [x] Upgrade `textarea.twig` (`ui_textarea`), `checkbox.twig` (`ui_checkbox` with custom `.ui-check-box` + `fa-solid fa-check` and `.ui-switch-track`), and `button.twig` (`ui_button`)
+- [x] **Phase 38 — Unified UI Controls CSS & ES Modules (`themes/default` + Child Themes):**
+  - [x] Create `themes/default/assets/dist/css/ui-controls.css` and `themes/default/assets/dist/modules/{UiSelect,UiInput,UiTextarea}.js`, register in `themes/default/theme.json`, clean up legacy raw `input`/`select`/`textarea` CSS rules, and publish assets
+- [x] **Phase 39 — Architecture & Feature Test Suite for Custom UI Component Library:**
+  - [x] Enforce custom `.ui-*-shell` rendering in `CodebaseArchitectureTest` and add `UiComponentLibraryFeatureTest`
+- [x] **Phase 40 — Live Headless Browser E2E Verification (`v1.5.0`):**
+  - [x] Run live Chromium browser E2E verification across `themes/default`, `themes/admin-default`, `themes/admin-ocean`, and attached extensions (`UiSelect`, `UiInput`, `UiTextarea`, `AdminSidebar`, `ThemeToggle`), update `MEMORY.md` & `CHANGELOG.md`, and commit
+
+

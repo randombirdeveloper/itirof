@@ -24,10 +24,7 @@
         {{ ui_textarea({name: 'body', required: true, minlength: 15, maxlength: 5000, placeholder: props.placeholder|default(t('theme.confession.body_placeholder')), data: {'char-input': true, 'char-counter': 'composer'}}) }}
         <div class="composer-bottom-row">
             <span class="char-counter" data-counter-id="composer">0 / 5000</span>
-            <button type="submit" class="btn btn-primary">
-                <i class="fa-solid fa-paper-plane" aria-hidden="true"></i>
-                <span>{{ props.submit_label|default(t('theme.confession.submit_button')) }}</span>
-            </button>
+            {{ ui_button({type: 'submit', variant: 'primary', icon: 'fa-solid fa-paper-plane', label: props.submit_label|default(t('theme.confession.submit_button'))}) }}
         </div>
     </form>
 </section>

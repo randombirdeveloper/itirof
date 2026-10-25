@@ -228,6 +228,11 @@ final class CodebaseArchitectureTest extends TestCase
                 }
             }
         }
+
+        self::assertStringContainsString('data-module="UiSelect"', (string) file_get_contents($formDir . 'select.twig'));
+        self::assertStringContainsString('data-module="UiInput"', (string) file_get_contents($formDir . 'input.twig'));
+        self::assertStringContainsString('data-module="UiTextarea"', (string) file_get_contents($formDir . 'textarea.twig'));
+        self::assertStringContainsString('ui-check-shell', (string) file_get_contents($formDir . 'checkbox.twig'));
     }
 
     private function classNameFromFile(string $file): ?string
@@ -257,7 +262,8 @@ final class CodebaseArchitectureTest extends TestCase
         $candidates = [
             $root . '/MEMORY.md', $root . '/README.md', $root . '/CHANGELOG.md', $root . '/docs/HOSTING.md',
             $root . '/docs/EXTENSIONS.md', $root . '/docs/PAGEBUILDER.md', $root . '/docs/ADMIN_PANEL.md',
-            $root . '/docs/ROADMAP.md', $root . '/docker-compose.yml', $root . '/docker-compose.override.yml', $root . '/docker-compose.prod.yml',
+            $root . '/docs/UI_COMPONENTS.md', $root . '/docs/ROADMAP.md',
+            $root . '/docker-compose.yml', $root . '/docker-compose.override.yml', $root . '/docker-compose.prod.yml',
         ];
         foreach (['app', 'tests', 'config', 'database', 'bin', 'public', 'resources', 'extensions', 'themes', 'assets', 'docker', 'deploy'] as $dir) {
             $candidates = array_merge($candidates, $this->filesInDirectory($root . '/' . $dir));

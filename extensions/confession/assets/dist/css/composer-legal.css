@@ -64,30 +64,10 @@
   gap: 8px;
 }
 
-.composer-card .composer-meta-row input,
-.composer-card .composer-meta-row select {
-  flex: 1 1 150px;
+.composer-card .composer-meta-row > .ui-input-shell,
+.composer-card .composer-meta-row > .ui-select-shell {
+  flex: 1 1 170px;
   min-width: 0;
-  height: 36px;
-  padding: 0 12px;
-  border-radius: var(--radius-sm);
-  background: var(--color-bg-sunken);
-  border: 1px solid var(--color-border);
-  font-size: 0.82rem;
-  color: var(--color-text);
-}
-
-.composer-card textarea {
-  width: 100%;
-  min-height: 104px;
-  resize: vertical;
-  background: var(--color-bg-sunken);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  padding: 12px 14px;
-  font-size: 0.92rem;
-  line-height: 1.55;
-  outline: none;
 }
 
 .composer-card .composer-bottom-row {

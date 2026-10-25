@@ -76,6 +76,15 @@ final class HttpFactory implements
         $uriString = isset($_SERVER['REQUEST_URI']) && is_string($_SERVER['REQUEST_URI'])
             ? $_SERVER['REQUEST_URI']
             : '/';
+        $host = isset($_SERVER['HTTP_HOST']) && is_string($_SERVER['HTTP_HOST']) && $_SERVER['HTTP_HOST'] !== ''
+            ? $_SERVER['HTTP_HOST']
+            : 'localhost';
+        $scheme = isset($_SERVER['HTTPS']) && is_string($_SERVER['HTTPS']) && strtolower($_SERVER['HTTPS']) !== 'off'
+            ? 'https'
+            : 'http';
+        if (str_starts_with($uriString, '/')) {
+            $uriString = $scheme . '://' . $host . $uriString;
+        }
 
         $headers = [];
         foreach ($_SERVER as $key => $value) {

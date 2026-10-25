@@ -3,7 +3,7 @@
 > Read this file first on every command. Update it after every command. Detailed split sections live in `docs/memory/inventory.md` and `docs/memory/testing.md`.
 
 - **Last updated:** 2026-10-25
-- **Current roadmap phase:** Phase 36 complete (`v1.4.0` — Modular Admin Panel, `ADMIN_DIR` Child Routing, Dynamic Extension Admin Attachment, Class-Rendered 3-State Icon Sidebar, and Pluggable Admin Themes)
+- **Current roadmap phase:** Phase 40 complete (`v1.5.0` — Unified Custom UI Component Library & Live Headless Browser E2E Verification)
 - **Last commit:** `HEAD`
 
 ---
@@ -24,7 +24,7 @@ Domain-agnostic PHP framework (`app/framework`, root namespace `App\`). No fixed
 | Twig | `v3.30.0` | autoescape on |
 | phpMyAdmin | `5.2.1` | `dev` profile only |
 | Composer | `2.10.3` | `composer audit` in CI |
-| PHPUnit | `12.5.40` | Unit, Integration, Feature, Architecture (`120` tests) |
+| PHPUnit | `12.5.40` | Unit, Integration, Feature, Architecture (`121` tests) |
 | PHPStan | `2.3.1` | `level: max` |
 | PHP-CS-Fixer | `v3.75.0` | `@PER-CS2.0` |
 
@@ -76,8 +76,8 @@ See [`docs/memory/inventory.md`](docs/memory/inventory.md) for the full Layer Ma
 | Item | Type | Status | Hook points or hooks used |
 |---|---|---|---|
 | `HookDispatcher` | Core Hook System | active | All `HookName` cases (`HookName::LAYOUT_SLOT`, `HookName::HEADER_AFTER`, `HookName::FOOTER_BEFORE`, etc.) |
-| `themes/default` | Default Public Theme (`vendor/default-theme`) | active | 100% domain-agnostic layout hook points (`header.after`, `footer.before`, `layout.slot`), self-hosted Font Awesome 6 Free webfonts, 9 modular CSS + 3 ES module JS, 8 generic Pagebuilder components |
-| `themes/admin-default` | Default Admin Theme (`vendor/admin-default-theme`, Phases 32–33) | active | `"parent": "default"`, inherits `tokens.css`/`base.css`/`icons.css`/`ThemeToggle.js` for 100% visual & color parity, 3 modular admin CSS + `AdminSidebar.js` (3-state `expanded`/`icons`/`collapsed`), 16 `components/admin/*.twig` + 6 core `admin/*.twig` views |
+| `themes/default` | Default Public Theme (`vendor/default-theme`) | active | 100% domain-agnostic layout hook points (`header.after`, `footer.before`, `layout.slot`), self-hosted Font Awesome 6 Free webfonts, 10 modular CSS (including `ui-controls.css`) + 6 ES module JS (`ThemeToggle`, `WidgetTabs`, `DialogModal`, `UiSelect`, `UiInput`, `UiTextarea`), 8 generic Pagebuilder components |
+| `themes/admin-default` | Default Admin Theme (`vendor/admin-default-theme`, Phases 32–33) | active | `"parent": "default"`, inherits `tokens.css`/`base.css`/`icons.css`/`ui-controls.css` + `ThemeToggle.js`/`UiSelect.js`/`UiInput.js`/`UiTextarea.js` for 100% visual & color parity, 3 modular admin CSS + `AdminSidebar.js` (3-state `expanded`/`icons`/`collapsed`), 16 `components/admin/*.twig` + 6 core `admin/*.twig` views |
 | `themes/admin-ocean` | Secondary Admin Theme (`vendor/admin-ocean-theme`, Phase 35) | available | `"parent": "admin-default"`, custom ocean header/topbar override (`views/components/admin/topbar.twig`, `admin-ocean.css`) proving unlimited pluggable admin themes via `ConfigKey::VIEW_ADMIN_THEME` |
 | `extensions/example` | Sample Extension (`vendor/example`) | available | Hooks `header.after` via `HeaderBadge`; `ExampleItem` entity & `ExampleItemRepository` |
 | `extensions/auth` | Auth Portal Plugin (`vendor/auth`, Phase 30) | available | Ready-to-attach authentication portal (`auth-card` component, 3 localized GET views + 6 POST endpoints wrapping `UserService`, `AuthServiceInterface`, `PasswordResetService`, `EmailVerificationService`) |
@@ -96,7 +96,7 @@ See [`docs/memory/inventory.md`](docs/memory/inventory.md) for the full Layer Ma
 
 ## 12. Test Inventory
 
-See [`docs/memory/testing.md`](docs/memory/testing.md) for the complete Unit, Integration, Feature, and Architecture test inventory (`120` tests, `416,576` assertions).
+See [`docs/memory/testing.md`](docs/memory/testing.md) for the complete Unit, Integration, Feature, and Architecture test inventory (`121` tests, `418,160` assertions).
 
 ---
 
@@ -108,7 +108,7 @@ See [`docs/memory/decisions.md`](docs/memory/decisions.md) for detailed architec
 
 ## 14. Open Tasks
 
-- None. All roadmap phases (Phases 0–36, `v1.4.0`) are complete.
+- None. All roadmap phases (Phases 0–40, `v1.5.0`) are complete.
 
 ---
 
@@ -132,5 +132,6 @@ See [`docs/memory/decisions.md`](docs/memory/decisions.md) for detailed architec
 | 2026-10-24 | Complete Phases 0–20 (`v1.0.0` core + `v1.1.0` Runtime Bootstrap, Theme Component Contract, Menu Extension, Pagebuilder Backend/Form/DnD/Hardening, Fluent `SchemaBuilder`, `ThemeManager` assets, `PagebuilderHook::COMPONENT_DATA`) | `app/*`, `extensions/{menu,pagebuilder}/*`, `themes/default/*`, `tests/*`, `docs/*` | `3491372`..`79ad342` |
 | 2026-10-25 | Complete Phases 21–27 (`v1.2.0` `extensions/confession` + `v1.2.1` Strict Core & Default Theme Isolation + 100% ORM & Repository Enforcement) | `app/*`, `extensions/*`, `themes/default/*`, `tests/*`, `docs/*` | `ce232cf`..`6cc3cae` |
 | 2026-10-25 | Complete Phases 28–30 (`v1.3.0`): Confession collision-safe serials, view counter, dynamic `?category=&tag=&page=` feed filtering, appeal tracking code lookup (`TRK-YYYY-XXXXXX`), `ConfessionAdminService`/`ConfessionAdminController` moderation panel (`confession.view`/`moderate`/`settings`), and ready-to-attach `extensions/auth` (`vendor/auth`) portal plugin | `extensions/confession/*`, `extensions/auth/*`, `CHANGELOG.md`, `MEMORY.md`, `docs/*` | `1a96574`..`c852e69` |
-| 2026-10-25 | Complete Phases 31–36 (`v1.4.0`): Separate `routes.php` files, `FileConfig::ADMIN_DIR` child routing, `AdminNavigationRegistry` + `AdminSidebarRenderer` (3-state `expanded`/`icons`/`collapsed` icon sidebar, RBAC filtering, `pageName` active matching), `themes/admin-default` (`"parent": "default"`, 16 `components/admin/*.twig` + 5 `components/form/*.twig`), core admin controllers/services (`dashboard`, `extensions`, `themes`, `users`, `roles`, `audit-logs`), dynamic extension admin attachment (`menu`, `pagebuilder`, `confession`), and pluggable `themes/admin-ocean` | `app/*`, `resources/*`, `themes/{admin-default,admin-ocean}/*`, `extensions/{menu,pagebuilder,confession}/*`, `tests/*`, `docs/*`, `CHANGELOG.md`, `MEMORY.md` | `39b6679`..`HEAD` |
+| 2026-10-25 | Complete Phases 31–36 (`v1.4.0`): Separate `routes.php` files, `FileConfig::ADMIN_DIR` child routing, `AdminNavigationRegistry` + `AdminSidebarRenderer` (3-state `expanded`/`icons`/`collapsed` icon sidebar, RBAC filtering, `pageName` active matching), `themes/admin-default` (`"parent": "default"`, 16 `components/admin/*.twig` + 5 `components/form/*.twig`), core admin controllers/services (`dashboard`, `extensions`, `themes`, `users`, `roles`, `audit-logs`), dynamic extension admin attachment (`menu`, `pagebuilder`, `confession`), and pluggable `themes/admin-ocean` | `app/*`, `resources/*`, `themes/{admin-default,admin-ocean}/*`, `extensions/{menu,pagebuilder,confession}/*`, `tests/*`, `docs/*`, `CHANGELOG.md`, `MEMORY.md` | `39b6679`..`f8666ff` |
+| 2026-10-25 | Complete Phases 37–40 (`v1.5.0`): Unified Custom UI Component Library (`docs/UI_COMPONENTS.md`, custom `.ui-select-shell` + `UiSelect.js`, `.ui-input-shell` + `UiInput.js`, `.ui-textarea-shell` + `UiTextarea.js`, `.ui-check-shell`, `.btn.ui-btn`, `ui-controls.css`), `HttpFactory::fromGlobals()` host/scheme resolution, `UiComponentLibraryFeatureTest`, and live Chromium E2E browser verification | `resources/views/components/form/*`, `themes/default/*`, `themes/admin-default/*`, `extensions/confession/*`, `app/Http/Message/HttpFactory.php`, `tests/*`, `docs/*`, `CHANGELOG.md`, `MEMORY.md` | `HEAD` |
 

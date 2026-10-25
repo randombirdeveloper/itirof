@@ -1,0 +1,274 @@
+.ui-input-shell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 40px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+}
+
+.ui-input-shell:hover {
+  border-color: var(--color-text-dim);
+}
+
+.ui-input-shell:focus-within {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-primary-soft);
+  background: var(--color-surface-elevated);
+}
+
+.ui-input-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding-left: 12px;
+  padding-right: 2px;
+  color: var(--color-text-dim);
+  font-size: 0.86rem;
+  pointer-events: none;
+  flex-shrink: 0;
+}
+
+.ui-input-shell:focus-within .ui-input-icon {
+  color: var(--color-primary-text);
+}
+
+.ui-input-control {
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  height: 38px;
+  padding: 0 12px;
+  border: none;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-size: 0.87rem;
+  outline: none;
+  appearance: none;
+}
+
+.ui-input-control::-webkit-outer-spin-button,
+.ui-input-control::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.ui-input-control[type="number"] {
+  -moz-appearance: textfield;
+}
+
+.ui-input-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding-right: 6px;
+  flex-shrink: 0;
+}
+
+.ui-input-action,
+.ui-input-step {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  background: var(--color-bg-sunken);
+  color: var(--color-text-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.76rem;
+  cursor: pointer;
+  transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+}
+
+.ui-input-action[hidden] {
+  display: none;
+}
+
+.ui-input-action:hover,
+.ui-input-step:hover {
+  background: var(--color-primary-soft);
+  color: var(--color-primary-text);
+  border-color: var(--color-border-accent);
+}
+
+.ui-select-shell {
+  position: relative;
+  width: 100%;
+  min-width: 145px;
+}
+
+.ui-select-native {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+  pointer-events: none;
+}
+
+.ui-select-trigger {
+  width: 100%;
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 0.87rem;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+}
+
+.ui-select-trigger:hover {
+  border-color: var(--color-text-dim);
+}
+
+.ui-select-shell.is-open .ui-select-trigger,
+.ui-select-trigger:focus-visible {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-primary-soft);
+  background: var(--color-surface-elevated);
+}
+
+.ui-select-trigger-main {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  flex: 1;
+}
+
+.ui-select-lead-icon {
+  color: var(--color-primary-text);
+  font-size: 0.82rem;
+  flex-shrink: 0;
+}
+
+.ui-select-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ui-select-chevron {
+  font-size: 0.75rem;
+  color: var(--color-text-dim);
+  transition: transform 0.18s ease, color 0.18s ease;
+  flex-shrink: 0;
+}
+
+.ui-select-shell.is-open .ui-select-chevron {
+  transform: rotate(180deg);
+  color: var(--color-primary-text);
+}
+
+.ui-select-popover {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  min-width: 190px;
+  z-index: 90;
+  background: var(--color-surface-elevated);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+  padding: 6px;
+}
+
+.ui-select-popover[hidden] {
+  display: none;
+}
+
+.ui-select-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  margin-bottom: 6px;
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-sunken);
+  border: 1px solid var(--color-border);
+  color: var(--color-text-dim);
+  font-size: 0.8rem;
+}
+
+.ui-select-search-input {
+  width: 100%;
+  border: none;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-size: 0.82rem;
+  outline: none;
+}
+
+.ui-select-listbox {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.ui-select-option {
+  width: 100%;
+  padding: 8px 10px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-secondary);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+  text-align: left;
+}
+
+.ui-select-option[hidden] {
+  display: none;
+}
+
+.ui-select-option:hover,
+.ui-select-option:focus-visible {
+  outline: none;
+  background: var(--color-surface-hover);
+  color: var(--color-text);
+}
+
+.ui-select-option.is-selected {
+  background: var(--color-primary-soft);
+  color: var(--color-primary-text);
+  font-weight: 600;
+}
+
+.ui-select-option-check {
+  opacity: 0;
+  font-size: 0.76rem;
+  color: var(--color-primary);
+}
+
+.ui-select-option.is-selected .ui-select-option-check {
+  opacity: 1;
+}

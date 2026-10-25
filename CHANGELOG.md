@@ -15,6 +15,17 @@ Rules for agents:
 
 ---
 
+## [1.5.0] - 2026-10-25
+
+### Added
+
+- Phase 37: Upgraded centralized UI Component Library (`resources/views/components/form/*` — `ui_select`, `ui_input`, `ui_textarea`, `ui_checkbox`, `ui_button`) to render custom-styled, interactive shells (`.ui-select-shell[data-module="UiSelect"]` with visually-hidden `.ui-select-native`, custom `.ui-select-trigger` combobox, floating `.ui-select-popover`, optional `.ui-select-search-input`, and `.ui-select-option` items with `fa-solid fa-check`; `.ui-input-shell[data-module="UiInput"]` with contextual Font Awesome leading icons, password show/hide toggle, search clear button, and number `-`/`+` steppers; `.ui-textarea-shell[data-module="UiTextarea"]` with live character counter; `.ui-check-shell` with custom `.ui-check-box` and `.ui-switch-track`).
+- Phase 38: Added `themes/default/assets/dist/css/ui-controls.css` and ES modules `themes/default/assets/dist/modules/{UiSelect,UiInput,UiTextarea}.js`, registered them in `themes/default/theme.json` (inherited automatically by `themes/admin-default` and `themes/admin-ocean`), added all admin/UI Font Awesome glyph variables to `themes/default/assets/dist/css/icons.css`, and eliminated competing native `input`/`select`/`textarea` selectors across theme and extension stylesheets.
+- Phase 39: Added `UiComponentLibraryFeatureTest` and strengthened `CodebaseArchitectureTest` to verify custom `.ui-*-shell` rendering across `themes/default`, `themes/admin-default`, and extensions.
+- Phase 40: Executed live headless Chromium E2E verification across `/tr/itiraflar`, `/tr/itiraz-kaldirma`, `/tr/giris`, `/en/admin/dashboard`, and `/en/admin/users`, and updated `HttpFactory::fromGlobals()` to include scheme and host when resolving relative `REQUEST_URI`s.
+
+---
+
 ## [1.4.0] - 2026-10-25
 
 ### Added

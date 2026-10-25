@@ -121,7 +121,6 @@
 
 <aside class="floating-widget search-widget-box" data-dialog-panel="searchWidget" aria-hidden="true">
     <form action="{{ home_url|default(route('home')) }}" method="get" class="search-input-wrap">
-        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
         {{ ui_input({type: 'search', name: 'tag', placeholder: t('theme.shell.search_placeholder'), aria_label: t('theme.shell.quick_search')}) }}
         <button type="button" class="btn btn-ghost btn-sm" data-dialog-close>{{ t('theme.shell.esc') }}</button>
     </form>

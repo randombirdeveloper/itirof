@@ -47,7 +47,7 @@
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-sm);
-  overflow: hidden;
+  overflow: visible;
 }
 
 .admin-panel-header {
@@ -80,7 +80,7 @@
 
 .admin-table-wrap {
   width: 100%;
-  overflow-x: auto;
+  overflow: visible;
 }
 
 .admin-table {
@@ -142,9 +142,16 @@
 
 .admin-inline-actions {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   gap: 0.5rem;
+}
+
+.admin-inline-actions .ui-select-shell {
+  width: auto;
+  min-width: 11.5rem;
+  max-width: 14.5rem;
+  flex: 1 1 11.5rem;
 }
 
 .admin-grid-2 {
@@ -152,3 +159,4 @@
   grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
   gap: 1.25rem;
 }
+
