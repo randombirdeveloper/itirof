@@ -54,8 +54,9 @@ final readonly class WordfilterService
 
                 if ($this->normalizer->matches($value, $normalized, $mode)) {
                     $termId = (int) ($termEntity->id() ?? 0);
-                    $termEntity->fill([WordfilterColumn::HIT_COUNT->value => $termEntity->hitCount() + 1]);
-                    $this->terms->save($termEntity);
+                    if ($termId > 0) {
+                        $this->terms->incrementHitCount($termId, 1);
+                    }
                     $this->hits->record($termId, $subject->context, $field, hash('sha256', $value));
 
                     if ($config['reveal_term']) {

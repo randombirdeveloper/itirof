@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Extensions\Confession\Controllers;
 
+use App\Contracts\RouterInterface;
+use App\Contracts\SessionInterface;
 use App\Contracts\TranslatorInterface;
 use App\Enums\HttpStatus;
 use App\Enums\LangKey;
@@ -16,6 +18,7 @@ use Extensions\Confession\DTO\Request\LookupAppealRequest;
 use Extensions\Confession\DTO\Request\ToggleReactionRequest;
 use Extensions\Confession\DTO\Response\ConfessionActionResponse;
 use Extensions\Confession\Enums\ConfessionLang;
+use Extensions\Confession\Enums\ConfessionRoute;
 use Extensions\Confession\Services\AppealService;
 use Extensions\Confession\Services\CommentService;
 use Extensions\Confession\Services\ConfessionService;
@@ -32,14 +35,17 @@ final readonly class ConfessionActionController
         private AppealService $appeals,
         private TranslatorInterface $translator,
         private JsonResponder $responder = new JsonResponder(),
+        private ?RouterInterface $router = null,
+        private ?SessionInterface $session = null,
     ) {}
 
     public function storeConfession(CreateConfessionRequest $request, ServerRequestInterface $httpRequest): ResponseInterface
     {
-        $confession = $this->confessions->create($request, null, null);
+        $confession = $this->confessions->create($request, $this->actorId($httpRequest), $this->clientIp($httpRequest));
+        $message = $this->translator->get(ConfessionLang::MSG_CONFESSION_CREATED->value);
         $dto = new ConfessionActionResponse(
             action: 'confession.store',
-            message: $this->translator->get(ConfessionLang::MSG_CONFESSION_CREATED->value),
+            message: $message,
             payload: [
                 'id' => $confession->id() ?? 0,
                 'serial_code' => $confession->serialCode(),
@@ -48,15 +54,23 @@ final readonly class ConfessionActionController
             ],
         );
 
-        return $this->responder->respond($dto, HttpStatus::CREATED);
+        return $this->responder->respondOrRedirect(
+            $httpRequest,
+            $dto,
+            HttpStatus::CREATED,
+            $this->url(ConfessionRoute::HOME->value),
+            $this->session,
+            $message,
+        );
     }
 
     public function storeComment(CreateCommentRequest $request, ServerRequestInterface $httpRequest): ResponseInterface
     {
-        $comment = $this->comments->create($request->id, $request, null, null);
+        $comment = $this->comments->create($request->id, $request, $this->actorId($httpRequest), $this->clientIp($httpRequest));
+        $message = $this->translator->get(ConfessionLang::MSG_COMMENT_CREATED->value);
         $dto = new ConfessionActionResponse(
             action: 'comment.store',
-            message: $this->translator->get(ConfessionLang::MSG_COMMENT_CREATED->value),
+            message: $message,
             payload: [
                 'id' => $comment->id() ?? 0,
                 'confession_id' => $comment->confessionId(),
@@ -64,7 +78,14 @@ final readonly class ConfessionActionController
             ],
         );
 
-        return $this->responder->respond($dto, HttpStatus::CREATED);
+        return $this->responder->respondOrRedirect(
+            $httpRequest,
+            $dto,
+            HttpStatus::CREATED,
+            $this->url(ConfessionRoute::HOME->value),
+            $this->session,
+            $message,
+        );
     }
 
     public function toggleReaction(ToggleReactionRequest $request, ServerRequestInterface $httpRequest): ResponseInterface
@@ -82,17 +103,25 @@ final readonly class ConfessionActionController
 
     public function storeAppeal(CreateAppealRequest $request, ServerRequestInterface $httpRequest): ResponseInterface
     {
-        $appeal = $this->appeals->create($request, null, $this->clientIp($httpRequest));
+        $appeal = $this->appeals->create($request, $this->actorId($httpRequest), $this->clientIp($httpRequest));
+        $message = $this->translator->get(ConfessionLang::MSG_APPEAL_CREATED->value, ['code' => $appeal->trackingCode()]);
         $dto = new ConfessionActionResponse(
             action: 'appeal.store',
-            message: $this->translator->get(ConfessionLang::MSG_APPEAL_CREATED->value, ['code' => $appeal->trackingCode()]),
+            message: $message,
             payload: [
                 'id' => $appeal->id() ?? 0,
                 'tracking_code' => $appeal->trackingCode(),
             ],
         );
 
-        return $this->responder->respond($dto, HttpStatus::CREATED);
+        return $this->responder->respondOrRedirect(
+            $httpRequest,
+            $dto,
+            HttpStatus::CREATED,
+            $this->url(ConfessionRoute::APPEAL->value),
+            $this->session,
+            $message,
+        );
     }
 
     public function lookupAppeal(LookupAppealRequest $request): ResponseInterface
@@ -109,6 +138,22 @@ final readonly class ConfessionActionController
         );
 
         return $this->responder->respond($dto, HttpStatus::OK);
+    }
+
+    private function actorId(ServerRequestInterface $request): ?int
+    {
+        $id = $request->getAttribute('auth_user_id');
+
+        return is_int($id) && $id > 0 ? $id : null;
+    }
+
+    private function url(string $routeName): string
+    {
+        if ($this->router === null || !isset($this->router->routes()[$routeName])) {
+            return '';
+        }
+
+        return $this->router->url($routeName, [], $this->translator->locale());
     }
 
     private function clientIp(ServerRequestInterface $request): ?string

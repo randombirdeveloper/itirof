@@ -35,8 +35,11 @@ final readonly class FranchiseActionController
 
     public function apply(SubmitFranchiseApplicationRequest $dto, ServerRequestInterface $request): ResponseInterface
     {
+        $attrIp = $request->getAttribute('client_ip');
         $params = $request->getServerParams();
-        $ip = is_string($params['REMOTE_ADDR'] ?? null) ? $params['REMOTE_ADDR'] : '127.0.0.1';
+        $ip = is_string($attrIp) && $attrIp !== ''
+            ? $attrIp
+            : (is_string($params['REMOTE_ADDR'] ?? null) ? $params['REMOTE_ADDR'] : '127.0.0.1');
         $ipHash = hash('sha256', 'franchise_apply|' . $ip);
 
         $result = $this->service->submitApplication(
@@ -60,6 +63,8 @@ final readonly class FranchiseActionController
                 $ok ? HttpStatus::CREATED : HttpStatus::UNPROCESSABLE_ENTITY,
             );
         }
+
+        $this->session->flash($message, $ok ? 'success' : 'danger');
 
         return new Response(HttpStatus::FOUND->value, [
             'Location' => $this->router->url(FranchiseRoute::DIRECTORY->value),

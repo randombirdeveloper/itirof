@@ -148,6 +148,35 @@ final class SessionManager implements SessionInterface
         return $cookieName . '=' . $id . '; ' . implode('; ', $flags);
     }
 
+    public function flash(string $message, string $type = 'success'): void
+    {
+        $this->ensureStarted();
+        $this->data[SessionKey::FLASH_MESSAGE->value] = $message;
+        $this->data[SessionKey::FLASH_TYPE->value] = $type;
+        $this->persist();
+    }
+
+    public function pullFlash(): ?array
+    {
+        if ($this->sessionId === '') {
+            return null;
+        }
+        $msg = $this->data[SessionKey::FLASH_MESSAGE->value] ?? null;
+        $type = $this->data[SessionKey::FLASH_TYPE->value] ?? 'info';
+        if (!is_string($msg) || $msg === '') {
+            return null;
+        }
+        unset($this->data[SessionKey::FLASH_MESSAGE->value], $this->data[SessionKey::FLASH_TYPE->value]);
+        if ($this->persisted) {
+            $this->persist();
+        }
+
+        return [
+            'message' => $msg,
+            'type' => is_string($type) && $type !== '' ? $type : 'info',
+        ];
+    }
+
     private function ensureStarted(): void
     {
         if ($this->sessionId === '') {

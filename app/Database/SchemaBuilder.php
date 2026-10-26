@@ -24,6 +24,7 @@ final readonly class SchemaBuilder
             function (TableBlueprint $bp) use ($tableName): void {
                 $this->executeCreate($tableName, $bp);
             },
+            fn(BackedEnum|string $ref): string => $this->resolveTableName($ref),
         );
 
         if ($callback !== null) {

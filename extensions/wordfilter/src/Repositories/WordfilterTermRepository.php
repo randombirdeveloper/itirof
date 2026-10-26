@@ -57,6 +57,13 @@ final class WordfilterTermRepository extends BaseRepository
         return $term->save();
     }
 
+    public function incrementHitCount(int $id, int $delta = 1): void
+    {
+        if ($delta !== 0) {
+            $this->query()->where(WordfilterColumn::ID, $id)->increment(WordfilterColumn::HIT_COUNT, $delta);
+        }
+    }
+
     public function deleteById(int $id): void
     {
         $this->query()->where(WordfilterColumn::ID, $id)->delete();

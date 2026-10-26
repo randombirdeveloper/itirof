@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Extensions\Franchise\Controllers;
 
 use App\Contracts\RouterInterface;
+use App\Contracts\SessionInterface;
 use App\Contracts\SiteContextInterface;
 use App\Contracts\TranslatorInterface;
 use App\Contracts\ViewRendererInterface;
@@ -40,6 +41,7 @@ final readonly class FranchiseAdminController
         private RouterInterface $router,
         private SiteContextInterface $siteContext,
         private JsonResponder $json = new JsonResponder(),
+        private ?SessionInterface $session = null,
     ) {}
 
     public function index(ServerRequestInterface $request): ResponseInterface
@@ -210,6 +212,10 @@ final readonly class FranchiseAdminController
                 new FranchiseActionResponse($ok, $message, $data),
                 $ok ? HttpStatus::OK : HttpStatus::UNPROCESSABLE_ENTITY,
             );
+        }
+
+        if ($message !== '') {
+            $this->session?->flash($message, $ok ? 'success' : 'danger');
         }
 
         return new Response(HttpStatus::FOUND->value, [

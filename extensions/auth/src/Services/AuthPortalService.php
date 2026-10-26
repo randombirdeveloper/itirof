@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Extensions\Auth\Services;
 
+use App\Contracts\AuditLoggerInterface;
 use App\Contracts\AuthServiceInterface;
 use App\Contracts\ConfigInterface;
 use App\Contracts\ErrorHandlerInterface;
@@ -12,6 +13,7 @@ use App\DTO\Request\LoginRequest;
 use App\DTO\Request\RegisterUserRequest;
 use App\Enums\ConfigKey;
 use App\Enums\LangKey;
+use App\Enums\SecurityEvent;
 use App\Exceptions\AuthorizationException;
 use App\Services\EmailVerificationService;
 use App\Services\PasswordResetService;
@@ -34,6 +36,7 @@ final readonly class AuthPortalService
         private AuthSettingRepository $settings = new AuthSettingRepository(),
         private ?ConfigInterface $config = null,
         private ?ErrorHandlerInterface $errorHandler = null,
+        private ?AuditLoggerInterface $audit = null,
     ) {}
 
     public function getSettings(): array
@@ -80,7 +83,7 @@ final readonly class AuthPortalService
         return (bool) ($this->getSettings()['allow_password_reset'] ?? true);
     }
 
-    public function updateSettings(UpdateAuthSettingsRequest $request): array
+    public function updateSettings(UpdateAuthSettingsRequest $request, ?int $actorId = null, ?string $ipAddress = null): array
     {
         $allowReg = $request->allow_registration === 1;
         $allowLogin = $request->allow_login === 1;
@@ -93,23 +96,31 @@ final readonly class AuthPortalService
         $this->config?->set(ConfigKey::AUTH_ALLOW_REGISTRATION, $allowReg);
         $this->config?->set(ConfigKey::AUTH_ALLOW_LOGIN, $allowLogin);
 
-        return [
+        $result = [
             'allow_registration' => $allowReg,
             'allow_login' => $allowLogin,
             'allow_password_reset' => $allowReset,
         ];
+        $this->audit?->record(SecurityEvent::EXTENSION_ACTION, $actorId, [
+            'action' => 'auth.settings.update',
+            'settings' => $result,
+        ], $ipAddress);
+
+        return $result;
     }
 
     public function register(RegisterUserRequest $dto): array
     {
         $response = $this->users->register($dto);
         $entity = $this->userRepository->findById($response->id);
+        $token = null;
         if ($entity !== null) {
-            $this->emailVerification->generateToken($entity);
+            $token = $this->emailVerification->generateToken($entity);
         }
 
         return [
             'user' => $response->toArray(),
+            'verification_token_issued' => $token !== null,
         ];
     }
 

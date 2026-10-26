@@ -172,7 +172,7 @@ final readonly class CommentService
                 'confession_id' => $confessionId,
                 'comment_id' => $comment->id() ?? 0,
             ],
-            null,
+            $ip,
         );
 
         return $comment;

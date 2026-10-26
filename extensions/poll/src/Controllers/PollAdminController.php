@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Extensions\Poll\Controllers;
 
 use App\Contracts\RouterInterface;
+use App\Contracts\SessionInterface;
 use App\Contracts\TranslatorInterface;
 use App\Contracts\ViewRendererInterface;
 use App\Enums\HttpStatus;
@@ -31,6 +32,7 @@ final readonly class PollAdminController
         private TranslatorInterface $translator,
         private ?RouterInterface $router = null,
         private JsonResponder $responder = new JsonResponder(),
+        private ?SessionInterface $session = null,
     ) {}
 
     public function index(): ResponseInterface
@@ -54,10 +56,11 @@ final readonly class PollAdminController
 
     public function store(CreatePollRequest $request, ServerRequestInterface $httpRequest): ResponseInterface
     {
-        $poll = $this->admin->createPoll($request, null, $this->clientIp($httpRequest));
+        $poll = $this->admin->createPoll($request, $this->actorId($httpRequest), $this->clientIp($httpRequest));
+        $message = $this->translator->get(PollLang::MSG_POLL_CREATED->value, [], null, PollProvider::VENDOR_NAMESPACE);
         $dto = new PollActionResponse(
             action: 'poll.create',
-            message: $this->translator->get(PollLang::MSG_POLL_CREATED->value, [], null, PollProvider::VENDOR_NAMESPACE),
+            message: $message,
             payload: [
                 'id' => $poll->id() ?? 0,
                 'slug' => $poll->slug(),
@@ -67,15 +70,23 @@ final readonly class PollAdminController
             ],
         );
 
-        return $this->responder->respond($dto, HttpStatus::CREATED);
+        return $this->responder->respondOrRedirect(
+            $httpRequest,
+            $dto,
+            HttpStatus::CREATED,
+            $this->url(PollRoute::ADMIN_INDEX->value),
+            $this->session,
+            $message,
+        );
     }
 
     public function updateStatus(UpdatePollStatusRequest $request, ServerRequestInterface $httpRequest): ResponseInterface
     {
-        $poll = $this->admin->updateStatus($request, null, $this->clientIp($httpRequest));
+        $poll = $this->admin->updateStatus($request, $this->actorId($httpRequest), $this->clientIp($httpRequest));
+        $message = $this->translator->get(PollLang::MSG_POLL_UPDATED->value, [], null, PollProvider::VENDOR_NAMESPACE);
         $dto = new PollActionResponse(
             action: 'poll.update',
-            message: $this->translator->get(PollLang::MSG_POLL_UPDATED->value, [], null, PollProvider::VENDOR_NAMESPACE),
+            message: $message,
             payload: [
                 'id' => $poll->id() ?? 0,
                 'slug' => $poll->slug(),
@@ -85,19 +96,41 @@ final readonly class PollAdminController
             ],
         );
 
-        return $this->responder->respond($dto, HttpStatus::OK);
+        return $this->responder->respondOrRedirect(
+            $httpRequest,
+            $dto,
+            HttpStatus::OK,
+            $this->url(PollRoute::ADMIN_INDEX->value),
+            $this->session,
+            $message,
+        );
     }
 
     public function delete(DeletePollRequest $request, ServerRequestInterface $httpRequest): ResponseInterface
     {
-        $this->admin->deletePoll($request, null, $this->clientIp($httpRequest));
+        $this->admin->deletePoll($request, $this->actorId($httpRequest), $this->clientIp($httpRequest));
+        $message = $this->translator->get(PollLang::MSG_POLL_DELETED->value, [], null, PollProvider::VENDOR_NAMESPACE);
         $dto = new PollActionResponse(
             action: 'poll.delete',
-            message: $this->translator->get(PollLang::MSG_POLL_DELETED->value, [], null, PollProvider::VENDOR_NAMESPACE),
+            message: $message,
             payload: ['id' => $request->poll_id],
         );
 
-        return $this->responder->respond($dto, HttpStatus::OK);
+        return $this->responder->respondOrRedirect(
+            $httpRequest,
+            $dto,
+            HttpStatus::OK,
+            $this->url(PollRoute::ADMIN_INDEX->value),
+            $this->session,
+            $message,
+        );
+    }
+
+    private function actorId(ServerRequestInterface $request): ?int
+    {
+        $id = $request->getAttribute('auth_user_id');
+
+        return is_int($id) && $id > 0 ? $id : null;
     }
 
     private function url(string $routeName, array $params = []): string
@@ -111,6 +144,10 @@ final readonly class PollAdminController
 
     private function clientIp(ServerRequestInterface $request): ?string
     {
+        $attrIp = $request->getAttribute('client_ip');
+        if (is_string($attrIp) && $attrIp !== '') {
+            return $attrIp;
+        }
         $server = $request->getServerParams();
         $ip = $server['REMOTE_ADDR'] ?? null;
 

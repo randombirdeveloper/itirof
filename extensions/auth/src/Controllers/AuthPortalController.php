@@ -5,14 +5,15 @@ declare(strict_types=1);
 namespace Extensions\Auth\Controllers;
 
 use App\Contracts\RouterInterface;
+use App\Contracts\SessionInterface;
 use App\Contracts\TranslatorInterface;
 use App\Contracts\ViewRendererInterface;
 use App\DTO\Request\LoginRequest;
 use App\DTO\Request\RegisterUserRequest;
 use App\Enums\HttpStatus;
 use App\Enums\Locale;
+use App\Enums\RouteName;
 use App\Http\JsonResponder;
-use App\Http\Message\Response;
 use Extensions\Auth\DTO\Request\PasswordResetConfirmRequest;
 use Extensions\Auth\DTO\Request\PasswordResetLinkRequest;
 use Extensions\Auth\DTO\Request\UpdateAuthSettingsRequest;
@@ -33,6 +34,7 @@ final readonly class AuthPortalController
         private TranslatorInterface $translator,
         private ?RouterInterface $router = null,
         private JsonResponder $responder = new JsonResponder(),
+        private ?SessionInterface $session = null,
     ) {}
 
     public function showLogin(): ResponseInterface
@@ -74,93 +76,147 @@ final readonly class AuthPortalController
         );
     }
 
-    public function updateSettings(UpdateAuthSettingsRequest $request, ServerRequestInterface $httpRequest): ResponseInterface
+    public function updateSettings(UpdateAuthSettingsRequest $request, ?ServerRequestInterface $httpRequest = null): ResponseInterface
     {
-        $payload = $this->portal->updateSettings($request);
-        $target = $this->url(AuthRoute::ADMIN_INDEX->value);
-        if ($this->wantsHtml($httpRequest) && $target !== '') {
-            return new Response(HttpStatus::FOUND->value, ['Location' => $target]);
-        }
-
+        $actorId = is_int($httpRequest?->getAttribute('auth_user_id')) ? $httpRequest->getAttribute('auth_user_id') : null;
+        $ip = $httpRequest !== null ? $this->clientIp($httpRequest) : null;
+        $payload = $this->portal->updateSettings($request, $actorId, $ip);
+        $message = $this->translator->get(AuthLang::MSG_SETTINGS_SAVED->value);
         $dto = new AuthPortalResponse(
             action: 'auth.settings.update',
-            message: $this->translator->get(AuthLang::MSG_SETTINGS_SAVED->value),
+            message: $message,
             payload: $payload,
         );
 
-        return $this->responder->respond($dto, HttpStatus::OK);
+        return $this->responder->respondOrRedirect(
+            $httpRequest,
+            $dto,
+            HttpStatus::OK,
+            $this->url(AuthRoute::ADMIN_INDEX->value),
+            $this->session,
+            $message,
+        );
     }
 
-    public function register(RegisterUserRequest $request): ResponseInterface
+    public function register(RegisterUserRequest $request, ?ServerRequestInterface $httpRequest = null): ResponseInterface
     {
         $payload = $this->portal->register($request);
+        $message = $this->translator->get(AuthLang::MSG_REGISTERED->value);
         $dto = new AuthPortalResponse(
             action: 'auth.register',
-            message: $this->translator->get(AuthLang::MSG_REGISTERED->value),
+            message: $message,
             payload: $payload,
         );
 
-        return $this->responder->respond($dto, HttpStatus::CREATED);
+        return $this->responder->respondOrRedirect(
+            $httpRequest,
+            $dto,
+            HttpStatus::CREATED,
+            $this->url(AuthRoute::LOGIN_PAGE->value),
+            $this->session,
+            $message,
+        );
     }
 
     public function verifyEmail(VerifyEmailTokenRequest $request, ServerRequestInterface $httpRequest): ResponseInterface
     {
         $payload = $this->portal->verifyEmail($request, $this->clientIp($httpRequest));
+        $message = $this->translator->get(AuthLang::MSG_EMAIL_VERIFIED->value);
         $dto = new AuthPortalResponse(
             action: 'auth.verify_email',
-            message: $this->translator->get(AuthLang::MSG_EMAIL_VERIFIED->value),
+            message: $message,
             payload: $payload,
         );
 
-        return $this->responder->respond($dto, HttpStatus::OK);
+        return $this->responder->respondOrRedirect(
+            $httpRequest,
+            $dto,
+            HttpStatus::OK,
+            $this->url(AuthRoute::LOGIN_PAGE->value),
+            $this->session,
+            $message,
+        );
     }
 
     public function login(LoginRequest $request, ServerRequestInterface $httpRequest): ResponseInterface
     {
         $payload = $this->portal->login($request, $this->clientIp($httpRequest));
+        $message = $this->translator->get(AuthLang::MSG_LOGGED_IN->value);
         $dto = new AuthPortalResponse(
             action: 'auth.login',
-            message: $this->translator->get(AuthLang::MSG_LOGGED_IN->value),
+            message: $message,
             payload: $payload,
         );
+        $homeUrl = $this->url(RouteName::HOME->value);
 
-        return $this->responder->respond($dto, HttpStatus::OK);
+        return $this->responder->respondOrRedirect(
+            $httpRequest,
+            $dto,
+            HttpStatus::OK,
+            $homeUrl !== '' ? $homeUrl : $this->url(AuthRoute::LOGIN_PAGE->value),
+            $this->session,
+            $message,
+        );
     }
 
     public function logout(ServerRequestInterface $httpRequest): ResponseInterface
     {
         $payload = $this->portal->logout($this->clientIp($httpRequest));
+        $message = $this->translator->get(AuthLang::MSG_LOGGED_OUT->value);
         $dto = new AuthPortalResponse(
             action: 'auth.logout',
-            message: $this->translator->get(AuthLang::MSG_LOGGED_OUT->value),
+            message: $message,
             payload: $payload,
         );
 
-        return $this->responder->respond($dto, HttpStatus::OK);
+        return $this->responder->respondOrRedirect(
+            $httpRequest,
+            $dto,
+            HttpStatus::OK,
+            $this->url(AuthRoute::LOGIN_PAGE->value),
+            $this->session,
+            $message,
+        );
     }
 
     public function requestPasswordReset(PasswordResetLinkRequest $request, ServerRequestInterface $httpRequest): ResponseInterface
     {
         $payload = $this->portal->requestPasswordReset($request, $this->clientIp($httpRequest));
+        $message = $this->translator->get(AuthLang::MSG_RESET_LINK_ISSUED->value);
         $dto = new AuthPortalResponse(
             action: 'auth.password_reset.request',
-            message: $this->translator->get(AuthLang::MSG_RESET_LINK_ISSUED->value),
+            message: $message,
             payload: $payload,
         );
 
-        return $this->responder->respond($dto, HttpStatus::OK);
+        return $this->responder->respondOrRedirect(
+            $httpRequest,
+            $dto,
+            HttpStatus::OK,
+            $this->url(AuthRoute::FORGOT_PAGE->value),
+            $this->session,
+            $message,
+        );
     }
 
     public function confirmPasswordReset(PasswordResetConfirmRequest $request, ServerRequestInterface $httpRequest): ResponseInterface
     {
         $payload = $this->portal->confirmPasswordReset($request, $this->clientIp($httpRequest));
+        $message = $this->translator->get(AuthLang::MSG_PASSWORD_RESET_DONE->value);
         $dto = new AuthPortalResponse(
             action: 'auth.password_reset.confirm',
-            message: $this->translator->get(AuthLang::MSG_PASSWORD_RESET_DONE->value),
+            message: $message,
             payload: $payload,
         );
 
-        return $this->responder->respond($dto, HttpStatus::OK);
+        return $this->responder->respondOrRedirect(
+            $httpRequest,
+            $dto,
+            HttpStatus::OK,
+            $this->url(AuthRoute::LOGIN_PAGE->value),
+            $this->session,
+            $message,
+        );
     }
 
     private function sharedViewData(string $pageTitle, string $currentRoute = AuthRoute::LOGIN_PAGE->value): array
@@ -200,19 +256,13 @@ final readonly class AuthPortalController
 
     private function clientIp(ServerRequestInterface $request): ?string
     {
+        $attrIp = $request->getAttribute('client_ip');
+        if (is_string($attrIp) && $attrIp !== '') {
+            return $attrIp;
+        }
         $server = $request->getServerParams();
         $ip = $server['REMOTE_ADDR'] ?? null;
 
         return is_string($ip) ? $ip : null;
-    }
-
-    private function wantsHtml(ServerRequestInterface $request): bool
-    {
-        $accept = strtolower($request->getHeaderLine('Accept'));
-        $xhr = strtolower($request->getHeaderLine('X-Requested-With'));
-
-        return str_contains($accept, 'text/html')
-            && !str_contains($accept, 'application/json')
-            && $xhr !== 'xmlhttprequest';
     }
 }

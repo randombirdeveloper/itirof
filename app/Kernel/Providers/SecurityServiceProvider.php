@@ -120,6 +120,12 @@ final class SecurityServiceProvider implements ServiceProviderInterface
             if ($twig instanceof TwigRenderer && $csrf instanceof CsrfGuardInterface) {
                 $twig->setCsrfTokenProvider(static fn(): string => $csrf->token());
             }
+            if ($twig instanceof TwigRenderer && $container->has(SessionInterface::class)) {
+                $session = $container->get(SessionInterface::class);
+                if ($session instanceof SessionInterface) {
+                    $twig->setFlashProvider(static fn(): ?array => $session->pullFlash());
+                }
+            }
         }
     }
 }

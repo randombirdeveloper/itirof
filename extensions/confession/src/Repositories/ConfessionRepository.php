@@ -16,6 +16,11 @@ use Extensions\Confession\Enums\PopularPeriod;
 
 final class ConfessionRepository extends BaseRepository
 {
+    private const array VISIBLE_STATUSES = [
+        ConfessionStatus::PUBLISHED->value,
+        ConfessionStatus::FEATURED->value,
+    ];
+
     protected function entityClass(): string
     {
         return Confession::class;
@@ -57,7 +62,7 @@ final class ConfessionRepository extends BaseRepository
         }
 
         $query = $this->query()
-            ->where(ConfessionColumn::STATUS, ConfessionStatus::PUBLISHED->value)
+            ->whereIn(ConfessionColumn::STATUS, self::VISIBLE_STATUSES)
             ->orderBy(ConfessionColumn::IS_FEATURED, SortDirection::DESC)
             ->orderBy(ConfessionColumn::ID, SortDirection::DESC)
             ->with([ConfessionRelation::CATEGORY, ConfessionRelation::AUTHOR_ROLE, ConfessionRelation::TAGS]);
@@ -75,7 +80,7 @@ final class ConfessionRepository extends BaseRepository
     public function findActiveStories(int $limit = 8): EntityCollection
     {
         return $this->query()
-            ->where(ConfessionColumn::STATUS, ConfessionStatus::PUBLISHED->value)
+            ->whereIn(ConfessionColumn::STATUS, self::VISIBLE_STATUSES)
             ->where(ConfessionColumn::IS_STORY, 1)
             ->orderBy(ConfessionColumn::ID, SortDirection::DESC)
             ->with([ConfessionRelation::CATEGORY, ConfessionRelation::AUTHOR_ROLE])
@@ -86,7 +91,7 @@ final class ConfessionRepository extends BaseRepository
     public function findPopularByPeriod(PopularPeriod $period, int $limit = 5): EntityCollection
     {
         $query = $this->query()
-            ->where(ConfessionColumn::STATUS, ConfessionStatus::PUBLISHED->value)
+            ->whereIn(ConfessionColumn::STATUS, self::VISIBLE_STATUSES)
             ->orderBy(ConfessionColumn::UPVOTE_COUNT, SortDirection::DESC)
             ->with([ConfessionRelation::CATEGORY]);
 
@@ -101,7 +106,7 @@ final class ConfessionRepository extends BaseRepository
     {
         $safeLimit = max(1, $limit);
         $items = $this->query()
-            ->where(ConfessionColumn::STATUS, ConfessionStatus::PUBLISHED->value)
+            ->whereIn(ConfessionColumn::STATUS, self::VISIBLE_STATUSES)
             ->where(ConfessionColumn::CATEGORY_ID, $categoryId)
             ->where(ConfessionColumn::ID, $excludeId, SqlOperator::NEQ)
             ->orderBy(ConfessionColumn::UPVOTE_COUNT, SortDirection::DESC)
@@ -111,7 +116,7 @@ final class ConfessionRepository extends BaseRepository
 
         if ($items->count() < $safeLimit) {
             $items = $this->query()
-                ->where(ConfessionColumn::STATUS, ConfessionStatus::PUBLISHED->value)
+                ->whereIn(ConfessionColumn::STATUS, self::VISIBLE_STATUSES)
                 ->where(ConfessionColumn::ID, $excludeId, SqlOperator::NEQ)
                 ->orderBy(ConfessionColumn::UPVOTE_COUNT, SortDirection::DESC)
                 ->with([ConfessionRelation::CATEGORY, ConfessionRelation::AUTHOR_ROLE])
@@ -125,7 +130,7 @@ final class ConfessionRepository extends BaseRepository
     public function countByCategory(): array
     {
         return $this->query()
-            ->where(ConfessionColumn::STATUS, ConfessionStatus::PUBLISHED->value)
+            ->whereIn(ConfessionColumn::STATUS, self::VISIBLE_STATUSES)
             ->countByGroup(ConfessionColumn::CATEGORY_ID);
     }
 
@@ -214,7 +219,7 @@ final class ConfessionRepository extends BaseRepository
         ];
         foreach ($searches as [$column, $pattern]) {
             $items = $this->query()
-                ->where(ConfessionColumn::STATUS, ConfessionStatus::PUBLISHED->value)
+                ->whereIn(ConfessionColumn::STATUS, self::VISIBLE_STATUSES)
                 ->where($column, $pattern, SqlOperator::LIKE)
                 ->orderBy(ConfessionColumn::ID, SortDirection::DESC)
                 ->limit(100)

@@ -90,7 +90,7 @@ final class HttpServiceProvider implements ServiceProviderInterface
         }
 
         $router->add(new RouteDefinition(RouteName::HEALTH, HttpMethod::GET, LangKey::ROUTE_HEALTH, SystemController::class, 'health', MiddlewareGroup::API, localized: false));
-        $router->add(new RouteDefinition(RouteName::ABOUT, HttpMethod::GET, LangKey::ROUTE_ABOUT, SystemController::class, 'health', MiddlewareGroup::WEB, localized: true));
+        $router->add(new RouteDefinition(RouteName::ABOUT, HttpMethod::GET, LangKey::ROUTE_ABOUT, SystemController::class, 'home', MiddlewareGroup::WEB, localized: true));
         $router->add(new RouteDefinition(RouteName::USER_PROFILE, HttpMethod::GET, LangKey::ROUTE_USER_PROFILE, UserController::class, 'show', MiddlewareGroup::WEB, [RouteParam::ID->value => '[0-9]+'], localized: true));
         $router->add(new RouteDefinition(RouteName::AUTH_REGISTER, HttpMethod::POST, LangKey::ROUTE_AUTH_REGISTER, AuthController::class, 'register', MiddlewareGroup::WEB, localized: true));
         $router->add(new RouteDefinition(RouteName::AUTH_LOGIN, HttpMethod::POST, LangKey::ROUTE_AUTH_LOGIN, AuthController::class, 'login', MiddlewareGroup::WEB, localized: true));

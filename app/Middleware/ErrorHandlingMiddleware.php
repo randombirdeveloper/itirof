@@ -98,11 +98,6 @@ final readonly class ErrorHandlingMiddleware implements MiddlewareInterface
 
     private function wantsHtml(ServerRequestInterface $request): bool
     {
-        $method = strtoupper($request->getMethod());
-        if ($method !== 'GET' && $method !== 'HEAD') {
-            return false;
-        }
-
         $accept = strtolower($request->getHeaderLine('Accept'));
         $xhr = strtolower($request->getHeaderLine('X-Requested-With'));
 

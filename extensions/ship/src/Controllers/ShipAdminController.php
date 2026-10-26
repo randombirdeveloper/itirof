@@ -6,6 +6,7 @@ namespace Extensions\Ship\Controllers;
 
 use App\Contracts\AuditLoggerInterface;
 use App\Contracts\RouterInterface;
+use App\Contracts\SessionInterface;
 use App\Contracts\TranslatorInterface;
 use App\Contracts\ViewRendererInterface;
 use App\Enums\HttpStatus;
@@ -35,6 +36,7 @@ final readonly class ShipAdminController
         private ?RouterInterface $router = null,
         private ?AuditLoggerInterface $audit = null,
         private JsonResponder $responder = new JsonResponder(),
+        private ?SessionInterface $session = null,
     ) {}
 
     public function index(): ResponseInterface
@@ -70,18 +72,26 @@ final readonly class ShipAdminController
         $updated = $this->service->updateStatus($request);
         $this->audit?->record(
             SecurityEvent::EXTENSION_ACTION,
-            null,
+            $this->actorId($httpRequest),
             ['extension' => ShipProvider::VENDOR_NAMESPACE, 'action' => ShipRoute::ADMIN_STATUS->value, 'ship_id' => $request->ship_id],
             $this->clientIp($httpRequest),
         );
 
+        $message = $this->translator->get(ShipLang::MSG_STATUS_UPDATED->value, [], $locale, ShipProvider::VENDOR_NAMESPACE);
         $dto = new ShipActionResponse(
             action: ShipRoute::ADMIN_STATUS->value,
-            message: $this->translator->get(ShipLang::MSG_STATUS_UPDATED->value, [], $locale, ShipProvider::VENDOR_NAMESPACE),
+            message: $message,
             payload: $updated,
         );
 
-        return $this->responder->respond($dto, HttpStatus::OK);
+        return $this->responder->respondOrRedirect(
+            $httpRequest,
+            $dto,
+            HttpStatus::OK,
+            $this->url(ShipRoute::ADMIN_INDEX->value),
+            $this->session,
+            $message,
+        );
     }
 
     public function toggleName(ToggleShipNameRequest $request, ServerRequestInterface $httpRequest): ResponseInterface
@@ -90,18 +100,26 @@ final readonly class ShipAdminController
         $updated = $this->service->toggleName($request);
         $this->audit?->record(
             SecurityEvent::EXTENSION_ACTION,
-            null,
+            $this->actorId($httpRequest),
             ['extension' => ShipProvider::VENDOR_NAMESPACE, 'action' => ShipRoute::ADMIN_NAME_TOGGLE->value, 'name_id' => $request->name_id],
             $this->clientIp($httpRequest),
         );
 
+        $message = $this->translator->get(ShipLang::MSG_NAME_TOGGLED->value, [], $locale, ShipProvider::VENDOR_NAMESPACE);
         $dto = new ShipActionResponse(
             action: ShipRoute::ADMIN_NAME_TOGGLE->value,
-            message: $this->translator->get(ShipLang::MSG_NAME_TOGGLED->value, [], $locale, ShipProvider::VENDOR_NAMESPACE),
+            message: $message,
             payload: $updated,
         );
 
-        return $this->responder->respond($dto, HttpStatus::OK);
+        return $this->responder->respondOrRedirect(
+            $httpRequest,
+            $dto,
+            HttpStatus::OK,
+            $this->url(ShipRoute::ADMIN_INDEX->value),
+            $this->session,
+            $message,
+        );
     }
 
     public function updateSettings(UpdateShipSettingsRequest $request, ServerRequestInterface $httpRequest): ResponseInterface
@@ -110,18 +128,33 @@ final readonly class ShipAdminController
         $settings = $this->service->updateSettings($request);
         $this->audit?->record(
             SecurityEvent::EXTENSION_ACTION,
-            null,
+            $this->actorId($httpRequest),
             ['extension' => ShipProvider::VENDOR_NAMESPACE, 'action' => ShipRoute::ADMIN_SETTINGS->value],
             $this->clientIp($httpRequest),
         );
 
+        $message = $this->translator->get(ShipLang::MSG_SETTINGS_SAVED->value, [], $locale, ShipProvider::VENDOR_NAMESPACE);
         $dto = new ShipActionResponse(
             action: ShipRoute::ADMIN_SETTINGS->value,
-            message: $this->translator->get(ShipLang::MSG_SETTINGS_SAVED->value, [], $locale, ShipProvider::VENDOR_NAMESPACE),
+            message: $message,
             payload: $settings,
         );
 
-        return $this->responder->respond($dto, HttpStatus::OK);
+        return $this->responder->respondOrRedirect(
+            $httpRequest,
+            $dto,
+            HttpStatus::OK,
+            $this->url(ShipRoute::ADMIN_INDEX->value),
+            $this->session,
+            $message,
+        );
+    }
+
+    private function actorId(ServerRequestInterface $request): ?int
+    {
+        $id = $request->getAttribute('auth_user_id');
+
+        return is_int($id) && $id > 0 ? $id : null;
     }
 
     private function url(string $routeName, array $params = []): string
@@ -135,6 +168,10 @@ final readonly class ShipAdminController
 
     private function clientIp(ServerRequestInterface $request): ?string
     {
+        $attrIp = $request->getAttribute('client_ip');
+        if (is_string($attrIp) && $attrIp !== '') {
+            return $attrIp;
+        }
         $server = $request->getServerParams();
         $ip = $server['REMOTE_ADDR'] ?? null;
 

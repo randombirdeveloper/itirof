@@ -6,6 +6,7 @@ namespace Extensions\Report\Controllers;
 
 use App\Contracts\AuditLoggerInterface;
 use App\Contracts\RouterInterface;
+use App\Contracts\SessionInterface;
 use App\Contracts\TranslatorInterface;
 use App\Contracts\ViewRendererInterface;
 use App\Enums\HttpStatus;
@@ -37,6 +38,7 @@ final readonly class ReportAdminController
         private ?RouterInterface $router = null,
         private ?AuditLoggerInterface $audit = null,
         private JsonResponder $responder = new JsonResponder(),
+        private ?SessionInterface $session = null,
     ) {}
 
     public function index(): ResponseInterface
@@ -76,21 +78,31 @@ final readonly class ReportAdminController
     public function resolve(ResolveReportCaseRequest $request, ServerRequestInterface $httpRequest): ResponseInterface
     {
         $locale = $this->translator->locale();
-        $result = $this->service->resolveCase($request, null, $this->clientIp($httpRequest));
+        $actorId = $this->actorId($httpRequest);
+        $ip = $this->clientIp($httpRequest);
+        $result = $this->service->resolveCase($request, $actorId, $ip);
         $this->audit?->record(
             SecurityEvent::EXTENSION_ACTION,
-            null,
+            $actorId,
             ['extension' => ReportProvider::VENDOR_NAMESPACE, 'action' => ReportRoute::ADMIN_RESOLVE->value, 'case_id' => $request->case_id],
-            $this->clientIp($httpRequest),
+            $ip,
         );
 
+        $message = $this->translator->get(ReportLang::MSG_CASE_UPDATED->value, [], $locale, ReportProvider::VENDOR_NAMESPACE);
         $dto = new ReportActionResponse(
             action: ReportRoute::ADMIN_RESOLVE->value,
-            message: $this->translator->get(ReportLang::MSG_CASE_UPDATED->value, [], $locale, ReportProvider::VENDOR_NAMESPACE),
+            message: $message,
             payload: $result,
         );
 
-        return $this->responder->respond($dto, HttpStatus::OK);
+        return $this->responder->respondOrRedirect(
+            $httpRequest,
+            $dto,
+            HttpStatus::OK,
+            $this->url(ReportRoute::ADMIN_INDEX->value),
+            $this->session,
+            $message,
+        );
     }
 
     public function storeCategory(StoreReportCategoryRequest $request, ServerRequestInterface $httpRequest): ResponseInterface
@@ -99,18 +111,26 @@ final readonly class ReportAdminController
         $created = $this->service->storeCategory($request, $locale);
         $this->audit?->record(
             SecurityEvent::EXTENSION_ACTION,
-            null,
+            $this->actorId($httpRequest),
             ['extension' => ReportProvider::VENDOR_NAMESPACE, 'action' => ReportRoute::ADMIN_CATEGORY_STORE->value, 'slug' => $created['slug'] ?? ''],
             $this->clientIp($httpRequest),
         );
 
+        $message = $this->translator->get(ReportLang::MSG_CATEGORY_CREATED->value, [], $locale, ReportProvider::VENDOR_NAMESPACE);
         $dto = new ReportActionResponse(
             action: ReportRoute::ADMIN_CATEGORY_STORE->value,
-            message: $this->translator->get(ReportLang::MSG_CATEGORY_CREATED->value, [], $locale, ReportProvider::VENDOR_NAMESPACE),
+            message: $message,
             payload: $created,
         );
 
-        return $this->responder->respond($dto, HttpStatus::CREATED);
+        return $this->responder->respondOrRedirect(
+            $httpRequest,
+            $dto,
+            HttpStatus::CREATED,
+            $this->url(ReportRoute::ADMIN_INDEX->value),
+            $this->session,
+            $message,
+        );
     }
 
     public function toggleCategory(ToggleReportCategoryRequest $request, ServerRequestInterface $httpRequest): ResponseInterface
@@ -119,18 +139,26 @@ final readonly class ReportAdminController
         $updated = $this->service->toggleCategory($request, $locale);
         $this->audit?->record(
             SecurityEvent::EXTENSION_ACTION,
-            null,
+            $this->actorId($httpRequest),
             ['extension' => ReportProvider::VENDOR_NAMESPACE, 'action' => ReportRoute::ADMIN_CATEGORY_TOGGLE->value, 'category_id' => $request->category_id],
             $this->clientIp($httpRequest),
         );
 
+        $message = $this->translator->get(ReportLang::MSG_CATEGORY_UPDATED->value, [], $locale, ReportProvider::VENDOR_NAMESPACE);
         $dto = new ReportActionResponse(
             action: ReportRoute::ADMIN_CATEGORY_TOGGLE->value,
-            message: $this->translator->get(ReportLang::MSG_CATEGORY_UPDATED->value, [], $locale, ReportProvider::VENDOR_NAMESPACE),
+            message: $message,
             payload: $updated,
         );
 
-        return $this->responder->respond($dto, HttpStatus::OK);
+        return $this->responder->respondOrRedirect(
+            $httpRequest,
+            $dto,
+            HttpStatus::OK,
+            $this->url(ReportRoute::ADMIN_INDEX->value),
+            $this->session,
+            $message,
+        );
     }
 
     public function deleteCategory(DeleteReportCategoryRequest $request, ServerRequestInterface $httpRequest): ResponseInterface
@@ -139,18 +167,26 @@ final readonly class ReportAdminController
         $this->service->deleteCategory($request);
         $this->audit?->record(
             SecurityEvent::EXTENSION_ACTION,
-            null,
+            $this->actorId($httpRequest),
             ['extension' => ReportProvider::VENDOR_NAMESPACE, 'action' => ReportRoute::ADMIN_CATEGORY_DELETE->value, 'category_id' => $request->category_id],
             $this->clientIp($httpRequest),
         );
 
+        $message = $this->translator->get(ReportLang::MSG_CATEGORY_DELETED->value, [], $locale, ReportProvider::VENDOR_NAMESPACE);
         $dto = new ReportActionResponse(
             action: ReportRoute::ADMIN_CATEGORY_DELETE->value,
-            message: $this->translator->get(ReportLang::MSG_CATEGORY_DELETED->value, [], $locale, ReportProvider::VENDOR_NAMESPACE),
+            message: $message,
             payload: ['category_id' => $request->category_id],
         );
 
-        return $this->responder->respond($dto, HttpStatus::OK);
+        return $this->responder->respondOrRedirect(
+            $httpRequest,
+            $dto,
+            HttpStatus::OK,
+            $this->url(ReportRoute::ADMIN_INDEX->value),
+            $this->session,
+            $message,
+        );
     }
 
     public function updateSettings(UpdateReportSettingsRequest $request, ServerRequestInterface $httpRequest): ResponseInterface
@@ -159,18 +195,33 @@ final readonly class ReportAdminController
         $settings = $this->service->updateSettings($request);
         $this->audit?->record(
             SecurityEvent::EXTENSION_ACTION,
-            null,
+            $this->actorId($httpRequest),
             ['extension' => ReportProvider::VENDOR_NAMESPACE, 'action' => ReportRoute::ADMIN_SETTINGS->value],
             $this->clientIp($httpRequest),
         );
 
+        $message = $this->translator->get(ReportLang::MSG_SETTINGS_SAVED->value, [], $locale, ReportProvider::VENDOR_NAMESPACE);
         $dto = new ReportActionResponse(
             action: ReportRoute::ADMIN_SETTINGS->value,
-            message: $this->translator->get(ReportLang::MSG_SETTINGS_SAVED->value, [], $locale, ReportProvider::VENDOR_NAMESPACE),
+            message: $message,
             payload: $settings,
         );
 
-        return $this->responder->respond($dto, HttpStatus::OK);
+        return $this->responder->respondOrRedirect(
+            $httpRequest,
+            $dto,
+            HttpStatus::OK,
+            $this->url(ReportRoute::ADMIN_INDEX->value),
+            $this->session,
+            $message,
+        );
+    }
+
+    private function actorId(ServerRequestInterface $request): ?int
+    {
+        $id = $request->getAttribute('auth_user_id');
+
+        return is_int($id) && $id > 0 ? $id : null;
     }
 
     private function url(string $routeName, array $params = []): string
@@ -184,6 +235,10 @@ final readonly class ReportAdminController
 
     private function clientIp(ServerRequestInterface $request): ?string
     {
+        $attrIp = $request->getAttribute('client_ip');
+        if (is_string($attrIp) && $attrIp !== '') {
+            return $attrIp;
+        }
         $server = $request->getServerParams();
         $ip = $server['REMOTE_ADDR'] ?? null;
 

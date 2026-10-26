@@ -6,6 +6,7 @@ namespace Extensions\Announcement\Controllers;
 
 use App\Contracts\AuditLoggerInterface;
 use App\Contracts\RouterInterface;
+use App\Contracts\SessionInterface;
 use App\Contracts\TranslatorInterface;
 use App\Contracts\ViewRendererInterface;
 use App\Enums\HttpStatus;
@@ -38,6 +39,7 @@ final readonly class AnnouncementAdminController
         private ?RouterInterface $router = null,
         private ?AuditLoggerInterface $audit = null,
         private JsonResponder $responder = new JsonResponder(),
+        private ?SessionInterface $session = null,
     ) {}
 
     public function index(): ResponseInterface
@@ -81,18 +83,26 @@ final readonly class AnnouncementAdminController
         $created = $this->adminService->createAnnouncement($request, $locale);
         $this->audit?->record(
             SecurityEvent::EXTENSION_ACTION,
-            null,
+            $this->actorId($httpRequest),
             ['extension' => AnnouncementProvider::VENDOR_NAMESPACE, 'action' => AnnouncementRoute::ADMIN_STORE->value, 'slug' => $created['slug'] ?? ''],
             $this->clientIp($httpRequest),
         );
 
+        $message = $this->translator->get(AnnouncementLang::MSG_CREATED->value, [], $locale, AnnouncementProvider::VENDOR_NAMESPACE);
         $dto = new AnnouncementActionResponse(
             action: AnnouncementRoute::ADMIN_STORE->value,
-            message: $this->translator->get(AnnouncementLang::MSG_CREATED->value, [], $locale, AnnouncementProvider::VENDOR_NAMESPACE),
+            message: $message,
             payload: $created,
         );
 
-        return $this->responder->respond($dto, HttpStatus::CREATED);
+        return $this->responder->respondOrRedirect(
+            $httpRequest,
+            $dto,
+            HttpStatus::CREATED,
+            $this->url(AnnouncementRoute::ADMIN_INDEX->value),
+            $this->session,
+            $message,
+        );
     }
 
     public function updateStatus(UpdateAnnouncementStatusRequest $request, ServerRequestInterface $httpRequest): ResponseInterface
@@ -101,18 +111,26 @@ final readonly class AnnouncementAdminController
         $updated = $this->adminService->updateStatusAndScope($request, $locale);
         $this->audit?->record(
             SecurityEvent::EXTENSION_ACTION,
-            null,
+            $this->actorId($httpRequest),
             ['extension' => AnnouncementProvider::VENDOR_NAMESPACE, 'action' => AnnouncementRoute::ADMIN_STATUS->value, 'announcement_id' => $request->announcement_id],
             $this->clientIp($httpRequest),
         );
 
+        $message = $this->translator->get(AnnouncementLang::MSG_UPDATED->value, [], $locale, AnnouncementProvider::VENDOR_NAMESPACE);
         $dto = new AnnouncementActionResponse(
             action: AnnouncementRoute::ADMIN_STATUS->value,
-            message: $this->translator->get(AnnouncementLang::MSG_UPDATED->value, [], $locale, AnnouncementProvider::VENDOR_NAMESPACE),
+            message: $message,
             payload: $updated,
         );
 
-        return $this->responder->respond($dto, HttpStatus::OK);
+        return $this->responder->respondOrRedirect(
+            $httpRequest,
+            $dto,
+            HttpStatus::OK,
+            $this->url(AnnouncementRoute::ADMIN_INDEX->value),
+            $this->session,
+            $message,
+        );
     }
 
     public function delete(DeleteAnnouncementRequest $request, ServerRequestInterface $httpRequest): ResponseInterface
@@ -121,18 +139,33 @@ final readonly class AnnouncementAdminController
         $this->adminService->deleteAnnouncement($request);
         $this->audit?->record(
             SecurityEvent::EXTENSION_ACTION,
-            null,
+            $this->actorId($httpRequest),
             ['extension' => AnnouncementProvider::VENDOR_NAMESPACE, 'action' => AnnouncementRoute::ADMIN_DELETE->value, 'announcement_id' => $request->announcement_id],
             $this->clientIp($httpRequest),
         );
 
+        $message = $this->translator->get(AnnouncementLang::MSG_DELETED->value, [], $locale, AnnouncementProvider::VENDOR_NAMESPACE);
         $dto = new AnnouncementActionResponse(
             action: AnnouncementRoute::ADMIN_DELETE->value,
-            message: $this->translator->get(AnnouncementLang::MSG_DELETED->value, [], $locale, AnnouncementProvider::VENDOR_NAMESPACE),
+            message: $message,
             payload: ['announcement_id' => $request->announcement_id],
         );
 
-        return $this->responder->respond($dto, HttpStatus::OK);
+        return $this->responder->respondOrRedirect(
+            $httpRequest,
+            $dto,
+            HttpStatus::OK,
+            $this->url(AnnouncementRoute::ADMIN_INDEX->value),
+            $this->session,
+            $message,
+        );
+    }
+
+    private function actorId(ServerRequestInterface $request): ?int
+    {
+        $id = $request->getAttribute('auth_user_id');
+
+        return is_int($id) && $id > 0 ? $id : null;
     }
 
     private function url(string $routeName, array $params = []): string
@@ -146,6 +179,10 @@ final readonly class AnnouncementAdminController
 
     private function clientIp(ServerRequestInterface $request): ?string
     {
+        $attrIp = $request->getAttribute('client_ip');
+        if (is_string($attrIp) && $attrIp !== '') {
+            return $attrIp;
+        }
         $server = $request->getServerParams();
         $ip = $server['REMOTE_ADDR'] ?? null;
 

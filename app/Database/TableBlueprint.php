@@ -19,6 +19,7 @@ final class TableBlueprint
         private readonly string $driver = 'sqlite',
         private readonly string $tableName = '',
         private readonly ?Closure $builderCallback = null,
+        private readonly ?Closure $tableResolver = null,
     ) {}
 
     public function id(BackedEnum|string $column = EntityMetadataColumn::ID): self
@@ -131,7 +132,8 @@ final class TableBlueprint
         string $onDelete = 'CASCADE',
     ): self {
         $colName = $this->col($column);
-        $targetTable = $this->col($refTable);
+        $resolvedRef = $this->tableResolver !== null ? ($this->tableResolver)($refTable) : null;
+        $targetTable = is_string($resolvedRef) && $resolvedRef !== '' ? $this->col($resolvedRef) : $this->col($refTable);
         $targetCol = $this->col($refColumn);
         $allowedActions = ['CASCADE', 'SET NULL', 'RESTRICT', 'NO ACTION'];
         $upperAction = strtoupper(trim($onDelete));

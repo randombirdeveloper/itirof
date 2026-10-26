@@ -41,6 +41,7 @@ final class TwigRenderer implements ViewRendererInterface
     private ?Closure $stylesRenderer = null;
     private ?Closure $scriptsRenderer = null;
     private ?Closure $adminSidebarRenderer = null;
+    private ?Closure $flashProvider = null;
 
     public function __construct(
         private readonly ConfigInterface $config = new ConfigRepository(),
@@ -59,6 +60,11 @@ final class TwigRenderer implements ViewRendererInterface
     public function setCsrfTokenProvider(Closure $provider): void
     {
         $this->csrfTokenProvider = $provider;
+    }
+
+    public function setFlashProvider(Closure $provider): void
+    {
+        $this->flashProvider = $provider;
     }
 
     public function setHookRenderer(Closure $renderer): void
@@ -139,6 +145,13 @@ final class TwigRenderer implements ViewRendererInterface
 
     public function renderResponse(ViewName|string $view, array $context = [], int $status = 200): ResponseInterface
     {
+        if (!isset($context['alert_message']) && $this->flashProvider !== null) {
+            $flash = ($this->flashProvider)();
+            if (is_array($flash) && is_string($flash['message'] ?? null) && $flash['message'] !== '') {
+                $context['alert_message'] = $flash['message'];
+                $context['alert_variant'] ??= is_string($flash['type'] ?? null) ? $flash['type'] : 'info';
+            }
+        }
         $html = $this->render($view, $context);
 
         return new Response(
@@ -176,11 +189,8 @@ final class TwigRenderer implements ViewRendererInterface
     {
         $env->addFunction(new TwigFunction(
             't',
-            function (LangKey|string $key, array $params = [], ?string $namespace = null): string {
-                return $this->translator->get($key, $params, null, $namespace ?? 'core');
-            },
+            fn(LangKey|string $key, array $params = [], ?string $namespace = null): string => $this->translator->get($key, $params, null, $namespace ?? 'core'),
         ));
-
         $env->addFunction(new TwigFunction(
             'route',
             function (RouteName|string $name, array $params = [], ?string $locale = null): string {
@@ -190,84 +200,41 @@ final class TwigRenderer implements ViewRendererInterface
                 return $this->router->url($routeTarget, $params, $localeEnum);
             },
         ));
-
         $env->addFunction(new TwigFunction('csrf_token', function (): string {
             $token = $this->csrfTokenProvider !== null ? ($this->csrfTokenProvider)() : '';
 
             return is_string($token) ? $token : '';
         }));
-
         $env->addFunction(new TwigFunction('csrf', function (): Markup {
             $token = $this->csrfTokenProvider !== null ? ($this->csrfTokenProvider)() : '';
             $value = is_string($token) ? $token : '';
 
             return new Markup(trim($this->render(ViewName::FORM_INPUT, ['type' => 'hidden', 'name' => '_csrf', 'value' => $value])), 'UTF-8');
         }));
-
-        $env->addFunction(new TwigFunction('asset', function (string $path): string {
-            if ($this->assetResolver !== null) {
-                $resolved = ($this->assetResolver)($path);
-                if (is_string($resolved)) {
-                    return $resolved;
-                }
-            }
-            $clean = ltrim($path, '/');
-            $distPrefix = FileConfig::ASSETS_DIST . '/';
-            if (str_starts_with($clean, $distPrefix)) {
-                $clean = substr($clean, strlen($distPrefix));
-            }
-            $siteUrl = rtrim($this->config->getString(\App\Enums\ConfigKey::SITE_URL, $this->config->getString(\App\Enums\ConfigKey::APP_URL, FileConfig::SITE_URL)), '/');
-            $base = rtrim($this->config->getString(\App\Enums\ConfigKey::ASSETS_URL, FileConfig::ASSETS_URL), '/');
-            if (str_starts_with($base, '/')) {
-                $base = $siteUrl . $base;
-            }
-
-            return $base . '/' . $clean;
-        }));
-
+        $env->addFunction(new TwigFunction('asset', fn(string $path): string => $this->resolveAssetUrl($path)));
         $env->addFunction(new TwigFunction('asset_styles', function (?string $nonce = null): Markup {
             $output = $this->stylesRenderer !== null ? ($this->stylesRenderer)($nonce) : '';
 
             return new Markup(is_string($output) ? $output : '', 'UTF-8');
         }));
-
         $env->addFunction(new TwigFunction('asset_scripts', function (?string $nonce = null): Markup {
             $output = $this->scriptsRenderer !== null ? ($this->scriptsRenderer)($nonce) : '';
 
             return new Markup(is_string($output) ? $output : '', 'UTF-8');
         }));
+        $env->addFunction(new TwigFunction('hook', function (BackedEnum|string $hook, array $payload = []): Markup {
+            $hookName = $hook instanceof BackedEnum ? (string) $hook->value : $hook;
+            $output = $this->hookRenderer !== null ? ($this->hookRenderer)($hookName, $payload) : '';
 
-        $env->addFunction(new TwigFunction(
-            'hook',
-            function (BackedEnum|string $hook, array $payload = []): Markup {
-                $hookName = $hook instanceof BackedEnum ? (string) $hook->value : $hook;
-                if ($this->hookRenderer !== null) {
-                    $output = ($this->hookRenderer)($hookName, $payload);
-                    if (is_string($output)) {
-                        return new Markup($output, 'UTF-8');
-                    }
-                }
+            return new Markup(is_string($output) ? $output : '', 'UTF-8');
+        }));
+        $env->addFunction(new TwigFunction('localized_date', fn(DateTimeInterface|string $date): string => $this->localizedDate->format($date)));
+        $env->addFunction(new TwigFunction('format_number', fn(int|float $number, int $decimals = 0): string => $this->formatter->number($number, $decimals)));
+        $env->addFunction(new TwigFunction('admin_sidebar', function (string $activePageName = '', string $sidebarState = 'expanded'): Markup {
+            $output = $this->adminSidebarRenderer !== null ? ($this->adminSidebarRenderer)($activePageName, $sidebarState) : '';
 
-                return new Markup('', 'UTF-8');
-            },
-        ));
-
-        $env->addFunction(new TwigFunction(
-            'localized_date',
-            fn(DateTimeInterface|string $date): string => $this->localizedDate->format($date),
-        ));
-        $env->addFunction(new TwigFunction(
-            'format_number',
-            fn(int|float $number, int $decimals = 0): string => $this->formatter->number($number, $decimals),
-        ));
-        $env->addFunction(new TwigFunction(
-            'admin_sidebar',
-            function (string $activePageName = '', string $sidebarState = 'expanded'): Markup {
-                $output = $this->adminSidebarRenderer !== null ? ($this->adminSidebarRenderer)($activePageName, $sidebarState) : '';
-
-                return new Markup(is_string($output) ? $output : '', 'UTF-8');
-            },
-        ));
+            return new Markup(is_string($output) ? $output : '', 'UTF-8');
+        }));
         foreach ([
             'ui_input' => ViewName::FORM_INPUT,
             'ui_textarea' => ViewName::FORM_TEXTAREA,
@@ -275,16 +242,32 @@ final class TwigRenderer implements ViewRendererInterface
             'ui_checkbox' => ViewName::FORM_CHECKBOX,
             'ui_button' => ViewName::FORM_BUTTON,
         ] as $fnName => $viewEnum) {
-            $env->addFunction(new TwigFunction(
-                $fnName,
-                function (array $props = []) use ($viewEnum): Markup {
-                    if (isset($props['data']) && is_array($props['data'])) {
-                        $props['data'] = array_filter($props['data'], static fn(mixed $k): bool => is_string($k) && preg_match('/^[a-zA-Z0-9_-]+$/', $k) === 1, ARRAY_FILTER_USE_KEY);
-                    }
+            $env->addFunction(new TwigFunction($fnName, function (array $props = []) use ($viewEnum): Markup {
+                if (isset($props['data']) && is_array($props['data'])) {
+                    $props['data'] = array_filter($props['data'], static fn(mixed $k): bool => is_string($k) && preg_match('/^[a-zA-Z0-9_-]+$/', $k) === 1, ARRAY_FILTER_USE_KEY);
+                }
 
-                    return new Markup(trim($this->render($viewEnum, $props)), 'UTF-8');
-                },
-            ));
+                return new Markup(trim($this->render($viewEnum, $props)), 'UTF-8');
+            }));
         }
+    }
+
+    private function resolveAssetUrl(string $path): string
+    {
+        if ($this->assetResolver !== null) {
+            $resolved = ($this->assetResolver)($path);
+            if (is_string($resolved)) {
+                return $resolved;
+            }
+        }
+        $clean = ltrim($path, '/');
+        $distPrefix = FileConfig::ASSETS_DIST . '/';
+        if (str_starts_with($clean, $distPrefix)) {
+            $clean = substr($clean, strlen($distPrefix));
+        }
+        $siteUrl = rtrim($this->config->getString(\App\Enums\ConfigKey::SITE_URL, $this->config->getString(\App\Enums\ConfigKey::APP_URL, FileConfig::SITE_URL)), '/');
+        $base = rtrim($this->config->getString(\App\Enums\ConfigKey::ASSETS_URL, FileConfig::ASSETS_URL), '/');
+
+        return (str_starts_with($base, '/') ? $siteUrl . $base : $base) . '/' . $clean;
     }
 }

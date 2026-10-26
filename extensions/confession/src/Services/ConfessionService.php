@@ -218,7 +218,7 @@ final readonly class ConfessionService
             'locale' => $this->translator->locale()->value,
         ]);
         $this->settings?->flushViewCache();
-        $this->audit->record(SecurityEvent::EXTENSION_ACTION, $userId, ['extension' => ConfessionProvider::VENDOR_NAMESPACE, 'action' => 'confession.create', 'id' => $confessionId], null);
+        $this->audit->record(SecurityEvent::EXTENSION_ACTION, $userId, ['extension' => ConfessionProvider::VENDOR_NAMESPACE, 'action' => 'confession.create', 'id' => $confessionId], $ip);
 
         return $confession;
     }

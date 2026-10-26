@@ -27,4 +27,8 @@ interface SessionInterface
     public function isPersisted(): bool;
 
     public function cookieHeader(bool $secure = true): string;
+
+    public function flash(string $message, string $type = 'success'): void;
+
+    public function pullFlash(): ?array;
 }

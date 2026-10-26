@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Extensions\Confession\Controllers;
 
 use App\Contracts\RouterInterface;
+use App\Contracts\SessionInterface;
 use App\Contracts\TranslatorInterface;
 use App\Contracts\ViewRendererInterface;
 use App\Enums\HttpStatus;
@@ -30,6 +31,7 @@ final readonly class ConfessionAdminController
         private TranslatorInterface $translator,
         private ?RouterInterface $router = null,
         private JsonResponder $responder = new JsonResponder(),
+        private ?SessionInterface $session = null,
     ) {}
 
     public function index(?ServerRequestInterface $request = null): ResponseInterface
@@ -59,9 +61,10 @@ final readonly class ConfessionAdminController
     public function updateConfessionStatus(ModerateConfessionRequest $request, ServerRequestInterface $httpRequest): ResponseInterface
     {
         $confession = $this->admin->moderateConfession($request, $this->clientIp($httpRequest));
+        $message = $this->translator->get(ConfessionLang::MSG_CONFESSION_MODERATED->value);
         $dto = new ConfessionActionResponse(
             action: 'confession.moderate',
-            message: $this->translator->get(ConfessionLang::MSG_CONFESSION_MODERATED->value),
+            message: $message,
             payload: [
                 'id' => $confession->id() ?? 0,
                 'serial_code' => $confession->serialCode(),
@@ -69,15 +72,23 @@ final readonly class ConfessionAdminController
             ],
         );
 
-        return $this->responder->respond($dto, HttpStatus::OK);
+        return $this->responder->respondOrRedirect(
+            $httpRequest,
+            $dto,
+            HttpStatus::OK,
+            $this->url(ConfessionRoute::ADMIN_INDEX->value),
+            $this->session,
+            $message,
+        );
     }
 
     public function updateCommentStatus(ModerateCommentRequest $request, ServerRequestInterface $httpRequest): ResponseInterface
     {
         $comment = $this->admin->moderateComment($request, $this->clientIp($httpRequest));
+        $message = $this->translator->get(ConfessionLang::MSG_COMMENT_MODERATED->value);
         $dto = new ConfessionActionResponse(
             action: 'comment.moderate',
-            message: $this->translator->get(ConfessionLang::MSG_COMMENT_MODERATED->value),
+            message: $message,
             payload: [
                 'id' => $comment->id() ?? 0,
                 'confession_id' => $comment->confessionId(),
@@ -85,15 +96,23 @@ final readonly class ConfessionAdminController
             ],
         );
 
-        return $this->responder->respond($dto, HttpStatus::OK);
+        return $this->responder->respondOrRedirect(
+            $httpRequest,
+            $dto,
+            HttpStatus::OK,
+            $this->url(ConfessionRoute::ADMIN_INDEX->value),
+            $this->session,
+            $message,
+        );
     }
 
     public function updateAppealStatus(ResolveAppealRequest $request, ServerRequestInterface $httpRequest): ResponseInterface
     {
         $appeal = $this->admin->resolveAppeal($request, $this->clientIp($httpRequest));
+        $message = $this->translator->get(ConfessionLang::MSG_APPEAL_MODERATED->value);
         $dto = new ConfessionActionResponse(
             action: 'appeal.moderate',
-            message: $this->translator->get(ConfessionLang::MSG_APPEAL_MODERATED->value),
+            message: $message,
             payload: [
                 'id' => $appeal->id() ?? 0,
                 'tracking_code' => $appeal->trackingCode(),
@@ -101,15 +120,23 @@ final readonly class ConfessionAdminController
             ],
         );
 
-        return $this->responder->respond($dto, HttpStatus::OK);
+        return $this->responder->respondOrRedirect(
+            $httpRequest,
+            $dto,
+            HttpStatus::OK,
+            $this->url(ConfessionRoute::ADMIN_INDEX->value),
+            $this->session,
+            $message,
+        );
     }
 
     public function updateSettings(UpdateConfessionSettingRequest $request, ServerRequestInterface $httpRequest): ResponseInterface
     {
         $setting = $this->admin->updateSetting($request, $this->clientIp($httpRequest));
+        $message = $this->translator->get(ConfessionLang::MSG_SETTING_UPDATED->value);
         $dto = new ConfessionActionResponse(
             action: 'setting.update',
-            message: $this->translator->get(ConfessionLang::MSG_SETTING_UPDATED->value),
+            message: $message,
             payload: [
                 'id' => $setting->id() ?? 0,
                 'key_name' => $setting->keyName(),
@@ -117,7 +144,14 @@ final readonly class ConfessionAdminController
             ],
         );
 
-        return $this->responder->respond($dto, HttpStatus::OK);
+        return $this->responder->respondOrRedirect(
+            $httpRequest,
+            $dto,
+            HttpStatus::OK,
+            $this->url(ConfessionRoute::ADMIN_INDEX->value),
+            $this->session,
+            $message,
+        );
     }
 
     private function url(string $routeName, array $params = []): string
@@ -131,6 +165,10 @@ final readonly class ConfessionAdminController
 
     private function clientIp(ServerRequestInterface $request): ?string
     {
+        $attrIp = $request->getAttribute('client_ip');
+        if (is_string($attrIp) && $attrIp !== '') {
+            return $attrIp;
+        }
         $server = $request->getServerParams();
         $ip = $server['REMOTE_ADDR'] ?? null;
 

@@ -6,6 +6,7 @@ namespace Extensions\Aimoderation\Controllers;
 
 use App\Contracts\AuditLoggerInterface;
 use App\Contracts\RouterInterface;
+use App\Contracts\SessionInterface;
 use App\Contracts\TranslatorInterface;
 use App\Contracts\ViewRendererInterface;
 use App\Enums\HttpStatus;
@@ -35,6 +36,7 @@ final readonly class AimoderationAdminController
         private ?RouterInterface $router = null,
         private ?AuditLoggerInterface $audit = null,
         private JsonResponder $responder = new JsonResponder(),
+        private ?SessionInterface $session = null,
     ) {}
 
     public function index(): ResponseInterface
@@ -81,18 +83,26 @@ final readonly class AimoderationAdminController
         $settings = $this->service->updateSettings($request);
         $this->audit?->record(
             SecurityEvent::EXTENSION_ACTION,
-            null,
+            $this->actorId($httpRequest),
             ['extension' => AimoderationProvider::VENDOR_NAMESPACE, 'action' => AimoderationRoute::ADMIN_SETTINGS->value, 'provider' => $settings['primary_provider'] ?? ''],
             $this->clientIp($httpRequest),
         );
 
+        $message = $this->translator->get(AimoderationLang::MSG_SETTINGS_SAVED->value, [], $locale, AimoderationProvider::VENDOR_NAMESPACE);
         $dto = new AimoderationActionResponse(
             action: AimoderationRoute::ADMIN_SETTINGS->value,
-            message: $this->translator->get(AimoderationLang::MSG_SETTINGS_SAVED->value, [], $locale, AimoderationProvider::VENDOR_NAMESPACE),
+            message: $message,
             payload: $settings,
         );
 
-        return $this->responder->respond($dto, HttpStatus::OK);
+        return $this->responder->respondOrRedirect(
+            $httpRequest,
+            $dto,
+            HttpStatus::OK,
+            $this->url(AimoderationRoute::ADMIN_INDEX->value),
+            $this->session,
+            $message,
+        );
     }
 
     public function testSample(TestAimoderationSampleRequest $request, ServerRequestInterface $httpRequest): ResponseInterface
@@ -101,18 +111,38 @@ final readonly class AimoderationAdminController
         $result = $this->service->testSample($request);
         $this->audit?->record(
             SecurityEvent::EXTENSION_ACTION,
-            null,
+            $this->actorId($httpRequest),
             ['extension' => AimoderationProvider::VENDOR_NAMESPACE, 'action' => AimoderationRoute::ADMIN_TEST->value],
             $this->clientIp($httpRequest),
         );
 
+        $baseMsg = $this->translator->get(AimoderationLang::MSG_TEST_COMPLETED->value, [], $locale, AimoderationProvider::VENDOR_NAMESPACE);
+        $decision = is_string($result['decision'] ?? null) ? $result['decision'] : 'pending';
+        $score = is_int($result['max_score'] ?? null) ? $result['max_score'] : 0;
+        $category = is_string($result['top_category'] ?? null) ? $result['top_category'] : 'none';
+        $flashMsg = sprintf('%s (%s / %s: %d)', $baseMsg, strtoupper($decision), $category, $score);
+
         $dto = new AimoderationActionResponse(
             action: AimoderationRoute::ADMIN_TEST->value,
-            message: $this->translator->get(AimoderationLang::MSG_TEST_COMPLETED->value, [], $locale, AimoderationProvider::VENDOR_NAMESPACE),
+            message: $baseMsg,
             payload: $result,
         );
 
-        return $this->responder->respond($dto, HttpStatus::OK);
+        return $this->responder->respondOrRedirect(
+            $httpRequest,
+            $dto,
+            HttpStatus::OK,
+            $this->url(AimoderationRoute::ADMIN_INDEX->value),
+            $this->session,
+            $flashMsg,
+        );
+    }
+
+    private function actorId(ServerRequestInterface $request): ?int
+    {
+        $id = $request->getAttribute('auth_user_id');
+
+        return is_int($id) && $id > 0 ? $id : null;
     }
 
     private function url(string $routeName, array $params = []): string
@@ -126,6 +156,10 @@ final readonly class AimoderationAdminController
 
     private function clientIp(ServerRequestInterface $request): ?string
     {
+        $attrIp = $request->getAttribute('client_ip');
+        if (is_string($attrIp) && $attrIp !== '') {
+            return $attrIp;
+        }
         $server = $request->getServerParams();
         $ip = $server['REMOTE_ADDR'] ?? null;
 
