@@ -140,6 +140,12 @@ final class AdminMultiThemeFeatureTest extends TestCase
         $revertedHtml = (string) $this->get('/en/admin/dashboard')->getBody();
         self::assertStringNotContainsString('data-admin-theme-variant="ocean"', $revertedHtml);
         self::assertStringNotContainsString('admin-ocean.css', $revertedHtml);
+
+        $adminShellCss = (string) file_get_contents(FileConfig::resolve(FileConfig::THEMES . '/admin-default/assets/dist/css/admin-shell.css'));
+        self::assertStringContainsString('font-family: "Outfit"', $adminShellCss);
+        self::assertStringContainsString('--font-family-admin: "Outfit"', $adminShellCss);
+        self::assertFileExists(FileConfig::resolve(FileConfig::PUBLIC_ASSETS_DIST . '/webfonts/outfit-latin.woff2'));
+        self::assertFileExists(FileConfig::resolve(FileConfig::PUBLIC_ASSETS_DIST . '/webfonts/outfit-latin-ext.woff2'));
     }
 
     private function get(string $path): ResponseInterface
