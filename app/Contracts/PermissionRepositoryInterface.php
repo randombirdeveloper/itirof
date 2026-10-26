@@ -13,6 +13,8 @@ interface PermissionRepositoryInterface
 
     public function findByExtension(string $extension): EntityCollection;
 
+    public function findAllOrdered(): EntityCollection;
+
     public function save(Permission $permission): Permission;
 
     public function deleteByExtension(string $extension): void;

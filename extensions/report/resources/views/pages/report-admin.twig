@@ -47,6 +47,9 @@
                         <span class="status-badge"><i class="fa-solid fa-users" aria-hidden="true"></i> {{ item.report_count }}</span>
                         <span class="status-badge"><i class="fa-solid fa-bolt" aria-hidden="true"></i> {{ item.max_severity }}/5</span>
                         <span class="status-badge">{{ status_labels[item.status]|default(item.status) }}</span>
+                        {% if item.target_url|default('') != '' %}
+                            <a href="{{ item.target_url }}" class="status-badge"><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i> {{ item.target_url }}</a>
+                        {% endif %}
                     </div>
                     <p class="card-body"><strong>{{ item.target_title }}</strong> — {{ item.target_excerpt }}</p>
                     {% if item.notes|default([]) is not empty %}

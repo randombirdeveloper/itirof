@@ -54,11 +54,13 @@ final readonly class AdminDashboardService
             if ($log instanceof AuditLog && $log->id() !== null) {
                 $rawEvent = $log->get(AuditLogColumn::EVENT);
                 $rawIp = $log->get(AuditLogColumn::IP_ADDRESS);
+                $rawCreated = $log->get(AuditLogColumn::CREATED_AT);
                 $recent[] = [
                     'id' => $log->id(),
                     'event' => is_string($rawEvent) ? $rawEvent : '',
                     'actor_id' => $log->get(AuditLogColumn::USER_ID),
                     'ip_address' => is_string($rawIp) ? $rawIp : '',
+                    'created_at' => is_string($rawCreated) ? $rawCreated : '',
                 ];
             }
         }

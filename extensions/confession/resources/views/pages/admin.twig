@@ -34,7 +34,7 @@
                         <span class="author-alias">{{ item.author_alias }}</span>
                         <span class="status-badge">{{ item.status_label }}</span>
                     </div>
-                    <p class="card-excerpt">{{ item.title }}</p>
+                    <p class="card-excerpt"><strong>{{ item.title }}</strong> — {{ item.body|default(item.title) }}</p>
                     <form method="post" action="{{ confession_status_url|default('') }}" data-confession-admin-form="confession">
                         {{ csrf() }}
                         {{ ui_input({type: 'hidden', name: 'id', value: item.id}) }}

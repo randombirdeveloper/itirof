@@ -1,7 +1,7 @@
 <div class="pb-prop-field" data-prop-name="{{ prop.name }}" data-prop-type="{{ prop.type }}">
     <span class="pb-prop-label">{{ t(prop.label) }}</span>
     {% if prop.translatable %}
-        <div class="pb-locale-tabs" role="tablist">
+        <div class="pb-locale-tabs" role="tablist" data-module="WidgetTabs">
             {% for loc in locales %}
                 {% set loc_val = (current_value is iterable and current_value[loc] is defined) ? current_value[loc] : (prop.default ?? '') %}
                 <div class="pb-locale-panel" data-locale-tab="{{ loc }}">

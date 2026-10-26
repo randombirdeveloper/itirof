@@ -20,7 +20,16 @@
                     {% for u in users|default([]) %}
                         <tr data-user-row="{{ u.id }}">
                             <td>#{{ u.id }}</td>
-                            <td><strong>{{ u.name }}</strong></td>
+                            <td>
+                                <strong>{{ u.name }}</strong>
+                                {% for role_slug in u.roles|default([]) %}
+                                    {% include 'components/admin/badge.twig' with {
+                                        label: role_slug,
+                                        variant: 'primary',
+                                        icon: 'fa-solid fa-user-shield'
+                                    } only %}
+                                {% endfor %}
+                            </td>
                             <td>{{ u.email }}</td>
                             <td>
                                 {% include 'components/admin/badge.twig' with {

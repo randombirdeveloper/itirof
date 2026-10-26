@@ -52,6 +52,7 @@ final readonly class ConfessionAdminService
                     'id' => $confession->id() ?? 0, 'serial_code' => $confession->serialCode(), 'slug' => $confession->slug(),
                     'author_alias' => $confession->authorAlias(),
                     'title' => $confession->title() !== '' ? $confession->title() : $confession->excerpt(),
+                    'body' => $confession->body(),
                     'status' => $confession->status()->value, 'status_label' => $this->translator->get($confession->status()->label()),
                     'view_count' => $confession->viewCount(), 'upvote_count' => $confession->upvoteCount(), 'comment_count' => $confession->commentCount(),
                 ];
@@ -84,6 +85,7 @@ final readonly class ConfessionAdminService
 
         return [
             'confessions' => $confessionItems, 'comments' => $commentItems, 'appeals' => $appealItems,
+            'active_status_filter' => $filter ?? '',
             'settings' => $this->settings->all(), 'require_approval' => $this->settings->isModerationRequired(),
             'confession_statuses' => array_map(fn(ConfessionStatus $s): array => ['value' => $s->value, 'label' => $this->translator->get($s->label())], ConfessionStatus::cases()),
             'comment_statuses' => array_map(fn(CommentStatus $s): array => ['value' => $s->value, 'label' => $this->translator->get($s->label())], CommentStatus::cases()),

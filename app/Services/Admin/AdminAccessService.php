@@ -29,6 +29,7 @@ use App\Enums\RoleColumn;
 use App\Enums\RoleRelation;
 use App\Enums\SecurityEvent;
 use App\Enums\UserColumn;
+use App\Enums\UserRelation;
 use App\Enums\UserStatus;
 use App\Exceptions\AuthorizationException;
 use App\Exceptions\NotFoundException;
@@ -57,11 +58,24 @@ final readonly class AdminAccessService
         $rows = [];
         foreach ($this->users->findAllWithRoles() as $user) {
             if ($user instanceof User && $user->id() !== null) {
+                $roleSlugs = [];
+                $userRoles = $user->relation(UserRelation::ROLES);
+                if ($userRoles instanceof EntityCollection) {
+                    foreach ($userRoles as $role) {
+                        if ($role instanceof Role) {
+                            $slug = $role->get(RoleColumn::SLUG);
+                            if (is_string($slug) && $slug !== '') {
+                                $roleSlugs[] = $slug;
+                            }
+                        }
+                    }
+                }
                 $rows[] = [
                     'id' => $user->id(),
                     'name' => $user->name(),
                     'email' => $user->email(),
                     'status' => $user->status()->value,
+                    'roles' => $roleSlugs,
                 ];
             }
         }
@@ -185,11 +199,15 @@ final readonly class AdminAccessService
             if ($log instanceof AuditLog && $log->id() !== null) {
                 $rawEvent = $log->get(AuditLogColumn::EVENT);
                 $rawIp = $log->get(AuditLogColumn::IP_ADDRESS);
+                $rawCreated = $log->get(AuditLogColumn::CREATED_AT);
+                $rawContext = $log->get(AuditLogColumn::CONTEXT_JSON);
                 $rows[] = [
                     'id' => $log->id(),
                     'event' => is_string($rawEvent) ? $rawEvent : '',
                     'actor_id' => $log->get(AuditLogColumn::USER_ID),
                     'ip_address' => is_string($rawIp) ? $rawIp : '',
+                    'created_at' => is_string($rawCreated) ? $rawCreated : '',
+                    'context_json' => is_string($rawContext) ? $rawContext : '',
                 ];
             }
         }
@@ -205,8 +223,16 @@ final readonly class AdminAccessService
     private function permissionOptionsMap(): array
     {
         $options = [];
-        foreach (\App\Enums\PermissionKey::cases() as $case) {
+        foreach (PermissionKey::cases() as $case) {
             $options[$case->value] = $case->value;
+        }
+        foreach ($this->permissions->findAllOrdered() as $perm) {
+            if ($perm instanceof Permission) {
+                $k = $perm->get(PermissionColumn::KEY_NAME);
+                if (is_string($k) && $k !== '') {
+                    $options[$k] = $k;
+                }
+            }
         }
 
         return $options;

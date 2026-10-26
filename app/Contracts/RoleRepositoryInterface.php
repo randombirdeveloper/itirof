@@ -19,5 +19,7 @@ interface RoleRepositoryInterface
 
     public function grantPermission(int $roleId, int $permissionId): void;
 
+    public function revokePermission(int $roleId, int $permissionId): void;
+
     public function count(): int;
 }

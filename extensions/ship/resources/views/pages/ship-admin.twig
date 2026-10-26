@@ -72,7 +72,7 @@
                     <div class="card-meta">
                         <span class="serial-badge">#{{ nm.rank }} {{ nm.name }}</span>
                         <span class="status-badge">{{ nm.gender }}</span>
-                        <span class="status-badge">{{ nm.is_active ? 'Active' : 'Inactive' }}</span>
+                        <span class="status-badge">{{ nm.is_active ? t('ext.ship.admin.active', {}, 'vendor/ship') : t('ext.ship.admin.inactive', {}, 'vendor/ship') }}</span>
                     </div>
                     <form method="post" action="{{ ship_name_toggle_url|default('') }}" class="composer-meta-row">
                         {{ csrf() }}

@@ -36,6 +36,11 @@ final class PermissionRepository extends BaseRepository implements PermissionRep
         return $this->query()->where(PermissionColumn::EXTENSION, $extension)->findAll();
     }
 
+    public function findAllOrdered(): EntityCollection
+    {
+        return $this->query()->orderBy(PermissionColumn::KEY_NAME)->findAll();
+    }
+
     public function save(Permission $permission): Permission
     {
         return $permission->save();

@@ -53,4 +53,9 @@ final class RoleRepository extends BaseRepository implements RoleRepositoryInter
     {
         $this->rolePermissions->grant($roleId, $permissionId);
     }
+
+    public function revokePermission(int $roleId, int $permissionId): void
+    {
+        $this->rolePermissions->revoke($roleId, $permissionId);
+    }
 }

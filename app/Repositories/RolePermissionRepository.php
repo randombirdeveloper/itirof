@@ -31,6 +31,14 @@ final class RolePermissionRepository extends BaseRepository
         ]))->save();
     }
 
+    public function revoke(int $roleId, int $permissionId): int
+    {
+        return $this->query()
+            ->where(PivotColumn::ROLE_ID, $roleId)
+            ->where(PivotColumn::PERMISSION_ID, $permissionId)
+            ->forceDelete();
+    }
+
     public function deleteByPermissionId(int $permissionId): int
     {
         return $this->query()

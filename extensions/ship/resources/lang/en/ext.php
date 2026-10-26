@@ -14,6 +14,8 @@ return [
     'ext.ship.admin.names_title' => 'Curated First-Name Catalog (Top Sample)',
     'ext.ship.admin.update_status_btn' => 'Update Status',
     'ext.ship.admin.toggle_name_btn' => 'Toggle Name',
+    'ext.ship.admin.active' => 'Active',
+    'ext.ship.admin.inactive' => 'Inactive',
     'ext.ship.public.title' => 'Campus Name Ship Board',
     'ext.ship.public.subtitle' => 'Match popular male and female first names, calculate compatibility, and vote for your favorite pair.',
     'ext.ship.public.privacy_notice' => 'Privacy Rule: Surnames and free-text personal names are strictly disabled. Only curated first names can be paired.',

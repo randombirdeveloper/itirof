@@ -107,16 +107,27 @@
                     <tr>
                         <td>#{{ app.id }}</td>
                         <td><code>{{ app.subdomain }}</code></td>
-                        <td>{{ app.title }}</td>
-                        <td>{{ app.applicant_email }}</td>
-                        <td><span class="badge">{{ t(app.status_label) }}</span></td>
                         <td>
+                            <strong>{{ app.title }}</strong>
+                            {% if app.message|default('') != '' %}
+                                <div class="text-muted">{{ app.message }}</div>
+                            {% endif %}
+                        </td>
+                        <td>{{ app.applicant_name|default('') }} ({{ app.applicant_email }})</td>
+                        <td><span class="badge">{{ t(app.status_label) }}</span></td>
+                        <td class="franchise-admin-actions">
                             {% if app.status == 'pending' %}
                             <form method="post" action="{{ route('ext.franchise.admin.application_review') }}" class="inline-form">
                                 {{ csrf() }}
                                 {{ ui_input({type: 'hidden', name: 'application_id', value: app.id}) }}
                                 {{ ui_input({type: 'hidden', name: 'decision', value: 'approved'}) }}
                                 {{ ui_button({label: t('ext.franchise.approve_btn'), type: 'submit', variant: 'primary', size: 'sm'}) }}
+                            </form>
+                            <form method="post" action="{{ route('ext.franchise.admin.application_review') }}" class="inline-form">
+                                {{ csrf() }}
+                                {{ ui_input({type: 'hidden', name: 'application_id', value: app.id}) }}
+                                {{ ui_input({type: 'hidden', name: 'decision', value: 'rejected'}) }}
+                                {{ ui_button({label: t('ext.franchise.reject_btn'), type: 'submit', variant: 'ghost', size: 'sm'}) }}
                             </form>
                             {% endif %}
                         </td>

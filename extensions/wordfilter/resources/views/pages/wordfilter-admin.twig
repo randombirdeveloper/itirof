@@ -83,5 +83,21 @@
             {% endfor %}
         </div>
     </section>
+
+    <section class="card">
+        <h2 class="section-title">{{ t('ext.wordfilter.admin.hits_title', {}, 'vendor/wordfilter') }}</h2>
+        <div class="feed-col-stack">
+            {% for hit in recent_hits|default([]) %}
+                <div class="confession-card" data-admin-wordfilter-hit="{{ hit.id }}">
+                    <div class="card-meta">
+                        <span class="serial-badge">#{{ hit.id }}</span>
+                        <span class="status-badge">{{ hit.context_type }}</span>
+                        <span class="status-badge">{{ hit.field_name }}</span>
+                        <span class="status-badge">{{ hit.created_at }}</span>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </section>
 </div>
 {% endblock %}

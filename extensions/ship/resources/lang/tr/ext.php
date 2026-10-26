@@ -14,6 +14,8 @@ return [
     'ext.ship.admin.names_title' => 'Popüler İlk İsim Havuzu (Örnek Liste)',
     'ext.ship.admin.update_status_btn' => 'Durumu Güncelle',
     'ext.ship.admin.toggle_name_btn' => 'İsmi Aç/Kapat',
+    'ext.ship.admin.active' => 'Aktif',
+    'ext.ship.admin.inactive' => 'Pasif',
     'ext.ship.public.title' => 'Kampüs İsim Ship Panosu',
     'ext.ship.public.subtitle' => 'En popüler 1.000 erkek ve 1.000 kız ilk ismini eşleştir, uyum yüzdesini gör ve favori çiftine oy ver.',
     'ext.ship.public.privacy_notice' => 'Gizlilik Kuralı: Ad-soyad ve serbest metin girişi kesinlikle kapalıdır. Yalnızca listedeki ilk isimler eşleştirilebilir.',

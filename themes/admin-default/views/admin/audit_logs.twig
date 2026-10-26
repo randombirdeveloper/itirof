@@ -11,7 +11,8 @@
                     t('theme.admin.col_id'),
                     t('theme.admin.col_event'),
                     t('theme.admin.col_actor'),
-                    t('theme.admin.col_ip')
+                    t('theme.admin.col_ip'),
+                    t('theme.admin.col_date')
                 ],
                 rows: audit_logs|default([])
             } %}
@@ -28,6 +29,7 @@
                             </td>
                             <td>{{ item.actor_id|default('-') }}</td>
                             <td>{{ item.ip_address|default('-') }}</td>
+                            <td>{{ item.created_at|default('-') }}</td>
                         </tr>
                     {% endfor %}
                 {% endblock %}
