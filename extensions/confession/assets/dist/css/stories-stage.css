@@ -133,9 +133,13 @@
   transition: background-color 0.25s ease, color 0.25s ease;
 }
 
-.story-body.mood-crimson, .story-body.mood-warm, .story-body.mood-coral { background: var(--color-primary); color: var(--color-primary-on); }
-.story-body.mood-navy, .story-body.mood-midnight, .story-body.mood-lavender, .story-body.mood-plum { background: var(--logo-navy-900); color: #ffffff; }
-.story-body.mood-tint, .story-body.mood-emerald, .story-body.mood-amber, .story-body.mood-sage, .story-body.mood-sky { background: var(--color-primary-soft); color: var(--color-text); }
+.story-body.mood-crimson, .story-body.mood-warm, .story-body.mood-coral { background: linear-gradient(135deg, var(--crimson-700), var(--color-primary)); color: var(--color-primary-on); }
+.story-body.mood-navy, .story-body.mood-midnight { background: linear-gradient(135deg, var(--logo-navy-950), var(--logo-navy-800)); color: #ffffff; }
+.story-body.mood-lavender, .story-body.mood-plum { background: linear-gradient(135deg, #2e1065, #581c87); color: #ffffff; }
+.story-body.mood-emerald, .story-body.mood-sage { background: linear-gradient(135deg, var(--emerald-800), var(--emerald-600)); color: #ffffff; }
+.story-body.mood-amber { background: linear-gradient(135deg, var(--amber-800), var(--amber-600)); color: #ffffff; }
+.story-body.mood-sky { background: linear-gradient(135deg, var(--cyan-800), var(--cyan-600)); color: #ffffff; }
+.story-body.mood-tint { background: var(--color-primary-soft); color: var(--color-text); }
 
 .story-tap-zone { position: absolute; top: 0; bottom: 0; width: 24%; z-index: 2; background: transparent; border: none; cursor: pointer; }
 .story-tap-zone.tap-prev { left: 0; }

@@ -76,6 +76,18 @@ export function init(element) {
     }
   });
 
+  const showToast = (msg) => {
+    const toast = document.getElementById("toastNotice");
+    if (!toast || !msg) {
+      return;
+    }
+    toast.textContent = msg;
+    toast.classList.add("is-visible");
+    window.setTimeout(() => {
+      toast.classList.remove("is-visible");
+    }, 2200);
+  };
+
   element.querySelectorAll("[data-share-url]").forEach((btn) => {
     btn.addEventListener("click", async (event) => {
       event.preventDefault();
@@ -91,9 +103,11 @@ export function init(element) {
       const labelEl = btn.querySelector("[data-share-label]");
       const prevText = labelEl ? labelEl.textContent : "";
       const isEn = document.documentElement.lang === "en";
+      const copiedMsg = isEn ? "Copied" : "Kopyalandı";
       btn.classList.add(activeClass);
+      showToast(copiedMsg);
       if (labelEl) {
-        labelEl.textContent = isEn ? "Copied" : "Kopyalandı";
+        labelEl.textContent = copiedMsg;
       }
       window.setTimeout(() => {
         btn.classList.remove(activeClass);

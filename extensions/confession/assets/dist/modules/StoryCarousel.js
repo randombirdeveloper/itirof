@@ -181,17 +181,36 @@ export function init(element) {
     bodyArea.addEventListener("pointercancel", endHold);
   }
 
-  if (fullscreenBtn) {
-    fullscreenBtn.addEventListener("click", () => {
-      const active = element.classList.toggle("is-fullscreen");
+  const setFullscreen = (active) => {
+    element.classList.toggle("is-fullscreen", active);
+    document.body.classList.toggle("fs-story-locked", active);
+    if (fullscreenBtn) {
       fullscreenBtn.setAttribute("aria-pressed", active ? "true" : "false");
       const icon = fullscreenBtn.querySelector("i");
       if (icon) {
         icon.classList.toggle("fa-expand", !active);
         icon.classList.toggle("fa-compress", active);
       }
+    }
+  };
+
+  if (fullscreenBtn) {
+    fullscreenBtn.addEventListener("click", () => {
+      setFullscreen(!element.classList.contains("is-fullscreen"));
     });
   }
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && element.classList.contains("is-fullscreen")) {
+      setFullscreen(false);
+    } else if (element.classList.contains("is-fullscreen") && event.key === "ArrowLeft") {
+      showSlide(currentIndex - 1);
+      scheduleNext();
+    } else if (element.classList.contains("is-fullscreen") && event.key === "ArrowRight") {
+      showSlide(currentIndex + 1);
+      scheduleNext();
+    }
+  });
 
   showSlide(0);
   scheduleNext();

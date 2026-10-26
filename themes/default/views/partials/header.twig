@@ -67,6 +67,16 @@
     <nav class="mobile-drawer-links drawer-nav" aria-label="{{ t('theme.shell.mobile_nav_aria') }}">
         {{ hook('header.after', {'location': 'mobile', 'orientation': 'vertical'}) }}
     </nav>
+    <div class="mobile-drawer-footer">
+        <button type="button" class="btn btn-secondary" data-dialog-open="themeWidget">
+            <span class="theme-dot" aria-hidden="true"></span>
+            <span>{{ t('theme.shell.appearance') }}</span>
+        </button>
+        <a href="{{ submit_url|default(settings['site.cta_href']|default('/')) }}" class="btn btn-primary">
+            <i class="fa-solid fa-pen-nib" aria-hidden="true"></i>
+            <span>{{ settings['site.cta_label']|default(t('theme.shell.cta_write')) }}</span>
+        </a>
+    </div>
 </aside>
 
 <nav class="mobile-bottom-bar" aria-label="{{ t('theme.shell.mobile_nav_aria') }}">

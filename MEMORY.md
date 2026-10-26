@@ -3,7 +3,7 @@
 > Read this file first on every command. Update it after every command. Detailed split sections live in `docs/memory/inventory.md`, `docs/memory/testing.md`, and `docs/memory/decisions.md`.
 
 - **Last updated:** 2026-10-26
-- **Current roadmap phase:** Phase 69 complete (Core & Extension Admin CRUD, Filtering & Moderation Enhancements)
+- **Current roadmap phase:** Phase 70 complete (Public Default Theme `themes/default` & `designitiraf/` UX Parity)
 - **Last commit:** `HEAD`
 
 ## 1. Project Summary
@@ -55,7 +55,7 @@ See [`docs/memory/decisions.md`](docs/memory/decisions.md) and [`docs/memory/tes
 
 ## 14. Open Tasks & 15. Known Issues
 
-- **Open Tasks:** Phases 70–71 in progress.
+- **Open Tasks:** Phase 71 in progress.
 - **Known Issues:** None.
 
 ## 16. Assumptions & Security Notes
@@ -80,4 +80,5 @@ See [`docs/memory/decisions.md`](docs/memory/decisions.md) and [`docs/memory/tes
 | 2026-10-26 | Phase 66: Self-host `Outfit` variable font (`outfit-latin.woff2`, `outfit-latin-ext.woff2`) and configure `--font-family-admin: "Outfit"` across `.theme-admin` and `.admin-shell` in `admin-shell.css` | `themes/admin-default/assets/dist/css/admin-shell.css`, `themes/{admin-default,default}/assets/dist/webfonts/outfit-*.woff2`, `assets/src/fonts/outfit-*.woff2`, `public/assets/dist/*`, `tests/Feature/Admin/AdminMultiThemeFeatureTest.php`, `MEMORY.md` | `f93855d` |
 | 2026-10-26 | Phase 67: Add session flash messaging (`SessionInterface::flash`/`pullFlash`), `JsonResponder::respondOrRedirect` content negotiation across core & extension controllers, multisite FK table prefixing in `SchemaBuilder`/`TableBlueprint`, `RouteName::ABOUT` HTML rendering, `ConfessionStatus::FEATURED` feed visibility, atomic `WordfilterTermRepository::incrementHitCount`, and `franchise-directory.twig`/`FranchiseActions.js` fixes | `app/*`, `extensions/*`, `public/assets/dist/*`, `MEMORY.md` | `aef5343` |
 | 2026-10-26 | Phase 68: Add optional `label`/`error` support to `ui_input`/`ui_textarea`/`ui_select`, fix `tabs.twig` `loop.first` active logic, add admin topbar locale switcher, mobile off-canvas sidebar drawer + backdrop, semantic `.admin-alert-*` & `admin-ocean` styles, `ConfessionAdmin.js`, and `PollWidget.js` voted icon toggle | `resources/views/components/form/*`, `themes/{admin-default,admin-ocean}/*`, `extensions/{confession,poll}/*`, `public/assets/dist/*`, `MEMORY.md` | `22268e7` |
-| 2026-10-26 | Phase 69: Add `PermissionRepository::findAllOrdered()`, `RoleRepository::revokePermission()`, user role badges & audit log timestamps in core admin views, full confession body in moderation queue, `recent_hits` table in `wordfilter-admin.twig`, `timeout_seconds` max cap (`5`) in `aimoderation-admin.twig`, `target_url` links in `report-admin.twig`, localized active/inactive status in `ship-admin.twig`, Reject application action in `franchise-admin.twig`, and `WidgetTabs` binding in `pagebuilder_prop_field.twig` | `app/*`, `themes/admin-default/*`, `extensions/{confession,wordfilter,aimoderation,report,ship,franchise,pagebuilder}/*`, `MEMORY.md` | `HEAD` |
+| 2026-10-26 | Phase 69: Add `PermissionRepository::findAllOrdered()`, `RoleRepository::revokePermission()`, user role badges & audit log timestamps in core admin views, full confession body in moderation queue, `recent_hits` table in `wordfilter-admin.twig`, `timeout_seconds` max cap (`5`) in `aimoderation-admin.twig`, `target_url` links in `report-admin.twig`, localized active/inactive status in `ship-admin.twig`, Reject application action in `franchise-admin.twig`, and `WidgetTabs` binding in `pagebuilder_prop_field.twig` | `app/*`, `themes/admin-default/*`, `extensions/{confession,wordfilter,aimoderation,report,ship,franchise,pagebuilder}/*`, `MEMORY.md` | `fe6406e` |
+| 2026-10-26 | Phase 70: Add missing Font Awesome icon glyphs (`icons.css`), `.user-profile`/`.badge`/`.alert`/`.toast-notice`/`.pb-*` grid & `.mobile-drawer-footer` styles, flash alert banner & `#toastNotice` in `layout.twig`, mobile drawer footer in `header.twig`, distinct story mood gradients in `stories-stage.css`, Share/Bookmark buttons in `confession-detail-card.twig`, toast feedback in `ConfessionActions.js`, and `Escape`/`ArrowLeft`/`ArrowRight` keyboard controls in `StoryCarousel.js` | `themes/default/*`, `extensions/confession/*`, `public/assets/dist/*`, `MEMORY.md` | `HEAD` |

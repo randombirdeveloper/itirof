@@ -16,12 +16,19 @@
     {{ hook('header.after') }}
     {{ hook('main.before') }}
     <main class="main-content site-main container">
+        {% if alert_message is defined and alert_message %}
+            <div class="alert alert-{{ alert_type|default('info') }}" role="status" data-flash-alert>
+                <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+                <span>{{ alert_message }}</span>
+            </div>
+        {% endif %}
         {% block content %}{% endblock %}
     </main>
     {{ hook('main.after') }}
     {{ hook('footer.before') }}
     {% include 'partials/footer.twig' %}
     {{ hook('footer.after') }}
+    <div id="toastNotice" class="toast-notice" role="status" aria-live="polite"></div>
     <script type="module" src="{{ asset('loader.js') }}" defer{% if csp_nonce is defined and csp_nonce %} nonce="{{ csp_nonce }}"{% endif %}></script>
     {{ asset_scripts(csp_nonce|default(null)) }}
     {{ hook('body.end') }}
