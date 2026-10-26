@@ -74,11 +74,11 @@ final class AdminPanelCoreFeatureTest extends TestCase
     {
         $trRootRedirect = $this->kernel->handle(new ServerRequest(HttpMethod::GET->value, new Uri('http://localhost/tr/yonetim')));
         self::assertSame(HttpStatus::FOUND->value, $trRootRedirect->getStatusCode());
-        self::assertSame('/tr/yonetim/panel', $trRootRedirect->getHeaderLine('Location'));
+        self::assertSame('/tr/yonetim/oturum-ac', $trRootRedirect->getHeaderLine('Location'));
 
         $enRootRedirect = $this->kernel->handle(new ServerRequest(HttpMethod::GET->value, new Uri('http://localhost/en/admin')));
         self::assertSame(HttpStatus::FOUND->value, $enRootRedirect->getStatusCode());
-        self::assertSame('/en/admin/dashboard', $enRootRedirect->getHeaderLine('Location'));
+        self::assertSame('/en/admin/sign-in', $enRootRedirect->getHeaderLine('Location'));
 
         $unauth = $this->kernel->handle(new ServerRequest(HttpMethod::GET->value, new Uri('http://localhost/en/admin/dashboard')));
         self::assertSame(HttpStatus::UNAUTHORIZED->value, $unauth->getStatusCode());
@@ -101,6 +101,10 @@ final class AdminPanelCoreFeatureTest extends TestCase
             PermissionKey::ADMIN_ACCESS->value,
         ]);
         $this->loginAs($dashboardOnlyUser);
+
+        $authRootRedirect = $this->get('/en/admin');
+        self::assertSame(HttpStatus::FOUND->value, $authRootRedirect->getStatusCode());
+        self::assertSame('/en/admin/dashboard', $authRootRedirect->getHeaderLine('Location'));
 
         $dashResp = $this->get('/en/admin/dashboard');
         self::assertSame(HttpStatus::OK->value, $dashResp->getStatusCode());
@@ -158,29 +162,9 @@ final class AdminPanelCoreFeatureTest extends TestCase
         self::assertSame(HttpStatus::OK->value, $extPage->getStatusCode());
         self::assertStringContainsString('data-admin-active-page="admin.extensions"', (string) $extPage->getBody());
 
-        $installExample = $this->post('/en/admin/extensions/action', [
-            'slug' => 'example',
-            'operation' => 'install',
-        ]);
-        self::assertSame(HttpStatus::OK->value, $installExample->getStatusCode());
-
-        $attachExample = $this->post('/en/admin/extensions/action', [
-            'slug' => 'example',
-            'operation' => 'attach',
-        ]);
-        self::assertSame(HttpStatus::OK->value, $attachExample->getStatusCode());
-
-        $detachExample = $this->post('/en/admin/extensions/action', [
-            'slug' => 'example',
-            'operation' => 'detach',
-        ]);
-        self::assertSame(HttpStatus::OK->value, $detachExample->getStatusCode());
-
-        $uninstallExample = $this->post('/en/admin/extensions/action', [
-            'slug' => 'example',
-            'operation' => 'uninstall',
-        ]);
-        self::assertSame(HttpStatus::OK->value, $uninstallExample->getStatusCode());
+        foreach (['install', 'attach', 'detach', 'uninstall'] as $op) {
+            self::assertSame(HttpStatus::OK->value, $this->post('/en/admin/extensions/action', ['slug' => 'example', 'operation' => $op])->getStatusCode());
+        }
 
         $themesPage = $this->get('/en/admin/themes');
         self::assertSame(HttpStatus::OK->value, $themesPage->getStatusCode());

@@ -27,9 +27,10 @@
         {% endif %}
 
         <form method="post" action="{{ login_action_url|default(route('admin.login.action')) }}" class="admin-auth-form stack-form">
+            {{ csrf() }}
             {{ ui_input({
                 name: 'email',
-                type: 'email',
+                type: 'text',
                 label: t('common.admin.login_email'),
                 value: email_value|default(''),
                 required: true

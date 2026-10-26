@@ -53,6 +53,9 @@ final class UserRepository extends BaseRepository implements UserRepositoryInter
     public function findByEmail(string $email): ?User
     {
         $entity = $this->query()->where(UserColumn::EMAIL, $email)->first();
+        if (!$entity instanceof User) {
+            $entity = $this->query()->where(UserColumn::NAME, $email)->first();
+        }
 
         return $entity instanceof User ? $entity : null;
     }

@@ -68,6 +68,7 @@ final class OrmAndMigrationsIntegrationTest extends TestCase
 
         self::assertNotEmpty($seeded);
         self::assertSame(1, Role::count());
+        self::assertSame(1, User::count());
 
         $rolledBack = $this->migrations->rollback();
         self::assertNotEmpty($rolledBack);

@@ -16,7 +16,7 @@ Domain-agnostic PHP framework (`app/framework`, root namespace `App\`). No fixed
 |---|---|---|
 | PHP / MariaDB / Redis | PHP `8.5.11` CLI (`8.4.1-fpm-alpine3.20`), MariaDB `11.4.4`, Redis `7.4.1` | Strict PSR-4 (`App\`) + dynamic `Extensions\*` |
 | Twig / Composer | Twig `v3.30.0` (autoescape on), Composer `2.10.3` | Zero inline styles/scripts (`data-*` only) |
-| QA Suite | PHPUnit `12.5.40` (`145` tests, `593,277` assertions), PHPStan `2.3.1` (`level: max`), PHP-CS-Fixer `v3.75.0` (`@PER-CS2.0`) | Zero errors, zero warnings |
+| QA Suite | PHPUnit `12.5.40` (`145` tests, `594,472` assertions), PHPStan `2.3.1` (`level: max`), PHP-CS-Fixer `v3.75.0` (`@PER-CS2.0`) | Zero errors, zero warnings |
 
 ## 3. Directory Map
 
@@ -51,11 +51,11 @@ See [`docs/memory/inventory.md`](docs/memory/inventory.md) for the full Layer Ma
 
 ## 12. Test Inventory & 13. Architectural Decisions
 
-See [`docs/memory/testing.md`](docs/memory/testing.md) (`145` tests, `593,277` assertions) and [`docs/memory/decisions.md`](docs/memory/decisions.md).
+See [`docs/memory/testing.md`](docs/memory/testing.md) (`145` tests, `594,472` assertions) and [`docs/memory/decisions.md`](docs/memory/decisions.md).
 
 ## 14. Open Tasks & 15. Known Issues
 
-- **Open Tasks:** None. All phases 0–64 complete.
+- **Open Tasks:** None. All phases 0–65 complete.
 - **Known Issues:** None.
 
 ## 16. Assumptions & Security Notes
@@ -75,4 +75,5 @@ See [`docs/memory/testing.md`](docs/memory/testing.md) (`145` tests, `593,277` a
 | 2026-10-26 | Phase 61: `AssetLoader` in-memory `digestCache` (single disk read/hash for SRI + version query param), active-theme-first asset resolution, and shared `assets_dist` volume in `docker-compose.prod.yml` | `app/Assets/AssetLoader.php`, `docker-compose.prod.yml`, `tests/Unit/Assets/AssetLoaderTest.php`, `MEMORY.md` | `6b86283` |
 | 2026-10-26 | Phase 62: Nested transaction support & `PDOException` wrapping in `ConnectionManager`, atomic `QueryBuilder`/`EntityQuery::increment()`, transactional atomic counters across `confession`, `poll`, and `ship`, and SQL `SqlOperator::LIKE` keyword matching | `app/Database/{ConnectionManager,QueryBuilder}.php`, `app/Entities/EntityQuery.php`, `app/Enums/SqlOperator.php`, `extensions/{confession,poll,ship}/*`, `tests/Integration/Database/OrmAndMigrationsIntegrationTest.php`, `MEMORY.md` | `306c11b` |
 | 2026-10-26 | Phase 63: Cap synchronous HTTP timeout in `AimoderationService`/`AiProviderClient` (`<= 5s` primary, `<= 3s` distinct fallback) and make daily usage counter increments atomic in `AimoderationUsageRepository` | `extensions/aimoderation/src/Services/{AimoderationService,AiProviderClient}.php`, `extensions/aimoderation/src/Repositories/AimoderationUsageRepository.php`, `MEMORY.md` | `21b6a81` |
-| 2026-10-26 | Phase 64: Clean up redundant prototype backups (`designitiraf/backup`), modernize `README.md` (`v1.9.0`), and update `CHANGELOG.md` & `MEMORY.md` | `README.md`, `CHANGELOG.md`, `MEMORY.md` | `HEAD` |
+| 2026-10-26 | Phase 64: Clean up redundant prototype backups (`designitiraf/backup`), modernize `README.md` (`v1.9.0`), and update `CHANGELOG.md` & `MEMORY.md` | `README.md`, `CHANGELOG.md`, `MEMORY.md` | `9aa4c6a` |
+| 2026-10-26 | Phase 65: Seed `admin:admin` administrator account in `CoreDatabaseSeeder`, support username/email lookup in `UserRepository::findByEmail` and `LoginRequest`, add CSRF fields to admin login/logout forms, and redirect `/yonetim` & `/admin` to login when unauthenticated with `401` unauthorized page fallback | `app/Controllers/Admin/AdminDashboardController.php`, `app/DTO/Request/LoginRequest.php`, `app/I18n/LocaleResolver.php`, `app/Repositories/UserRepository.php`, `database/seeders/CoreDatabaseSeeder.php`, `themes/{admin-default,admin-ocean}/*`, `tests/*`, `MEMORY.md` | `HEAD` |

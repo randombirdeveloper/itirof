@@ -102,6 +102,45 @@ final class AdminAuthAndErrorPagesFeatureTest extends TestCase
         self::assertStringNotContainsString('<footer class="site-footer">', $notFoundHtml);
         self::assertStringNotContainsString('<nav class="mobile-bottom-bar"', $notFoundHtml);
 
+        $bareTrRedirect = $this->getHtml('/yonetim');
+        self::assertSame(HttpStatus::FOUND->value, $bareTrRedirect->getStatusCode());
+        self::assertSame('/tr/yonetim/oturum-ac', $bareTrRedirect->getHeaderLine('Location'));
+
+        $bareEnRedirect = $this->getHtml('/admin');
+        self::assertSame(HttpStatus::FOUND->value, $bareEnRedirect->getStatusCode());
+        self::assertSame('/en/admin/sign-in', $bareEnRedirect->getHeaderLine('Location'));
+
+        $router = $this->app->container()->get(\App\Contracts\RouterInterface::class);
+        self::assertInstanceOf(\App\Contracts\RouterInterface::class, $router);
+        $loginRouteDef = $router->routes()[\App\Enums\RouteName::ADMIN_LOGIN->value] ?? null;
+        self::assertInstanceOf(\App\Http\Routing\RouteDefinition::class, $loginRouteDef);
+        $router->add(new \App\Http\Routing\RouteDefinition(
+            name: \App\Enums\RouteName::ADMIN_LOGIN,
+            method: HttpMethod::GET,
+            slugKey: \App\Enums\LangKey::ROUTE_ADMIN_LOGIN,
+            controller: $loginRouteDef->controller,
+            action: $loginRouteDef->action,
+            group: $loginRouteDef->group,
+            localized: true,
+            isAdmin: true,
+            extensionNamespace: 'temp.unregistered',
+            pageName: $loginRouteDef->pageName,
+        ));
+        $Ref = new \ReflectionProperty($router, 'routes');
+        $currentRoutes = $Ref->getValue($router);
+        self::assertIsArray($currentRoutes);
+        unset($currentRoutes[\App\Enums\RouteName::ADMIN_LOGIN->value]);
+        $Ref->setValue($router, $currentRoutes);
+        $compRef = new \ReflectionProperty($router, 'compiled');
+        $compRef->setValue($router, null);
+
+        $fallback401 = $this->getHtml('/yonetim');
+        self::assertSame(HttpStatus::UNAUTHORIZED->value, $fallback401->getStatusCode());
+        self::assertStringContainsString('data-error-status="401"', (string) $fallback401->getBody());
+        self::assertStringContainsString('Bu Sayfayı Görüntülemek İçin Giriş Yapmalısınız', (string) $fallback401->getBody());
+
+        $router->add($loginRouteDef);
+
         $unauthAdmin = $this->getHtml('/tr/yonetim/panel');
         self::assertSame(HttpStatus::UNAUTHORIZED->value, $unauthAdmin->getStatusCode());
         $unauthHtml = (string) $unauthAdmin->getBody();
@@ -114,6 +153,23 @@ final class AdminAuthAndErrorPagesFeatureTest extends TestCase
     public function test_admin_login_requires_admin_access_and_works_when_public_member_login_is_disabled(): void
     {
         $this->session->start();
+        $seeder = $this->app->container()->get(\App\Database\SeederRunner::class);
+        self::assertInstanceOf(\App\Database\SeederRunner::class, $seeder);
+        $seeder->run();
+
+        $seededLogin = $this->postHtml('/tr/yonetim/oturum-ac/onay', [
+            'email' => 'admin',
+            'password' => 'admin',
+        ]);
+        self::assertSame(HttpStatus::FOUND->value, $seededLogin->getStatusCode());
+        self::assertSame('/tr/yonetim/panel', $seededLogin->getHeaderLine('Location'));
+
+        $loggedBareTr = $this->getHtml('/yonetim');
+        self::assertSame(HttpStatus::FOUND->value, $loggedBareTr->getStatusCode());
+        self::assertSame('/tr/yonetim/panel', $loggedBareTr->getHeaderLine('Location'));
+
+        $this->postHtml('/tr/yonetim/oturum-kapat', []);
+
         $config = $this->app->container()->get(ConfigInterface::class);
         self::assertInstanceOf(ConfigInterface::class, $config);
         $config->set(ConfigKey::AUTH_ALLOW_REGISTRATION, false);

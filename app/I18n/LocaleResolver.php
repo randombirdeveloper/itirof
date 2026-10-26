@@ -37,6 +37,9 @@ final readonly class LocaleResolver implements LocaleResolverInterface
         if ($prefixLocale !== null) {
             return $prefixLocale;
         }
+        if ($match !== null && $match->route->localized && trim($request->getUri()->getPath(), '/') !== '') {
+            return $match->locale;
+        }
 
         $userPref = $request->getAttribute('user_locale');
         if ($userPref instanceof Locale) {

@@ -19,6 +19,7 @@
             <span class="hide-mobile">{{ t('common.admin.view_site') }}</span>
         </a>
         <form method="post" action="{{ route('admin.logout') }}" class="admin-inline-form">
+            {{ csrf() }}
             {{ ui_button({
                 type: 'submit',
                 variant: 'ghost',

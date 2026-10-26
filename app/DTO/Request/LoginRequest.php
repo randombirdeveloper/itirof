@@ -10,7 +10,7 @@ use App\Enums\RuleName;
 final readonly class LoginRequest
 {
     public function __construct(
-        #[Rule(RuleName::EMAIL), Rule(RuleName::MAX_LENGTH, 190)]
+        #[Rule(RuleName::MIN_LENGTH, 1), Rule(RuleName::MAX_LENGTH, 190)]
         public string $email,
         #[Rule(RuleName::MIN_LENGTH, 1), Rule(RuleName::MAX_LENGTH, 255)]
         public string $password,
