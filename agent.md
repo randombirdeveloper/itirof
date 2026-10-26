@@ -55,13 +55,13 @@ Read only what the task needs. `MEMORY.md` is always read first.
 
 1. **Read memory:** open `MEMORY.md`. Scanning the whole project from scratch is forbidden; open only files that memory points to.
 2. **Plan:** identify affected layers, files, enums, i18n keys, tests, and the roadmap phase.
-3. **Implement:** follow every rule in this file.
+3. **Implement & Self-Inquire (Mandatory Gate):** follow every rule in this file and, for **every single piece of code added or modified**, explicitly ask and verify every question in the Mandatory Code Self-Inquiry Gate (§24.1): *Is this code necessary? Can I write it cleaner? Can I make it more dynamic and open to change? Can I optimize it? Can I write it shorter? Can I align it better with OOP, MVC, and SOLID principles?* Refactor immediately whenever any answer reveals a better implementation.
 4. **Test:** write tests for new behavior, then run the full suite.
 5. **Security check:** apply `docs/SECURITY.md` to the new code.
 6. **Update memory:** record changes in `MEMORY.md`.
 7. **Commit:** one commit per completed logical operation (memory file included).
 
-**Definition of Done:** tests green, static analysis clean, no comments, nothing hardcoded, memory updated, commit created.
+**Definition of Done:** Mandatory Code Self-Inquiry Gate (§24.1) passed for all added/modified code, tests green, static analysis clean, no comments, nothing hardcoded, memory updated, commit created.
 
 The agent MUST NOT claim that tests pass or that something works unless it actually ran them. If something could not be run, the agent says so.
 
@@ -328,11 +328,25 @@ Tables: `roles`, `permissions`, `role_permissions` (bridge), `user_roles` (bridg
 
 ---
 
-## 24. File Size and Modularity
+## 24. File Size, Modularity, and Mandatory Code Self-Inquiry Gate
 
 - No file exceeds **300 lines** (PHP, JS, CSS, Twig, tests, configs). Split by responsibility using composition, separate services, and separate DTOs.
 - Functions stay short (about 25 lines), with early returns and shallow nesting.
 - Choose the shortest, most readable, optimized solution. No speculative abstractions.
+
+### 24.1 Mandatory Code Self-Inquiry Gate (Every Added or Modified Piece of Code)
+
+For **every single file, class, method, template, stylesheet, script, or line of code added or modified**, the agent **MUST** ask, evaluate, and verify **all** of the following questions before considering the code complete. Checking every item is **mandatory, with zero exceptions**:
+
+1. **Is this code necessary?** (*Bu kod gerekli mi?*) — Does this code directly solve the required task without dead branches, speculative boilerplate, or redundant logic that an existing core/extension service, repository method, or Twig component already handles?
+2. **Can I write this code cleaner?** (*Bu kodu daha temiz yazabilir miyim?*) — Are names self-documenting, responsibilities singular, guard clauses / early returns used instead of deep nesting, and cognitive load minimal without needing any comments?
+3. **Can I write this code to be more dynamic and open to change?** (*Bu kodu daha dinamik ve değişime açık yazabilir miyim?*) — Are all values driven by backed enums, `FileConfig`/`ConfigKey`, i18n keys, `data-*` attributes, hooks, and registries so behavior can evolve or be extended without hardcoded literals or invasive edits?
+4. **Can I optimize this code?** (*Bu kodu optimize edebilir miyim?*) — Are database queries minimal and free of `N+1` (eager loading, atomic SQL operations, indexed lookups), memory allocations bounded, caching leveraged where appropriate, and redundant loops/IO eliminated?
+5. **Can I write this code shorter?** (*Bu kodu daha kısa yazabilir miyim?*) — Can the exact same behavior be expressed in fewer, clearer lines using modern PHP 8.4+ constructs (`readonly`, constructor property promotion, `match`, backed enums, first-class callables) without sacrificing readability or type safety?
+6. **Can I write this code in better compliance with OOP, MVC, and SOLID principles?** (*Bu kodu OOP, MVC ve SOLID prensiplerine daha uygun yazabilir miyim?*) — Does every class have a Single Responsibility (SRP), remain Open for extension and Closed for modification (OCP), honor Liskov Substitution (LSP) and Interface Segregation (ISP), depend on abstractions/contracts rather than concretions (DIP), encapsulate its state properly (OOP), and strictly respect the `Controller → Service → Repository → Entity → View` boundaries (MVC)?
+7. **Does this code satisfy all other code-impacting quality gates (type safety, DRY, isolation, error handling, security, testability)?** — Is it 100% strictly typed (`declare(strict_types=1)`), free of duplication (reusing centralized `ui_*` / admin components and support services while preserving strict Core/Extension/Theme isolation), routed through the global error handler (`ErrorHandlerInterface`), hardened against OWASP risks, and verified by automated tests?
+
+If the answer to any of these questions reveals room for improvement, the agent **MUST** refactor the code immediately before moving to the next step.
 
 ---
 
@@ -373,13 +387,15 @@ Docker is the primary deployment target; `deploy/hosting/` (cPanel/Plesk/VPS) is
 19. Embedding route slugs inside general translation files (`ext.php`, `common.php`, etc.) instead of dedicated `routes.php` files, or hardcoding `admin/` or `yonetim/` prefixes in child admin route slugs instead of mounting them under `FileConfig::ADMIN_DIR` (`isAdmin: true`)
 20. Hardcoding the admin sidebar in Twig templates or checking active sidebar items via static route/URL strings instead of rendering via `AdminSidebarRenderer` and matching the defined `pageName`
 21. Inline styles (`<style>`, `style=""`) or inline scripts (`<script>`, `on*=""`) in any file instead of external CSS/JS files and `data-*` (`dataset`) attributes
-22. Silently breaking a rule
+22. Adding or modifying any code without asking and verifying every mandatory question in §24.1 (necessity, cleanliness, dynamism/extensibility, optimization, conciseness, OOP/MVC/SOLID compliance, and full quality gates)
+23. Silently breaking a rule
 
 ---
 
 ## 28. Final Checklist
 
 - [ ] `MEMORY.md` read and updated
+- [ ] Mandatory Code Self-Inquiry Gate (§24.1) checked for every added/modified piece of code (necessary, cleaner, more dynamic/open to change, optimized, shorter, OOP/MVC/SOLID-compliant)
 - [ ] No comments
 - [ ] Core isolation preserved (no extension/plugin referenced in `app/`; system runs independently of extensions)
 - [ ] Nothing hardcoded; enums, i18n keys (all locales), paths (`FileConfig::UPLOAD_DIR`, `FileConfig::ADMIN_DIR`), and URLs (`SITE_URL`, `ASSETS_URL`, `UPLOADS_URL`, `route()`, `asset()`) resolved via config/enums
@@ -398,4 +414,5 @@ Docker is the primary deployment target; `deploy/hosting/` (cPanel/Plesk/VPS) is
 - [ ] Security checklist applied
 - [ ] Files under 300 lines
 - [ ] Commit created
+
 
