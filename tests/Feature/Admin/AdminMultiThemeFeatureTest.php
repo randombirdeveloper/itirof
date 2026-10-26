@@ -146,12 +146,73 @@ final class AdminMultiThemeFeatureTest extends TestCase
         self::assertStringContainsString('--font-family-admin: "Outfit"', $adminShellCss);
         self::assertFileExists(FileConfig::resolve(FileConfig::PUBLIC_ASSETS_DIST . '/webfonts/outfit-latin.woff2'));
         self::assertFileExists(FileConfig::resolve(FileConfig::PUBLIC_ASSETS_DIST . '/webfonts/outfit-latin-ext.woff2'));
+        self::assertFileExists(FileConfig::resolve(FileConfig::PUBLIC_ASSETS_DIST . '/webfonts/caveat-latin.woff2'));
+        self::assertFileExists(FileConfig::resolve(FileConfig::PUBLIC_ASSETS_DIST . '/webfonts/caveat-latin-ext.woff2'));
     }
 
-    private function get(string $path): ResponseInterface
+    public function test_admin_default_theme_settings_persist_and_user_cookies_override_on_ssr(): void
+    {
+        $admin = $this->createUserWithPermissions('theme_settings_admin@example.com', [
+            PermissionKey::ADMIN_ACCESS->value,
+            PermissionKey::THEME_MANAGE->value,
+        ]);
+        $this->loginAs($admin);
+
+        $themesHtml = (string) $this->get('/en/admin/themes')->getBody();
+        self::assertStringContainsString('data-admin-theme-settings-form', $themesHtml);
+        self::assertStringContainsString('data-tab-target="font"', $themesHtml);
+        self::assertStringContainsString('data-tab-target="layout"', $themesHtml);
+        self::assertStringContainsString('data-set-font="handwriting"', $themesHtml);
+        self::assertStringContainsString('data-set-nav="sidebar"', $themesHtml);
+        self::assertStringContainsString('data-set-columns="triple"', $themesHtml);
+        self::assertStringContainsString('data-theme-reset', $themesHtml);
+
+        $saveResponse = $this->post('/en/admin/themes/settings', [
+            'mode' => 'ocean',
+            'accent' => 'emerald',
+            'font' => 'handwriting',
+            'nav' => 'sidebar',
+            'columns' => 'triple',
+        ]);
+        self::assertSame(HttpStatus::OK->value, $saveResponse->getStatusCode());
+
+        $defaultSsrHtml = (string) $this->get('/en')->getBody();
+        self::assertStringContainsString('data-theme="ocean"', $defaultSsrHtml);
+        self::assertStringContainsString('data-theme-accent="emerald"', $defaultSsrHtml);
+        self::assertStringContainsString('data-theme-font="handwriting"', $defaultSsrHtml);
+        self::assertStringContainsString('data-theme-nav="sidebar"', $defaultSsrHtml);
+        self::assertStringContainsString('data-theme-columns="triple"', $defaultSsrHtml);
+        self::assertStringContainsString('data-default-theme="ocean"', $defaultSsrHtml);
+        self::assertStringContainsString('data-default-font="handwriting"', $defaultSsrHtml);
+        self::assertStringContainsString('data-default-nav="sidebar"', $defaultSsrHtml);
+        self::assertStringContainsString('data-default-columns="triple"', $defaultSsrHtml);
+
+        $cookieOverrideHtml = (string) $this->get('/tr', [
+            'theme_mode' => 'midnight',
+            'theme_accent' => 'amber',
+            'theme_font' => 'dynamic',
+            'theme_nav' => 'header',
+            'theme_columns' => 'single',
+        ])->getBody();
+        self::assertStringContainsString('data-theme="midnight"', $cookieOverrideHtml);
+        self::assertStringContainsString('data-theme-accent="amber"', $cookieOverrideHtml);
+        self::assertStringContainsString('data-theme-font="dynamic"', $cookieOverrideHtml);
+        self::assertStringContainsString('data-theme-nav="header"', $cookieOverrideHtml);
+        self::assertStringContainsString('data-theme-columns="single"', $cookieOverrideHtml);
+        self::assertStringContainsString('data-default-theme="ocean"', $cookieOverrideHtml);
+
+        $invalidCookieHtml = (string) $this->get('/en', [
+            'theme_mode' => 'invalid_mode',
+            'theme_font' => 'comic_sans',
+        ])->getBody();
+        self::assertStringContainsString('data-theme="ocean"', $invalidCookieHtml);
+        self::assertStringContainsString('data-theme-font="handwriting"', $invalidCookieHtml);
+    }
+
+    private function get(string $path, array $cookies = []): ResponseInterface
     {
         $request = (new ServerRequest(HttpMethod::GET->value, new Uri('http://localhost' . $path)))
-            ->withCookieParams(['sid' => $this->session->id()]);
+            ->withCookieParams(array_merge(['sid' => $this->session->id()], $cookies));
 
         return $this->kernel->handle($request);
     }

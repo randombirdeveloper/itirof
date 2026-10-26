@@ -3,7 +3,7 @@
 > Read this file first on every command. Update it after every command. Detailed split sections live in `docs/memory/inventory.md`, `docs/memory/testing.md`, and `docs/memory/decisions.md`.
 
 - **Last updated:** 2026-10-26
-- **Current roadmap phase:** Phase 71 complete (Full 5-Phase Platform Audit & UX/API/Performance Roadmap Complete — `v1.10.0`)
+- **Current roadmap phase:** Phase 72 complete (Appearance Widget 4-Tab Expansion, Self-Hosted `Caveat` Handwriting Font, Sidebar/Header Navigation, 1/2/3 Column Layouts, Admin Default Theme Settings & SSR Cookie Persistence — `v1.11.0`)
 - **Last commit:** `HEAD`
 
 ## 1. Project Summary
@@ -16,7 +16,7 @@ Domain-agnostic PHP framework (`app/framework`, root namespace `App\`). No fixed
 |---|---|---|
 | PHP / MariaDB / Redis | PHP `8.5.11` CLI (`8.4.1-fpm-alpine3.20`), MariaDB `11.4.4`, Redis `7.4.1` | Strict PSR-4 (`App\`) + dynamic `Extensions\*` |
 | Twig / Composer | Twig `v3.30.0` (autoescape on), Composer `2.10.3` | Zero inline styles/scripts (`data-*` only) |
-| QA Suite | PHPUnit `12.5.40` (`145` tests, `601,726` assertions), PHPStan `2.3.1` (`level: max`), PHP-CS-Fixer `v3.75.0` (`@PER-CS2.0`) | Zero errors, zero warnings |
+| QA Suite | PHPUnit `12.5.40` (`146` tests, `609,211` assertions), PHPStan `2.3.1` (`level: max`), PHP-CS-Fixer `v3.75.0` (`@PER-CS2.0`) | Zero errors, zero warnings |
 
 ## 3. Directory Map
 
@@ -24,7 +24,7 @@ Domain-agnostic PHP framework (`app/framework`, root namespace `App\`). No fixed
 |---|---|---|
 | `app/Kernel`, `app/Console`, `app/Config`, `app/Contracts`, `app/Attributes`, `app/Exceptions`, `app/Logging` | Core container, providers, CLI, config, contracts, attributes, exceptions, PSR-3 logger | active |
 | `app/Http`, `app/Database`, `app/I18n`, `app/View`, `app/Assets`, `app/Hooks`, `app/Extensions`, `app/Cache`, `app/Support`, `app/Security` | PSR-7/17 router/middleware, fluent ORM/`SchemaBuilder`, i18n, Twig/`ui_*` components, assets, hooks, extension/theme managers, cache, security | active |
-| `app/Controllers`, `app/Services`, `app/Repositories`, `app/Entities`, `app/DTO`, `app/Mappers`, `app/Enums`, `app/Middleware` | Core HTTP/ORM/Security/Admin pipeline (`AdminAuthController`, `AdminAuthService`, `AdminDashboardController`, `AdminExtensionController`, `AdminThemeController`, `AdminAccessController`) | active |
+| `app/Controllers`, `app/Services`, `app/Repositories`, `app/Entities`, `app/DTO`, `app/Mappers`, `app/Enums`, `app/Middleware` | Core HTTP/ORM/Security/Admin pipeline (`AdminAuthController`, `AdminAuthService`, `AdminDashboardController`, `AdminExtensionController`, `AdminThemeController`, `AdminAccessController`, `ThemePreferenceService`) | active |
 | `extensions/`, `themes/`, `docs/memory/` | `extensions/{example,auth,menu,pagebuilder,confession,poll,announcement,wordfilter,aimoderation,report,ship,franchise}`, `themes/{default,admin-default,admin-ocean}`, split memory files | active |
 
 ## 4–7. Layer, Enum, Entity & Route Inventory
@@ -39,23 +39,23 @@ See [`docs/memory/inventory.md`](docs/memory/inventory.md) for the full Layer Ma
 
 | Item | Type | Status | Summary |
 |---|---|---|---|
-| `themes/default` | Public Theme (`vendor/default-theme`) | active | 4 surface modes (`light`, `dark`, `midnight`, `ocean`) + 5 accents (`crimson`, `blue`, `emerald`, `cyan`, `amber`), `partials/theme-widget.twig`, standalone `errors/error.twig` |
-| `themes/admin-default` & `themes/admin-ocean` | Admin Themes (`vendor/admin-default-theme`, `vendor/admin-ocean-theme`) | active / available | Inherit `themes/default` tokens/base/icons/ui-controls + `ThemeToggle.js` for 100% color & style parity; standalone `components/admin/{auth-shell,login-card}.twig` + `components/admin/shell.twig` |
+| `themes/default` | Public Theme (`vendor/default-theme`) | active | 4-tab Appearance Widget (`partials/theme-widget.twig`): 4 surface modes (`light`, `dark`, `midnight`, `ocean`), 5 accents (`crimson`, `blue`, `emerald`, `cyan`, `amber`), 2 font styles (`dynamic` `Outfit` vs `handwriting` self-hosted `Caveat`), 2 navigation modes (`header` vs `sidebar`), and 3 column layouts (`single`, `double`, `triple`) with Cookie + `localStorage` persistence and reset button (`[data-theme-reset]`) |
+| `themes/admin-default` & `themes/admin-ocean` | Admin Themes (`vendor/admin-default-theme`, `vendor/admin-ocean-theme`) | active / available | Inherit `themes/default` tokens/base/icons/ui-controls/theme-variants + `ThemeToggle.js` for 100% color & style parity; Default Theme Appearance & Layout manager in `admin/themes.twig` (`RouteName::ADMIN_THEME_SETTINGS`) |
 | `extensions/auth` | Auth Portal (`vendor/auth`) | available | Public auth portal (`auth-card`) + `au_settings` (`AuthSetting`, `AuthSettingRepository`, `AuthAccessGateListener`) + Admin Portal (`/en/admin/auth-portal`, `/tr/yonetim/uyelik-sistemi`) to toggle member registration/login without blocking Admin Login |
 | `extensions/{example,menu,pagebuilder,confession,poll,announcement,wordfilter,aimoderation,report,ship,franchise}` | Domain & Platform Extensions | active / available | Full details in [`docs/memory/inventory.md`](docs/memory/inventory.md) |
 
 ## 10. i18n & 11. FileConfig Constants
 
 - Supported locales: `en` (`Locale::EN`) and `tr` (`Locale::TR`) with 100% key parity across `resources/lang/{en,tr}/*.php`, `extensions/*/resources/lang/{en,tr}/{ext,routes}.php`, and `themes/*/resources/lang/{en,tr}/theme.php`.
-- `FileConfig` constants pair with `ConfigKey` (`ADMIN_DIR`, `VIEW_ADMIN_THEME`, `AUTH_ALLOW_REGISTRATION`, `AUTH_ALLOW_LOGIN`, etc.).
+- `FileConfig` constants pair with `ConfigKey` (`ADMIN_DIR`, `VIEW_ADMIN_THEME`, `VIEW_THEME_DEFAULTS`, `AUTH_ALLOW_REGISTRATION`, `AUTH_ALLOW_LOGIN`, etc.).
 
 ## 12. Test Inventory & 13. Architectural Decisions
 
-See [`docs/memory/decisions.md`](docs/memory/decisions.md) and [`docs/memory/testing.md`](docs/memory/testing.md) (`145` tests, `601,726` assertions).
+See [`docs/memory/decisions.md`](docs/memory/decisions.md) and [`docs/memory/testing.md`](docs/memory/testing.md) (`146` tests, `609,211` assertions).
 
 ## 14. Open Tasks & 15. Known Issues
 
-- **Open Tasks:** None. All 5 phases (Phases 67–71) of the platform audit & improvement roadmap are complete.
+- **Open Tasks:** None.
 - **Known Issues:** None.
 
 ## 16. Assumptions & Security Notes
@@ -83,4 +83,5 @@ See [`docs/memory/decisions.md`](docs/memory/decisions.md) and [`docs/memory/tes
 | 2026-10-26 | Phase 69: Add `PermissionRepository::findAllOrdered()`, `RoleRepository::revokePermission()`, user role badges & audit log timestamps in core admin views, full confession body in moderation queue, `recent_hits` table in `wordfilter-admin.twig`, `timeout_seconds` max cap (`5`) in `aimoderation-admin.twig`, `target_url` links in `report-admin.twig`, localized active/inactive status in `ship-admin.twig`, Reject application action in `franchise-admin.twig`, and `WidgetTabs` binding in `pagebuilder_prop_field.twig` | `app/*`, `themes/admin-default/*`, `extensions/{confession,wordfilter,aimoderation,report,ship,franchise,pagebuilder}/*`, `MEMORY.md` | `fe6406e` |
 | 2026-10-26 | Phase 70: Add missing Font Awesome icon glyphs (`icons.css`), `.user-profile`/`.badge`/`.alert`/`.toast-notice`/`.pb-*` grid & `.mobile-drawer-footer` styles, flash alert banner & `#toastNotice` in `layout.twig`, mobile drawer footer in `header.twig`, distinct story mood gradients in `stories-stage.css`, Share/Bookmark buttons in `confession-detail-card.twig`, toast feedback in `ConfessionActions.js`, and `Escape`/`ArrowLeft`/`ArrowRight` keyboard controls in `StoryCarousel.js` | `themes/default/*`, `extensions/confession/*`, `public/assets/dist/*`, `MEMORY.md` | `1ec4823` |
 | 2026-10-26 | Phase 71: Add DB indexes (`audit_logs`, `rp_cases`, `sh_names`, `sh_ships`), add `EntityQuery::whereNull()`/`whereNotNull()`, replace static `ShipName`/`ShipSetting` calls in repositories, add SQL `limit` parameter to `FranchiseService::listSites()` (`FranchiseHeaderListener` `limit: 12`), and make SSO token consumption atomic via `FranchiseTokenRepository::consumeUnused()` | `app/Entities/EntityQuery.php`, `database/migrations/*`, `extensions/{report,ship,franchise}/*`, `MEMORY.md`, `CHANGELOG.md` | `66d663a` |
-| 2026-10-26 | Add Mandatory Code Self-Inquiry Gate (`agent.md` §3, §24.1, §27, §28) requiring every added/modified piece of code to be verified for necessity, cleanliness, dynamism/openness to change, optimization, conciseness, and OOP/MVC/SOLID compliance | `agent.md`, `docs/memory/decisions.md`, `MEMORY.md` | `HEAD` |
+| 2026-10-26 | Add Mandatory Code Self-Inquiry Gate (`agent.md` §3, §24.1, §27, §28) requiring every added/modified piece of code to be verified for necessity, cleanliness, dynamism/openness to change, optimization, conciseness, and OOP/MVC/SOLID compliance | `agent.md`, `docs/memory/decisions.md`, `MEMORY.md` | `9ef8696` |
+| 2026-10-26 | Phase 72: Expand Appearance Widget (`theme-widget.twig`, `ThemeToggle.js`) to 4 tabs (`surface`, `accent`, `font`, `layout`) with self-hosted `Caveat` handwriting font (`caveat-latin.woff2`, `caveat-latin-ext.woff2`), `header`/`sidebar` navigation modes, `single`/`double`/`triple` column layouts, Cookie + `localStorage` persistence, admin default theme appearance manager (`ThemePreferenceService`, `UpdateThemeSettingsRequest`, `RouteName::ADMIN_THEME_SETTINGS`, `admin/themes.twig`), SSR cookie resolution (`TwigRenderer`), and duplicate `.toast-notice` CSS cleanup in `base.css` | `app/*`, `config/app.php`, `resources/*`, `themes/{default,admin-default}/*`, `assets/src/fonts/*`, `public/assets/dist/*`, `tests/Feature/Admin/AdminMultiThemeFeatureTest.php`, `docs/memory/inventory.md`, `MEMORY.md` | `HEAD` |

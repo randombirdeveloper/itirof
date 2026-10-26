@@ -10,6 +10,7 @@ return [
     'routes.admin.extensions.action' => 'extensions/action',
     'routes.admin.themes' => 'themes',
     'routes.admin.themes.activate' => 'themes/activate',
+    'routes.admin.themes.settings' => 'themes/settings',
     'routes.admin.users' => 'users',
     'routes.admin.users.status' => 'users/status',
     'routes.admin.roles' => 'roles',

@@ -19,6 +19,7 @@ enum RouteName: string
     case ADMIN_EXTENSION_ACTION = 'admin.extensions.action';
     case ADMIN_THEMES = 'admin.themes';
     case ADMIN_THEME_ACTIVATE = 'admin.themes.activate';
+    case ADMIN_THEME_SETTINGS = 'admin.themes.settings';
     case ADMIN_USERS = 'admin.users';
     case ADMIN_USER_STATUS = 'admin.users.status';
     case ADMIN_ROLES = 'admin.roles';
@@ -44,6 +45,7 @@ enum RouteName: string
             self::ADMIN_EXTENSION_ACTION => LangKey::ROUTE_ADMIN_EXTENSION_ACTION,
             self::ADMIN_THEMES => LangKey::ROUTE_ADMIN_THEMES,
             self::ADMIN_THEME_ACTIVATE => LangKey::ROUTE_ADMIN_THEME_ACTIVATE,
+            self::ADMIN_THEME_SETTINGS => LangKey::ROUTE_ADMIN_THEME_SETTINGS,
             self::ADMIN_USERS => LangKey::ROUTE_ADMIN_USERS,
             self::ADMIN_USER_STATUS => LangKey::ROUTE_ADMIN_USER_STATUS,
             self::ADMIN_ROLES => LangKey::ROUTE_ADMIN_ROLES,

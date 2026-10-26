@@ -135,7 +135,7 @@
 }
 
 .theme-widget-box {
-  width: min(332px, calc(100vw - 24px));
+  width: min(368px, calc(100vw - 24px));
 }
 
 .search-widget-box {

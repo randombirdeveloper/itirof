@@ -1,40 +1,52 @@
+{% set current_mode = active_theme_mode|default('light') %}
+{% set current_accent = active_theme_accent|default('crimson') %}
+{% set current_font = active_theme_font|default('dynamic') %}
+{% set current_nav = active_theme_nav|default('header') %}
+{% set current_columns = active_theme_columns|default('double') %}
 <div class="widget-backdrop" data-dialog-backdrop></div>
 
-<aside class="floating-widget theme-widget-box" data-dialog-panel="themeWidget" data-module="ThemeToggle" data-storage-theme-key="theme_mode" data-storage-accent-key="theme_accent" aria-hidden="true">
+<aside class="floating-widget theme-widget-box" data-dialog-panel="themeWidget" data-module="ThemeToggle" data-storage-theme-key="theme_mode" data-storage-accent-key="theme_accent" data-storage-font-key="theme_font" data-storage-nav-key="theme_nav" data-storage-columns-key="theme_columns" data-default-theme="{{ theme_defaults.mode|default('light') }}" data-default-accent="{{ theme_defaults.accent|default('crimson') }}" data-default-font="{{ theme_defaults.font|default('dynamic') }}" data-default-nav="{{ theme_defaults.nav|default('header') }}" data-default-columns="{{ theme_defaults.columns|default('double') }}" aria-hidden="true">
     <div class="widget-header">
         <span class="widget-title">{{ t('theme.shell.customize_theme') }}</span>
-        <button type="button" class="btn btn-ghost btn-icon btn-sm" data-dialog-close aria-label="{{ t('theme.shell.close') }}">
-            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
-        </button>
+        <div class="cluster-row">
+            <button type="button" class="btn btn-ghost btn-icon btn-sm" data-theme-reset title="{{ t('theme.shell.reset_theme') }}" aria-label="{{ t('theme.shell.reset_theme') }}">
+                <i class="fa-solid fa-rotate-left" aria-hidden="true"></i>
+            </button>
+            <button type="button" class="btn btn-ghost btn-icon btn-sm" data-dialog-close aria-label="{{ t('theme.shell.close') }}">
+                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+            </button>
+        </div>
     </div>
     <div data-module="WidgetTabs">
         <div class="widget-tabs" role="tablist">
             <button type="button" class="widget-tab-btn is-active" data-tab-target="surface" role="tab" aria-selected="true">{{ t('theme.shell.surface_mode') }}</button>
             <button type="button" class="widget-tab-btn" data-tab-target="accent" role="tab" aria-selected="false">{{ t('theme.shell.accent_palette') }}</button>
+            <button type="button" class="widget-tab-btn" data-tab-target="font" role="tab" aria-selected="false">{{ t('theme.shell.font_tab') }}</button>
+            <button type="button" class="widget-tab-btn" data-tab-target="layout" role="tab" aria-selected="false">{{ t('theme.shell.layout_tab') }}</button>
         </div>
         <div class="tab-panel grid-2x2" data-tab-panel="surface" role="tabpanel">
-            <button type="button" class="theme-option-btn pv-light is-active" data-set-theme="light">
+            <button type="button" class="theme-option-btn pv-light{% if current_mode == 'light' %} is-active{% endif %}" data-set-theme="light">
                 <span class="pv-window" aria-hidden="true"></span>
                 <span class="pv-label-row">
                     <span>{{ t('theme.shell.mode_light') }}</span>
                     <i class="fa-solid fa-check check-mark" aria-hidden="true"></i>
                 </span>
             </button>
-            <button type="button" class="theme-option-btn pv-dark" data-set-theme="dark">
+            <button type="button" class="theme-option-btn pv-dark{% if current_mode == 'dark' %} is-active{% endif %}" data-set-theme="dark">
                 <span class="pv-window" aria-hidden="true"></span>
                 <span class="pv-label-row">
                     <span>{{ t('theme.shell.mode_dark') }}</span>
                     <i class="fa-solid fa-check check-mark" aria-hidden="true"></i>
                 </span>
             </button>
-            <button type="button" class="theme-option-btn pv-midnight" data-set-theme="midnight">
+            <button type="button" class="theme-option-btn pv-midnight{% if current_mode == 'midnight' %} is-active{% endif %}" data-set-theme="midnight">
                 <span class="pv-window" aria-hidden="true"></span>
                 <span class="pv-label-row">
                     <span>{{ t('theme.shell.mode_midnight') }}</span>
                     <i class="fa-solid fa-check check-mark" aria-hidden="true"></i>
                 </span>
             </button>
-            <button type="button" class="theme-option-btn pv-ocean" data-set-theme="ocean">
+            <button type="button" class="theme-option-btn pv-ocean{% if current_mode == 'ocean' %} is-active{% endif %}" data-set-theme="ocean">
                 <span class="pv-window" aria-hidden="true"></span>
                 <span class="pv-label-row">
                     <span>{{ t('theme.shell.mode_ocean') }}</span>
@@ -43,7 +55,7 @@
             </button>
         </div>
         <div class="tab-panel is-hidden" data-tab-panel="accent" role="tabpanel" hidden>
-            <button type="button" class="accent-option-btn is-active" data-set-accent="crimson">
+            <button type="button" class="accent-option-btn{% if current_accent == 'crimson' %} is-active{% endif %}" data-set-accent="crimson">
                 <span class="accent-swatch swatch-crimson" aria-hidden="true"></span>
                 <span class="option-meta">
                     <span class="option-title">{{ t('theme.shell.accent_crimson') }}</span>
@@ -51,7 +63,7 @@
                 </span>
                 <i class="fa-solid fa-check check-mark" aria-hidden="true"></i>
             </button>
-            <button type="button" class="accent-option-btn" data-set-accent="blue">
+            <button type="button" class="accent-option-btn{% if current_accent == 'blue' %} is-active{% endif %}" data-set-accent="blue">
                 <span class="accent-swatch swatch-blue" aria-hidden="true"></span>
                 <span class="option-meta">
                     <span class="option-title">{{ t('theme.shell.accent_blue') }}</span>
@@ -59,7 +71,7 @@
                 </span>
                 <i class="fa-solid fa-check check-mark" aria-hidden="true"></i>
             </button>
-            <button type="button" class="accent-option-btn" data-set-accent="emerald">
+            <button type="button" class="accent-option-btn{% if current_accent == 'emerald' %} is-active{% endif %}" data-set-accent="emerald">
                 <span class="accent-swatch swatch-emerald" aria-hidden="true"></span>
                 <span class="option-meta">
                     <span class="option-title">{{ t('theme.shell.accent_emerald') }}</span>
@@ -67,7 +79,7 @@
                 </span>
                 <i class="fa-solid fa-check check-mark" aria-hidden="true"></i>
             </button>
-            <button type="button" class="accent-option-btn" data-set-accent="cyan">
+            <button type="button" class="accent-option-btn{% if current_accent == 'cyan' %} is-active{% endif %}" data-set-accent="cyan">
                 <span class="accent-swatch swatch-cyan" aria-hidden="true"></span>
                 <span class="option-meta">
                     <span class="option-title">{{ t('theme.shell.accent_cyan') }}</span>
@@ -75,7 +87,7 @@
                 </span>
                 <i class="fa-solid fa-check check-mark" aria-hidden="true"></i>
             </button>
-            <button type="button" class="accent-option-btn" data-set-accent="amber">
+            <button type="button" class="accent-option-btn{% if current_accent == 'amber' %} is-active{% endif %}" data-set-accent="amber">
                 <span class="accent-swatch swatch-amber" aria-hidden="true"></span>
                 <span class="option-meta">
                     <span class="option-title">{{ t('theme.shell.accent_amber') }}</span>
@@ -83,6 +95,72 @@
                 </span>
                 <i class="fa-solid fa-check check-mark" aria-hidden="true"></i>
             </button>
+        </div>
+        <div class="tab-panel is-hidden" data-tab-panel="font" role="tabpanel" hidden>
+            <button type="button" class="accent-option-btn font-option-btn{% if current_font == 'dynamic' %} is-active{% endif %}" data-set-font="dynamic">
+                <span class="font-sample-badge font-sample-dynamic" aria-hidden="true">{{ t('theme.shell.font_sample') }}</span>
+                <span class="option-meta">
+                    <span class="option-title">{{ t('theme.shell.font_dynamic') }}</span>
+                    <span class="option-desc">{{ t('theme.shell.font_dynamic_desc') }}</span>
+                </span>
+                <i class="fa-solid fa-check check-mark" aria-hidden="true"></i>
+            </button>
+            <button type="button" class="accent-option-btn font-option-btn{% if current_font == 'handwriting' %} is-active{% endif %}" data-set-font="handwriting">
+                <span class="font-sample-badge font-sample-handwriting" aria-hidden="true">{{ t('theme.shell.font_sample') }}</span>
+                <span class="option-meta">
+                    <span class="option-title font-preview-handwriting">{{ t('theme.shell.font_handwriting') }}</span>
+                    <span class="option-desc">{{ t('theme.shell.font_handwriting_desc') }}</span>
+                </span>
+                <i class="fa-solid fa-check check-mark" aria-hidden="true"></i>
+            </button>
+        </div>
+        <div class="tab-panel is-hidden" data-tab-panel="layout" role="tabpanel" hidden>
+            <span class="widget-sublabel">{{ t('theme.shell.nav_style_label') }}</span>
+            <div class="layout-option-grid grid-2x2">
+                <button type="button" class="theme-option-btn layout-choice-btn{% if current_nav == 'header' %} is-active{% endif %}" data-set-nav="header">
+                    <span class="layout-glyph-box" aria-hidden="true"><i class="fa-solid fa-window-maximize" aria-hidden="true"></i></span>
+                    <span class="pv-label-row">
+                        <span>{{ t('theme.shell.nav_header') }}</span>
+                        <i class="fa-solid fa-check check-mark" aria-hidden="true"></i>
+                    </span>
+                    <span class="option-desc">{{ t('theme.shell.nav_header_desc') }}</span>
+                </button>
+                <button type="button" class="theme-option-btn layout-choice-btn{% if current_nav == 'sidebar' %} is-active{% endif %}" data-set-nav="sidebar">
+                    <span class="layout-glyph-box" aria-hidden="true"><i class="fa-solid fa-table-columns" aria-hidden="true"></i></span>
+                    <span class="pv-label-row">
+                        <span>{{ t('theme.shell.nav_sidebar') }}</span>
+                        <i class="fa-solid fa-check check-mark" aria-hidden="true"></i>
+                    </span>
+                    <span class="option-desc">{{ t('theme.shell.nav_sidebar_desc') }}</span>
+                </button>
+            </div>
+            <span class="widget-sublabel">{{ t('theme.shell.column_layout_label') }}</span>
+            <div class="layout-option-grid layout-cols-3">
+                <button type="button" class="theme-option-btn layout-choice-btn{% if current_columns == 'single' %} is-active{% endif %}" data-set-columns="single">
+                    <span class="layout-glyph-box" aria-hidden="true"><i class="fa-solid fa-bars" aria-hidden="true"></i></span>
+                    <span class="pv-label-row">
+                        <span>{{ t('theme.shell.columns_single') }}</span>
+                        <i class="fa-solid fa-check check-mark" aria-hidden="true"></i>
+                    </span>
+                    <span class="option-desc">{{ t('theme.shell.columns_single_desc') }}</span>
+                </button>
+                <button type="button" class="theme-option-btn layout-choice-btn{% if current_columns == 'double' %} is-active{% endif %}" data-set-columns="double">
+                    <span class="layout-glyph-box" aria-hidden="true"><i class="fa-solid fa-columns" aria-hidden="true"></i></span>
+                    <span class="pv-label-row">
+                        <span>{{ t('theme.shell.columns_double') }}</span>
+                        <i class="fa-solid fa-check check-mark" aria-hidden="true"></i>
+                    </span>
+                    <span class="option-desc">{{ t('theme.shell.columns_double_desc') }}</span>
+                </button>
+                <button type="button" class="theme-option-btn layout-choice-btn{% if current_columns == 'triple' %} is-active{% endif %}" data-set-columns="triple">
+                    <span class="layout-glyph-box" aria-hidden="true"><i class="fa-solid fa-grip" aria-hidden="true"></i></span>
+                    <span class="pv-label-row">
+                        <span>{{ t('theme.shell.columns_triple') }}</span>
+                        <i class="fa-solid fa-check check-mark" aria-hidden="true"></i>
+                    </span>
+                    <span class="option-desc">{{ t('theme.shell.columns_triple_desc') }}</span>
+                </button>
+            </div>
         </div>
     </div>
 </aside>

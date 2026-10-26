@@ -42,6 +42,7 @@ final class TwigRenderer implements ViewRendererInterface
     private ?Closure $scriptsRenderer = null;
     private ?Closure $adminSidebarRenderer = null;
     private ?Closure $flashProvider = null;
+    private ?Closure $themeContextProvider = null;
 
     public function __construct(
         private readonly ConfigInterface $config = new ConfigRepository(),
@@ -65,6 +66,11 @@ final class TwigRenderer implements ViewRendererInterface
     public function setFlashProvider(Closure $provider): void
     {
         $this->flashProvider = $provider;
+    }
+
+    public function setThemeContextProvider(Closure $provider): void
+    {
+        $this->themeContextProvider = $provider;
     }
 
     public function setHookRenderer(Closure $renderer): void
@@ -136,9 +142,21 @@ final class TwigRenderer implements ViewRendererInterface
         if (str_starts_with($assetsUrl, '/')) {
             $assetsUrl = $siteUrl . $assetsUrl;
         }
+        $rawThemeCtx = $this->themeContextProvider !== null ? ($this->themeContextProvider)() : [];
+        $themeCtx = is_array($rawThemeCtx) ? $rawThemeCtx : [];
+        $defaults = is_array($themeCtx['defaults'] ?? null) ? $themeCtx['defaults'] : [];
+        $active = is_array($themeCtx['active'] ?? null) ? $themeCtx['active'] : $defaults;
         $normalizedContext[ViewKey::LOCALE->value] ??= $this->translator->locale()->value;
         $normalizedContext['site_url'] ??= $siteUrl;
         $normalizedContext['assets_url'] ??= $assetsUrl;
+        $normalizedContext['theme_defaults'] ??= $defaults;
+        $normalizedContext['default_theme_mode'] ??= $defaults['mode'] ?? 'light';
+        $normalizedContext['default_theme_accent'] ??= $defaults['accent'] ?? 'crimson';
+        $normalizedContext['active_theme_mode'] ??= $active['mode'] ?? 'light';
+        $normalizedContext['active_theme_accent'] ??= $active['accent'] ?? 'crimson';
+        $normalizedContext['active_theme_font'] ??= $active['font'] ?? 'dynamic';
+        $normalizedContext['active_theme_nav'] ??= $active['nav'] ?? 'header';
+        $normalizedContext['active_theme_columns'] ??= $active['columns'] ?? 'double';
 
         return $this->environment()->render($templateName, $normalizedContext);
     }

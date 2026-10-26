@@ -41,6 +41,7 @@ enum ConfigKey: string
     case SECURITY_SESSION_IDLE_TTL = 'security.session_idle_ttl';
     case VIEW_ACTIVE_THEME = 'view.active_theme';
     case VIEW_ADMIN_THEME = 'view.admin_theme';
+    case VIEW_THEME_DEFAULTS = 'view.theme_defaults';
     case MIDDLEWARE_ACTIVE = 'middleware.active';
     case ROUTES_LOCKED = 'routes.locked';
     case AUTH_ALLOW_REGISTRATION = 'auth.allow_registration';

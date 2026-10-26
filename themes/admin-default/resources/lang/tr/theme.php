@@ -30,5 +30,12 @@ return [
         'col_date' => 'Tarih',
         'col_actions' => 'İşlemler',
         'col_permissions' => 'Yetkiler',
+        'default_appearance_title' => 'Varsayılan Tema Görünüm ve Tasarım Ayarları',
+        'default_mode_label' => 'Varsayılan Zemin Modu',
+        'default_accent_label' => 'Varsayılan Vurgu Rengi',
+        'default_font_label' => 'Varsayılan Yazı Tipi (Font)',
+        'default_nav_label' => 'Varsayılan Menü Konumu',
+        'default_columns_label' => 'Varsayılan Sütun Düzeni',
+        'save_appearance' => 'Varsayılan Görünümü Kaydet',
     ],
 ];

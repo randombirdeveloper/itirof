@@ -10,6 +10,7 @@ use App\Contracts\HookDispatcherInterface;
 use App\Contracts\HttpKernelInterface;
 use App\Contracts\RouterInterface;
 use App\Contracts\SiteContextInterface;
+use App\Contracts\ThemePreferenceServiceInterface;
 use App\DTO\Request\RequestDtoFactory;
 use App\Enums\HookName;
 use App\Enums\HttpMethod;
@@ -34,6 +35,13 @@ final readonly class HttpKernel implements HttpKernelInterface
 
     public function handle(ServerRequestInterface $request): ResponseInterface
     {
+        if ($this->container->has(ThemePreferenceServiceInterface::class)) {
+            $themePrefs = $this->container->get(ThemePreferenceServiceInterface::class);
+            if ($themePrefs instanceof ThemePreferenceServiceInterface) {
+                $themePrefs->setRequestCookies($request->getCookieParams());
+            }
+        }
+
         $earlyResponse = $this->resolveSiteForRequest($request);
         if ($earlyResponse instanceof ResponseInterface) {
             return $earlyResponse;

@@ -16,6 +16,7 @@
       "css/forms-composer.css",
       "css/legal-appeal.css",
       "css/utilities-responsive.css",
+      "css/theme-variants.css",
       "theme.css"
     ],
     "js": [

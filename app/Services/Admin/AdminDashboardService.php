@@ -9,10 +9,12 @@ use App\Contracts\AuditLogRepositoryInterface;
 use App\Contracts\AuthServiceInterface;
 use App\Contracts\ExtensionRepositoryInterface;
 use App\Contracts\RoleRepositoryInterface;
+use App\Contracts\ThemePreferenceServiceInterface;
 use App\Contracts\TranslatorInterface;
 use App\Contracts\UserRepositoryInterface;
 use App\DTO\Request\Admin\ActivateThemeRequest;
 use App\DTO\Request\Admin\ExtensionLifecycleActionRequest;
+use App\DTO\Request\Admin\UpdateThemeSettingsRequest;
 use App\DTO\Response\AdminActionResponse;
 use App\Entities\AuditLog;
 use App\Entities\ExtensionRecord;
@@ -31,6 +33,7 @@ use App\Repositories\ExtensionRepository;
 use App\Repositories\RoleRepository;
 use App\Repositories\UserRepository;
 use App\Services\AuditLogger;
+use App\Services\ThemePreferenceService;
 
 final readonly class AdminDashboardService
 {
@@ -45,6 +48,7 @@ final readonly class AdminDashboardService
         private TranslatorInterface $translator = new Translator(),
         private AuditLoggerInterface $auditLogger = new AuditLogger(),
         private ?AuthServiceInterface $auth = null,
+        private ThemePreferenceServiceInterface $themePreferences = new ThemePreferenceService(),
     ) {}
 
     public function dashboardViewData(): array
@@ -166,6 +170,8 @@ final readonly class AdminDashboardService
             'page_title' => $this->translator->get(AdminPageName::THEMES->label()),
             'page_icon' => 'fa-solid fa-palette',
             'themes' => $rows,
+            'theme_defaults' => $this->themePreferences->defaults(),
+            'theme_options' => $this->themePreferences->optionsForAdmin(),
         ];
     }
 
@@ -186,5 +192,10 @@ final readonly class AdminDashboardService
         );
 
         return new AdminActionResponse('theme.activate', $dto->theme);
+    }
+
+    public function updateThemeSettings(UpdateThemeSettingsRequest $dto, ?string $ip = null): AdminActionResponse
+    {
+        return $this->themePreferences->updateDefaults($dto, $ip);
     }
 }

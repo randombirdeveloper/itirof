@@ -107,6 +107,22 @@ enum LangKey: string
     case SCREENING_ALLOWED = 'enums.screening_decision.allowed';
     case SCREENING_FLAGGED = 'enums.screening_decision.flagged';
     case SCREENING_REJECTED = 'enums.screening_decision.rejected';
+    case THEME_MODE_LIGHT = 'enums.theme_surface_mode.light';
+    case THEME_MODE_DARK = 'enums.theme_surface_mode.dark';
+    case THEME_MODE_MIDNIGHT = 'enums.theme_surface_mode.midnight';
+    case THEME_MODE_OCEAN = 'enums.theme_surface_mode.ocean';
+    case THEME_ACCENT_CRIMSON = 'enums.theme_accent_palette.crimson';
+    case THEME_ACCENT_BLUE = 'enums.theme_accent_palette.blue';
+    case THEME_ACCENT_EMERALD = 'enums.theme_accent_palette.emerald';
+    case THEME_ACCENT_CYAN = 'enums.theme_accent_palette.cyan';
+    case THEME_ACCENT_AMBER = 'enums.theme_accent_palette.amber';
+    case THEME_FONT_DYNAMIC = 'enums.theme_font_style.dynamic';
+    case THEME_FONT_HANDWRITING = 'enums.theme_font_style.handwriting';
+    case THEME_NAV_HEADER = 'enums.theme_navigation_style.header';
+    case THEME_NAV_SIDEBAR = 'enums.theme_navigation_style.sidebar';
+    case THEME_COLUMNS_SINGLE = 'enums.theme_column_layout.single';
+    case THEME_COLUMNS_DOUBLE = 'enums.theme_column_layout.double';
+    case THEME_COLUMNS_TRIPLE = 'enums.theme_column_layout.triple';
 
     case AUTH_LOGIN_FAILED = 'auth.login.failed';
     case AUTH_LOGIN_LOCKED = 'auth.login.locked';
@@ -134,6 +150,7 @@ enum LangKey: string
     case ROUTE_ADMIN_EXTENSION_ACTION = 'routes.admin.extensions.action';
     case ROUTE_ADMIN_THEMES = 'routes.admin.themes';
     case ROUTE_ADMIN_THEME_ACTIVATE = 'routes.admin.themes.activate';
+    case ROUTE_ADMIN_THEME_SETTINGS = 'routes.admin.themes.settings';
     case ROUTE_ADMIN_USERS = 'routes.admin.users';
     case ROUTE_ADMIN_USER_STATUS = 'routes.admin.users.status';
     case ROUTE_ADMIN_ROLES = 'routes.admin.roles';

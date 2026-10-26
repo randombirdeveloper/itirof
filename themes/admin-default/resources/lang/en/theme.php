@@ -30,5 +30,12 @@ return [
         'col_date' => 'Date',
         'col_actions' => 'Actions',
         'col_permissions' => 'Permissions',
+        'default_appearance_title' => 'Default Theme Appearance & Layout',
+        'default_mode_label' => 'Default Surface Mode',
+        'default_accent_label' => 'Default Accent Color',
+        'default_font_label' => 'Default Font Style',
+        'default_nav_label' => 'Default Navigation Style',
+        'default_columns_label' => 'Default Column Layout',
+        'save_appearance' => 'Save Default Appearance',
     ],
 ];

@@ -4,20 +4,79 @@ export function init(element) {
   }
 
   const root = document.documentElement;
-  const themeKey = element.dataset.storageThemeKey || "theme_mode";
-  const accentKey = element.dataset.storageAccentKey || "theme_accent";
-  const defaultTheme = element.dataset.defaultTheme || "light";
-  const defaultAccent = element.dataset.defaultAccent || "crimson";
-  const themeBtnAttr = element.dataset.themeBtnAttr || "data-set-theme";
-  const accentBtnAttr = element.dataset.accentBtnAttr || "data-set-accent";
   const activeClass = element.dataset.activeClass || "is-active";
   const switchingClass = element.dataset.switchingClass || "theme-switching";
 
-  const readStorage = (key, fallback) => {
+  const dimensions = [
+    {
+      storageKey: element.dataset.storageThemeKey || "theme_mode",
+      defaultValue: element.dataset.defaultTheme || root.getAttribute("data-theme") || "light",
+      rootAttr: "data-theme",
+      btnAttr: element.dataset.themeBtnAttr || "data-set-theme",
+    },
+    {
+      storageKey: element.dataset.storageAccentKey || "theme_accent",
+      defaultValue: element.dataset.defaultAccent || root.getAttribute("data-theme-accent") || "crimson",
+      rootAttr: "data-theme-accent",
+      btnAttr: element.dataset.accentBtnAttr || "data-set-accent",
+    },
+    {
+      storageKey: element.dataset.storageFontKey || "theme_font",
+      defaultValue: element.dataset.defaultFont || root.getAttribute("data-theme-font") || "dynamic",
+      rootAttr: "data-theme-font",
+      btnAttr: element.dataset.fontBtnAttr || "data-set-font",
+    },
+    {
+      storageKey: element.dataset.storageNavKey || "theme_nav",
+      defaultValue: element.dataset.defaultNav || root.getAttribute("data-theme-nav") || "header",
+      rootAttr: "data-theme-nav",
+      btnAttr: element.dataset.navBtnAttr || "data-set-nav",
+    },
+    {
+      storageKey: element.dataset.storageColumnsKey || "theme_columns",
+      defaultValue: element.dataset.defaultColumns || root.getAttribute("data-theme-columns") || "double",
+      rootAttr: "data-theme-columns",
+      btnAttr: element.dataset.columnsBtnAttr || "data-set-columns",
+    },
+  ];
+
+  const readCookie = (key) => {
     try {
-      return window.localStorage.getItem(key) || fallback;
+      const prefix = `${encodeURIComponent(key)}=`;
+      const parts = (document.cookie || "").split(";");
+      for (const raw of parts) {
+        const item = raw.trim();
+        if (item.startsWith(prefix)) {
+          return decodeURIComponent(item.slice(prefix.length));
+        }
+      }
+      return "";
     } catch {
-      return fallback;
+      return "";
+    }
+  };
+
+  const writeCookie = (key, value) => {
+    try {
+      document.cookie = `${encodeURIComponent(key)}=${encodeURIComponent(value)}; path=/; max-age=31536000; SameSite=Lax`;
+    } catch {
+      return;
+    }
+  };
+
+  const clearCookie = (key) => {
+    try {
+      document.cookie = `${encodeURIComponent(key)}=; path=/; max-age=0; SameSite=Lax`;
+    } catch {
+      return;
+    }
+  };
+
+  const readStorage = (key) => {
+    try {
+      return window.localStorage.getItem(key) || "";
+    } catch {
+      return "";
     }
   };
 
@@ -29,20 +88,15 @@ export function init(element) {
     }
   };
 
-  const applyTheme = (mode) => {
-    if (!mode) {
+  const clearStorage = (key) => {
+    try {
+      window.localStorage.removeItem(key);
+    } catch {
       return;
     }
-    root.classList.add(switchingClass);
-    root.setAttribute("data-theme", mode);
-    writeStorage(themeKey, mode);
+  };
 
-    element.querySelectorAll(`[${themeBtnAttr}]`).forEach((btn) => {
-      const isMatch = btn.getAttribute(themeBtnAttr) === mode;
-      btn.classList.toggle(activeClass, isMatch);
-      btn.setAttribute("aria-pressed", isMatch ? "true" : "false");
-    });
-
+  const finishSwitching = () => {
     if (typeof window.requestAnimationFrame === "function") {
       window.requestAnimationFrame(() => root.classList.remove(switchingClass));
     } else {
@@ -50,39 +104,49 @@ export function init(element) {
     }
   };
 
-  const applyAccent = (accent) => {
-    if (!accent) {
+  const applyDimension = (dim, value, persist) => {
+    if (!value) {
       return;
     }
     root.classList.add(switchingClass);
-    root.setAttribute("data-theme-accent", accent);
-    writeStorage(accentKey, accent);
+    root.setAttribute(dim.rootAttr, value);
+    if (persist) {
+      writeStorage(dim.storageKey, value);
+      writeCookie(dim.storageKey, value);
+    }
 
-    element.querySelectorAll(`[${accentBtnAttr}]`).forEach((btn) => {
-      const isMatch = btn.getAttribute(accentBtnAttr) === accent;
+    element.querySelectorAll(`[${dim.btnAttr}]`).forEach((btn) => {
+      const isMatch = btn.getAttribute(dim.btnAttr) === value;
       btn.classList.toggle(activeClass, isMatch);
       btn.setAttribute("aria-pressed", isMatch ? "true" : "false");
     });
 
-    if (typeof window.requestAnimationFrame === "function") {
-      window.requestAnimationFrame(() => root.classList.remove(switchingClass));
-    } else {
-      root.classList.remove(switchingClass);
-    }
+    finishSwitching();
   };
 
-  applyTheme(readStorage(themeKey, defaultTheme));
-  applyAccent(readStorage(accentKey, defaultAccent));
+  dimensions.forEach((dim) => {
+    const cookieVal = readCookie(dim.storageKey);
+    const storageVal = readStorage(dim.storageKey);
+    const resolved = cookieVal || storageVal || dim.defaultValue;
+    if (!cookieVal && storageVal) {
+      writeCookie(dim.storageKey, storageVal);
+    }
+    applyDimension(dim, resolved, false);
 
-  element.querySelectorAll(`[${themeBtnAttr}]`).forEach((btn) => {
-    btn.addEventListener("click", () => {
-      applyTheme(btn.getAttribute(themeBtnAttr) || defaultTheme);
+    element.querySelectorAll(`[${dim.btnAttr}]`).forEach((btn) => {
+      btn.addEventListener("click", () => {
+        applyDimension(dim, btn.getAttribute(dim.btnAttr) || dim.defaultValue, true);
+      });
     });
   });
 
-  element.querySelectorAll(`[${accentBtnAttr}]`).forEach((btn) => {
-    btn.addEventListener("click", () => {
-      applyAccent(btn.getAttribute(accentBtnAttr) || defaultAccent);
+  element.querySelectorAll("[data-theme-reset]").forEach((resetBtn) => {
+    resetBtn.addEventListener("click", () => {
+      dimensions.forEach((dim) => {
+        clearStorage(dim.storageKey);
+        clearCookie(dim.storageKey);
+        applyDimension(dim, dim.defaultValue, false);
+      });
     });
   });
 }

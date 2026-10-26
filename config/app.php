@@ -52,6 +52,13 @@ return [
     ConfigKey::SECURITY_SESSION_IDLE_TTL->value => 1800,
     ConfigKey::VIEW_ACTIVE_THEME->value => $env->get('VIEW_ACTIVE_THEME', 'default'),
     ConfigKey::VIEW_ADMIN_THEME->value => $env->get('VIEW_ADMIN_THEME', 'admin-default'),
+    ConfigKey::VIEW_THEME_DEFAULTS->value => [
+        'mode' => \App\Enums\ThemeSurfaceMode::LIGHT->value,
+        'accent' => \App\Enums\ThemeAccentPalette::CRIMSON->value,
+        'font' => \App\Enums\ThemeFontStyle::DYNAMIC->value,
+        'nav' => \App\Enums\ThemeNavigationStyle::HEADER->value,
+        'columns' => \App\Enums\ThemeColumnLayout::DOUBLE->value,
+    ],
     ConfigKey::MIDDLEWARE_ACTIVE->value => [
         'error_handling',
         'security_headers',

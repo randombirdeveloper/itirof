@@ -22,6 +22,7 @@ use App\Contracts\LoggerFactoryInterface;
 use App\Contracts\RouterInterface;
 use App\Contracts\ServiceProviderInterface;
 use App\Contracts\ThemeComponentRegistryInterface;
+use App\Contracts\ThemePreferenceServiceInterface;
 use App\Contracts\TranslatorInterface;
 use App\Contracts\ViewRendererInterface;
 use App\Controllers\SystemController;
@@ -49,6 +50,7 @@ use App\Http\Routing\Router;
 use App\I18n\LocaleResolver;
 use App\I18n\Translator;
 use App\Logging\LoggerFactory;
+use App\Services\ThemePreferenceService;
 use App\Support\Formatter;
 use App\Support\LocalizedDate;
 use App\View\Admin\AdminSidebarRenderer;
@@ -107,6 +109,8 @@ final class ViewServiceProvider implements ServiceProviderInterface
         $container->singleton(ComponentManifestValidator::class);
         $container->singleton(ManifestValidator::class);
         $container->singleton(ThemeManager::class);
+        $container->singleton(ThemePreferenceService::class);
+        $container->singleton(ThemePreferenceServiceInterface::class, ThemePreferenceService::class);
         $container->singleton(ThemeComponentRegistry::class);
         $container->singleton(ThemeComponentRegistryInterface::class, ThemeComponentRegistry::class);
         $container->singleton(ExtensionRegistrar::class);
@@ -148,6 +152,15 @@ final class ViewServiceProvider implements ServiceProviderInterface
                         $twig->setAdminSidebarRenderer(
                             static fn(string $activePage = '', string $state = 'expanded'): string => $sidebar->render($activePage, $state),
                         );
+                    }
+                }
+                if ($container->has(ThemePreferenceServiceInterface::class)) {
+                    $prefs = $container->get(ThemePreferenceServiceInterface::class);
+                    if ($prefs instanceof ThemePreferenceServiceInterface) {
+                        $twig->setThemeContextProvider(static fn(): array => [
+                            'defaults' => $prefs->defaults(),
+                            'active' => $prefs->resolve(),
+                        ]);
                     }
                 }
             }

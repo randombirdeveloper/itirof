@@ -53,4 +53,70 @@
             {% endembed %}
         {% endblock %}
     {% endembed %}
+
+    {% embed 'components/admin/panel-card.twig' with {
+        title: t('theme.admin.default_appearance_title'),
+        icon: 'fa-solid fa-sliders'
+    } %}
+        {% block panel_body %}
+            <form method="post" action="{{ route('admin.themes.settings') }}" class="admin-form" data-admin-theme-settings-form>
+                {{ csrf() }}
+                <div class="admin-grid-2">
+                    <div class="form-row">
+                        {{ ui_select({
+                            id: 'themeDefaultMode',
+                            name: 'mode',
+                            label: t('theme.admin.default_mode_label'),
+                            icon: 'fa-solid fa-circle-half-stroke',
+                            options: theme_options.modes|default([]),
+                            selected: theme_defaults.mode|default('light')
+                        }) }}
+                    </div>
+                    <div class="form-row">
+                        {{ ui_select({
+                            id: 'themeDefaultAccent',
+                            name: 'accent',
+                            label: t('theme.admin.default_accent_label'),
+                            icon: 'fa-solid fa-droplet',
+                            options: theme_options.accents|default([]),
+                            selected: theme_defaults.accent|default('crimson')
+                        }) }}
+                    </div>
+                    <div class="form-row">
+                        {{ ui_select({
+                            id: 'themeDefaultFont',
+                            name: 'font',
+                            label: t('theme.admin.default_font_label'),
+                            icon: 'fa-solid fa-font',
+                            options: theme_options.fonts|default([]),
+                            selected: theme_defaults.font|default('dynamic')
+                        }) }}
+                    </div>
+                    <div class="form-row">
+                        {{ ui_select({
+                            id: 'themeDefaultNav',
+                            name: 'nav',
+                            label: t('theme.admin.default_nav_label'),
+                            icon: 'fa-solid fa-compass',
+                            options: theme_options.navs|default([]),
+                            selected: theme_defaults.nav|default('header')
+                        }) }}
+                    </div>
+                    <div class="form-row">
+                        {{ ui_select({
+                            id: 'themeDefaultColumns',
+                            name: 'columns',
+                            label: t('theme.admin.default_columns_label'),
+                            icon: 'fa-solid fa-table-columns',
+                            options: theme_options.columns|default([]),
+                            selected: theme_defaults.columns|default('double')
+                        }) }}
+                    </div>
+                </div>
+                <div class="cluster-row">
+                    {{ ui_button({type: 'submit', variant: 'primary', icon: 'fa-solid fa-floppy-disk', label: t('theme.admin.save_appearance')}) }}
+                </div>
+            </form>
+        {% endblock %}
+    {% endembed %}
 {% endblock %}

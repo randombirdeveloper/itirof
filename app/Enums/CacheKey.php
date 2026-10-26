@@ -13,6 +13,7 @@ enum CacheKey: string
     case TRANSLATIONS = 'translations';
     case VIEW = 'view';
     case COMPONENTS = 'components';
+    case THEME_SETTINGS = 'theme_settings';
 
     public function build(string $identifier, string $host = 'localhost', Locale $locale = Locale::EN): string
     {
@@ -22,7 +23,7 @@ enum CacheKey: string
             $safeId .= '_' . substr(hash('sha256', $identifier), 0, 12);
         }
         $scopeLocale = match ($this) {
-            self::SESSION, self::RATE_LIMIT, self::USER_PERMISSIONS => Locale::EN->value,
+            self::SESSION, self::RATE_LIMIT, self::USER_PERMISSIONS, self::THEME_SETTINGS => Locale::EN->value,
             default => $locale->value,
         };
 

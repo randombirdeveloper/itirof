@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ locale|default('en') }}" data-theme="light" data-theme-accent="crimson">
+<html lang="{{ locale|default('en') }}" data-theme="{{ active_theme_mode|default('light') }}" data-theme-accent="{{ active_theme_accent|default('crimson') }}" data-theme-font="{{ active_theme_font|default('dynamic') }}" data-theme-nav="{{ active_theme_nav|default('header') }}" data-theme-columns="{{ active_theme_columns|default('double') }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">

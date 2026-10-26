@@ -121,6 +121,7 @@ final class HttpServiceProvider implements ServiceProviderInterface
             [RouteName::ADMIN_EXTENSION_ACTION, HttpMethod::POST, LangKey::ROUTE_ADMIN_EXTENSION_ACTION, AdminExtensionController::class, 'action', PermissionKey::EXTENSION_MANAGE->value, AdminPageName::EXTENSIONS->value],
             [RouteName::ADMIN_THEMES, HttpMethod::GET, LangKey::ROUTE_ADMIN_THEMES, AdminThemeController::class, 'index', PermissionKey::THEME_MANAGE->value, AdminPageName::THEMES->value],
             [RouteName::ADMIN_THEME_ACTIVATE, HttpMethod::POST, LangKey::ROUTE_ADMIN_THEME_ACTIVATE, AdminThemeController::class, 'activate', PermissionKey::THEME_MANAGE->value, AdminPageName::THEMES->value],
+            [RouteName::ADMIN_THEME_SETTINGS, HttpMethod::POST, LangKey::ROUTE_ADMIN_THEME_SETTINGS, AdminThemeController::class, 'updateSettings', PermissionKey::THEME_MANAGE->value, AdminPageName::THEMES->value],
             [RouteName::ADMIN_USERS, HttpMethod::GET, LangKey::ROUTE_ADMIN_USERS, AdminAccessController::class, 'users', PermissionKey::USER_VIEW->value, AdminPageName::USERS->value],
             [RouteName::ADMIN_USER_STATUS, HttpMethod::POST, LangKey::ROUTE_ADMIN_USER_STATUS, AdminAccessController::class, 'updateUserStatus', PermissionKey::USER_UPDATE->value, AdminPageName::USERS->value],
             [RouteName::ADMIN_ROLES, HttpMethod::GET, LangKey::ROUTE_ADMIN_ROLES, AdminAccessController::class, 'roles', PermissionKey::ROLE_MANAGE->value, AdminPageName::ROLES->value],

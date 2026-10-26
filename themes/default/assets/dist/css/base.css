@@ -215,30 +215,6 @@ ul {
   background: color-mix(in srgb, var(--crimson-500) 10%, transparent);
 }
 
-.toast-notice {
-  position: fixed;
-  right: 20px;
-  bottom: 24px;
-  z-index: 140;
-  padding: 10px 16px;
-  border-radius: var(--radius-md);
-  background: var(--color-surface);
-  border: 1px solid var(--color-border-strong);
-  box-shadow: var(--shadow-lg);
-  color: var(--color-text);
-  font-size: 0.84rem;
-  font-weight: 600;
-  opacity: 0;
-  pointer-events: none;
-  transform: translateY(8px);
-  transition: opacity 0.2s ease, transform 0.2s ease;
-}
-
-.toast-notice.is-visible {
-  opacity: 1;
-  transform: translateY(0);
-}
-
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

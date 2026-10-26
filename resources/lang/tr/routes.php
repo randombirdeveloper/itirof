@@ -10,6 +10,7 @@ return [
     'routes.admin.extensions.action' => 'eklentiler/islem',
     'routes.admin.themes' => 'temalar',
     'routes.admin.themes.activate' => 'temalar/etkinlestir',
+    'routes.admin.themes.settings' => 'temalar/ayarlar',
     'routes.admin.users' => 'kullanicilar',
     'routes.admin.users.status' => 'kullanicilar/durum',
     'routes.admin.roles' => 'roller',
