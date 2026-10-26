@@ -142,3 +142,21 @@
   border-right: 0;
   transform: translateX(-100%);
 }
+
+@media (max-width: 960px) {
+  .admin-sidebar {
+    position: fixed;
+    top: var(--header-height, 60px);
+    bottom: 0;
+    left: 0;
+    z-index: 50;
+    width: 260px;
+    min-height: 0;
+    overflow-y: auto;
+    box-shadow: var(--shadow-lg);
+  }
+
+  .admin-sidebar[data-sidebar-state="icons"] {
+    width: 76px;
+  }
+}

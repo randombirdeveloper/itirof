@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ locale|default('en') }}" data-theme="light" data-theme-accent="crimson">
+<html lang="{{ locale|default('en') }}" data-theme="{{ default_theme_mode|default('light') }}" data-theme-accent="{{ default_theme_accent|default('crimson') }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -14,6 +14,7 @@
     <div class="admin-shell" data-module="AdminSidebar" data-sidebar-state="{{ sidebar_state|default('expanded') }}" data-admin-active-page="{{ page_name|default('') }}">
         {% include 'components/admin/topbar.twig' %}
         <div class="admin-workspace">
+            <div class="admin-sidebar-backdrop" data-sidebar-backdrop></div>
             {{ admin_sidebar(page_name|default(''), sidebar_state|default('expanded')) }}
             <main class="admin-main" id="admin-main">
                 {% if breadcrumbs is defined and breadcrumbs is not empty %}
@@ -36,6 +37,7 @@
             </main>
         </div>
     </div>
+    <div id="toastNotice" class="toast-notice" role="status" aria-live="polite"></div>
     {% include 'partials/theme-widget.twig' %}
     <script type="module" src="{{ asset('loader.js') }}" defer{% if csp_nonce is defined and csp_nonce %} nonce="{{ csp_nonce }}"{% endif %}></script>
     {{ asset_scripts(csp_nonce|default(null)) }}

@@ -3,7 +3,7 @@
 > Read this file first on every command. Update it after every command. Detailed split sections live in `docs/memory/inventory.md`, `docs/memory/testing.md`, and `docs/memory/decisions.md`.
 
 - **Last updated:** 2026-10-26
-- **Current roadmap phase:** Phase 67 complete (Core Flash Messaging, PRG Content Negotiation, Multisite Foreign Key Prefixing, Featured Confession Feed Visibility & Extension Context/Audit Fixes)
+- **Current roadmap phase:** Phase 68 complete (Admin Panel UI/UX, Admin Themes, Form Components & Mobile Off-Canvas Sidebar)
 - **Last commit:** `HEAD`
 
 ## 1. Project Summary
@@ -16,7 +16,7 @@ Domain-agnostic PHP framework (`app/framework`, root namespace `App\`). No fixed
 |---|---|---|
 | PHP / MariaDB / Redis | PHP `8.5.11` CLI (`8.4.1-fpm-alpine3.20`), MariaDB `11.4.4`, Redis `7.4.1` | Strict PSR-4 (`App\`) + dynamic `Extensions\*` |
 | Twig / Composer | Twig `v3.30.0` (autoescape on), Composer `2.10.3` | Zero inline styles/scripts (`data-*` only) |
-| QA Suite | PHPUnit `12.5.40` (`145` tests, `600,583` assertions), PHPStan `2.3.1` (`level: max`), PHP-CS-Fixer `v3.75.0` (`@PER-CS2.0`) | Zero errors, zero warnings |
+| QA Suite | PHPUnit `12.5.40` (`145` tests, `600,592` assertions), PHPStan `2.3.1` (`level: max`), PHP-CS-Fixer `v3.75.0` (`@PER-CS2.0`) | Zero errors, zero warnings |
 
 ## 3. Directory Map
 
@@ -51,11 +51,11 @@ See [`docs/memory/inventory.md`](docs/memory/inventory.md) for the full Layer Ma
 
 ## 12. Test Inventory & 13. Architectural Decisions
 
-See [`docs/memory/testing.md`](docs/memory/testing.md) (`145` tests, `600,583` assertions) and [`docs/memory/decisions.md`](docs/memory/decisions.md).
+See [`docs/memory/decisions.md`](docs/memory/decisions.md) and [`docs/memory/testing.md`](docs/memory/testing.md) (`145` tests, `600,592` assertions).
 
 ## 14. Open Tasks & 15. Known Issues
 
-- **Open Tasks:** Phases 68–71 in progress.
+- **Open Tasks:** Phases 69–71 in progress.
 - **Known Issues:** None.
 
 ## 16. Assumptions & Security Notes
@@ -78,4 +78,5 @@ See [`docs/memory/testing.md`](docs/memory/testing.md) (`145` tests, `600,583` a
 | 2026-10-26 | Phase 64: Clean up redundant prototype backups (`designitiraf/backup`), modernize `README.md` (`v1.9.0`), and update `CHANGELOG.md` & `MEMORY.md` | `README.md`, `CHANGELOG.md`, `MEMORY.md` | `9aa4c6a` |
 | 2026-10-26 | Phase 65: Seed `admin:admin` administrator account in `CoreDatabaseSeeder`, support username/email lookup in `UserRepository::findByEmail` and `LoginRequest`, add CSRF fields to admin login/logout forms, and redirect `/yonetim` & `/admin` to login when unauthenticated with `401` unauthorized page fallback | `app/Controllers/Admin/AdminDashboardController.php`, `app/DTO/Request/LoginRequest.php`, `app/I18n/LocaleResolver.php`, `app/Repositories/UserRepository.php`, `database/seeders/CoreDatabaseSeeder.php`, `themes/{admin-default,admin-ocean}/*`, `tests/*`, `MEMORY.md` | `f33f923` |
 | 2026-10-26 | Phase 66: Self-host `Outfit` variable font (`outfit-latin.woff2`, `outfit-latin-ext.woff2`) and configure `--font-family-admin: "Outfit"` across `.theme-admin` and `.admin-shell` in `admin-shell.css` | `themes/admin-default/assets/dist/css/admin-shell.css`, `themes/{admin-default,default}/assets/dist/webfonts/outfit-*.woff2`, `assets/src/fonts/outfit-*.woff2`, `public/assets/dist/*`, `tests/Feature/Admin/AdminMultiThemeFeatureTest.php`, `MEMORY.md` | `f93855d` |
-| 2026-10-26 | Phase 67: Add session flash messaging (`SessionInterface::flash`/`pullFlash`), `JsonResponder::respondOrRedirect` content negotiation across core & extension controllers, multisite FK table prefixing in `SchemaBuilder`/`TableBlueprint`, `RouteName::ABOUT` HTML rendering, `ConfessionStatus::FEATURED` feed visibility, atomic `WordfilterTermRepository::incrementHitCount`, and `franchise-directory.twig`/`FranchiseActions.js` fixes | `app/*`, `extensions/*`, `public/assets/dist/*`, `MEMORY.md` | `HEAD` |
+| 2026-10-26 | Phase 67: Add session flash messaging (`SessionInterface::flash`/`pullFlash`), `JsonResponder::respondOrRedirect` content negotiation across core & extension controllers, multisite FK table prefixing in `SchemaBuilder`/`TableBlueprint`, `RouteName::ABOUT` HTML rendering, `ConfessionStatus::FEATURED` feed visibility, atomic `WordfilterTermRepository::incrementHitCount`, and `franchise-directory.twig`/`FranchiseActions.js` fixes | `app/*`, `extensions/*`, `public/assets/dist/*`, `MEMORY.md` | `aef5343` |
+| 2026-10-26 | Phase 68: Add optional `label`/`error` support to `ui_input`/`ui_textarea`/`ui_select`, fix `tabs.twig` `loop.first` active logic, add admin topbar locale switcher, mobile off-canvas sidebar drawer + backdrop, semantic `.admin-alert-*` & `admin-ocean` styles, `ConfessionAdmin.js`, and `PollWidget.js` voted icon toggle | `resources/views/components/form/*`, `themes/{admin-default,admin-ocean}/*`, `extensions/{confession,poll}/*`, `public/assets/dist/*`, `MEMORY.md` | `HEAD` |

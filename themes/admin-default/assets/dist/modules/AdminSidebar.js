@@ -17,7 +17,14 @@ export function init(element) {
 
   const readStorage = () => {
     try {
-      return normalizeState(window.localStorage.getItem(storageKey) || defaultState);
+      const saved = window.localStorage.getItem(storageKey);
+      if (saved) {
+        return normalizeState(saved);
+      }
+      if (typeof window.innerWidth === "number" && window.innerWidth <= 960) {
+        return "collapsed";
+      }
+      return normalizeState(defaultState);
     } catch {
       return normalizeState(defaultState);
     }
@@ -66,6 +73,12 @@ export function init(element) {
       const current = normalizeState(element.getAttribute("data-sidebar-state") || defaultState);
       const nextIndex = (VALID_STATES.indexOf(current) + 1) % VALID_STATES.length;
       applyState(VALID_STATES[nextIndex]);
+    });
+  });
+
+  element.querySelectorAll("[data-sidebar-backdrop]").forEach((backdrop) => {
+    backdrop.addEventListener("click", () => {
+      applyState("collapsed");
     });
   });
 }

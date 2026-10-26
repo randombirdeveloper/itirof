@@ -51,7 +51,13 @@ export function init(element) {
             if (!optBtn) {
               return;
             }
-            optBtn.classList.toggle("is-voted", Boolean(opt.is_voted));
+            const isVoted = Boolean(opt.is_voted);
+            optBtn.classList.toggle("is-voted", isVoted);
+            const iconEl = optBtn.querySelector(".poll-option-label i");
+            if (iconEl) {
+              iconEl.classList.toggle("fa-circle-check", isVoted);
+              iconEl.classList.toggle("fa-circle-dot", !isVoted);
+            }
             const pctEl = optBtn.querySelector("[data-option-percent]");
             if (pctEl) {
               pctEl.textContent = `${opt.percentage}%`;

@@ -20,8 +20,11 @@
     {% endif %}
 {% endfor %}
 {% set show_search = searchable is defined ? searchable : ((options|default([])|length) > 5) %}
+{% if label is defined and label %}
+<label class="form-label ui-field-label"{% if id is defined and id %} for="{{ id }}"{% endif %}>{{ label }}</label>
+{% endif %}
 <div class="ui-select-shell{% if size is defined and size %} ui-select-{{ size }}{% endif %}{% if class is defined and class %} {{ class }}{% endif %}" data-module="UiSelect" data-ui-select>
-    <select{% if id is defined and id %} id="{{ id }}"{% endif %} name="{{ name }}" class="ui-select ui-select-native" data-ui-select-native tabindex="-1" aria-hidden="true"{% if aria_label is defined and aria_label %} aria-label="{{ aria_label }}"{% endif %}{% if required|default(false) %} required{% endif %}{% if data is defined and data is iterable %}{% for k, v in data %}{% if v is same as(true) %} data-{{ k }}{% elseif v is not same as(false) and v is not null %} data-{{ k }}="{{ v }}"{% endif %}{% endfor %}{% endif %}>
+    <select{% if id is defined and id %} id="{{ id }}"{% endif %} name="{{ name }}" class="ui-select ui-select-native" data-ui-select-native tabindex="-1" aria-hidden="true"{% if aria_label is defined and aria_label %} aria-label="{{ aria_label }}"{% elseif label is defined and label %} aria-label="{{ label }}"{% endif %}{% if required|default(false) %} required{% endif %}{% if data is defined and data is iterable %}{% for k, v in data %}{% if v is same as(true) %} data-{{ k }}{% elseif v is not same as(false) and v is not null %} data-{{ k }}="{{ v }}"{% endif %}{% endfor %}{% endif %}>
         {% for key, opt in options|default([]) %}
             {% if opt is iterable %}
                 {% set opt_val = opt.value is defined ? opt.value : (opt.id is defined ? opt.id : key) %}
@@ -36,7 +39,7 @@
             <option value="{{ opt_val }}"{% if selected is defined and selected is not null and (selected ~ '') == (opt_val ~ '') %} selected{% endif %}>{{ opt_label }}</option>
         {% endfor %}
     </select>
-    <button type="button" class="ui-select-trigger" data-ui-select-trigger role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-label="{{ aria_label|default(placeholder|default(active_label|default(name))) }}">
+    <button type="button" class="ui-select-trigger" data-ui-select-trigger role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-label="{{ aria_label|default(label|default(placeholder|default(active_label|default(name)))) }}">
         <span class="ui-select-trigger-main">
             <i class="{{ icon|default('fa-solid fa-sliders') }} ui-select-lead-icon" aria-hidden="true"></i>
             <span class="ui-select-label" data-ui-select-label>{{ active_label }}</span>
@@ -47,7 +50,7 @@
         {% if show_search %}
             <div class="ui-select-search">
                 <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
-                <input type="text" class="ui-select-search-input" data-ui-select-search autocomplete="off" aria-label="{{ aria_label|default(name) }}">
+                <input type="text" class="ui-select-search-input" data-ui-select-search autocomplete="off" aria-label="{{ aria_label|default(label|default(name)) }}">
             </div>
         {% endif %}
         <div class="ui-select-listbox" role="listbox" data-ui-select-list>
@@ -71,3 +74,6 @@
         </div>
     </div>
 </div>
+{% if error is defined and error %}
+<span class="ui-field-error">{{ error }}</span>
+{% endif %}

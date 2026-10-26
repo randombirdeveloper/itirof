@@ -1,7 +1,12 @@
+{% set has_active = false %}
+{% for tab in tabs|default([]) %}
+    {% if tab.active|default(false) %}{% set has_active = true %}{% endif %}
+{% endfor %}
 <div class="admin-tabs-container" data-module="WidgetTabs">
     <div class="widget-tabs" role="tablist">
         {% for tab in tabs|default([]) %}
-            <button type="button" class="widget-tab-btn{% if loop.first or tab.active|default(false) %} is-active{% endif %}" data-tab-target="{{ tab.key }}" role="tab" aria-selected="{{ (loop.first or tab.active|default(false)) ? 'true' : 'false' }}">
+            {% set is_tab_active = tab.active|default(false) or (not has_active and loop.first) %}
+            <button type="button" class="widget-tab-btn{% if is_tab_active %} is-active{% endif %}" data-tab-target="{{ tab.key }}" role="tab" aria-selected="{{ is_tab_active ? 'true' : 'false' }}">
                 {% if tab.icon is defined and tab.icon %}<i class="{{ tab.icon }}" aria-hidden="true"></i>{% endif %}
                 <span>{{ tab.label }}</span>
             </button>

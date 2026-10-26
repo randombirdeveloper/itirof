@@ -37,6 +37,7 @@
     ],
     "js": [
       "modules/ConfessionActions.js",
+      "modules/ConfessionAdmin.js",
       "modules/StoryCarousel.js",
       "modules/FaqAccordion.js"
     ]

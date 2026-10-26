@@ -8,3 +8,18 @@
   color: var(--color-primary-on);
   border-color: var(--color-primary);
 }
+
+.admin-topbar[data-admin-theme-variant="ocean"] ~ .admin-workspace .admin-sidebar {
+  background: linear-gradient(180deg, var(--color-surface) 0%, var(--color-surface-elevated) 100%);
+  border-right-color: var(--color-border-accent);
+}
+
+.admin-topbar[data-admin-theme-variant="ocean"] ~ .admin-workspace .admin-sidebar-link.is-active {
+  box-shadow: inset 3px 0 0 var(--color-primary);
+}
+
+.admin-topbar[data-admin-theme-variant="ocean"] ~ .admin-workspace .admin-stat-icon,
+.admin-topbar[data-admin-theme-variant="ocean"] ~ .admin-workspace .admin-page-icon {
+  background: linear-gradient(135deg, var(--color-primary-soft) 0%, var(--color-surface-elevated) 100%);
+  border-color: var(--color-primary);
+}

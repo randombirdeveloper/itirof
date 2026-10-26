@@ -10,6 +10,11 @@
         </a>
     </div>
     <div class="admin-topbar-right">
+        {% set target_locale = (locale|default('en')) == 'en' ? 'tr' : 'en' %}
+        <a href="{{ switch_locale_url|default(route('admin.dashboard', {}, target_locale)) }}" class="btn btn-ghost btn-sm" aria-label="{{ target_locale|upper }}">
+            <i class="fa-solid fa-globe" aria-hidden="true"></i>
+            <span>{{ target_locale|upper }}</span>
+        </a>
         <button type="button" class="btn btn-ghost btn-sm" data-dialog-open="themeWidget" aria-expanded="false">
             <span class="theme-dot" aria-hidden="true"></span>
             <span class="hide-mobile">{{ t('theme.shell.appearance') }}</span>

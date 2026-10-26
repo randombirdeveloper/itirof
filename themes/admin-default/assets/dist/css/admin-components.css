@@ -157,18 +157,23 @@
   font-size: 0.88rem;
 }
 
-.admin-alert-danger,
+.admin-alert-success {
+  border-color: color-mix(in srgb, var(--emerald-500) 40%, transparent);
+  background-color: color-mix(in srgb, var(--emerald-500) 10%, transparent);
+}
+.admin-alert-success i { color: var(--emerald-500); }
+.admin-alert-danger, .admin-alert-error {
+  border-color: color-mix(in srgb, var(--crimson-500) 40%, transparent);
+  background-color: color-mix(in srgb, var(--crimson-500) 10%, transparent);
+}
+.admin-alert-danger i, .admin-alert-error i { color: var(--crimson-500); }
 .admin-alert-warning {
-  border-color: var(--color-border-accent);
-  background-color: var(--color-primary-soft);
-  color: var(--color-text);
+  border-color: color-mix(in srgb, var(--amber-500) 40%, transparent);
+  background-color: color-mix(in srgb, var(--amber-500) 10%, transparent);
 }
-
-.admin-alert-danger i,
-.admin-alert-warning i,
-.admin-alert-info i {
-  color: var(--color-primary);
-}
+.admin-alert-warning i { color: var(--amber-500); }
+.admin-alert-info i { color: var(--cyan-500); }
+.ui-field-error { color: var(--crimson-500); font-size: 0.78rem; font-weight: 600; }
 
 .admin-empty-state {
   padding: 2.5rem 1.5rem;

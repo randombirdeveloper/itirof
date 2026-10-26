@@ -1,8 +1,14 @@
 {% set current_val = value|default('') %}
+{% if label is defined and label %}
+<label class="form-label ui-field-label"{% if id is defined and id %} for="{{ id }}"{% endif %}>{{ label }}</label>
+{% endif %}
 <div class="ui-textarea-shell{% if class is defined and class %} {{ class }}{% endif %}" data-module="UiTextarea">
-    <textarea{% if id is defined and id %} id="{{ id }}"{% endif %} name="{{ name }}" class="ui-textarea ui-textarea-control" data-ui-textarea-el{% if rows is defined and rows %} rows="{{ rows }}"{% endif %}{% if placeholder is defined and placeholder %} placeholder="{{ placeholder }}"{% endif %}{% if aria_label is defined and aria_label %} aria-label="{{ aria_label }}"{% endif %}{% if minlength is defined and minlength %} minlength="{{ minlength }}"{% endif %}{% if maxlength is defined and maxlength %} maxlength="{{ maxlength }}"{% endif %}{% if required|default(false) %} required{% endif %}{% if data is defined and data is iterable %}{% for k, v in data %}{% if v is same as(true) %} data-{{ k }}{% elseif v is not same as(false) and v is not null %} data-{{ k }}="{{ v }}"{% endif %}{% endfor %}{% endif %}>{{ current_val }}</textarea>
+    <textarea{% if id is defined and id %} id="{{ id }}"{% endif %} name="{{ name }}" class="ui-textarea ui-textarea-control" data-ui-textarea-el{% if rows is defined and rows %} rows="{{ rows }}"{% endif %}{% if placeholder is defined and placeholder %} placeholder="{{ placeholder }}"{% endif %}{% if aria_label is defined and aria_label %} aria-label="{{ aria_label }}"{% elseif label is defined and label %} aria-label="{{ label }}"{% endif %}{% if minlength is defined and minlength %} minlength="{{ minlength }}"{% endif %}{% if maxlength is defined and maxlength %} maxlength="{{ maxlength }}"{% endif %}{% if required|default(false) %} required{% endif %}{% if data is defined and data is iterable %}{% for k, v in data %}{% if v is same as(true) %} data-{{ k }}{% elseif v is not same as(false) and v is not null %} data-{{ k }}="{{ v }}"{% endif %}{% endfor %}{% endif %}>{{ current_val }}</textarea>
     <div class="ui-textarea-bar">
         <span class="ui-textarea-hint"><i class="fa-solid fa-align-left" aria-hidden="true"></i></span>
         <span class="ui-textarea-counter" data-ui-textarea-counter{% if maxlength is defined and maxlength %} data-ui-maxlength="{{ maxlength }}"{% endif %}>{{ current_val|length }}{% if maxlength is defined and maxlength %} / {{ maxlength }}{% endif %}</span>
     </div>
 </div>
+{% if error is defined and error %}
+<span class="ui-field-error">{{ error }}</span>
+{% endif %}

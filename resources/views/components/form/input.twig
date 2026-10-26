@@ -17,20 +17,23 @@
 {% else %}
     {% set lead_icon = 'fa-regular fa-pen-to-square' %}
 {% endif %}
+{% if label is defined and label %}
+<label class="form-label ui-field-label"{% if id is defined and id %} for="{{ id }}"{% endif %}>{{ label }}</label>
+{% endif %}
 <div class="ui-input-shell{% if size is defined and size %} ui-input-{{ size }}{% endif %}{% if class is defined and class %} {{ class }}{% endif %}" data-module="UiInput" data-ui-input-type="{{ field_type }}">
     {% if lead_icon %}
         <span class="ui-input-icon" aria-hidden="true"><i class="{{ lead_icon }}"></i></span>
     {% endif %}
-    <input type="{{ field_type }}"{% if id is defined and id %} id="{{ id }}"{% endif %} name="{{ name }}"{% if value is defined and value is not null %} value="{{ value }}"{% endif %} class="ui-input ui-input-control" data-ui-input-el{% if inputmode is defined and inputmode %} inputmode="{{ inputmode }}"{% endif %}{% if placeholder is defined and placeholder %} placeholder="{{ placeholder }}"{% endif %}{% if aria_label is defined and aria_label %} aria-label="{{ aria_label }}"{% endif %}{% if minlength is defined and minlength %} minlength="{{ minlength }}"{% endif %}{% if maxlength is defined and maxlength %} maxlength="{{ maxlength }}"{% endif %}{% if min is defined and min is not null and min != '' %} min="{{ min }}"{% endif %}{% if max is defined and max is not null and max != '' %} max="{{ max }}"{% endif %}{% if step is defined and step is not null and step != '' %} step="{{ step }}"{% endif %}{% if required|default(false) %} required{% endif %}{% if data is defined and data is iterable %}{% for k, v in data %}{% if v is same as(true) %} data-{{ k }}{% elseif v is not same as(false) and v is not null %} data-{{ k }}="{{ v }}"{% endif %}{% endfor %}{% endif %}>
+    <input type="{{ field_type }}"{% if id is defined and id %} id="{{ id }}"{% endif %} name="{{ name }}"{% if value is defined and value is not null %} value="{{ value }}"{% endif %} class="ui-input ui-input-control" data-ui-input-el{% if inputmode is defined and inputmode %} inputmode="{{ inputmode }}"{% endif %}{% if placeholder is defined and placeholder %} placeholder="{{ placeholder }}"{% endif %}{% if aria_label is defined and aria_label %} aria-label="{{ aria_label }}"{% elseif label is defined and label %} aria-label="{{ label }}"{% endif %}{% if minlength is defined and minlength %} minlength="{{ minlength }}"{% endif %}{% if maxlength is defined and maxlength %} maxlength="{{ maxlength }}"{% endif %}{% if min is defined and min is not null and min != '' %} min="{{ min }}"{% endif %}{% if max is defined and max is not null and max != '' %} max="{{ max }}"{% endif %}{% if step is defined and step is not null and step != '' %} step="{{ step }}"{% endif %}{% if required|default(false) %} required{% endif %}{% if data is defined and data is iterable %}{% for k, v in data %}{% if v is same as(true) %} data-{{ k }}{% elseif v is not same as(false) and v is not null %} data-{{ k }}="{{ v }}"{% endif %}{% endfor %}{% endif %}>
     {% if field_type == 'password' %}
         <div class="ui-input-actions">
-            <button type="button" class="ui-input-action" data-ui-password-toggle tabindex="-1" aria-label="{{ aria_label|default(name) }}">
+            <button type="button" class="ui-input-action" data-ui-password-toggle tabindex="-1" aria-label="{{ aria_label|default(label|default(name)) }}">
                 <i class="fa-regular fa-eye" data-ui-eye-icon aria-hidden="true"></i>
             </button>
         </div>
     {% elseif field_type == 'search' or clearable|default(false) %}
         <div class="ui-input-actions">
-            <button type="button" class="ui-input-action" data-ui-input-clear tabindex="-1" aria-label="{{ aria_label|default(name) }}"{% if value is not defined or value is null or value == '' %} hidden{% endif %}>
+            <button type="button" class="ui-input-action" data-ui-input-clear tabindex="-1" aria-label="{{ aria_label|default(label|default(name)) }}"{% if value is not defined or value is null or value == '' %} hidden{% endif %}>
                 <i class="fa-solid fa-xmark" aria-hidden="true"></i>
             </button>
         </div>
@@ -45,4 +48,7 @@
         </div>
     {% endif %}
 </div>
+{% if error is defined and error %}
+<span class="ui-field-error">{{ error }}</span>
+{% endif %}
 {% endif %}
