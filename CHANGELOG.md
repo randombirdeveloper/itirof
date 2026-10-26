@@ -15,6 +15,27 @@ Rules for agents:
 
 ---
 
+## [1.10.0] - 2026-10-26
+
+### Added
+
+- Phase 65–66: Seeded default `admin:admin` administrator account in `CoreDatabaseSeeder`, added username/email login resolution (`UserRepository::findByEmail`, `LoginRequest`), self-hosted `Outfit` variable font (`outfit-latin.woff2`, `outfit-latin-ext.woff2`), and configured `--font-family-admin: "Outfit"` across admin themes.
+- Phase 67: Added session flash messaging (`SessionKey::{FLASH_MESSAGE,FLASH_TYPE}`, `SessionInterface::{flash,pullFlash}`, `TwigRenderer::setFlashProvider()`) and `JsonResponder::respondOrRedirect()` HTML PRG vs JSON API content negotiation across all core and extension controllers.
+- Phase 68: Added optional `label` and `error` support to `resources/views/components/form/{input,textarea,select}.twig`, admin topbar `EN`/`TR` locale switcher, responsive mobile off-canvas admin sidebar drawer + `.admin-sidebar-backdrop`, semantic `.admin-alert-*` variants, enhanced `admin-ocean` theme styling, `ConfessionAdmin.js`, and `PollWidget.js` voted icon toggles.
+- Phase 69: Added `PermissionRepository::findAllOrdered()`, `RoleRepository::revokePermission()` (`POST .../roles/revoke` UI), user role badges & audit log timestamps in core admin views, full confession body in the admin moderation queue, `recent_hits` table in `wordfilter-admin.twig`, clickable `target_url` links in `report-admin.twig`, Reject action + applicant details in `franchise-admin.twig`, and `WidgetTabs` binding in `pagebuilder_prop_field.twig`.
+- Phase 70: Added missing Font Awesome icon glyphs (`icons.css`), `.user-profile`/`.badge`/`.alert`/`.toast-notice`/`.pb-*` grid & `.mobile-drawer-footer` styles, flash alert banner & `#toastNotice` in `themes/default/views/layout.twig`, distinct story mood gradients in `stories-stage.css`, Share & Bookmark actions in `confession-detail-card.twig`, toast notifications in `ConfessionActions.js`, and `Escape`/`ArrowLeft`/`ArrowRight` keyboard controls in `StoryCarousel.js`.
+- Phase 71: Added database indexes on `audit_logs` (`user_id`, `event`), `rp_cases` (`status`, `max_severity`), `sh_names` (`gender`, `is_active`, `popularity_rank`), and `sh_ships` (`status`, `vote_count`), and added `EntityQuery::{whereNull,whereNotNull}()`.
+
+### Fixed
+
+- Phase 67: Fixed `ErrorHandlingMiddleware::wantsHtml()` on non-GET form submissions, prefixed foreign key target tables via `SiteContextInterface::prefixTable()` in `SchemaBuilder`/`TableBlueprint::foreign()`, wired `RouteName::ABOUT` to `SystemController::home`, included `ConfessionStatus::FEATURED` in public confession feeds/stories/search, fixed `franchise-directory.twig` layout inheritance (`layout.twig`), and fixed `tabs.twig` `loop.first` active fallback.
+
+### Security
+
+- Phase 67 & 71: Made wordfilter hit counter increments (`WordfilterTermRepository::incrementHitCount()`) and franchise single-use SSO token consumption (`FranchiseTokenRepository::consumeUnused()`) atomic at the SQL level, and capped `FranchiseHeaderListener` community switcher query via SQL `LIMIT 12`.
+
+---
+
 ## [1.9.0] - 2026-10-26
 
 ### Added

@@ -48,6 +48,7 @@ return new class implements MigrationInterface {
             ->int(ReportColumn::VERSION, 1)
             ->timestamps()
             ->unique(ReportColumn::TARGET_TYPE, ReportColumn::TARGET_ID)
+            ->index(ReportColumn::STATUS, ReportColumn::MAX_SEVERITY)
             ->build();
 
         $schema->create(ReportTable::REPORTS)

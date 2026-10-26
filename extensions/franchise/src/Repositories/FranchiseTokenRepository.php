@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Extensions\Franchise\Repositories;
 
+use App\Enums\EntityMetadataColumn;
 use App\Repositories\BaseRepository;
 use Extensions\Franchise\Entities\FranchiseToken;
 use Extensions\Franchise\Enums\FranchiseColumn;
@@ -40,5 +41,13 @@ final class FranchiseTokenRepository extends BaseRepository
         $existing->fill($attributes);
 
         return $existing->save();
+    }
+
+    public function consumeUnused(int $id, string $usedAt): bool
+    {
+        return $this->query()
+            ->where(EntityMetadataColumn::ID, $id)
+            ->whereNull(FranchiseColumn::USED_AT)
+            ->update([FranchiseColumn::USED_AT->value => $usedAt]) > 0;
     }
 }

@@ -18,7 +18,7 @@ final class ShipSettingRepository extends BaseRepository
     public function getMap(): array
     {
         $map = [];
-        foreach (ShipSetting::query()->limit(50)->findAll() as $row) {
+        foreach ($this->query()->limit(50)->findAll() as $row) {
             if ($row instanceof ShipSetting) {
                 $map[$row->settingKey()] = $row->settingValue();
             }
@@ -36,7 +36,7 @@ final class ShipSettingRepository extends BaseRepository
 
     public function upsert(string $key, string $value): void
     {
-        $existing = ShipSetting::where(ShipColumn::SETTING_KEY, $key)->first();
+        $existing = $this->query()->where(ShipColumn::SETTING_KEY, $key)->first();
         if ($existing instanceof ShipSetting) {
             $existing->fill([ShipColumn::SETTING_VALUE->value => $value]);
             $existing->save();

@@ -20,6 +20,7 @@ return new class implements MigrationInterface {
             ->int(ShipColumn::VERSION, 1)
             ->timestamps()
             ->unique(ShipColumn::GENDER, ShipColumn::NORMALIZED_NAME)
+            ->index(ShipColumn::GENDER, ShipColumn::IS_ACTIVE, ShipColumn::POPULARITY_RANK)
             ->build();
 
         $schema->create(ShipTable::SHIPS)
@@ -36,6 +37,7 @@ return new class implements MigrationInterface {
             ->int(ShipColumn::VERSION, 1)
             ->timestamps()
             ->unique(ShipColumn::MALE_NAME_ID, ShipColumn::FEMALE_NAME_ID)
+            ->index(ShipColumn::STATUS, ShipColumn::VOTE_COUNT)
             ->build();
 
         $schema->create(ShipTable::VOTES)

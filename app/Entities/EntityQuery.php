@@ -61,6 +61,20 @@ final class EntityQuery
         return $this;
     }
 
+    public function whereNull(BackedEnum|string $column): self
+    {
+        $this->builder->whereNull($column);
+
+        return $this;
+    }
+
+    public function whereNotNull(BackedEnum|string $column): self
+    {
+        $this->builder->whereNotNull($column);
+
+        return $this;
+    }
+
     public function orderBy(BackedEnum|string $column, SortDirection $direction = SortDirection::ASC): self
     {
         $this->builder->orderBy($column, $direction);

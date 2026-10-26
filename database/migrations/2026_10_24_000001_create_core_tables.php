@@ -85,6 +85,8 @@ return new class implements MigrationInterface {
             ->optimisticLock()
             ->timestamps()
             ->softDeletes()
+            ->index(AuditLogColumn::USER_ID)
+            ->index(AuditLogColumn::EVENT)
             ->build();
 
         $schema->create(TableName::EXTENSIONS)

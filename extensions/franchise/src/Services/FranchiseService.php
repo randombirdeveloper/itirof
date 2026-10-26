@@ -60,9 +60,9 @@ final readonly class FranchiseService
         $this->recordAudit($actorId, 'setup_updated', ['network_mode' => $mode->value, 'root_domain' => $cleanDomain]);
     }
 
-    public function listSites(bool $activeOnly = false): array
+    public function listSites(bool $activeOnly = false, int $limit = 100): array
     {
-        $rows = $activeOnly ? $this->sites->findActiveOrdered(100) : $this->sites->allOrdered(100);
+        $rows = $activeOnly ? $this->sites->findActiveOrdered($limit) : $this->sites->allOrdered($limit);
         $rootDomain = $this->settings->getValue('root_domain', 'itirof.com');
         $items = [];
         foreach ($rows as $row) {
@@ -261,10 +261,9 @@ final readonly class FranchiseService
         }
         $now = new DateTimeImmutable('now', new DateTimeZone('UTC'));
         $expires = DateTimeImmutable::createFromFormat(DATE_ATOM, $token->expiresAt());
-        if ($expires === false || $now > $expires) {
+        if ($expires === false || $now > $expires || !$this->tokens->consumeUnused($token->id(), $now->format(DATE_ATOM))) {
             return null;
         }
-        $this->tokens->updateAttributes($token->id(), [FranchiseColumn::USED_AT->value => $now->format(DATE_ATOM)]);
         $site = $this->sites->find($activeSiteId);
         $tenantOwnerId = $site instanceof FranchiseSite && $site->ownerUserId() !== null ? $site->ownerUserId() : 1;
         $this->recordAudit($tenantOwnerId, 'sso_consumed', ['site_id' => $activeSiteId, 'operator_user_id' => $token->operatorUserId()]);

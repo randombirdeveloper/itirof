@@ -21,14 +21,14 @@ final readonly class FranchiseHeaderListener implements ActionListenerInterface
     public function handle(HookContext $context): string
     {
         $settings = $this->service->getSettings();
-        $sites = $this->service->listSites(activeOnly: true);
+        $sites = $this->service->listSites(activeOnly: true, limit: 12);
 
         return $this->view->render('components/community-switcher.twig', [
             'current_site_key' => $this->siteContext->siteKey(),
             'is_primary_site' => $this->siteContext->isPrimary(),
             'root_domain' => $settings['root_domain'],
             'network_mode' => $settings['network_mode'],
-            'communities' => array_slice($sites, 0, 12),
+            'communities' => $sites,
         ]);
     }
 }
