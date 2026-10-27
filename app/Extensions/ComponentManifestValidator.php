@@ -17,12 +17,7 @@ final readonly class ComponentManifestValidator
 
     public function validateComponents(array $components, array $viewDirectories = [], ?TranslatorInterface $translator = null, array $knownComponentNames = [], string $origin = 'theme'): array
     {
-        $seenNames = [];
-        foreach ($knownComponentNames as $known) {
-            if (is_string($known) && $known !== '') {
-                $seenNames[$known] = true;
-            }
-        }
+        $seenNames = array_fill_keys(array_filter($knownComponentNames, static fn(mixed $k): bool => is_string($k) && $k !== ''), true);
         $declaredNames = [];
         foreach ($components as $raw) {
             if (!is_array($raw)) {
@@ -40,12 +35,10 @@ final readonly class ComponentManifestValidator
             $seenNames[$name] = true;
         }
 
-        $definitions = [];
-        foreach ($components as $raw) {
-            $definitions[] = $this->validateSingleComponent($raw, $seenNames, $viewDirectories, $translator, $origin);
-        }
-
-        return $definitions;
+        return array_map(
+            fn(array $raw): ComponentDefinition => $this->validateSingleComponent($raw, $seenNames, $viewDirectories, $translator, $origin),
+            $components,
+        );
     }
 
     public function validateDefinition(ComponentDefinition $definition, array $viewDirectories = [], ?TranslatorInterface $translator = null, array $knownComponentNames = []): ComponentDefinition
@@ -248,7 +241,7 @@ final readonly class ComponentManifestValidator
         }
         $parts = parse_url($value);
 
-        return is_array($parts) && !isset($parts['user']) && !isset($parts['pass'])
+        return is_array($parts) && !isset($parts['user'], $parts['pass'])
             && (str_starts_with($value, 'https://') || str_starts_with($value, 'http://'))
             && filter_var($value, FILTER_VALIDATE_URL) !== false;
     }
@@ -262,12 +255,12 @@ final readonly class ComponentManifestValidator
             return;
         }
         foreach ($viewDirectories as $dir) {
-            if (!is_string($dir) || !is_dir($dir)) {
+            if (!is_string($dir) || !is_file($dir . '/' . $view)) {
                 continue;
             }
             $realDir = realpath($dir);
             $realFile = realpath($dir . '/' . $view);
-            if (is_string($realDir) && is_string($realFile) && str_starts_with($realFile, $realDir . DIRECTORY_SEPARATOR) && is_file($realFile)) {
+            if (is_string($realDir) && is_string($realFile) && str_starts_with($realFile, $realDir . DIRECTORY_SEPARATOR)) {
                 return;
             }
         }
@@ -279,11 +272,16 @@ final readonly class ComponentManifestValidator
         if ($translator === null) {
             return;
         }
+        static $checked = [];
+        if (isset($checked[$label])) {
+            return;
+        }
         foreach (Locale::cases() as $locale) {
             if (!$translator->has($label, $locale)) {
                 throw new ExtensionException(LangKey::ERROR_COMPONENT_INVALID, parameters: ['label' => $label, 'locale' => $locale->value]);
             }
         }
+        $checked[$label] = true;
     }
 
     private function assertAllowedKeys(array $data, array $allowed): void

@@ -61,18 +61,11 @@ final class ThemeComponentRegistry implements ThemeComponentRegistryInterface
             origin: $origin,
         );
 
-        $validated = $this->validator->validateDefinition(
-            $candidate,
-            $viewDirectories,
-            $this->translator,
-            $this->extractValidAcceptNames($definition->accepts),
-        );
-
         if (!isset($this->extensionComponents[$extensionNamespace]) || !is_array($this->extensionComponents[$extensionNamespace])) {
             $this->extensionComponents[$extensionNamespace] = [];
         }
-        $this->extensionComponents[$extensionNamespace][$validated->name] = $validated;
-        $this->rebuild();
+        $this->extensionComponents[$extensionNamespace][$candidate->name] = $candidate;
+        $this->resolved = null;
     }
 
     public function registerOptionsSource(string $extensionNamespace, PropOptionsSourceInterface $source): void

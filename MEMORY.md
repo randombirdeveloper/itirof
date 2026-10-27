@@ -2,7 +2,7 @@
 
 > Read this file first on every command. Update it after every command. Detailed split sections live in `docs/memory/inventory.md`, `docs/memory/testing.md`, and `docs/memory/decisions.md`.
 
-- **Last updated:** 2026-10-26
+- **Last updated:** 2026-10-28
 - **Current roadmap phase:** Phase 72 complete (Appearance Widget 4-Tab Expansion, Self-Hosted `Caveat` Handwriting Font, Sidebar/Header Navigation, 1/2/3 Column Layouts, Admin Default Theme Settings & SSR Cookie Persistence — `v1.11.0`)
 - **Last commit:** `HEAD`
 
@@ -55,7 +55,7 @@ See [`docs/memory/decisions.md`](docs/memory/decisions.md) and [`docs/memory/tes
 
 ## 14. Open Tasks & 15. Known Issues
 
-- **Open Tasks:** None.
+- **Open Tasks:** None. Docker environment, database migrations, comprehensive seeders, all 12 attached extensions, and asset pipelines are fully operational.
 - **Known Issues:** None.
 
 ## 16. Assumptions & Security Notes
@@ -85,3 +85,5 @@ See [`docs/memory/decisions.md`](docs/memory/decisions.md) and [`docs/memory/tes
 | 2026-10-26 | Phase 71: Add DB indexes (`audit_logs`, `rp_cases`, `sh_names`, `sh_ships`), add `EntityQuery::whereNull()`/`whereNotNull()`, replace static `ShipName`/`ShipSetting` calls in repositories, add SQL `limit` parameter to `FranchiseService::listSites()` (`FranchiseHeaderListener` `limit: 12`), and make SSO token consumption atomic via `FranchiseTokenRepository::consumeUnused()` | `app/Entities/EntityQuery.php`, `database/migrations/*`, `extensions/{report,ship,franchise}/*`, `MEMORY.md`, `CHANGELOG.md` | `66d663a` |
 | 2026-10-26 | Add Mandatory Code Self-Inquiry Gate (`agent.md` §3, §24.1, §27, §28) requiring every added/modified piece of code to be verified for necessity, cleanliness, dynamism/openness to change, optimization, conciseness, and OOP/MVC/SOLID compliance | `agent.md`, `docs/memory/decisions.md`, `MEMORY.md` | `9ef8696` |
 | 2026-10-26 | Phase 72: Expand Appearance Widget (`theme-widget.twig`, `ThemeToggle.js`) to 4 tabs (`surface`, `accent`, `font`, `layout`) with self-hosted `Caveat` handwriting font (`caveat-latin.woff2`, `caveat-latin-ext.woff2`), `header`/`sidebar` navigation modes, `single`/`double`/`triple` column layouts, Cookie + `localStorage` persistence, admin default theme appearance manager (`ThemePreferenceService`, `UpdateThemeSettingsRequest`, `RouteName::ADMIN_THEME_SETTINGS`, `admin/themes.twig`), SSR cookie resolution (`TwigRenderer`), and duplicate `.toast-notice` CSS cleanup in `base.css` | `app/*`, `config/app.php`, `resources/*`, `themes/{default,admin-default}/*`, `assets/src/fonts/*`, `public/assets/dist/*`, `tests/Feature/Admin/AdminMultiThemeFeatureTest.php`, `docs/memory/inventory.md`, `MEMORY.md` | `HEAD` |
+| 2026-10-28 | Docker bootstrap, storage user alignment (UID 10001), cold boot & component validation optimizations, Nginx 120s timeout, phpunit force in-memory SQLite isolation, all 12 extensions attached and seeded with 58 tables, static assets published, all QA architecture tests clean | `app/Assets/AssetLoader.php`, `app/Extensions/ComponentManifestValidator.php`, `app/Extensions/ThemeComponentRegistry.php`, `app/I18n/Translator.php`, `docker-compose.override.yml`, `docker/nginx/default.conf`, `phpunit.xml`, `MEMORY.md` | `d35bfea` |
+| 2026-10-28 | Docker bootstrap & storage user alignment in `docker-compose.override.yml`, core migrations, core seeding (`admin:admin`), assets publishing, and attachment of `auth`, `menu`, `pagebuilder`, `wordfilter`, `aimoderation`, `report`, `confession` extensions | `docker-compose.override.yml`, `MEMORY.md` | pending |

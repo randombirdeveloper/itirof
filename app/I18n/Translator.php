@@ -82,7 +82,9 @@ final class Translator implements TranslatorInterface
     {
         unset($this->namespaces[$namespace]);
         $this->namespaces[$namespace] = rtrim($langDirectory, '/\\');
-        $this->catalogCache = [];
+        foreach (Locale::cases() as $loc) {
+            unset($this->catalogCache[$namespace . '::' . $loc->value]);
+        }
     }
 
     public function unregisterNamespace(string $namespace): void
@@ -91,7 +93,9 @@ final class Translator implements TranslatorInterface
             return;
         }
         unset($this->namespaces[$namespace]);
-        $this->catalogCache = [];
+        foreach (Locale::cases() as $loc) {
+            unset($this->catalogCache[$namespace . '::' . $loc->value]);
+        }
     }
 
     public function allKeys(Locale $locale, string $namespace = 'core'): array

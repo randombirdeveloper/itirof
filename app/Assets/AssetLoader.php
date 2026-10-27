@@ -41,7 +41,7 @@ final class AssetLoader implements AssetLoaderInterface
             'path' => $path,
             'dependencies' => array_values(array_filter($dependencies, 'is_string')),
             'version' => $version,
-            'integrity' => $integrity ?? $this->computeSri($path),
+            'integrity' => $integrity,
             'condition' => $condition,
             'extension' => $extensionNamespace,
         ];
@@ -63,7 +63,7 @@ final class AssetLoader implements AssetLoaderInterface
             'path' => $path,
             'dependencies' => array_values(array_filter($dependencies, 'is_string')),
             'version' => $version,
-            'integrity' => $integrity ?? $this->computeSri($path),
+            'integrity' => $integrity,
             'defer' => $defer,
             'async' => $async,
             'condition' => $condition,
@@ -133,8 +133,11 @@ final class AssetLoader implements AssetLoaderInterface
             $ver = is_string($item['version'] ?? null) ? $item['version'] : null;
             $href = htmlspecialchars($this->url($path, $ver), ENT_QUOTES, 'UTF-8');
             $attrs = ['rel="stylesheet"', 'href="' . $href . '"'];
-            if (is_string($item['integrity'] ?? null) && $item['integrity'] !== '') {
-                $attrs[] = 'integrity="' . htmlspecialchars($item['integrity'], ENT_QUOTES, 'UTF-8') . '"';
+            $sri = is_string($item['integrity'] ?? null) && $item['integrity'] !== ''
+                ? $item['integrity']
+                : $this->computeSri($path);
+            if (is_string($sri) && $sri !== '') {
+                $attrs[] = 'integrity="' . htmlspecialchars($sri, ENT_QUOTES, 'UTF-8') . '"';
                 $attrs[] = 'crossorigin="anonymous"';
             }
             if ($nonce !== null && $nonce !== '') {
@@ -164,8 +167,11 @@ final class AssetLoader implements AssetLoaderInterface
             if (($item['async'] ?? false) === true) {
                 $attrs[] = 'async';
             }
-            if (is_string($item['integrity'] ?? null) && $item['integrity'] !== '') {
-                $attrs[] = 'integrity="' . htmlspecialchars($item['integrity'], ENT_QUOTES, 'UTF-8') . '"';
+            $sri = is_string($item['integrity'] ?? null) && $item['integrity'] !== ''
+                ? $item['integrity']
+                : $this->computeSri($path);
+            if (is_string($sri) && $sri !== '') {
+                $attrs[] = 'integrity="' . htmlspecialchars($sri, ENT_QUOTES, 'UTF-8') . '"';
                 $attrs[] = 'crossorigin="anonymous"';
             }
             if ($nonce !== null && $nonce !== '') {
@@ -257,6 +263,10 @@ final class AssetLoader implements AssetLoaderInterface
         if (str_starts_with($clean, $distPrefix)) {
             $clean = substr($clean, strlen($distPrefix));
         }
+        $publicCandidate = $this->fileConfig->path(FileConfig::PUBLIC_ASSETS_DIST, $clean);
+        if ($this->fileLoader->exists($publicCandidate)) {
+            return $publicCandidate;
+        }
         $rootCandidate = $this->fileConfig->path(FileConfig::ASSETS_DIST, $clean);
         if ($this->fileLoader->exists($rootCandidate)) {
             return $rootCandidate;
@@ -269,10 +279,6 @@ final class AssetLoader implements AssetLoaderInterface
             if ($this->fileLoader->exists($candidate)) {
                 return $candidate;
             }
-        }
-        $publicCandidate = $this->fileConfig->path(FileConfig::PUBLIC_ASSETS_DIST, $clean);
-        if ($this->fileLoader->exists($publicCandidate)) {
-            return $publicCandidate;
         }
         foreach ([FileConfig::THEMES, FileConfig::EXTENSIONS] as $group) {
             $dirs = glob($this->fileConfig->path($group) . '/*/' . FileConfig::ASSETS_DIST . '/' . $clean);
