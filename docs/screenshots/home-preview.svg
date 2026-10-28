@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" width="1200" height="720" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1200" y2="720" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#e11d48"/>
+      <stop offset="100%" stop-color="#be123c"/>
+    </linearGradient>
+    <linearGradient id="story1" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#7f1d1d"/>
+      <stop offset="100%" stop-color="#1e1b4b"/>
+    </linearGradient>
+    <linearGradient id="story2" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#064e3b"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="720" rx="16" fill="url(#bg)"/>
+  <rect x="0" y="0" width="1200" height="64" rx="16" fill="#090d16"/>
+  <circle cx="28" cy="32" r="7" fill="#ef4444"/>
+  <circle cx="50" cy="32" r="7" fill="#f59e0b"/>
+  <circle cx="72" cy="32" r="7" fill="#10b981"/>
+  <rect x="110" y="16" width="440" height="32" rx="8" fill="#1e293b"/>
+  <text x="130" y="37" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="13">http://localhost:8081/tr/itiraflar</text>
+  <rect x="920" y="16" width="110" height="32" rx="8" fill="#1e293b"/>
+  <text x="945" y="37" fill="#e2e8f0" font-family="system-ui, sans-serif" font-size="13" font-weight="600">TR / EN</text>
+  <rect x="1044" y="16" width="130" height="32" rx="8" fill="url(#accent)"/>
+  <text x="1076" y="37" fill="#ffffff" font-family="system-ui, sans-serif" font-size="13" font-weight="700">+ İtiraf Yaz</text>
+
+  <rect x="32" y="84" width="1136" height="132" rx="14" fill="#111827" stroke="#334155"/>
+  <text x="56" y="114" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="16" font-weight="700">Kampüs Hikaye Sahnesi (Story Stage)</text>
+  <rect x="56" y="128" width="340" height="72" rx="10" fill="url(#story1)" stroke="#f43f5e" stroke-opacity="0.4"/>
+  <text x="74" y="154" fill="#fda4af" font-family="system-ui, sans-serif" font-size="11" font-weight="700">#KAMPÜS · #ITIRAF-1042</text>
+  <text x="74" y="176" fill="#ffffff" font-family="system-ui, sans-serif" font-size="13" font-weight="600">Gece kütüphanesinde kahve bırakan gizemli kişi...</text>
+  <rect x="412" y="128" width="340" height="72" rx="10" fill="url(#story2)" stroke="#10b981" stroke-opacity="0.4"/>
+  <text x="430" y="154" fill="#6ee7b7" font-family="system-ui, sans-serif" font-size="11" font-weight="700">#SINAV · #ITIRAF-1041</text>
+  <text x="430" y="176" fill="#ffffff" font-family="system-ui, sans-serif" font-size="13" font-weight="600">Diferansiyel denklemler finalinde tüm amfi...</text>
+  <rect x="768" y="128" width="376" height="72" rx="10" fill="#1e293b" stroke="#475569"/>
+  <text x="786" y="154" fill="#38bdf8" font-family="system-ui, sans-serif" font-size="11" font-weight="700">#YURT · #ITIRAF-1040</text>
+  <text x="786" y="176" fill="#ffffff" font-family="system-ui, sans-serif" font-size="13" font-weight="600">3. blok kantin tostçusunun efsane sos tarifi...</text>
+
+  <rect x="32" y="236" width="740" height="452" rx="14" fill="#111827" stroke="#334155"/>
+  <text x="56" y="270" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="18" font-weight="700">Güncel İtiraflar &amp; Forum Akışı</text>
+  <rect x="56" y="290" width="692" height="190" rx="12" fill="#1e293b" stroke="#334155"/>
+  <rect x="76" y="308" width="90" height="24" rx="6" fill="#be123c"/>
+  <text x="88" y="324" fill="#ffffff" font-family="system-ui, sans-serif" font-size="11" font-weight="700">#ITR-2048</text>
+  <text x="178" y="324" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="12">Anonim Mühendislik Öğrencisi · Kampüs Yaşamı</text>
+  <text x="76" y="356" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="16" font-weight="700">Merkez kütüphanede 3. kat pencere kenarı savaşı</text>
+  <text x="76" y="382" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="13">Sabah 07:45'te gelip masaya sadece bir silgi bırakarak saat 16:00'ya kadar yer tutan arkadaşlara sesleniyorum...</text>
+  <rect x="76" y="432" width="96" height="32" rx="8" fill="#0f172a" stroke="#e11d48"/>
+  <text x="92" y="452" fill="#fda4af" font-family="system-ui, sans-serif" font-size="12" font-weight="700">♥ 185 Beğeni</text>
+  <rect x="184" y="432" width="110" height="32" rx="8" fill="#0f172a" stroke="#334155"/>
+  <text x="200" y="452" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="12">💬 24 Yorum</text>
+  <rect x="306" y="432" width="96" height="32" rx="8" fill="#0f172a" stroke="#334155"/>
+  <text x="324" y="452" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="12">⚑ Bildir</text>
+
+  <rect x="56" y="496" width="692" height="170" rx="12" fill="#1e293b" stroke="#334155"/>
+  <rect x="76" y="514" width="90" height="24" rx="6" fill="#0369a1"/>
+  <text x="88" y="530" fill="#ffffff" font-family="system-ui, sans-serif" font-size="11" font-weight="700">#ITR-2047</text>
+  <text x="178" y="530" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="12">Anonim Tıp Fakültesi · Nöbet &amp; Kantin</text>
+  <text x="76" y="562" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="16" font-weight="700">Gece nöbeti sonrası acil kantini çay-simit ritüeli</text>
+  <text x="76" y="588" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="13">Saat 04:00'te çıkan sıcak simit olmasa o dahiliye vizitini sağ salim atlatmamız imkansızdı.</text>
+  <rect x="76" y="620" width="96" height="32" rx="8" fill="#0f172a" stroke="#334155"/>
+  <text x="92" y="640" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="12">♥ 94 Beğeni</text>
+
+  <rect x="792" y="236" width="376" height="260" rx="14" fill="#111827" stroke="#334155"/>
+  <rect x="816" y="256" width="128" height="24" rx="6" fill="#065f46"/>
+  <text x="828" y="272" fill="#6ee7b7" font-family="system-ui, sans-serif" font-size="11" font-weight="700">HAFTANIN ANKETİ</text>
+  <text x="1080" y="272" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="12" font-weight="600">149 Oy</text>
+  <text x="816" y="304" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="14" font-weight="700">Vize haftasında gece çalışmak için favori mekanın?</text>
+  <rect x="816" y="322" width="328" height="44" rx="8" fill="#1e293b" stroke="#e11d48"/>
+  <text x="832" y="348" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="12" font-weight="600">✓ Merkez Kütüphane Sessiz Salon</text>
+  <text x="1096" y="348" fill="#fda4af" font-family="system-ui, sans-serif" font-size="12" font-weight="700">44%</text>
+  <rect x="816" y="376" width="328" height="44" rx="8" fill="#1e293b" stroke="#334155"/>
+  <text x="832" y="402" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="12">○ 7/24 Kampüs Çalışma Kafe</text>
+  <text x="1096" y="402" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="12" font-weight="700">28%</text>
+  <rect x="816" y="430" width="328" height="44" rx="8" fill="#1e293b" stroke="#334155"/>
+  <text x="832" y="456" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="12">○ Fakülte Okuma Odası &amp; Amfi</text>
+  <text x="1096" y="456" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="12" font-weight="700">18%</text>
+
+  <rect x="792" y="512" width="376" height="176" rx="14" fill="#111827" stroke="#334155"/>
+  <text x="816" y="544" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="15" font-weight="700">❤ Kampüs Ship &amp; Uyum Panosu</text>
+  <rect x="816" y="562" width="328" height="48" rx="8" fill="#1e293b" stroke="#334155"/>
+  <text x="832" y="590" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="13" font-weight="600">Efe &amp; Zeynep · #EfZey (%94 Uyum)</text>
+  <rect x="816" y="620" width="328" height="48" rx="8" fill="#1e293b" stroke="#334155"/>
+  <text x="832" y="648" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="13" font-weight="600">Mert &amp; Elif · #MerEl (%89 Uyum)</text>
+</svg>
