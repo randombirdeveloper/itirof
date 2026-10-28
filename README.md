@@ -150,10 +150,12 @@ Once containers are healthy, open your browser to the following URLs:
 Standard developer commands for quality assurance, static analysis, and code styling:
 
 ```bash
-composer run test          # Execute PHPUnit test suite (146 tests, 609k+ assertions)
+composer run test          # Execute PHPUnit test suite (149 tests, 616k+ assertions)
 composer run analyse       # Run PHPStan static analysis (Level Max)
 composer run style         # Check coding style compliance (PER-CS2.0)
 composer run style:fix     # Automatically fix coding style violations
+php bin/console queue:work # Process queued jobs across default/moderation/notifications/media/backup
+php bin/console schedule:run # Execute due cron-scheduled platform and extension tasks
 ```
 
 ---
@@ -171,6 +173,8 @@ composer run style:fix     # Automatically fix coding style violations
 │   ├── Security/          # RBAC authorization engine, CSP, security policies
 │   ├── View/              # Twig engine adapter and ui_* component library
 │   ├── I18n/              # Bilingual (EN/TR) translation resolver
+│   ├── Queue/             # Asynchronous job queue drivers (DatabaseQueue, RedisQueue, SyncQueue, QueueWorker)
+│   ├── Scheduling/        # Pure-PHP 5-field cron evaluator and task scheduler
 │   └── Assets/            # Asset pipeline and scope manager
 ├── config/                # Modular configuration files
 ├── database/              # Schema definitions, seeders, and migration scripts

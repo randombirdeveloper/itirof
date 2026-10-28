@@ -55,3 +55,4 @@ Binding specification for the four modular platform extensions (`Phases 79–82`
 - **ORM-Only Export & Encryption:**
   - Exports registered table entities in chunks into NDJSON + manifest inside a `ZipArchive`, then encrypts the archive via `sodium_crypto_secretbox` (`APP_KEY`-derived subkey) stored in `storage/backups`.
   - Scheduled backups register a `ScheduledTaskInterface` task (`backup.scheduled`) with retention pruning.
+

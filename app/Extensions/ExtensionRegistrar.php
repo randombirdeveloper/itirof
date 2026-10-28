@@ -14,7 +14,9 @@ use App\Contracts\ErrorHandlerInterface;
 use App\Contracts\ExtensionProviderInterface;
 use App\Contracts\FileLoaderInterface;
 use App\Contracts\HookDispatcherInterface;
+use App\Contracts\JobRegistryInterface;
 use App\Contracts\RouterInterface;
+use App\Contracts\SchedulerInterface;
 use App\Contracts\ThemeComponentRegistryInterface;
 use App\Contracts\TranslatorInterface;
 use App\Enums\LangKey;
@@ -24,6 +26,8 @@ use App\Http\MiddlewareRegistry;
 use App\Http\Routing\Router;
 use App\I18n\Translator;
 use App\Kernel\Container;
+use App\Queue\JobRegistry;
+use App\Scheduling\Scheduler;
 use App\View\TwigRenderer;
 use Throwable;
 
@@ -50,6 +54,8 @@ final class ExtensionRegistrar
         private readonly ComponentManifestValidator $componentValidator = new ComponentManifestValidator(),
         private readonly ?ErrorHandlerInterface $errorHandler = null,
         private readonly AdminNavigationRegistryInterface $adminNavigation = new AdminNavigationRegistry(),
+        private readonly JobRegistryInterface $jobs = new JobRegistry(),
+        private readonly SchedulerInterface $scheduler = new Scheduler(),
     ) {}
 
     public function loadManifest(string $slug): array
@@ -106,11 +112,7 @@ final class ExtensionRegistrar
     public function discoverManifests(): array
     {
         $extRoot = $this->fileConfig->path(FileConfig::EXTENSIONS);
-        if (!is_dir($extRoot)) {
-            return [];
-        }
-
-        $entries = scandir($extRoot);
+        $entries = is_dir($extRoot) ? scandir($extRoot) : false;
         if (!is_array($entries)) {
             return [];
         }
@@ -118,18 +120,13 @@ final class ExtensionRegistrar
 
         $manifests = [];
         foreach ($entries as $entry) {
-            if ($entry === '.' || $entry === '..' || preg_match('/^[a-z0-9_-]+$/', $entry) !== 1) {
-                continue;
-            }
-            $file = $extRoot . '/' . $entry . '/extension.json';
-            if (!is_file($file)) {
+            if ($entry === '.' || $entry === '..' || preg_match('/^[a-z0-9_-]+$/', $entry) !== 1 || !is_file($extRoot . '/' . $entry . '/extension.json')) {
                 continue;
             }
             try {
                 $manifests[$entry] = $this->loadManifest($entry);
             } catch (Throwable $exception) {
                 $this->errorHandler?->report($exception);
-                continue;
             }
         }
 
@@ -196,6 +193,8 @@ final class ExtensionRegistrar
         $this->components->removeByExtension($namespace);
         $this->assets->removeByExtension($namespace);
         $this->adminNavigation->removeByExtension($namespace);
+        $this->jobs->removeByExtension($namespace);
+        $this->scheduler->removeByExtension($namespace);
 
         $viewsDir = $this->fileConfig->path(FileConfig::EXTENSIONS, $slug . '/' . $this->strField($manifest, 'views', 'resources/views'));
         $this->twig->removePath($viewsDir);

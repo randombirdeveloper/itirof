@@ -8,12 +8,14 @@ use App\Enums\CacheDriver;
 use App\Enums\ConfigKey;
 use App\Enums\Environment;
 use App\Enums\Locale;
+use App\Enums\QueueDriver;
 
 $env = new EnvironmentLoader();
 $rawEnv = $env->get('APP_ENV', Environment::LOCAL->value);
 $environment = Environment::tryFrom($rawEnv) ?? throw new \App\Exceptions\ConfigException(\App\Enums\LangKey::ERROR_CONFIG_INVALID, ['env' => $rawEnv]);
 $isProduction = $environment === Environment::PRODUCTION;
 $cacheDriver = CacheDriver::tryFrom($env->get('CACHE_DRIVER', CacheDriver::REDIS->value)) ?? CacheDriver::REDIS;
+$queueDriver = QueueDriver::tryFrom($env->get('QUEUE_DRIVER', QueueDriver::DATABASE->value)) ?? QueueDriver::DATABASE;
 $siteUrl = $env->get('SITE_URL', $env->get('APP_URL', FileConfig::SITE_URL));
 
 return [
@@ -73,4 +75,7 @@ return [
     ConfigKey::ROUTES_LOCKED->value => [],
     ConfigKey::AUTH_ALLOW_REGISTRATION->value => $env->get('AUTH_ALLOW_REGISTRATION', 'true') !== 'false',
     ConfigKey::AUTH_ALLOW_LOGIN->value => $env->get('AUTH_ALLOW_LOGIN', 'true') !== 'false',
+    ConfigKey::QUEUE_DRIVER->value => $queueDriver->value,
+    ConfigKey::QUEUE_MAX_ATTEMPTS->value => max(1, (int) $env->get('QUEUE_MAX_ATTEMPTS', '3')),
+    ConfigKey::QUEUE_BACKOFF_SECONDS->value => max(1, (int) $env->get('QUEUE_BACKOFF_SECONDS', '5')),
 ];

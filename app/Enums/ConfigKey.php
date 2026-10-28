@@ -46,6 +46,9 @@ enum ConfigKey: string
     case ROUTES_LOCKED = 'routes.locked';
     case AUTH_ALLOW_REGISTRATION = 'auth.allow_registration';
     case AUTH_ALLOW_LOGIN = 'auth.allow_login';
+    case QUEUE_DRIVER = 'queue.driver';
+    case QUEUE_MAX_ATTEMPTS = 'queue.max_attempts';
+    case QUEUE_BACKOFF_SECONDS = 'queue.backoff_seconds';
 
     public function label(): string
     {

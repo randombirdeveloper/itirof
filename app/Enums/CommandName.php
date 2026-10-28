@@ -19,6 +19,14 @@ enum CommandName: string
     case MAKE_SERVICE = 'make:service';
     case MAKE_EXTENSION = 'make:extension';
     case ASSETS_PUBLISH = 'assets:publish';
+    case QUEUE_WORK = 'queue:work';
+    case QUEUE_RETRY = 'queue:retry';
+    case QUEUE_FAILED = 'queue:failed';
+    case QUEUE_PRUNE = 'queue:prune';
+    case SCHEDULE_RUN = 'schedule:run';
+    case OPTIMIZE = 'optimize';
+    case CACHE_WARMUP = 'cache:warmup';
+    case OPTIMIZE_CLEAR = 'optimize:clear';
 
     public function label(): string
     {

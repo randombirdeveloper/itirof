@@ -75,3 +75,4 @@ Binding specification for domain-agnostic core platform services (`Phases 75–7
 - Filter hook `HookName::ADMIN_DASHBOARD_WIDGETS` receives an array of `App\DTO\Admin\DashboardWidget` DTOs (`key`, `label`, `value`, `icon`, `tone`, `permission`, `url`, `priority`, `extensionNamespace`).
 - `AdminDashboardService` dispatches `HookName::ADMIN_DASHBOARD_WIDGETS`, filters widgets through `AuthorizerInterface::can()` (default deny), sorts by `priority`, and passes `extension_widgets` to `themes/admin-default/views/admin/dashboard.twig`.
 - Detaching an extension automatically removes its dashboard widgets.
+

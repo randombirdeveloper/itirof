@@ -13,14 +13,18 @@ use App\Console\Commands\ExtensionLifecycleCommand;
 use App\Console\Commands\MakeScaffoldCommand;
 use App\Console\Commands\MigrateCommand;
 use App\Console\Commands\MigrateRollbackCommand;
+use App\Console\Commands\QueueCommand;
 use App\Console\Commands\RouteListCommand;
+use App\Console\Commands\ScheduleRunCommand;
 use App\Console\Commands\SeedCommand;
 use App\Contracts\CacheStoreInterface;
 use App\Contracts\CommandInterface;
 use App\Contracts\ContainerInterface;
 use App\Contracts\ErrorHandlerInterface;
 use App\Contracts\FileLoaderInterface;
+use App\Contracts\QueueInterface;
 use App\Contracts\RouterInterface;
+use App\Contracts\SchedulerInterface;
 use App\Contracts\TranslatorInterface;
 use App\Database\MigrationRunner;
 use App\Database\SeederRunner;
@@ -30,6 +34,9 @@ use App\Enums\TranslationParam;
 use App\Extensions\ExtensionManager;
 use App\I18n\Translator;
 use App\Kernel\Container;
+use App\Queue\DatabaseQueue;
+use App\Queue\QueueWorker;
+use App\Scheduling\Scheduler;
 use Throwable;
 
 final class ConsoleKernel
@@ -133,6 +140,25 @@ final class ConsoleKernel
         ] as $makeCmd) {
             $this->register(new MakeScaffoldCommand($makeCmd, $fileConfig, $fileLoader, $this->translator));
         }
+
+        $qu = $this->getService(QueueInterface::class);
+        $queue = $qu instanceof QueueInterface ? $qu : new DatabaseQueue();
+
+        $wk = $this->getService(QueueWorker::class);
+        $worker = $wk instanceof QueueWorker ? $wk : new QueueWorker($queue);
+
+        foreach ([
+            CommandName::QUEUE_WORK,
+            CommandName::QUEUE_RETRY,
+            CommandName::QUEUE_FAILED,
+            CommandName::QUEUE_PRUNE,
+        ] as $queueCmd) {
+            $this->register(new QueueCommand($queueCmd, $queue, $worker, $this->translator));
+        }
+
+        $sc = $this->getService(SchedulerInterface::class);
+        $scheduler = $sc instanceof SchedulerInterface ? $sc : new Scheduler($this->container);
+        $this->register(new ScheduleRunCommand($scheduler, $this->translator));
     }
 
     private function getService(string $id): mixed

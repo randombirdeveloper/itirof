@@ -26,6 +26,11 @@ enum HookName: string
     case SITE_RESOLVE = 'site.resolve';
     case AUTH_BEFORE_REGISTER = 'auth.before_register';
     case AUTH_BEFORE_LOGIN = 'auth.before_login';
+    case QUEUE_JOB_FAILED = 'queue.job_failed';
+    case CONTENT_SCREEN_RESOLVED = 'content.screen.resolved';
+    case ADMIN_DASHBOARD_WIDGETS = 'admin.dashboard.widgets';
+    case NOTIFICATION_DISPATCH = 'notification.dispatch';
+    case AUTH_CHALLENGE = 'auth.challenge';
 
     public function label(): string
     {

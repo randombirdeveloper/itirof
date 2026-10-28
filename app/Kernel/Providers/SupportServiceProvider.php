@@ -4,16 +4,30 @@ declare(strict_types=1);
 
 namespace App\Kernel\Providers;
 
+use App\Contracts\ConfigInterface;
 use App\Contracts\ContainerInterface;
 use App\Contracts\ContentScreenerInterface;
 use App\Contracts\HttpClientInterface;
+use App\Contracts\JobRegistryInterface;
+use App\Contracts\QueueInterface;
 use App\Contracts\RedirectGuardInterface;
 use App\Contracts\SanitizerInterface;
+use App\Contracts\SchedulerInterface;
 use App\Contracts\SeoInterface;
 use App\Contracts\ServiceProviderInterface;
 use App\Contracts\SluggerInterface;
 use App\Contracts\SupportRegistryInterface;
 use App\Contracts\UploaderInterface;
+use App\Enums\ConfigKey;
+use App\Enums\QueueDriver;
+use App\Queue\DatabaseQueue;
+use App\Queue\JobRegistry;
+use App\Queue\QueueWorker;
+use App\Queue\RedisQueue;
+use App\Queue\SyncQueue;
+use App\Repositories\FailedJobRepository;
+use App\Repositories\QueueJobRepository;
+use App\Scheduling\Scheduler;
 use App\Security\RedirectGuard;
 use App\Services\ContentScreener;
 use App\Support\HttpClient;
@@ -50,6 +64,36 @@ final class SupportServiceProvider implements ServiceProviderInterface
 
         $container->singleton(SupportRegistry::class);
         $container->singleton(SupportRegistryInterface::class, SupportRegistry::class);
+
+        $container->singleton(QueueJobRepository::class);
+        $container->singleton(FailedJobRepository::class);
+
+        $container->singleton(JobRegistry::class);
+        $container->singleton(JobRegistryInterface::class, JobRegistry::class);
+
+        $container->singleton(DatabaseQueue::class);
+        $container->singleton(RedisQueue::class);
+        $container->singleton(SyncQueue::class);
+
+        $container->singleton(QueueInterface::class, static function (ContainerInterface $c): QueueInterface {
+            $config = $c->get(ConfigInterface::class);
+            $rawDriver = $config instanceof ConfigInterface
+                ? $config->getString(ConfigKey::QUEUE_DRIVER, QueueDriver::DATABASE->value)
+                : QueueDriver::DATABASE->value;
+            $driver = QueueDriver::tryFrom($rawDriver) ?? QueueDriver::DATABASE;
+
+            $resolved = match ($driver) {
+                QueueDriver::REDIS => $c->get(RedisQueue::class),
+                QueueDriver::SYNC => $c->get(SyncQueue::class),
+                QueueDriver::DATABASE => $c->get(DatabaseQueue::class),
+            };
+
+            return $resolved instanceof QueueInterface ? $resolved : new DatabaseQueue();
+        });
+
+        $container->singleton(QueueWorker::class);
+        $container->singleton(Scheduler::class);
+        $container->singleton(SchedulerInterface::class, Scheduler::class);
     }
 
     public function boot(ContainerInterface $container): void {}

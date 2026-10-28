@@ -63,6 +63,11 @@ enum LangKey: string
     case LOG_CHANNEL_DATABASE = 'enums.log_channel.database';
     case LOG_CHANNEL_EXTENSION = 'enums.log_channel.extension';
     case LOG_CHANNEL_ERROR = 'enums.log_channel.error';
+    case LOG_CHANNEL_QUEUE = 'enums.log_channel.queue';
+
+    case QUEUE_DRIVER_DATABASE = 'enums.queue_driver.database';
+    case QUEUE_DRIVER_REDIS = 'enums.queue_driver.redis';
+    case QUEUE_DRIVER_SYNC = 'enums.queue_driver.sync';
 
     case ENV_LOCAL = 'enums.environment.local';
     case ENV_TESTING = 'enums.environment.testing';
@@ -209,6 +214,13 @@ enum LangKey: string
     case CLI_MAKE_DONE = 'cli.make.done';
     case CLI_ASSETS_PUBLISHED = 'cli.assets.published';
     case CLI_UNKNOWN_COMMAND = 'cli.unknown_command';
+    case CLI_QUEUE_WORK_DONE = 'cli.queue.work_done';
+    case CLI_QUEUE_RETRY_DONE = 'cli.queue.retry_done';
+    case CLI_QUEUE_FAILED_LIST = 'cli.queue.failed_list';
+    case CLI_QUEUE_PRUNE_DONE = 'cli.queue.prune_done';
+    case CLI_SCHEDULE_RUN_DONE = 'cli.schedule.run_done';
+    case CLI_OPTIMIZE_DONE = 'cli.optimize.done';
+    case CLI_OPTIMIZE_CLEARED = 'cli.optimize.cleared';
 
     public function label(): string
     {

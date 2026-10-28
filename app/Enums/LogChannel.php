@@ -13,6 +13,7 @@ enum LogChannel: string
     case DATABASE = 'database';
     case EXTENSION = 'extension';
     case ERROR = 'error';
+    case QUEUE = 'queue';
 
     public function label(): string
     {
@@ -24,6 +25,7 @@ enum LogChannel: string
             self::DATABASE => LangKey::LOG_CHANNEL_DATABASE->value,
             self::EXTENSION => LangKey::LOG_CHANNEL_EXTENSION->value,
             self::ERROR => LangKey::LOG_CHANNEL_ERROR->value,
+            self::QUEUE => LangKey::LOG_CHANNEL_QUEUE->value,
         };
     }
 }
