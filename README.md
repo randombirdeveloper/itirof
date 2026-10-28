@@ -156,6 +156,7 @@ composer run style         # Check coding style compliance (PER-CS2.0)
 composer run style:fix     # Automatically fix coding style violations
 php bin/console queue:work # Process queued jobs across default/moderation/notifications/media/backup
 php bin/console schedule:run # Execute due cron-scheduled platform and extension tasks
+php bin/console optimize   # Pre-compile realpath, SRI digest, i18n, component manifest, Twig, and route caches
 ```
 
 ---

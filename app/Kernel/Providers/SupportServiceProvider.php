@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Kernel\Providers;
 
+use App\Cache\CacheOptimizer;
+use App\Contracts\CacheWarmerInterface;
 use App\Contracts\ConfigInterface;
 use App\Contracts\ContainerInterface;
 use App\Contracts\ContentScreenerInterface;
@@ -94,6 +96,9 @@ final class SupportServiceProvider implements ServiceProviderInterface
         $container->singleton(QueueWorker::class);
         $container->singleton(Scheduler::class);
         $container->singleton(SchedulerInterface::class, Scheduler::class);
+
+        $container->singleton(CacheOptimizer::class);
+        $container->singleton(CacheWarmerInterface::class, CacheOptimizer::class);
     }
 
     public function boot(ContainerInterface $container): void {}

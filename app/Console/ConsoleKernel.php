@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Console;
 
+use App\Cache\CacheOptimizer;
 use App\Cache\FileCache;
 use App\Config\FileConfig;
 use App\Config\FileLoader;
@@ -13,11 +14,13 @@ use App\Console\Commands\ExtensionLifecycleCommand;
 use App\Console\Commands\MakeScaffoldCommand;
 use App\Console\Commands\MigrateCommand;
 use App\Console\Commands\MigrateRollbackCommand;
+use App\Console\Commands\OptimizeCommand;
 use App\Console\Commands\QueueCommand;
 use App\Console\Commands\RouteListCommand;
 use App\Console\Commands\ScheduleRunCommand;
 use App\Console\Commands\SeedCommand;
 use App\Contracts\CacheStoreInterface;
+use App\Contracts\CacheWarmerInterface;
 use App\Contracts\CommandInterface;
 use App\Contracts\ContainerInterface;
 use App\Contracts\ErrorHandlerInterface;
@@ -159,6 +162,16 @@ final class ConsoleKernel
         $sc = $this->getService(SchedulerInterface::class);
         $scheduler = $sc instanceof SchedulerInterface ? $sc : new Scheduler($this->container);
         $this->register(new ScheduleRunCommand($scheduler, $this->translator));
+
+        $cw = $this->getService(CacheWarmerInterface::class);
+        $optimizer = $cw instanceof CacheWarmerInterface ? $cw : new CacheOptimizer($fileConfig, $fileLoader);
+        foreach ([
+            CommandName::OPTIMIZE,
+            CommandName::CACHE_WARMUP,
+            CommandName::OPTIMIZE_CLEAR,
+        ] as $optCmd) {
+            $this->register(new OptimizeCommand($optCmd, $optimizer, $this->translator));
+        }
     }
 
     private function getService(string $id): mixed

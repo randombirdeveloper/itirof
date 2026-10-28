@@ -78,11 +78,8 @@ final readonly class AimoderationService
         $mode = AimoderationExecutionMode::tryFrom($this->settings->str($map, 'execution_mode', 'sync')) ?? AimoderationExecutionMode::SYNC;
         if (!$forceSync && $mode === AimoderationExecutionMode::ASYNC && $this->queue !== null) {
             $this->queue->push(AimoderationScreenJob::JOB_KEY, [
-                'context' => $subject->context,
-                'fields' => $subject->fields,
-                'locale' => $subject->locale->value,
-                'actor_id' => $subject->actorId,
-                'content_hash' => $contentHash,
+                'context' => $subject->context, 'fields' => $subject->fields,
+                'locale' => $subject->locale->value, 'actor_id' => $subject->actorId, 'content_hash' => $contentHash,
             ], QueueName::MODERATION);
 
             return ContentScreeningResult::flagged($primaryField, AimoderationProvider::VENDOR_NAMESPACE);
@@ -134,19 +131,13 @@ final readonly class AimoderationService
     {
         $context = is_string($payload['context'] ?? null) ? $payload['context'] : '';
         $fields = is_array($payload['fields'] ?? null) ? $payload['fields'] : [];
-        $rawLocale = is_string($payload['locale'] ?? null) ? $payload['locale'] : Locale::EN->value;
-        $locale = Locale::tryFrom($rawLocale) ?? Locale::EN;
+        $locale = Locale::tryFrom(is_string($payload['locale'] ?? null) ? $payload['locale'] : '') ?? Locale::EN;
         $actorId = is_int($payload['actor_id'] ?? null) ? $payload['actor_id'] : null;
 
-        $subject = new ContentScreeningSubject($context, $fields, $locale, $actorId);
-        $result = $this->screen(ContentScreeningResult::allowed(), $subject, forceSync: true);
-
+        $result = $this->screen(ContentScreeningResult::allowed(), new ContentScreeningSubject($context, $fields, $locale, $actorId), forceSync: true);
         $this->hooks?->dispatch(HookName::CONTENT_SCREEN_RESOLVED, [
-            'context' => $context,
-            'fields' => $fields,
-            'decision' => $result->decision->value,
-            'content_hash' => is_string($payload['content_hash'] ?? null) ? $payload['content_hash'] : '',
-            'actor_id' => $actorId,
+            'context' => $context, 'fields' => $fields, 'decision' => $result->decision->value,
+            'content_hash' => is_string($payload['content_hash'] ?? null) ? $payload['content_hash'] : '', 'actor_id' => $actorId,
         ]);
 
         return $result;
@@ -159,12 +150,9 @@ final readonly class AimoderationService
         $model = $this->settings->str($map, 'model', $primary->defaultModel());
         $rejectThreshold = max(20, min(100, $this->settings->num($map, 'reject_threshold', 70)));
         $reviewThreshold = min($rejectThreshold, max(10, min(95, $this->settings->num($map, 'review_threshold', 45))));
-        $timeout = max(1, min(5, $this->settings->num($map, 'timeout_seconds', 3)));
-        $failurePolicy = $this->settings->str($map, 'failure_policy', 'pending');
-
-        $eval = $this->client->evaluate($primary, $model, $request->sample_text, $timeout);
+        $eval = $this->client->evaluate($primary, $model, $request->sample_text, max(1, min(5, $this->settings->num($map, 'timeout_seconds', 3))));
         if ($eval === null) {
-            return ['provider' => $primary->value, 'model' => $model, 'decision' => $failurePolicy, 'top_category' => 'none', 'max_score' => 0, 'scores' => [], 'live' => false];
+            return ['provider' => $primary->value, 'model' => $model, 'decision' => $this->settings->str($map, 'failure_policy', 'pending'), 'top_category' => 'none', 'max_score' => 0, 'scores' => [], 'live' => false];
         }
 
         $scores = is_array($eval['scores'] ?? null) ? $eval['scores'] : [];
@@ -175,11 +163,7 @@ final readonly class AimoderationService
         return [
             'provider' => is_string($eval['provider'] ?? null) ? $eval['provider'] : $primary->value,
             'model' => is_string($eval['model'] ?? null) ? $eval['model'] : $model,
-            'decision' => $decision->value,
-            'top_category' => $topCategory,
-            'max_score' => $maxScore,
-            'scores' => $scores,
-            'live' => true,
+            'decision' => $decision->value, 'top_category' => $topCategory, 'max_score' => $maxScore, 'scores' => $scores, 'live' => true,
         ];
     }
 
@@ -194,16 +178,13 @@ final readonly class AimoderationService
         $reviewThreshold = min($rejectThreshold, max(10, min(95, $this->settings->num($map, 'review_threshold', 45))));
 
         return [
-            'enabled' => $this->settings->str($map, 'enabled', '1') === '1',
-            'primary_provider' => $primary->value,
+            'enabled' => $this->settings->str($map, 'enabled', '1') === '1', 'primary_provider' => $primary->value,
             'fallback_provider' => $this->settings->str($map, 'fallback_provider', ''),
             'model' => $model !== '' ? $model : $primary->defaultModel(),
-            'reject_threshold' => $rejectThreshold,
-            'review_threshold' => $reviewThreshold,
+            'reject_threshold' => $rejectThreshold, 'review_threshold' => $reviewThreshold,
             'daily_cap' => max(10, $this->settings->num($map, 'daily_cap', 2000)),
             'timeout_seconds' => max(1, min(5, $this->settings->num($map, 'timeout_seconds', 3))),
-            'failure_policy' => $policy->value,
-            'execution_mode' => $mode->value,
+            'failure_policy' => $policy->value, 'execution_mode' => $mode->value,
         ];
     }
 
@@ -217,16 +198,16 @@ final readonly class AimoderationService
         $rejectThreshold = max(20, min(100, $request->reject_threshold));
         $reviewThreshold = min($rejectThreshold, max(10, min(95, $request->review_threshold)));
 
-        $this->settings->upsert('enabled', $request->enabled === 1 ? '1' : '0');
-        $this->settings->upsert('primary_provider', $primary->value);
-        $this->settings->upsert('fallback_provider', $fallback instanceof AiProvider ? $fallback->value : '');
-        $this->settings->upsert('model', substr($model, 0, 64));
-        $this->settings->upsert('reject_threshold', (string) $rejectThreshold);
-        $this->settings->upsert('review_threshold', (string) $reviewThreshold);
-        $this->settings->upsert('daily_cap', (string) max(10, $request->daily_cap));
-        $this->settings->upsert('timeout_seconds', (string) max(1, min(5, $request->timeout_seconds)));
-        $this->settings->upsert('failure_policy', $policy->value);
-        $this->settings->upsert('execution_mode', $mode->value);
+        foreach ([
+            'enabled' => $request->enabled === 1 ? '1' : '0', 'primary_provider' => $primary->value,
+            'fallback_provider' => $fallback instanceof AiProvider ? $fallback->value : '',
+            'model' => substr($model, 0, 64), 'reject_threshold' => (string) $rejectThreshold,
+            'review_threshold' => (string) $reviewThreshold, 'daily_cap' => (string) max(10, $request->daily_cap),
+            'timeout_seconds' => (string) max(1, min(5, $request->timeout_seconds)),
+            'failure_policy' => $policy->value, 'execution_mode' => $mode->value,
+        ] as $key => $val) {
+            $this->settings->upsert($key, $val);
+        }
 
         return $this->getSettings();
     }
@@ -245,10 +226,8 @@ final readonly class AimoderationService
         }
 
         return [
-            'settings' => $this->getSettings(),
-            'key_statuses' => $this->client->keyStatusList(),
-            'verdicts' => $verdicts,
-            'today_requests' => $this->usage->getTodayRequestCount(gmdate('Y-m-d')),
+            'settings' => $this->getSettings(), 'key_statuses' => $this->client->keyStatusList(),
+            'verdicts' => $verdicts, 'today_requests' => $this->usage->getTodayRequestCount(gmdate('Y-m-d')),
         ];
     }
 
@@ -258,7 +237,7 @@ final readonly class AimoderationService
         $max = 0;
         foreach (ModerationCategory::cases() as $category) {
             $val = $scores[$category->value] ?? 0;
-            $score = is_numeric($val) ? (int) $val : 0;
+            $score = is_int($val) ? $val : (is_string($val) ? (int) $val : 0);
             if ($score > $max) {
                 $max = $score;
                 $top = $category->value;
@@ -273,10 +252,7 @@ final readonly class AimoderationService
         $max = 0;
         foreach (ModerationCategory::cases() as $category) {
             $val = $scores[$category->value] ?? 0;
-            $score = is_numeric($val) ? (int) $val : 0;
-            if ($score > $max) {
-                $max = $score;
-            }
+            $max = max($max, is_int($val) ? $val : (is_string($val) ? (int) $val : 0));
         }
 
         return $max;

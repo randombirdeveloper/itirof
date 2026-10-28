@@ -69,6 +69,28 @@ final class ConsoleCommandsIntegrationTest extends TestCase
         self::assertSame(0, $rollback['exitCode']);
     }
 
+    public function testOptimizeCacheWarmupAndOptimizeClearCommands(): void
+    {
+        $kernel = $this->createBootedKernel();
+        $fc = new FileConfig();
+
+        $warmup = $kernel->handle(['bin/console', 'cache:warmup']);
+        self::assertSame(0, $warmup['exitCode']);
+        self::assertFileExists($fc->path(FileConfig::STORAGE_CACHE, 'routes.json'));
+        self::assertFileExists($fc->path(FileConfig::STORAGE_CACHE, 'twig_map.json'));
+        self::assertFileExists($fc->path(FileConfig::STORAGE_CACHE, 'i18n_catalogs.json'));
+        self::assertFileExists($fc->path(FileConfig::STORAGE_CACHE, 'component_manifests.json'));
+        self::assertFileExists($fc->path(FileConfig::STORAGE_CACHE, 'asset_digests.json'));
+
+        $clear = $kernel->handle(['bin/console', 'optimize:clear']);
+        self::assertSame(0, $clear['exitCode']);
+        self::assertFileDoesNotExist($fc->path(FileConfig::STORAGE_CACHE, 'routes.json'));
+
+        $optimize = $kernel->handle(['bin/console', 'optimize']);
+        self::assertSame(0, $optimize['exitCode']);
+        self::assertFileExists($fc->path(FileConfig::STORAGE_CACHE, 'routes.json'));
+    }
+
     public function testMakeScaffoldingGeneratesCompliantFilesWithZeroComments(): void
     {
         $kernel = $this->createBootedKernel();
