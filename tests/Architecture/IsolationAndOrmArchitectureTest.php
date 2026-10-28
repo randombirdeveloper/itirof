@@ -261,6 +261,9 @@ final class IsolationAndOrmArchitectureTest extends TestCase
                     $phpCode,
                     'Hardcoded URL/dir literal or silent catch block in ' . $phpFile,
                 );
+                if (!str_contains($phpFile, '/Enums/')) {
+                    self::assertDoesNotMatchRegularExpression('/\'fa-(?:solid|regular|brands)\s+[^\']+\'|(?<!=\s)\bnew\s+TwigRenderer\s*\(/', $phpCode, 'Hardcoded icon or inline renderer in ' . $phpFile);
+                }
             }
         }
     }

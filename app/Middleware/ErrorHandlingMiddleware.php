@@ -44,6 +44,7 @@ final readonly class ErrorHandlingMiddleware implements MiddlewareInterface
         private LocaleResolverInterface $localeResolver = new LocaleResolver(),
         private RouterInterface $router = new Router(),
         private AssetLoaderInterface $assets = new AssetLoader(),
+        private ViewRendererInterface $fallbackView = new TwigRenderer(),
     ) {}
 
     public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
@@ -136,7 +137,7 @@ final readonly class ErrorHandlingMiddleware implements MiddlewareInterface
             $loginUrl = null;
         }
 
-        $renderer = $this->view ?? new TwigRenderer(translator: $this->translator);
+        $renderer = $this->view ?? $this->fallbackView;
         $csp = "default-src 'self'; script-src 'self' 'nonce-" . $nonce . "'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'";
 
         return $renderer->renderResponse(

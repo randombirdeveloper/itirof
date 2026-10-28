@@ -10,6 +10,7 @@ use App\Attributes\Table;
 use App\Entities\BaseEntity;
 use App\Entities\Relation;
 use Extensions\Confession\Enums\ConfessionColumn;
+use Extensions\Confession\Enums\ConfessionIcon;
 use Extensions\Confession\Enums\ConfessionStatus;
 use Extensions\Confession\Enums\ConfessionTable;
 
@@ -116,7 +117,7 @@ final class Confession extends BaseEntity
     {
         $raw = $this->get(ConfessionColumn::STORY_AVATAR_ICON);
 
-        return is_string($raw) ? $raw : 'fa-solid fa-user-secret';
+        return is_string($raw) ? $raw : ConfessionIcon::DEFAULT_ROLE->value;
     }
 
     public function isFeatured(): bool

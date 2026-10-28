@@ -10,6 +10,7 @@ use Extensions\Confession\Entities\Confession;
 use Extensions\Confession\Entities\Tag;
 use Extensions\Confession\Enums\CommentStatus;
 use Extensions\Confession\Enums\ConfessionColumn;
+use Extensions\Confession\Enums\ConfessionIcon;
 use Extensions\Confession\Enums\ConfessionStatus;
 use Extensions\Confession\Enums\PopularPeriod;
 use Extensions\Confession\Enums\StoryMood;
@@ -35,11 +36,11 @@ final class ConfessionContentSeeder
     public function syncExistingIcons(): void
     {
         $storyIcons = [
-            'itiraf-2418-dahiliye-vizitinde-nadir-sendrom' => 'fa-solid fa-stethoscope',
-            'itiraf-2397-yagmurda-semsiyesini-paylasan-meslektas' => 'fa-solid fa-heart',
-            'itiraf-2415-amfi-1-bordo-stetoskop-ve-anatomi-notlari' => 'fa-solid fa-key',
-            'itiraf-2411-kutuphane-ikinci-kat-anatomi-atlasi' => 'fa-solid fa-book-open',
-            'itiraf-2404-biyokimya-dersinde-filtre-kahve-cevabi' => 'fa-solid fa-mug-hot',
+            'itiraf-2418-dahiliye-vizitinde-nadir-sendrom' => ConfessionIcon::STETHOSCOPE->value,
+            'itiraf-2397-yagmurda-semsiyesini-paylasan-meslektas' => ConfessionIcon::HEART->value,
+            'itiraf-2415-amfi-1-bordo-stetoskop-ve-anatomi-notlari' => ConfessionIcon::KEY->value,
+            'itiraf-2411-kutuphane-ikinci-kat-anatomi-atlasi' => ConfessionIcon::BOOK_OPEN->value,
+            'itiraf-2404-biyokimya-dersinde-filtre-kahve-cevabi' => ConfessionIcon::MUG_HOT->value,
         ];
         foreach ($storyIcons as $slug => $icon) {
             $confession = $this->confessions->findBySlug($slug);
@@ -69,7 +70,7 @@ final class ConfessionContentSeeder
                 'Dahiliye stajında hocanın sorduğu nadir sendromu diziden hatırlayıp cevapladım',
                 'dönem 4: Hangi dizi olduğunu söyle de yarınki vizitten önce biz de izleyelim.',
                 'Dahiliye stajında hocanın sorduğu nadir sendromu tamamen bir gece önce izlediğim diziden hatırlayıp doğru cevapladım. Hoca bütün gruba beni örnek gösterdi, şimdi herkes notlarımı istiyor ama ortada not yok.',
-                1, StoryMood::WARM->value, 'fa-solid fa-stethoscope', 1, 1, PopularPeriod::TODAY->value, 1420, 184, 3, 23,
+                1, StoryMood::WARM->value, ConfessionIcon::STETHOSCOPE->value, 1, 1, PopularPeriod::TODAY->value, 1420, 184, 3, 23,
                 ['poliklinik', 'gecenobeti'],
             ],
             [
@@ -77,7 +78,7 @@ final class ConfessionContentSeeder
                 'Sabah yağmurunda metro çıkışında şemsiyesini paylaşan mavi yağmurluklu meslektaşım',
                 'intörn: Mavi yağmurluklu olan bendim, yarın sabah yine aynı saatte metro çıkışındayım kahve ısmarlama sırası sende.',
                 'Sabah yağmurunda kampüs metro çıkışında şemsiyesini paylaşıp hastane girişine kadar eşlik eden mavi yağmurluklu meslektaşım, acil servise kuru yetişmemi sağladın ama heyecandan adını bile soramadım.',
-                1, StoryMood::LAVENDER->value, 'fa-solid fa-heart', 0, 1, PopularPeriod::TODAY->value, 1180, 198, 19, 14,
+                1, StoryMood::LAVENDER->value, ConfessionIcon::HEART->value, 0, 1, PopularPeriod::TODAY->value, 1180, 198, 19, 14,
                 ['kampusmetro', 'gecenobeti'],
             ],
             [
@@ -85,7 +86,7 @@ final class ConfessionContentSeeder
                 'Amfi 1’de öğle arası bordo renkli stetoskopumu ve anatomi kurul özetlerimi unuttum',
                 'dönem 3: Ön sıradaki bordo stetoskopu görevli abiye teslim ettik, danışmadan alabilirsin!',
                 'Amfi 1’de öğle arası bordo renkli stetoskopumu ve içinde anatomi kurul özetlerimin olduğu şeffaf dosyayı unuttum. Bulan kişi dekanlık danışmaya veya kantin kasasına bırakabilirse dünyalar benim olur.',
-                1, StoryMood::SAGE->value, 'fa-solid fa-key', 0, 0, PopularPeriod::WEEK->value, 890, 116, 14, 9,
+                1, StoryMood::SAGE->value, ConfessionIcon::KEY->value, 0, 0, PopularPeriod::WEEK->value, 890, 116, 14, 9,
                 ['kayipesya', 'amfi1'],
             ],
             [
@@ -93,7 +94,7 @@ final class ConfessionContentSeeder
                 'Kütüphanenin 2. katında her akşam aynı saatte anatomi atlasıyla boğuşan arkadaş',
                 'dönem 2: O masadaki bendim, brakiyal pleksusu çizerken ruhumu teslim ediyordum teşekkürler.',
                 'Kütüphanenin 2. katında her akşam aynı saatte anatomi atlasıyla boğuşan arkadaş, yan masadan senin o çizimlerle mücadeleni izlemek bizim masanın tek motivasyonu oldu. Pes etme, bu komite geçilecek.',
-                1, StoryMood::SKY->value, 'fa-solid fa-book-open', 0, 0, PopularPeriod::MONTH->value, 940, 142, 17, 11,
+                1, StoryMood::SKY->value, ConfessionIcon::BOOK_OPEN->value, 0, 0, PopularPeriod::MONTH->value, 940, 142, 17, 11,
                 ['merkezkutuphane'],
             ],
             [
@@ -101,7 +102,7 @@ final class ConfessionContentSeeder
                 'Biyokimya dersinde hız kısıtlayıcı basamağa uykulu halde filtre kahve hocam dedim',
                 'dönem 1: O derste ön sıradaydım, hoca bile gülmemek için kürsüye eğildi efsane anlardı.',
                 'Biyokimya dersinde arka sırada uyuyakalıp hoca bu reaksiyonun hız kısıtlayıcı basamağı nedir diye sorduğunda uykulu halde filtre kahve hocam dedim. Amfideki kahkaha sesini unutamıyorum.',
-                1, StoryMood::PLUM->value, 'fa-solid fa-mug-hot', 0, 0, PopularPeriod::ALL->value, 1650, 269, 41, 28,
+                1, StoryMood::PLUM->value, ConfessionIcon::MUG_HOT->value, 0, 0, PopularPeriod::ALL->value, 1650, 269, 41, 28,
                 ['amfi2', 'yemekhane'],
             ],
         ];

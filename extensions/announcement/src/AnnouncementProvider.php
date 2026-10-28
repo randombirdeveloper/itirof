@@ -20,6 +20,7 @@ use Extensions\Announcement\Controllers\AnnouncementAdminController;
 use Extensions\Announcement\Enums\AnnouncementLang;
 use Extensions\Announcement\Enums\AnnouncementPermission;
 use Extensions\Announcement\Enums\AnnouncementRoute;
+use Extensions\Announcement\Enums\AnnouncementVariant;
 use Extensions\Announcement\Listeners\AnnouncementComponentDataListener;
 use Extensions\Announcement\Repositories\AnnouncementRepository;
 use Extensions\Announcement\Repositories\AnnouncementTranslationRepository;
@@ -69,7 +70,7 @@ final class AnnouncementProvider implements ExtensionProviderInterface
                     pageName: AnnouncementRoute::ADMIN_INDEX,
                     routeName: AnnouncementRoute::ADMIN_INDEX,
                     labelKey: AnnouncementLang::ADMIN_NAV_LABEL->value,
-                    iconClass: 'fa-solid fa-bullhorn',
+                    iconClass: AnnouncementVariant::PRIMARY->defaultIcon(),
                     group: AdminNavGroup::CONTENT,
                     order: 26,
                     permission: AnnouncementPermission::VIEW,

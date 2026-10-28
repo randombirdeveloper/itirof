@@ -216,11 +216,11 @@ final class ViewServiceProvider implements ServiceProviderInterface
             return;
         }
 
-        $nav->register(new AdminNavItem('core.dashboard', AdminPageName::DASHBOARD, RouteName::ADMIN_DASHBOARD, AdminPageName::DASHBOARD->label(), 'fa-solid fa-gauge-high', AdminNavGroup::OVERVIEW, 10, PermissionKey::ADMIN_ACCESS));
-        $nav->register(new AdminNavItem('core.extensions', AdminPageName::EXTENSIONS, RouteName::ADMIN_EXTENSIONS, AdminPageName::EXTENSIONS->label(), 'fa-solid fa-puzzle-piece', AdminNavGroup::EXTENSIONS, 10, PermissionKey::EXTENSION_MANAGE));
-        $nav->register(new AdminNavItem('core.themes', AdminPageName::THEMES, RouteName::ADMIN_THEMES, AdminPageName::THEMES->label(), 'fa-solid fa-palette', AdminNavGroup::EXTENSIONS, 20, PermissionKey::THEME_MANAGE));
-        $nav->register(new AdminNavItem('core.users', AdminPageName::USERS, RouteName::ADMIN_USERS, AdminPageName::USERS->label(), 'fa-solid fa-users', AdminNavGroup::ACCESS, 10, PermissionKey::USER_VIEW));
-        $nav->register(new AdminNavItem('core.roles', AdminPageName::ROLES, RouteName::ADMIN_ROLES, AdminPageName::ROLES->label(), 'fa-solid fa-user-shield', AdminNavGroup::ACCESS, 20, PermissionKey::ROLE_MANAGE));
-        $nav->register(new AdminNavItem('core.audit_logs', AdminPageName::AUDIT_LOGS, RouteName::ADMIN_AUDIT_LOGS, AdminPageName::AUDIT_LOGS->label(), 'fa-solid fa-clipboard-list', AdminNavGroup::ACCESS, 30, PermissionKey::AUDIT_VIEW));
+        $nav->register(new AdminNavItem('core.dashboard', AdminPageName::DASHBOARD, RouteName::ADMIN_DASHBOARD, AdminPageName::DASHBOARD->label(), AdminPageName::DASHBOARD->icon()->value, AdminNavGroup::OVERVIEW, 10, PermissionKey::ADMIN_ACCESS));
+        $nav->register(new AdminNavItem('core.extensions', AdminPageName::EXTENSIONS, RouteName::ADMIN_EXTENSIONS, AdminPageName::EXTENSIONS->label(), AdminPageName::EXTENSIONS->icon()->value, AdminNavGroup::EXTENSIONS, 10, PermissionKey::EXTENSION_MANAGE));
+        $nav->register(new AdminNavItem('core.themes', AdminPageName::THEMES, RouteName::ADMIN_THEMES, AdminPageName::THEMES->label(), AdminPageName::THEMES->icon()->value, AdminNavGroup::EXTENSIONS, 20, PermissionKey::THEME_MANAGE));
+        $nav->register(new AdminNavItem('core.users', AdminPageName::USERS, RouteName::ADMIN_USERS, AdminPageName::USERS->label(), AdminPageName::USERS->icon()->value, AdminNavGroup::ACCESS, 10, PermissionKey::USER_VIEW));
+        $nav->register(new AdminNavItem('core.roles', AdminPageName::ROLES, RouteName::ADMIN_ROLES, AdminPageName::ROLES->label(), AdminPageName::ROLES->icon()->value, AdminNavGroup::ACCESS, 20, PermissionKey::ROLE_MANAGE));
+        $nav->register(new AdminNavItem('core.audit_logs', AdminPageName::AUDIT_LOGS, RouteName::ADMIN_AUDIT_LOGS, AdminPageName::AUDIT_LOGS->label(), AdminPageName::AUDIT_LOGS->icon()->value, AdminNavGroup::ACCESS, 30, PermissionKey::AUDIT_VIEW));
     }
 }

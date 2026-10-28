@@ -19,4 +19,9 @@ enum MenuRoute: string
     {
         return $this->value;
     }
+
+    public function icon(): string
+    {
+        return 'fa-solid fa-bars';
+    }
 }

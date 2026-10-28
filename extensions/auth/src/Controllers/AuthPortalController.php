@@ -69,7 +69,7 @@ final readonly class AuthPortalController
                 'page_name' => AuthRoute::ADMIN_INDEX->value,
                 'page_title' => $this->translator->get(AuthLang::ADMIN_TITLE->value),
                 'page_subtitle' => $this->translator->get(AuthLang::ADMIN_SUBTITLE->value),
-                'page_icon' => 'fa-solid fa-user-lock',
+                'page_icon' => AuthRoute::ADMIN_INDEX->icon(),
                 'settings' => $this->portal->getSettings(),
                 'auth_settings_url' => $this->url(AuthRoute::ADMIN_SETTINGS->value),
             ],

@@ -16,4 +16,9 @@ enum WordfilterRoute: string
     {
         return $this->value;
     }
+
+    public function icon(): string
+    {
+        return 'fa-solid fa-filter-circle-xmark';
+    }
 }

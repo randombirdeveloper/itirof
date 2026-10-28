@@ -20,6 +20,7 @@ use App\Http\Routing\RouteDefinition;
 use Extensions\Confession\Controllers\ConfessionActionController;
 use Extensions\Confession\Controllers\ConfessionAdminController;
 use Extensions\Confession\Controllers\ConfessionPageController;
+use Extensions\Confession\Enums\ConfessionIcon;
 use Extensions\Confession\Enums\ConfessionLang;
 use Extensions\Confession\Enums\ConfessionPermission;
 use Extensions\Confession\Enums\ConfessionRoute;
@@ -160,7 +161,7 @@ final class ConfessionProvider implements ExtensionProviderInterface
                     pageName: ConfessionRoute::ADMIN_INDEX,
                     routeName: ConfessionRoute::ADMIN_INDEX,
                     labelKey: ConfessionLang::UI_TITLE->value,
-                    iconClass: 'fa-solid fa-comments',
+                    iconClass: ConfessionIcon::ADMIN_NAV->value,
                     group: AdminNavGroup::CONTENT,
                     order: 30,
                     permission: ConfessionPermission::VIEW,

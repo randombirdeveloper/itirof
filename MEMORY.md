@@ -3,8 +3,8 @@
 > Read this file first on every command. Update it after every command. Detailed split sections live in `docs/memory/inventory.md`, `docs/memory/testing.md`, and `docs/memory/decisions.md`.
 
 - **Last updated:** 2026-10-28
-- **Current roadmap phase:** Phase 73 complete (Fallback Layout Alignment, CSRF/CSP Asset Integration & Platform Roadmap/Spec Synchronization)
-- **Last commit:** `d115a43`
+- **Current roadmap phase:** Phase 74 complete (Constructor Collaborator Injection & Backed Icon Enum Alignment)
+- **Last commit:** `0ce6e63`
 
 ## 1. Project Summary
 
@@ -95,4 +95,5 @@ See [`docs/memory/decisions.md`](docs/memory/decisions.md) and [`docs/memory/tes
 | 2026-10-28 | Restructure `README.md` to prioritize project identity, campus community experience, interactive modules, visual showcases, and quick start over internal framework engineering specifications | `README.md`, `MEMORY.md` | `8579178` |
 | 2026-10-28 | Detach `example` extension, capture authentic browser PNG screenshots of home feed & admin dashboard via headless Chrome, and embed real previews in `README.md` | `README.md`, `docs/screenshots/{home-preview,admin-preview}.png`, `MEMORY.md` | `6e11763` |
 | 2026-10-28 | Translate `README.md` to English and modernize badge/layout hierarchy | `README.md` | `d115a43` |
-| 2026-10-28 | Phase 73: Align `resources/views/layout.twig` fallback shell with CSRF meta tag, `asset_styles`/`asset_scripts` CSP nonces, dynamic locale, flash alert banner, and `#toastNotice`; add `docs/PLATFORM_SERVICES.md` & `docs/PLATFORM_EXTENSIONS.md` specs; sync `docs/ROADMAP.md` (Phases 57–83) and `MEMORY.md` commit hashes | `resources/views/layout.twig`, `tests/Feature/I18n/LocalizedViewFeatureTest.php`, `.php-cs-fixer.dist.php`, `agent.md`, `docs/ROADMAP.md`, `docs/PLATFORM_SERVICES.md`, `docs/PLATFORM_EXTENSIONS.md`, `MEMORY.md` | `HEAD` |
+| 2026-10-28 | Phase 73: Align `resources/views/layout.twig` fallback shell with CSRF meta tag, `asset_styles`/`asset_scripts` CSP nonces, dynamic locale, flash alert banner, and `#toastNotice`; add `docs/PLATFORM_SERVICES.md` & `docs/PLATFORM_EXTENSIONS.md` specs; sync `docs/ROADMAP.md` (Phases 57–83) and `MEMORY.md` commit hashes | `resources/views/layout.twig`, `tests/Feature/I18n/LocalizedViewFeatureTest.php`, `.php-cs-fixer.dist.php`, `agent.md`, `docs/ROADMAP.md`, `docs/PLATFORM_SERVICES.md`, `docs/PLATFORM_EXTENSIONS.md`, `MEMORY.md` | `0ce6e63` |
+| 2026-10-28 | Phase 74: Inject `fallbackView` in `ErrorHandlingMiddleware`, add backed `AdminIcon` & `ConfessionIcon` enums and `*Route::icon()` methods across core and all extensions, and enforce zero hardcoded `'fa-*'` literals outside `Enums/` in `IsolationAndOrmArchitectureTest` | `app/Enums/{AdminIcon,AdminPageName}.php`, `app/Kernel/Providers/ViewServiceProvider.php`, `app/Middleware/ErrorHandlingMiddleware.php`, `app/Services/Admin/{AdminAccessService,AdminDashboardService}.php`, `extensions/{aimoderation,announcement,auth,confession,franchise,menu,pagebuilder,poll,report,ship,wordfilter}/*`, `tests/Architecture/IsolationAndOrmArchitectureTest.php`, `docs/ROADMAP.md`, `docs/memory/inventory.md`, `MEMORY.md` | `HEAD` |

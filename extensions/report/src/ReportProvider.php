@@ -74,7 +74,7 @@ final class ReportProvider implements ExtensionProviderInterface
                     pageName: ReportRoute::ADMIN_INDEX,
                     routeName: ReportRoute::ADMIN_INDEX,
                     labelKey: ReportLang::ADMIN_NAV_LABEL->value,
-                    iconClass: 'fa-solid fa-flag',
+                    iconClass: ReportRoute::ADMIN_INDEX->icon(),
                     group: AdminNavGroup::CONTENT,
                     order: 26,
                     permission: ReportPermission::VIEW,

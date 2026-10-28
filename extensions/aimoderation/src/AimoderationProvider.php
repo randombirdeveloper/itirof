@@ -64,7 +64,7 @@ final class AimoderationProvider implements ExtensionProviderInterface
                     pageName: AimoderationRoute::ADMIN_INDEX,
                     routeName: AimoderationRoute::ADMIN_INDEX,
                     labelKey: AimoderationLang::ADMIN_NAV_LABEL->value,
-                    iconClass: 'fa-solid fa-robot',
+                    iconClass: AimoderationRoute::ADMIN_INDEX->icon(),
                     group: AdminNavGroup::CONTENT,
                     order: 29,
                     permission: AimoderationPermission::VIEW,

@@ -22,4 +22,9 @@ enum PollRoute: string
             self::ADMIN_DELETE => PollLang::ROUTE_ADMIN_DELETE->value,
         };
     }
+
+    public function icon(): string
+    {
+        return 'fa-solid fa-square-poll-vertical';
+    }
 }

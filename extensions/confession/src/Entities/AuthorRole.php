@@ -10,6 +10,7 @@ use App\Attributes\Table;
 use App\Entities\BaseEntity;
 use App\Entities\Relation;
 use Extensions\Confession\Enums\ConfessionColumn;
+use Extensions\Confession\Enums\ConfessionIcon;
 use Extensions\Confession\Enums\ConfessionTable;
 
 #[Table(ConfessionTable::AUTHOR_ROLES)]
@@ -42,7 +43,7 @@ final class AuthorRole extends BaseEntity
     {
         $raw = $this->get(ConfessionColumn::ICON_CLASS);
 
-        return is_string($raw) ? $raw : 'fa-solid fa-user-secret';
+        return is_string($raw) ? $raw : ConfessionIcon::DEFAULT_ROLE->value;
     }
 
     public function position(): int

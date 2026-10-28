@@ -24,6 +24,7 @@ use Extensions\Confession\Entities\Category;
 use Extensions\Confession\Entities\Confession;
 use Extensions\Confession\Entities\Tag;
 use Extensions\Confession\Enums\ConfessionColumn;
+use Extensions\Confession\Enums\ConfessionIcon;
 use Extensions\Confession\Enums\ConfessionLang;
 use Extensions\Confession\Enums\ConfessionRelation;
 use Extensions\Confession\Enums\ConfessionRoute;
@@ -249,11 +250,11 @@ final readonly class ConfessionService
             'detail_url' => $detailUrl, 'category_id' => $confession->categoryId(),
             'category_slug' => $category instanceof Category ? $category->slug() : '',
             'category_name' => $category instanceof Category ? $this->categories->resolveName($category, $locale) : '',
-            'category_icon' => $category instanceof Category ? $category->iconClass() : 'fa-solid fa-folder',
+            'category_icon' => $category instanceof Category ? $category->iconClass() : ConfessionIcon::DEFAULT_CATEGORY->value,
             'category_accent' => $category instanceof Category ? $category->accentVariant() : 'coral',
             'author_alias' => $confession->authorAlias(),
             'author_role_name' => $role instanceof AuthorRole ? $this->roles->resolveName($role, $locale) : '',
-            'author_role_icon' => $role instanceof AuthorRole ? $role->iconClass() : 'fa-solid fa-user-secret',
+            'author_role_icon' => $role instanceof AuthorRole ? $role->iconClass() : ConfessionIcon::DEFAULT_ROLE->value,
             'title' => $confession->title(), 'excerpt' => $confession->excerpt(), 'body' => $confession->body(),
             'is_story' => $confession->isStory(), 'story_mood' => $confession->storyMood(),
             'story_avatar_icon' => $confession->storyAvatarIcon(), 'is_featured' => $confession->isFeatured(),

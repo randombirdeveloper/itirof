@@ -79,7 +79,7 @@ final class MenuProvider implements ExtensionProviderInterface
                     pageName: MenuRoute::ADMIN_INDEX,
                     routeName: MenuRoute::ADMIN_INDEX,
                     labelKey: MenuLang::UI_TITLE->value,
-                    iconClass: 'fa-solid fa-bars',
+                    iconClass: MenuRoute::ADMIN_INDEX->icon(),
                     group: AdminNavGroup::CONTENT,
                     order: 10,
                     permission: MenuPermission::VIEW,

@@ -10,6 +10,7 @@ use App\Attributes\Table;
 use App\Entities\BaseEntity;
 use App\Entities\Relation;
 use Extensions\Confession\Enums\ConfessionColumn;
+use Extensions\Confession\Enums\ConfessionIcon;
 use Extensions\Confession\Enums\ConfessionTable;
 
 #[Table(ConfessionTable::CATEGORIES)]
@@ -39,7 +40,7 @@ final class Category extends BaseEntity
     {
         $raw = $this->get(ConfessionColumn::ICON_CLASS);
 
-        return is_string($raw) ? $raw : 'fa-solid fa-folder';
+        return is_string($raw) ? $raw : ConfessionIcon::DEFAULT_CATEGORY->value;
     }
 
     public function accentVariant(): string

@@ -122,7 +122,7 @@ final class PollProvider implements ExtensionProviderInterface
                     pageName: PollRoute::ADMIN_INDEX,
                     routeName: PollRoute::ADMIN_INDEX,
                     labelKey: PollLang::UI_TITLE->value,
-                    iconClass: 'fa-solid fa-square-poll-vertical',
+                    iconClass: PollRoute::ADMIN_INDEX->icon(),
                     group: AdminNavGroup::CONTENT,
                     order: 25,
                     permission: PollPermission::VIEW,

@@ -55,7 +55,7 @@ final class AuthExtensionProvider implements ExtensionProviderInterface
                     pageName: AuthRoute::ADMIN_INDEX,
                     routeName: AuthRoute::ADMIN_INDEX,
                     labelKey: AuthLang::ADMIN_NAV_LABEL->value,
-                    iconClass: 'fa-solid fa-user-lock',
+                    iconClass: AuthRoute::ADMIN_INDEX->icon(),
                     group: AdminNavGroup::ACCESS,
                     order: 25,
                     permission: AuthPermission::MANAGE,

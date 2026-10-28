@@ -88,7 +88,7 @@ final readonly class AdminAccessService
         return [
             'page_name' => AdminPageName::USERS->value,
             'page_title' => $this->translator->get(AdminPageName::USERS->label()),
-            'page_icon' => 'fa-solid fa-users',
+            'page_icon' => AdminPageName::USERS->icon()->value,
             'users' => $rows,
             'status_options' => $statusOptions,
         ];
@@ -150,7 +150,7 @@ final readonly class AdminAccessService
         return [
             'page_name' => AdminPageName::ROLES->value,
             'page_title' => $this->translator->get(AdminPageName::ROLES->label()),
-            'page_icon' => 'fa-solid fa-user-shield',
+            'page_icon' => AdminPageName::ROLES->icon()->value,
             'roles' => $roleRows,
             'permission_options' => $this->permissionOptionsMap(),
         ];
@@ -215,7 +215,7 @@ final readonly class AdminAccessService
         return [
             'page_name' => AdminPageName::AUDIT_LOGS->value,
             'page_title' => $this->translator->get(AdminPageName::AUDIT_LOGS->label()),
-            'page_icon' => 'fa-solid fa-clipboard-list',
+            'page_icon' => AdminPageName::AUDIT_LOGS->icon()->value,
             'audit_logs' => $rows,
         ];
     }

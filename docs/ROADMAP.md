@@ -223,8 +223,8 @@ The core stays domain-agnostic. Domain products are built as separate extensions
 
 - [x] **Phase 73 — Fallback Layout Alignment & Documentation Synchronization:**
   - [x] Align `resources/views/layout.twig` with CSRF meta, `asset_styles`/`asset_scripts` CSP nonces, dynamic locale, flash alert banner, and toast shell; sync `docs/ROADMAP.md`, `docs/PLATFORM_SERVICES.md`, `docs/PLATFORM_EXTENSIONS.md`, and `MEMORY.md` commit hashes.
-- [ ] **Phase 74 — Constructor Collaborator Injection & Backed Icon Enum Alignment (`agent.md` §7, §12):**
-  - [ ] Eliminate inline collaborator fallback instantiation in `ErrorHandlingMiddleware` and replace hardcoded `'fa-*'` icon strings in PHP with backed icon enums (`AdminIcon` and extension `*Icon` enums) enforced by architecture tests.
+- [x] **Phase 74 — Constructor Collaborator Injection & Backed Icon Enum Alignment (`agent.md` §7, §12):**
+  - [x] Eliminate inline collaborator fallback instantiation in `ErrorHandlingMiddleware` and replace hardcoded `'fa-*'` icon strings in PHP with backed icon enums (`AdminIcon` and extension `*Icon` enums) enforced by architecture tests.
 - [ ] **Phase 75 — Core Asynchronous Queue & Task Scheduler (`app/Queue`, `app/Scheduling`):**
   - [ ] Add `QueueInterface`, `JobHandlerInterface`, `JobRegistryInterface`, `DatabaseQueue`, `RedisQueue`, `SyncQueue`, `QueueWorker`, `SchedulerInterface`, `CronExpression`, `queue_jobs`/`failed_jobs` migrations, and CLI `queue:*` / `schedule:run` commands.
 - [ ] **Phase 76 — Asynchronous AI Moderation Mode (`extensions/aimoderation`):**

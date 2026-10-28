@@ -87,7 +87,7 @@ final class FranchiseProvider implements ExtensionProviderInterface
                     pageName: FranchiseRoute::ADMIN_INDEX,
                     routeName: FranchiseRoute::ADMIN_INDEX,
                     labelKey: FranchiseLang::ADMIN_NAV->value,
-                    iconClass: 'fa-solid fa-sitemap',
+                    iconClass: FranchiseRoute::ADMIN_INDEX->icon(),
                     group: AdminNavGroup::EXTENSIONS,
                     order: 65,
                     permission: FranchisePermission::VIEW,

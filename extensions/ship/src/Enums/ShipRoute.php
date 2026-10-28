@@ -18,4 +18,9 @@ enum ShipRoute: string
     {
         return $this->value;
     }
+
+    public function icon(): string
+    {
+        return 'fa-solid fa-heart-pulse';
+    }
 }

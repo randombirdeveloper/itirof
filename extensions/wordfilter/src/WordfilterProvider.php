@@ -64,7 +64,7 @@ final class WordfilterProvider implements ExtensionProviderInterface
                     pageName: WordfilterRoute::ADMIN_INDEX,
                     routeName: WordfilterRoute::ADMIN_INDEX,
                     labelKey: WordfilterLang::ADMIN_NAV_LABEL->value,
-                    iconClass: 'fa-solid fa-filter-circle-xmark',
+                    iconClass: WordfilterRoute::ADMIN_INDEX->icon(),
                     group: AdminNavGroup::CONTENT,
                     order: 28,
                     permission: WordfilterPermission::VIEW,

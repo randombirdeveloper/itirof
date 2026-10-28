@@ -76,7 +76,7 @@ final class PagebuilderProvider implements ExtensionProviderInterface
                     pageName: PagebuilderRoute::ADMIN_INDEX,
                     routeName: PagebuilderRoute::ADMIN_INDEX,
                     labelKey: PagebuilderLang::UI_TITLE->value,
-                    iconClass: 'fa-solid fa-table-columns',
+                    iconClass: PagebuilderRoute::ADMIN_INDEX->icon(),
                     group: AdminNavGroup::CONTENT,
                     order: 20,
                     permission: PagebuilderPermission::VIEW,

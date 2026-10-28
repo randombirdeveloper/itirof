@@ -12,6 +12,7 @@ use Extensions\Confession\Entities\Setting;
 use Extensions\Confession\Entities\SettingTranslation;
 use Extensions\Confession\Entities\Tag;
 use Extensions\Confession\Enums\ConfessionColumn;
+use Extensions\Confession\Enums\ConfessionIcon;
 use Extensions\Confession\Repositories\AuthorRoleRepository;
 use Extensions\Confession\Repositories\AuthorRoleTranslationRepository;
 use Extensions\Confession\Repositories\CategoryRepository;
@@ -80,11 +81,11 @@ final class ConfessionTaxonomySeeder
     private function seedCategories(): array
     {
         $defs = [
-            ['ask-iliskiler', 'fa-solid fa-heart', 'coral', 1, 'Aşk & İlişkiler', 'Love & Relationships', 'Aşk & Kampüs Romantizmi', 'Love & Campus Romance'],
-            ['kayip-esya', 'fa-solid fa-key', 'amber', 2, 'Kayıp Eşya', 'Lost & Found', 'Kayıp Eşya & Bulunanlar', 'Lost & Found Items'],
-            ['tip-hastane', 'fa-solid fa-stethoscope', 'plum', 3, 'Tıp & Hastane', 'Clinic & Hospital', 'Tıp & Hastane Nöbeti', 'Clinic & Hospital Shifts'],
-            ['kutuphane-ders', 'fa-solid fa-book-open', 'sage', 4, 'Kütüphane & Ders', 'Library & Exams', 'Kütüphane & Komite / Sınav', 'Library & Committee Exams'],
-            ['kampus-yurt', 'fa-solid fa-mug-hot', 'sky', 5, 'Kampüs & Yurt', 'Campus & Dorm', 'Kampüs, Yurt & Ev Arkadaşı', 'Campus, Dorm & Roommates'],
+            ['ask-iliskiler', ConfessionIcon::HEART->value, 'coral', 1, 'Aşk & İlişkiler', 'Love & Relationships', 'Aşk & Kampüs Romantizmi', 'Love & Campus Romance'],
+            ['kayip-esya', ConfessionIcon::KEY->value, 'amber', 2, 'Kayıp Eşya', 'Lost & Found', 'Kayıp Eşya & Bulunanlar', 'Lost & Found Items'],
+            ['tip-hastane', ConfessionIcon::STETHOSCOPE->value, 'plum', 3, 'Tıp & Hastane', 'Clinic & Hospital', 'Tıp & Hastane Nöbeti', 'Clinic & Hospital Shifts'],
+            ['kutuphane-ders', ConfessionIcon::BOOK_OPEN->value, 'sage', 4, 'Kütüphane & Ders', 'Library & Exams', 'Kütüphane & Komite / Sınav', 'Library & Committee Exams'],
+            ['kampus-yurt', ConfessionIcon::MUG_HOT->value, 'sky', 5, 'Kampüs & Yurt', 'Campus & Dorm', 'Kampüs, Yurt & Ev Arkadaşı', 'Campus, Dorm & Roommates'],
         ];
 
         $map = [];
@@ -119,11 +120,11 @@ final class ConfessionTaxonomySeeder
     private function seedAuthorRoles(): array
     {
         $defs = [
-            ['donem-3-tip', 'fa-solid fa-stethoscope', 1, 'dönem 3 • tıp', 'Year 3 • Med'],
-            ['donem-4-stajyer', 'fa-solid fa-user-graduate', 2, 'dönem 4 stajyer', 'Year 4 Clerk'],
-            ['intorn', 'fa-solid fa-stethoscope', 3, 'intörn', 'Intern'],
-            ['donem-2', 'fa-solid fa-book-open', 4, 'dönem 2', 'Year 2'],
-            ['donem-1', 'fa-solid fa-graduation-cap', 5, 'dönem 1', 'Year 1'],
+            ['donem-3-tip', ConfessionIcon::STETHOSCOPE->value, 1, 'dönem 3 • tıp', 'Year 3 • Med'],
+            ['donem-4-stajyer', ConfessionIcon::USER_GRADUATE->value, 2, 'dönem 4 stajyer', 'Year 4 Clerk'],
+            ['intorn', ConfessionIcon::STETHOSCOPE->value, 3, 'intörn', 'Intern'],
+            ['donem-2', ConfessionIcon::BOOK_OPEN->value, 4, 'dönem 2', 'Year 2'],
+            ['donem-1', ConfessionIcon::GRADUATION_CAP->value, 5, 'dönem 1', 'Year 1'],
         ];
 
         $map = [];
@@ -154,11 +155,11 @@ final class ConfessionTaxonomySeeder
     public function syncExistingIcons(): void
     {
         $categoryIcons = [
-            'ask-iliskiler' => 'fa-solid fa-heart',
-            'kayip-esya' => 'fa-solid fa-key',
-            'tip-hastane' => 'fa-solid fa-stethoscope',
-            'kutuphane-ders' => 'fa-solid fa-book-open',
-            'kampus-yurt' => 'fa-solid fa-mug-hot',
+            'ask-iliskiler' => ConfessionIcon::HEART->value,
+            'kayip-esya' => ConfessionIcon::KEY->value,
+            'tip-hastane' => ConfessionIcon::STETHOSCOPE->value,
+            'kutuphane-ders' => ConfessionIcon::BOOK_OPEN->value,
+            'kampus-yurt' => ConfessionIcon::MUG_HOT->value,
         ];
         foreach ($categoryIcons as $slug => $icon) {
             $category = $this->categories->findBySlug($slug);
@@ -168,11 +169,11 @@ final class ConfessionTaxonomySeeder
         }
 
         $roleIcons = [
-            'donem-3-tip' => 'fa-solid fa-stethoscope',
-            'donem-4-stajyer' => 'fa-solid fa-user-graduate',
-            'intorn' => 'fa-solid fa-stethoscope',
-            'donem-2' => 'fa-solid fa-book-open',
-            'donem-1' => 'fa-solid fa-graduation-cap',
+            'donem-3-tip' => ConfessionIcon::STETHOSCOPE->value,
+            'donem-4-stajyer' => ConfessionIcon::USER_GRADUATE->value,
+            'intorn' => ConfessionIcon::STETHOSCOPE->value,
+            'donem-2' => ConfessionIcon::BOOK_OPEN->value,
+            'donem-1' => ConfessionIcon::GRADUATION_CAP->value,
         ];
         foreach ($roleIcons as $slug => $icon) {
             $role = $this->roles->findBySlug($slug);

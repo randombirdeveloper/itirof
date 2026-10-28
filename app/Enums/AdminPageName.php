@@ -26,4 +26,17 @@ enum AdminPageName: string
             self::LOGIN => LangKey::ADMIN_PAGE_LOGIN->value,
         };
     }
+
+    public function icon(): AdminIcon
+    {
+        return match ($this) {
+            self::DASHBOARD => AdminIcon::DASHBOARD,
+            self::EXTENSIONS => AdminIcon::EXTENSIONS,
+            self::THEMES => AdminIcon::THEMES,
+            self::USERS => AdminIcon::USERS,
+            self::ROLES => AdminIcon::ROLES,
+            self::AUDIT_LOGS => AdminIcon::AUDIT_LOGS,
+            self::LOGIN => AdminIcon::LOGIN,
+        };
+    }
 }

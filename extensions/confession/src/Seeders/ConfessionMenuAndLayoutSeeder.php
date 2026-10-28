@@ -6,6 +6,7 @@ namespace Extensions\Confession\Seeders;
 
 use App\Database\SchemaBuilder;
 use App\Enums\Locale;
+use Extensions\Confession\Enums\ConfessionIcon;
 use Extensions\Confession\Enums\ConfessionRoute;
 use Extensions\Menu\Enums\MenuTable;
 use Extensions\Menu\Services\MenuTreeService;
@@ -199,7 +200,7 @@ final class ConfessionMenuAndLayoutSeeder
                     'title' => $this->t('Kampüs ve Hastane Mahremiyeti Kırmızı Çizgimizdir', 'Campus and Clinical Privacy Is Our Red Line'),
                     'body' => $this->t('Poliklinik, servis veya nöbet anılarında hasta kimliğini belli edecek detay paylaşmak; öğretim üyelerini, asistanları veya öğrencileri açık isim ya da telefon numarasıyla hedef göstermek kesinlikle yasaktır.', 'Sharing patient-identifying details in clinical stories or targeting faculty, residents, or students with full names or phone numbers is strictly prohibited.'),
                     'variant' => 'crimson',
-                    'icon' => 'fa-solid fa-shield-halved',
+                    'icon' => ConfessionIcon::SHIELD_HALVED->value,
                 ]),
                 $this->node('n_300000000004', 'appeal-form', [
                     'title' => $this->t('İçerik İtiraz & Kaldırma Talep Formu', 'Official Content Removal Form'),
@@ -237,7 +238,7 @@ final class ConfessionMenuAndLayoutSeeder
                     'title' => $this->t('Sıfır Üyelik & Tasarımda Anonimlik Prensibi', 'Zero-Membership & Privacy by Design'),
                     'body' => $this->t('Platformda hesap oluşturma, şifre belirleme veya profil fotoğrafı yükleme özelliği bulunmaz; ham IP adresleri açık metin olarak saklanmaz.', 'There is no account creation, password, or profile photo upload; raw IP addresses are never stored in plain text.'),
                     'variant' => 'navy',
-                    'icon' => 'fa-solid fa-lock',
+                    'icon' => ConfessionIcon::LOCK->value,
                 ]),
                 $this->node('n_400000000003', 'kvkk-data-matrix', [
                     'title' => $this->t('Özet: Ne Kaydedilir, Ne Kaydedilmez?', 'Data Category, Purpose & Retention Matrix'),

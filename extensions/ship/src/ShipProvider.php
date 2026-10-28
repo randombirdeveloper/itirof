@@ -90,7 +90,7 @@ final class ShipProvider implements ExtensionProviderInterface
                     pageName: ShipRoute::ADMIN_INDEX,
                     routeName: ShipRoute::ADMIN_INDEX,
                     labelKey: ShipLang::ADMIN_NAV_LABEL->value,
-                    iconClass: 'fa-solid fa-heart-pulse',
+                    iconClass: ShipRoute::ADMIN_INDEX->icon(),
                     group: AdminNavGroup::CONTENT,
                     order: 24,
                     permission: ShipPermission::VIEW,

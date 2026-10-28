@@ -73,7 +73,7 @@ final readonly class AdminDashboardService
             'page_name' => AdminPageName::DASHBOARD->value,
             'page_title' => $this->translator->get(AdminPageName::DASHBOARD->label()),
             'page_subtitle' => $this->translator->get(LangKey::ADMIN_SUBTITLE),
-            'page_icon' => 'fa-solid fa-gauge-high',
+            'page_icon' => AdminPageName::DASHBOARD->icon()->value,
             'active_theme' => $this->themeManager->activeTheme(),
             'active_admin_theme' => $this->themeManager->activeAdminTheme(),
             'stats' => [
@@ -118,7 +118,7 @@ final readonly class AdminDashboardService
         return [
             'page_name' => AdminPageName::EXTENSIONS->value,
             'page_title' => $this->translator->get(AdminPageName::EXTENSIONS->label()),
-            'page_icon' => 'fa-solid fa-puzzle-piece',
+            'page_icon' => AdminPageName::EXTENSIONS->icon()->value,
             'extensions' => $rows,
         ];
     }
@@ -168,7 +168,7 @@ final readonly class AdminDashboardService
         return [
             'page_name' => AdminPageName::THEMES->value,
             'page_title' => $this->translator->get(AdminPageName::THEMES->label()),
-            'page_icon' => 'fa-solid fa-palette',
+            'page_icon' => AdminPageName::THEMES->icon()->value,
             'themes' => $rows,
             'theme_defaults' => $this->themePreferences->defaults(),
             'theme_options' => $this->themePreferences->optionsForAdmin(),
