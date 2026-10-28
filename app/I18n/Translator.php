@@ -11,6 +11,7 @@ use App\Contracts\ConfigInterface;
 use App\Contracts\FileLoaderInterface;
 use App\Contracts\LoggerFactoryInterface;
 use App\Contracts\TranslatorInterface;
+use App\Enums\Environment;
 use App\Enums\LangKey;
 use App\Enums\Locale;
 use App\Enums\LogChannel;
@@ -19,6 +20,9 @@ use BackedEnum;
 
 final class Translator implements TranslatorInterface
 {
+    private static array $sharedCatalogs = [];
+    private static bool $diskLoaded = false;
+    private static bool $diskDirty = false;
     private Locale $currentLocale;
     private array $namespaces = [];
     private array $catalogCache = [];
@@ -170,13 +174,25 @@ final class Translator implements TranslatorInterface
             return [];
         }
 
-        $localeDir = $baseDir . '/' . $locale->value;
-        if (!is_dir($localeDir)) {
-            return $this->catalogCache[$cacheKey] = [];
+        $useDisk = $this->config->environment() !== Environment::TESTING
+            && $this->fileLoader instanceof FileLoader
+            && $this->fileConfig->root() === FileConfig::rootPath();
+        if ($useDisk && !self::$diskLoaded) {
+            $this->loadDiskCache();
+        }
+        $sharedKey = $cacheKey . '::' . $baseDir;
+        if ($useDisk && isset(self::$sharedCatalogs[$sharedKey]) && is_array(self::$sharedCatalogs[$sharedKey])) {
+            return $this->catalogCache[$cacheKey] = self::$sharedCatalogs[$sharedKey];
         }
 
-        $files = glob($localeDir . '/*.php');
+        $localeDir = $baseDir . '/' . $locale->value;
+        $files = is_dir($localeDir) ? glob($localeDir . '/*.php') : false;
         if (!is_array($files)) {
+            if ($useDisk) {
+                self::$sharedCatalogs[$sharedKey] = [];
+                $this->saveDiskCache();
+            }
+
             return $this->catalogCache[$cacheKey] = [];
         }
         sort($files);
@@ -187,8 +203,40 @@ final class Translator implements TranslatorInterface
             $entries = $this->fileLoader->loadPhpArray($file);
             $this->flattenEntries($entries, '', $fileGroup, $merged);
         }
+        if ($useDisk) {
+            self::$sharedCatalogs[$sharedKey] = $merged;
+            $this->saveDiskCache();
+        }
 
         return $this->catalogCache[$cacheKey] = $merged;
+    }
+
+    private function loadDiskCache(): void
+    {
+        self::$diskLoaded = true;
+        $file = $this->fileConfig->path(FileConfig::STORAGE_CACHE, 'i18n_catalogs.json');
+        if (!is_file($file) || (time() - (int) filemtime($file)) >= 3600) {
+            return;
+        }
+        $decoded = json_decode((string) file_get_contents($file), true);
+        if (is_array($decoded)) {
+            self::$sharedCatalogs = $decoded;
+        }
+    }
+
+    private function saveDiskCache(): void
+    {
+        if (self::$diskDirty) {
+            return;
+        }
+        self::$diskDirty = true;
+        $file = $this->fileConfig->path(FileConfig::STORAGE_CACHE, 'i18n_catalogs.json');
+        register_shutdown_function(static function () use ($file): void {
+            if (!is_dir(dirname($file))) {
+                mkdir(dirname($file), 0775, true);
+            }
+            file_put_contents($file, (string) json_encode(self::$sharedCatalogs), LOCK_EX);
+        });
     }
 
     private function flattenEntries(array $entries, string $prefix, string $fileGroup, array &$merged): void

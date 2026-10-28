@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Config;
 
-final readonly class FileConfig
+final class FileConfig
 {
+    private static ?string $defaultRootPath = null;
+
     public const string APP = 'app';
     public const string BIN = 'bin';
     public const string CONFIG = 'config';
@@ -41,7 +43,7 @@ final readonly class FileConfig
     public const string SECRETS = 'secrets';
     public const string ENV_FILE = '.env';
 
-    private string $resolvedRoot;
+    private readonly string $resolvedRoot;
 
     public function __construct(string $rootPath = '')
     {
@@ -57,12 +59,19 @@ final readonly class FileConfig
     public static function rootPath(): string
     {
         $envBase = $_ENV['APP_BASE_PATH'] ?? $_SERVER['APP_BASE_PATH'] ?? getenv('APP_BASE_PATH');
-        $candidate = is_string($envBase) && trim($envBase) !== ''
-            ? rtrim(trim($envBase), '/\\')
-            : dirname(__DIR__, 2);
+        if (is_string($envBase) && trim($envBase) !== '') {
+            $candidate = rtrim(trim($envBase), '/\\');
+            $real = realpath($candidate);
+
+            return $real !== false ? $real : $candidate;
+        }
+        if (self::$defaultRootPath !== null) {
+            return self::$defaultRootPath;
+        }
+        $candidate = dirname(__DIR__, 2);
         $real = realpath($candidate);
 
-        return $real !== false ? $real : $candidate;
+        return self::$defaultRootPath = ($real !== false ? $real : $candidate);
     }
 
     public static function resolve(string $directory, string $relativePath = ''): string

@@ -11,6 +11,7 @@ use App\Contracts\AssetLoaderInterface;
 use App\Contracts\ConfigInterface;
 use App\Contracts\FileLoaderInterface;
 use App\Enums\ConfigKey;
+use App\Enums\Environment;
 use App\Enums\LangKey;
 use App\Exceptions\ConfigException;
 
@@ -18,6 +19,8 @@ final class AssetLoader implements AssetLoaderInterface
 {
     private static array $digestCache = [];
     private static array $resolvedPaths = [];
+    private static bool $diskLoaded = false;
+    private static bool $diskDirty = false;
     private array $styles = [];
     private array $scripts = [];
     private array $activeConditions = [];
@@ -28,15 +31,8 @@ final class AssetLoader implements AssetLoaderInterface
         private readonly ConfigInterface $config = new ConfigRepository(),
     ) {}
 
-    public function registerStyle(
-        string $handle,
-        string $path,
-        array $dependencies = [],
-        ?string $version = null,
-        ?string $integrity = null,
-        ?string $condition = null,
-        ?string $extensionNamespace = null,
-    ): void {
+    public function registerStyle(string $handle, string $path, array $dependencies = [], ?string $version = null, ?string $integrity = null, ?string $condition = null, ?string $extensionNamespace = null): void
+    {
         $this->styles[$handle] = [
             'handle' => $handle,
             'path' => $path,
@@ -48,17 +44,8 @@ final class AssetLoader implements AssetLoaderInterface
         ];
     }
 
-    public function registerScript(
-        string $handle,
-        string $path,
-        array $dependencies = [],
-        ?string $version = null,
-        ?string $integrity = null,
-        bool $defer = true,
-        bool $async = false,
-        ?string $condition = null,
-        ?string $extensionNamespace = null,
-    ): void {
+    public function registerScript(string $handle, string $path, array $dependencies = [], ?string $version = null, ?string $integrity = null, bool $defer = true, bool $async = false, ?string $condition = null, ?string $extensionNamespace = null): void
+    {
         $this->scripts[$handle] = [
             'handle' => $handle,
             'path' => $path,
@@ -83,25 +70,14 @@ final class AssetLoader implements AssetLoaderInterface
 
     public function removeByExtension(string $extensionNamespace): void
     {
-        foreach ($this->styles as $handle => $item) {
-            if (is_array($item) && ($item['extension'] ?? null) === $extensionNamespace) {
-                unset($this->styles[$handle]);
-            }
-        }
-        foreach ($this->scripts as $handle => $item) {
-            if (is_array($item) && ($item['extension'] ?? null) === $extensionNamespace) {
-                unset($this->scripts[$handle]);
-            }
-        }
+        $filter = static fn(mixed $item): bool => !is_array($item) || ($item['extension'] ?? null) !== $extensionNamespace;
+        $this->styles = array_filter($this->styles, $filter);
+        $this->scripts = array_filter($this->scripts, $filter);
     }
 
     public function url(string $path, ?string $version = null): string
     {
-        $clean = ltrim($path, '/');
-        $distPrefix = FileConfig::ASSETS_DIST . '/';
-        if (str_starts_with($clean, $distPrefix)) {
-            $clean = substr($clean, strlen($distPrefix));
-        }
+        $clean = $this->stripDistPrefix(ltrim($path, '/'));
         $siteUrl = rtrim($this->config->getString(ConfigKey::SITE_URL, $this->config->getString(ConfigKey::APP_URL, FileConfig::SITE_URL)), '/');
         $assetsUrl = rtrim($this->config->getString(ConfigKey::ASSETS_URL, FileConfig::ASSETS_URL), '/');
         if (str_starts_with($assetsUrl, '/')) {
@@ -124,27 +100,15 @@ final class AssetLoader implements AssetLoaderInterface
 
     public function renderStyles(?string $nonce = null): string
     {
-        $ordered = $this->resolveOrder($this->styles);
         $tags = [];
-        foreach ($ordered as $item) {
+        foreach ($this->resolveOrder($this->styles) as $item) {
             if (!is_array($item) || !$this->matchesCondition($item['condition'] ?? null)) {
                 continue;
             }
             $path = is_string($item['path'] ?? null) ? $item['path'] : '';
             $ver = is_string($item['version'] ?? null) ? $item['version'] : null;
             $href = htmlspecialchars($this->url($path, $ver), ENT_QUOTES, 'UTF-8');
-            $attrs = ['rel="stylesheet"', 'href="' . $href . '"'];
-            $sri = is_string($item['integrity'] ?? null) && $item['integrity'] !== ''
-                ? $item['integrity']
-                : $this->computeSri($path);
-            if (is_string($sri) && $sri !== '') {
-                $attrs[] = 'integrity="' . htmlspecialchars($sri, ENT_QUOTES, 'UTF-8') . '"';
-                $attrs[] = 'crossorigin="anonymous"';
-            }
-            if ($nonce !== null && $nonce !== '') {
-                $attrs[] = 'nonce="' . htmlspecialchars($nonce, ENT_QUOTES, 'UTF-8') . '"';
-            }
-            $tags[] = '<link ' . implode(' ', $attrs) . '>';
+            $tags[] = '<link rel="stylesheet" href="' . $href . '"' . $this->securityAttrs($item, $path, $nonce) . '>';
         }
 
         return implode("\n", $tags);
@@ -152,52 +116,44 @@ final class AssetLoader implements AssetLoaderInterface
 
     public function renderScripts(?string $nonce = null): string
     {
-        $ordered = $this->resolveOrder($this->scripts);
         $tags = [];
-        foreach ($ordered as $item) {
+        foreach ($this->resolveOrder($this->scripts) as $item) {
             if (!is_array($item) || !$this->matchesCondition($item['condition'] ?? null)) {
                 continue;
             }
             $path = is_string($item['path'] ?? null) ? $item['path'] : '';
             $ver = is_string($item['version'] ?? null) ? $item['version'] : null;
             $src = htmlspecialchars($this->url($path, $ver), ENT_QUOTES, 'UTF-8');
-            $attrs = ['type="module"', 'src="' . $src . '"'];
-            if (($item['defer'] ?? false) === true) {
-                $attrs[] = 'defer';
-            }
-            if (($item['async'] ?? false) === true) {
-                $attrs[] = 'async';
-            }
-            $sri = is_string($item['integrity'] ?? null) && $item['integrity'] !== ''
-                ? $item['integrity']
-                : $this->computeSri($path);
-            if (is_string($sri) && $sri !== '') {
-                $attrs[] = 'integrity="' . htmlspecialchars($sri, ENT_QUOTES, 'UTF-8') . '"';
-                $attrs[] = 'crossorigin="anonymous"';
-            }
-            if ($nonce !== null && $nonce !== '') {
-                $attrs[] = 'nonce="' . htmlspecialchars($nonce, ENT_QUOTES, 'UTF-8') . '"';
-            }
-            $tags[] = '<script ' . implode(' ', $attrs) . '></script>';
+            $flags = (($item['defer'] ?? false) === true ? ' defer' : '') . (($item['async'] ?? false) === true ? ' async' : '');
+            $tags[] = '<script type="module" src="' . $src . '"' . $flags . $this->securityAttrs($item, $path, $nonce) . '></script>';
         }
 
         return implode("\n", $tags);
     }
 
-    private function matchesCondition(mixed $condition): bool
+    private function securityAttrs(array $item, string $path, ?string $nonce): string
     {
-        if (!is_string($condition) || $condition === '') {
-            return true;
+        $out = '';
+        $sri = is_string($item['integrity'] ?? null) && $item['integrity'] !== '' ? $item['integrity'] : $this->computeSri($path);
+        if (is_string($sri) && $sri !== '') {
+            $out .= ' integrity="' . htmlspecialchars($sri, ENT_QUOTES, 'UTF-8') . '" crossorigin="anonymous"';
+        }
+        if ($nonce !== null && $nonce !== '') {
+            $out .= ' nonce="' . htmlspecialchars($nonce, ENT_QUOTES, 'UTF-8') . '"';
         }
 
-        return ($this->activeConditions[$condition] ?? false) === true;
+        return $out;
+    }
+
+    private function matchesCondition(mixed $condition): bool
+    {
+        return !is_string($condition) || $condition === '' || ($this->activeConditions[$condition] ?? false) === true;
     }
 
     private function resolveOrder(array $items): array
     {
         $resolved = [];
         $visiting = [];
-
         foreach (array_keys($items) as $handle) {
             if (is_string($handle)) {
                 $this->visitNode($handle, $items, $resolved, $visiting);
@@ -219,10 +175,8 @@ final class AssetLoader implements AssetLoaderInterface
         if (!is_array($item)) {
             return;
         }
-
         $visiting[$handle] = true;
-        $deps = is_array($item['dependencies'] ?? null) ? $item['dependencies'] : [];
-        foreach ($deps as $dep) {
+        foreach (is_array($item['dependencies'] ?? null) ? $item['dependencies'] : [] as $dep) {
             if (is_string($dep) && isset($items[$dep])) {
                 $this->visitNode($dep, $items, $resolved, $visiting);
             }
@@ -240,21 +194,65 @@ final class AssetLoader implements AssetLoaderInterface
 
     private function digestFor(string $relativeDistPath): ?array
     {
+        $useDisk = $this->config->environment() !== Environment::TESTING && $this->fileLoader instanceof FileLoader && $this->fileConfig->root() === FileConfig::rootPath();
+        if ($useDisk && !self::$diskLoaded) {
+            $this->loadDiskCache();
+        }
         $fullPath = $this->resolveAssetFile($relativeDistPath);
         if ($fullPath === null) {
             return null;
         }
-        $mtime = is_file($fullPath) ? (int) filemtime($fullPath) : 0;
-        $cacheKey = $fullPath . ':' . $mtime;
+        $cacheKey = $useDisk ? $fullPath : $fullPath . ':' . (is_file($fullPath) ? (int) filemtime($fullPath) : 0);
         if (isset(self::$digestCache[$cacheKey]) && is_array(self::$digestCache[$cacheKey])) {
             return self::$digestCache[$cacheKey];
         }
         $content = $this->fileLoader->readFile($fullPath);
-
-        return self::$digestCache[$cacheKey] = [
+        $entry = [
             'sri' => 'sha384-' . base64_encode(hash('sha384', $content, true)),
             'ver' => substr(hash('sha256', $content), 0, 10),
         ];
+        self::$digestCache[$cacheKey] = $entry;
+        if ($useDisk) {
+            $this->saveDiskCache();
+        }
+
+        return $entry;
+    }
+
+    private function loadDiskCache(): void
+    {
+        self::$diskLoaded = true;
+        $file = $this->fileConfig->path(FileConfig::STORAGE_CACHE, 'asset_digests.json');
+        if (!is_file($file) || (time() - (int) filemtime($file)) >= 3600) {
+            return;
+        }
+        $decoded = json_decode((string) file_get_contents($file), true);
+        if (is_array($decoded)) {
+            self::$digestCache = is_array($decoded['digests'] ?? null) ? $decoded['digests'] : [];
+            self::$resolvedPaths = is_array($decoded['paths'] ?? null) ? $decoded['paths'] : [];
+        }
+    }
+
+    private function saveDiskCache(): void
+    {
+        if (self::$diskDirty) {
+            return;
+        }
+        self::$diskDirty = true;
+        $file = $this->fileConfig->path(FileConfig::STORAGE_CACHE, 'asset_digests.json');
+        register_shutdown_function(static function () use ($file): void {
+            if (!is_dir(dirname($file))) {
+                mkdir(dirname($file), 0775, true);
+            }
+            file_put_contents($file, (string) json_encode(['digests' => self::$digestCache, 'paths' => self::$resolvedPaths]), LOCK_EX);
+        });
+    }
+
+    private function stripDistPrefix(string $clean): string
+    {
+        $distPrefix = FileConfig::ASSETS_DIST . '/';
+
+        return str_starts_with($clean, $distPrefix) ? substr($clean, strlen($distPrefix)) : $clean;
     }
 
     private function resolveAssetFile(string $relativeDistPath): ?string
@@ -264,18 +262,12 @@ final class AssetLoader implements AssetLoaderInterface
 
             return is_string($cached) ? $cached : null;
         }
-        $clean = ltrim($relativeDistPath, '/');
-        $distPrefix = FileConfig::ASSETS_DIST . '/';
-        if (str_starts_with($clean, $distPrefix)) {
-            $clean = substr($clean, strlen($distPrefix));
-        }
-        $publicCandidate = $this->fileConfig->path(FileConfig::PUBLIC_ASSETS_DIST, $clean);
-        if ($this->fileLoader->exists($publicCandidate)) {
-            return self::$resolvedPaths[$relativeDistPath] = $publicCandidate;
-        }
-        $rootCandidate = $this->fileConfig->path(FileConfig::ASSETS_DIST, $clean);
-        if ($this->fileLoader->exists($rootCandidate)) {
-            return self::$resolvedPaths[$relativeDistPath] = $rootCandidate;
+        $clean = $this->stripDistPrefix(ltrim($relativeDistPath, '/'));
+        foreach ([FileConfig::PUBLIC_ASSETS_DIST, FileConfig::ASSETS_DIST] as $baseDir) {
+            $candidate = $this->fileConfig->path($baseDir, $clean);
+            if ($this->fileLoader->exists($candidate)) {
+                return self::$resolvedPaths[$relativeDistPath] = $candidate;
+            }
         }
         $preferredThemes = ($this->activeConditions['admin'] ?? false) === true
             ? [$this->config->getString(ConfigKey::VIEW_ADMIN_THEME, 'admin-default'), $this->config->getString(ConfigKey::VIEW_ACTIVE_THEME, 'default')]

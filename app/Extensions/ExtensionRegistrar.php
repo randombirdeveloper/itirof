@@ -78,7 +78,7 @@ final class ExtensionRegistrar
         }
         if (preg_match('/^[a-z0-9_-]+$/', $nameOrSlug) === 1) {
             $direct = $this->fileConfig->path(FileConfig::EXTENSIONS, $nameOrSlug . '/extension.json');
-            if (is_file($direct)) {
+            if ($this->fileLoader->exists($direct)) {
                 return $this->slugCache[$nameOrSlug] = $nameOrSlug;
             }
         }
@@ -88,7 +88,7 @@ final class ExtensionRegistrar
             $candidate = (string) end($parts);
             if (preg_match('/^[a-z0-9_-]+$/', $candidate) === 1) {
                 $path = $this->fileConfig->path(FileConfig::EXTENSIONS, $candidate . '/extension.json');
-                if (is_file($path)) {
+                if ($this->fileLoader->exists($path)) {
                     return $this->slugCache[$nameOrSlug] = $candidate;
                 }
             }
@@ -149,12 +149,11 @@ final class ExtensionRegistrar
         $this->registerAutoloader($slug, $namespace);
 
         $transDir = $this->fileConfig->path(FileConfig::EXTENSIONS, $slug . '/' . $this->strField($manifest, 'translations', 'resources/lang'));
-        if (is_dir($transDir)) {
-            $this->translator->registerNamespace($name, $transDir);
-        }
+        $this->translator->registerNamespace($name, $transDir);
 
         $viewsDir = $this->fileConfig->path(FileConfig::EXTENSIONS, $slug . '/' . $this->strField($manifest, 'views', 'resources/views'));
-        if (is_dir($viewsDir)) {
+        $hasViews = is_dir($viewsDir);
+        if ($hasViews) {
             $this->twig->addPath($viewsDir);
         }
 
@@ -166,7 +165,7 @@ final class ExtensionRegistrar
 
         $this->registerManifestHooks($manifest, $namespace);
         $this->registerManifestAssets($slug, $manifest, $namespace);
-        $this->registerManifestComponents($manifest, $namespace, is_dir($viewsDir) ? [$viewsDir] : []);
+        $this->registerManifestComponents($manifest, $namespace, $hasViews ? [$viewsDir] : []);
 
         if ($providerClass !== '' && class_exists($providerClass)) {
             $provider = $this->container->get($providerClass);
@@ -255,11 +254,19 @@ final class ExtensionRegistrar
         if ($rawComponents === []) {
             return;
         }
+        $needsKnown = false;
+        foreach ($rawComponents as $rc) {
+            foreach (is_array($rc) && is_array($rc['accepts'] ?? null) ? $rc['accepts'] : [] as $acc) {
+                if ($acc !== '*') {
+                    $needsKnown = true;
+                }
+            }
+        }
         $definitions = $this->componentValidator->validateComponents(
             $rawComponents,
             $viewDirectories,
             $this->translator,
-            array_keys($this->components->all()),
+            $needsKnown ? array_keys($this->components->all()) : [],
             $namespace,
         );
         foreach ($definitions as $definition) {
@@ -280,7 +287,7 @@ final class ExtensionRegistrar
         spl_autoload_register(static function (string $class) use ($prefix, $srcDir, $loader): void {
             if (str_starts_with($class, $prefix)) {
                 $file = $srcDir . '/' . str_replace('\\', '/', substr($class, strlen($prefix))) . '.php';
-                if (is_file($file)) {
+                if ($loader->exists($file)) {
                     $loader->loadPhpValue($file);
                 }
             }

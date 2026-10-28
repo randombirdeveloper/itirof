@@ -8,13 +8,31 @@ use App\Contracts\FileLoaderInterface;
 use App\Enums\LangKey;
 use App\Exceptions\FileAccessException;
 
-final readonly class FileLoader implements FileLoaderInterface
+final class FileLoader implements FileLoaderInterface
 {
-    private array $allowedRoots;
+    private static array $rootsCache = [];
+    private static array $safePaths = [];
+    private static array $existsMap = [];
+    private static array $jsonMap = [];
+    private static bool $diskLoaded = false;
+    private static bool $diskDirty = false;
+    private readonly array $allowedRoots;
+    private readonly bool $useDisk;
 
     public function __construct(
-        private FileConfig $fileConfig = new FileConfig(),
+        private readonly FileConfig $fileConfig = new FileConfig(),
     ) {
+        $rootKey = $this->fileConfig->root();
+        $isDefaultRoot = $rootKey === FileConfig::rootPath();
+        $this->useDisk = $isDefaultRoot && ($_ENV['APP_ENV'] ?? $_SERVER['APP_ENV'] ?? getenv('APP_ENV')) !== 'testing';
+        if ($this->useDisk && !self::$diskLoaded) {
+            $this->loadDiskCache();
+        }
+        if ($isDefaultRoot && isset(self::$rootsCache[$rootKey]) && is_array(self::$rootsCache[$rootKey])) {
+            $this->allowedRoots = self::$rootsCache[$rootKey];
+
+            return;
+        }
         $roots = [];
         foreach ($this->fileConfig->allowedRoots() as $allowedRoot) {
             if (is_string($allowedRoot)) {
@@ -23,10 +41,16 @@ final readonly class FileLoader implements FileLoaderInterface
             }
         }
         $this->allowedRoots = $roots;
+        if ($isDefaultRoot) {
+            self::$rootsCache[$rootKey] = $roots;
+        }
     }
 
     public function resolveSafePath(string $path, bool $mustExist = true): string
     {
+        if ($mustExist && $this->useDisk && isset(self::$safePaths[$path]) && is_string(self::$safePaths[$path])) {
+            return self::$safePaths[$path];
+        }
         if ($path === '' || str_contains($path, "\0")) {
             throw new FileAccessException(LangKey::ERROR_FILE_OUTSIDE_ROOT, ['path' => $path]);
         }
@@ -46,6 +70,11 @@ final readonly class FileLoader implements FileLoaderInterface
                 throw new FileAccessException(LangKey::ERROR_FILE_NOT_FOUND, ['path' => $path]);
             }
             $this->assertWithinAllowedRoots($real);
+            if ($this->useDisk) {
+                self::$safePaths[$path] = $real;
+                self::$existsMap[$path] = true;
+                $this->saveDiskCache();
+            }
 
             return $real;
         }
@@ -71,6 +100,9 @@ final readonly class FileLoader implements FileLoaderInterface
 
     public function exists(string $path): bool
     {
+        if ($this->useDisk && array_key_exists($path, self::$existsMap) && is_bool(self::$existsMap[$path])) {
+            return self::$existsMap[$path];
+        }
         if ($path === '' || str_contains($path, "\0")) {
             return false;
         }
@@ -82,8 +114,16 @@ final readonly class FileLoader implements FileLoaderInterface
             ? $path
             : $this->fileConfig->root() . DIRECTORY_SEPARATOR . ltrim($path, '/\\');
         $real = realpath($candidate);
+        $found = $real !== false && is_file($real) && $this->isWithinAllowedRoots($real);
+        if ($this->useDisk) {
+            self::$existsMap[$path] = $found;
+            if ($found) {
+                self::$safePaths[$path] = $real;
+            }
+            $this->saveDiskCache();
+        }
 
-        return $real !== false && is_file($real) && $this->isWithinAllowedRoots($real);
+        return $found;
     }
 
     public function readFile(string $path): string
@@ -101,12 +141,14 @@ final readonly class FileLoader implements FileLoaderInterface
     {
         $safeTarget = $this->resolveSafePath($path, false);
         file_put_contents($safeTarget, $content, LOCK_EX);
+        unset(self::$existsMap[$path], self::$existsMap[$safeTarget], self::$jsonMap[$path], self::$jsonMap[$safeTarget]);
     }
 
     public function appendFile(string $path, string $content): void
     {
         $safeTarget = $this->resolveSafePath($path, false);
         file_put_contents($safeTarget, $content, FILE_APPEND | LOCK_EX);
+        unset(self::$existsMap[$path], self::$existsMap[$safeTarget], self::$jsonMap[$path], self::$jsonMap[$safeTarget]);
     }
 
     public function loadPhpArray(string $path): array
@@ -128,13 +170,50 @@ final readonly class FileLoader implements FileLoaderInterface
 
     public function loadJson(string $path): array
     {
+        if ($this->useDisk && isset(self::$jsonMap[$path]) && is_array(self::$jsonMap[$path])) {
+            return self::$jsonMap[$path];
+        }
         $raw = $this->readFile($path);
         $decoded = json_decode($raw, true, 64);
         if (!is_array($decoded)) {
             throw new FileAccessException(LangKey::ERROR_CONFIG_INVALID, ['path' => $path]);
         }
+        if ($this->useDisk) {
+            self::$jsonMap[$path] = $decoded;
+            $this->saveDiskCache();
+        }
 
         return $decoded;
+    }
+
+    private function loadDiskCache(): void
+    {
+        self::$diskLoaded = true;
+        $file = $this->fileConfig->path(FileConfig::STORAGE_CACHE, 'file_loader.json');
+        if (!is_file($file) || (time() - (int) filemtime($file)) >= 3600) {
+            return;
+        }
+        $decoded = json_decode((string) file_get_contents($file), true);
+        if (is_array($decoded)) {
+            self::$safePaths = is_array($decoded['safe'] ?? null) ? $decoded['safe'] : [];
+            self::$existsMap = is_array($decoded['exists'] ?? null) ? $decoded['exists'] : [];
+            self::$jsonMap = is_array($decoded['json'] ?? null) ? $decoded['json'] : [];
+        }
+    }
+
+    private function saveDiskCache(): void
+    {
+        if (self::$diskDirty) {
+            return;
+        }
+        self::$diskDirty = true;
+        $file = $this->fileConfig->path(FileConfig::STORAGE_CACHE, 'file_loader.json');
+        register_shutdown_function(static function () use ($file): void {
+            if (!is_dir(dirname($file))) {
+                mkdir(dirname($file), 0775, true);
+            }
+            file_put_contents($file, (string) json_encode(['safe' => self::$safePaths, 'exists' => self::$existsMap, 'json' => self::$jsonMap]), LOCK_EX);
+        });
     }
 
     private function assertWithinAllowedRoots(string $resolvedPath): void
@@ -147,10 +226,7 @@ final readonly class FileLoader implements FileLoaderInterface
     private function isWithinAllowedRoots(string $resolvedPath): bool
     {
         foreach ($this->allowedRoots as $normalizedRoot) {
-            if (
-                $resolvedPath === $normalizedRoot
-                || str_starts_with($resolvedPath, $normalizedRoot . DIRECTORY_SEPARATOR)
-            ) {
+            if (is_string($normalizedRoot) && ($resolvedPath === $normalizedRoot || str_starts_with($resolvedPath, $normalizedRoot . DIRECTORY_SEPARATOR))) {
                 return true;
             }
         }

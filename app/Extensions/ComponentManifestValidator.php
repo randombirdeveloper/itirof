@@ -4,19 +4,28 @@ declare(strict_types=1);
 
 namespace App\Extensions;
 
+use App\Config\FileConfig;
 use App\Contracts\TranslatorInterface;
 use App\Enums\LangKey;
 use App\Enums\Locale;
 use App\Enums\PropType;
 use App\Exceptions\ExtensionException;
 
-final readonly class ComponentManifestValidator
+final class ComponentManifestValidator
 {
     private const array COMPONENT_KEYS = ['name', 'label', 'view', 'accepts', 'props'];
     private const array PROP_KEYS = ['name', 'type', 'label', 'required', 'default', 'options', 'source', 'translatable', 'max'];
+    private static array $cache = [];
+    private static bool $diskLoaded = false;
+    private static bool $diskDirty = false;
 
     public function validateComponents(array $components, array $viewDirectories = [], ?TranslatorInterface $translator = null, array $knownComponentNames = [], string $origin = 'theme'): array
     {
+        $useDisk = ($_ENV['APP_ENV'] ?? $_SERVER['APP_ENV'] ?? getenv('APP_ENV')) !== 'testing';
+        $cacheKey = $useDisk ? hash('sha256', (string) json_encode([$components, $viewDirectories, $knownComponentNames, $origin, $translator !== null])) : '';
+        if ($useDisk && ($cached = $this->fromCache($cacheKey)) !== null) {
+            return $cached;
+        }
         $seenNames = array_fill_keys(array_filter($knownComponentNames, static fn(mixed $k): bool => is_string($k) && $k !== ''), true);
         $declaredNames = [];
         foreach ($components as $raw) {
@@ -35,10 +44,42 @@ final readonly class ComponentManifestValidator
             $seenNames[$name] = true;
         }
 
-        return array_map(
-            fn(array $raw): ComponentDefinition => $this->validateSingleComponent($raw, $seenNames, $viewDirectories, $translator, $origin),
-            $components,
-        );
+        $result = array_map(fn(array $raw): ComponentDefinition => $this->validateSingleComponent($raw, $seenNames, $viewDirectories, $translator, $origin), $components);
+        if ($useDisk) {
+            $this->toCache($cacheKey, $result);
+        }
+
+        return $result;
+    }
+
+    private function fromCache(string $key): ?array
+    {
+        $file = FileConfig::resolve(FileConfig::STORAGE_CACHE, 'validated_components.json');
+        if (!self::$diskLoaded) {
+            self::$diskLoaded = true;
+            $decoded = is_file($file) && (time() - (int) filemtime($file)) < 3600 ? json_decode((string) file_get_contents($file), true) : null;
+            self::$cache = is_array($decoded) ? $decoded : [];
+        }
+
+        return isset(self::$cache[$key]) && is_array(self::$cache[$key])
+            ? array_values(array_map(static fn(array $c): ComponentDefinition => ComponentDefinition::fromArray($c), array_filter(self::$cache[$key], 'is_array')))
+            : null;
+    }
+
+    private function toCache(string $key, array $definitions): void
+    {
+        self::$cache[$key] = array_map(static fn(mixed $d): array => $d instanceof ComponentDefinition ? $d->toArray() : [], $definitions);
+        if (self::$diskDirty) {
+            return;
+        }
+        self::$diskDirty = true;
+        $file = FileConfig::resolve(FileConfig::STORAGE_CACHE, 'validated_components.json');
+        register_shutdown_function(static function () use ($file): void {
+            if (!is_dir(dirname($file))) {
+                mkdir(dirname($file), 0775, true);
+            }
+            file_put_contents($file, (string) json_encode(self::$cache), LOCK_EX);
+        });
     }
 
     public function validateDefinition(ComponentDefinition $definition, array $viewDirectories = [], ?TranslatorInterface $translator = null, array $knownComponentNames = []): ComponentDefinition
@@ -49,14 +90,7 @@ final readonly class ComponentManifestValidator
                 $rawProps[] = array_filter($prop->toArray(), static fn(mixed $v, string $k): bool => $v !== null && ($k !== 'options' || $v !== []), ARRAY_FILTER_USE_BOTH);
             }
         }
-
-        $validated = $this->validateComponents([[
-            'name' => $definition->name,
-            'label' => $definition->label,
-            'view' => $definition->view,
-            'accepts' => $definition->accepts,
-            'props' => $rawProps,
-        ]], $viewDirectories, $translator, $knownComponentNames, $definition->origin);
+        $validated = $this->validateComponents([['name' => $definition->name, 'label' => $definition->label, 'view' => $definition->view, 'accepts' => $definition->accepts, 'props' => $rawProps]], $viewDirectories, $translator, $knownComponentNames, $definition->origin);
 
         return ($validated[0] ?? null) instanceof ComponentDefinition ? $validated[0] : $definition;
     }
@@ -75,14 +109,7 @@ final readonly class ComponentManifestValidator
         }
         $this->assertValidViewPath($view, $viewDirectories);
 
-        return new ComponentDefinition(
-            name: $name,
-            label: $label,
-            view: $view,
-            accepts: $this->validateAccepts($raw['accepts'] ?? [], $knownNames),
-            props: $this->validateProps($raw['props'] ?? [], $translator),
-            origin: $origin,
-        );
+        return new ComponentDefinition($name, $label, $view, $this->validateAccepts($raw['accepts'] ?? [], $knownNames), $this->validateProps($raw['props'] ?? [], $translator), $origin);
     }
 
     private function validateAccepts(mixed $rawAccepts, array $knownNames): array
@@ -134,21 +161,16 @@ final readonly class ComponentManifestValidator
         $name = $rawProp['name'] ?? null;
         $type = is_string($rawProp['type'] ?? null) ? PropType::tryFrom($rawProp['type']) : null;
         $label = $rawProp['label'] ?? null;
-
         if (!is_string($name) || preg_match('/^[a-z][a-z0-9_]{0,63}$/', $name) !== 1 || $type === null || !is_string($label) || $label === '') {
             throw new ExtensionException(LangKey::ERROR_COMPONENT_INVALID, parameters: ['field' => 'prop']);
         }
         $this->assertLabelTranslated($label, $translator);
-
-        $required = $this->parseBoolField($rawProp, 'required');
-        $translatable = $this->parseBoolField($rawProp, 'translatable');
         $max = $this->parseMaxField($rawProp);
         $options = $this->parseEnumOptions($type, $rawProp['options'] ?? null);
-        $source = $this->parseChoiceSource($type, $rawProp['source'] ?? null);
         $default = $rawProp['default'] ?? null;
         $this->assertDefaultMatchesType($type, $default, $options, $max);
 
-        return new PropDefinition($name, $type, $label, $required, $default, $options, $source, $translatable, $max);
+        return new PropDefinition($name, $type, $label, $this->parseBoolField($rawProp, 'required'), $default, $options, $this->parseChoiceSource($type, $rawProp['source'] ?? null), $this->parseBoolField($rawProp, 'translatable'), $max);
     }
 
     private function parseBoolField(array $rawProp, string $field): bool
@@ -156,11 +178,8 @@ final readonly class ComponentManifestValidator
         if (!array_key_exists($field, $rawProp)) {
             return false;
         }
-        if (!is_bool($rawProp[$field])) {
-            throw new ExtensionException(LangKey::ERROR_COMPONENT_INVALID, parameters: ['field' => 'prop.' . $field]);
-        }
 
-        return $rawProp[$field];
+        return is_bool($rawProp[$field]) ? $rawProp[$field] : throw new ExtensionException(LangKey::ERROR_COMPONENT_INVALID, parameters: ['field' => 'prop.' . $field]);
     }
 
     private function parseMaxField(array $rawProp): ?int
@@ -168,21 +187,14 @@ final readonly class ComponentManifestValidator
         if (!array_key_exists('max', $rawProp) || $rawProp['max'] === null) {
             return null;
         }
-        if (!is_int($rawProp['max']) || $rawProp['max'] <= 0) {
-            throw new ExtensionException(LangKey::ERROR_COMPONENT_INVALID, parameters: ['field' => 'prop.max']);
-        }
 
-        return $rawProp['max'];
+        return (is_int($rawProp['max']) && $rawProp['max'] > 0) ? $rawProp['max'] : throw new ExtensionException(LangKey::ERROR_COMPONENT_INVALID, parameters: ['field' => 'prop.max']);
     }
 
     private function parseEnumOptions(PropType $type, mixed $rawOptions): array
     {
         if ($type !== PropType::ENUM) {
-            if ($rawOptions !== null && $rawOptions !== []) {
-                throw new ExtensionException(LangKey::ERROR_COMPONENT_INVALID, parameters: ['field' => 'prop.options']);
-            }
-
-            return [];
+            return ($rawOptions === null || $rawOptions === []) ? [] : throw new ExtensionException(LangKey::ERROR_COMPONENT_INVALID, parameters: ['field' => 'prop.options']);
         }
         if (!is_array($rawOptions) || $rawOptions === []) {
             throw new ExtensionException(LangKey::ERROR_COMPONENT_INVALID, parameters: ['field' => 'prop.options']);
@@ -201,17 +213,10 @@ final readonly class ComponentManifestValidator
     private function parseChoiceSource(PropType $type, mixed $rawSource): ?string
     {
         if ($type !== PropType::CHOICE) {
-            if ($rawSource !== null) {
-                throw new ExtensionException(LangKey::ERROR_COMPONENT_INVALID, parameters: ['field' => 'prop.source']);
-            }
-
-            return null;
-        }
-        if (!is_string($rawSource) || preg_match('/^[a-z0-9._-]{1,64}$/', $rawSource) !== 1) {
-            throw new ExtensionException(LangKey::ERROR_COMPONENT_INVALID, parameters: ['field' => 'prop.source']);
+            return $rawSource === null ? null : throw new ExtensionException(LangKey::ERROR_COMPONENT_INVALID, parameters: ['field' => 'prop.source']);
         }
 
-        return $rawSource;
+        return (is_string($rawSource) && preg_match('/^[a-z0-9._-]{1,64}$/', $rawSource) === 1) ? $rawSource : throw new ExtensionException(LangKey::ERROR_COMPONENT_INVALID, parameters: ['field' => 'prop.source']);
     }
 
     private function assertDefaultMatchesType(PropType $type, mixed $default, array $options, ?int $max): void
