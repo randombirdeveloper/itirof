@@ -3,8 +3,8 @@
 > Read this file first on every command. Update it after every command. Detailed split sections live in `docs/memory/inventory.md`, `docs/memory/testing.md`, and `docs/memory/decisions.md`.
 
 - **Last updated:** 2026-10-28
-- **Current roadmap phase:** Phase 72 complete (Appearance Widget 4-Tab Expansion, Self-Hosted `Caveat` Handwriting Font, Sidebar/Header Navigation, 1/2/3 Column Layouts, Admin Default Theme Settings & SSR Cookie Persistence — `v1.11.0`)
-- **Last commit:** `HEAD`
+- **Current roadmap phase:** Phase 73 complete (Fallback Layout Alignment, CSRF/CSP Asset Integration & Platform Roadmap/Spec Synchronization)
+- **Last commit:** `d115a43`
 
 ## 1. Project Summary
 
@@ -16,7 +16,7 @@ Domain-agnostic PHP framework (`app/framework`, root namespace `App\`). No fixed
 |---|---|---|
 | PHP / MariaDB / Redis | PHP `8.5.11` CLI (`8.4.1-fpm-alpine3.20`), MariaDB `11.4.4`, Redis `7.4.1` | Strict PSR-4 (`App\`) + dynamic `Extensions\*` |
 | Twig / Composer | Twig `v3.30.0` (autoescape on), Composer `2.10.3` | Zero inline styles/scripts (`data-*` only) |
-| QA Suite | PHPUnit `12.5.40` (`146` tests, `609,211` assertions), PHPStan `2.3.1` (`level: max`), PHP-CS-Fixer `v3.75.0` (`@PER-CS2.0`) | Zero errors, zero warnings |
+| QA Suite | PHPUnit `12.5.40` (`146` tests, `587,397` assertions), PHPStan `2.3.1` (`level: max`), PHP-CS-Fixer `v3.75.0` (`@PER-CS2.0`) | Zero errors, zero warnings |
 
 ## 3. Directory Map
 
@@ -51,11 +51,11 @@ See [`docs/memory/inventory.md`](docs/memory/inventory.md) for the full Layer Ma
 
 ## 12. Test Inventory & 13. Architectural Decisions
 
-See [`docs/memory/decisions.md`](docs/memory/decisions.md) and [`docs/memory/testing.md`](docs/memory/testing.md) (`146` tests, `609,211` assertions).
+See [`docs/memory/decisions.md`](docs/memory/decisions.md) and [`docs/memory/testing.md`](docs/memory/testing.md) (`146` tests, `587,397` assertions).
 
 ## 14. Open Tasks & 15. Known Issues
 
-- **Open Tasks:** None. Docker environment, database migrations, comprehensive seeders, all 12 attached extensions, and asset pipelines are fully operational.
+- **Open Tasks:** Phases 74–83 in progress (`docs/ROADMAP.md`).
 - **Known Issues:** None.
 
 ## 16. Assumptions & Security Notes
@@ -84,7 +84,7 @@ See [`docs/memory/decisions.md`](docs/memory/decisions.md) and [`docs/memory/tes
 | 2026-10-26 | Phase 70: Add missing Font Awesome icon glyphs (`icons.css`), `.user-profile`/`.badge`/`.alert`/`.toast-notice`/`.pb-*` grid & `.mobile-drawer-footer` styles, flash alert banner & `#toastNotice` in `layout.twig`, mobile drawer footer in `header.twig`, distinct story mood gradients in `stories-stage.css`, Share/Bookmark buttons in `confession-detail-card.twig`, toast feedback in `ConfessionActions.js`, and `Escape`/`ArrowLeft`/`ArrowRight` keyboard controls in `StoryCarousel.js` | `themes/default/*`, `extensions/confession/*`, `public/assets/dist/*`, `MEMORY.md` | `1ec4823` |
 | 2026-10-26 | Phase 71: Add DB indexes (`audit_logs`, `rp_cases`, `sh_names`, `sh_ships`), add `EntityQuery::whereNull()`/`whereNotNull()`, replace static `ShipName`/`ShipSetting` calls in repositories, add SQL `limit` parameter to `FranchiseService::listSites()` (`FranchiseHeaderListener` `limit: 12`), and make SSO token consumption atomic via `FranchiseTokenRepository::consumeUnused()` | `app/Entities/EntityQuery.php`, `database/migrations/*`, `extensions/{report,ship,franchise}/*`, `MEMORY.md`, `CHANGELOG.md` | `66d663a` |
 | 2026-10-26 | Add Mandatory Code Self-Inquiry Gate (`agent.md` §3, §24.1, §27, §28) requiring every added/modified piece of code to be verified for necessity, cleanliness, dynamism/openness to change, optimization, conciseness, and OOP/MVC/SOLID compliance | `agent.md`, `docs/memory/decisions.md`, `MEMORY.md` | `9ef8696` |
-| 2026-10-26 | Phase 72: Expand Appearance Widget (`theme-widget.twig`, `ThemeToggle.js`) to 4 tabs (`surface`, `accent`, `font`, `layout`) with self-hosted `Caveat` handwriting font (`caveat-latin.woff2`, `caveat-latin-ext.woff2`), `header`/`sidebar` navigation modes, `single`/`double`/`triple` column layouts, Cookie + `localStorage` persistence, admin default theme appearance manager (`ThemePreferenceService`, `UpdateThemeSettingsRequest`, `RouteName::ADMIN_THEME_SETTINGS`, `admin/themes.twig`), SSR cookie resolution (`TwigRenderer`), and duplicate `.toast-notice` CSS cleanup in `base.css` | `app/*`, `config/app.php`, `resources/*`, `themes/{default,admin-default}/*`, `assets/src/fonts/*`, `public/assets/dist/*`, `tests/Feature/Admin/AdminMultiThemeFeatureTest.php`, `docs/memory/inventory.md`, `MEMORY.md` | `HEAD` |
+| 2026-10-26 | Phase 72: Expand Appearance Widget (`theme-widget.twig`, `ThemeToggle.js`) to 4 tabs (`surface`, `accent`, `font`, `layout`) with self-hosted `Caveat` handwriting font (`caveat-latin.woff2`, `caveat-latin-ext.woff2`), `header`/`sidebar` navigation modes, `single`/`double`/`triple` column layouts, Cookie + `localStorage` persistence, admin default theme appearance manager (`ThemePreferenceService`, `UpdateThemeSettingsRequest`, `RouteName::ADMIN_THEME_SETTINGS`, `admin/themes.twig`), SSR cookie resolution (`TwigRenderer`), and duplicate `.toast-notice` CSS cleanup in `base.css` | `app/*`, `config/app.php`, `resources/*`, `themes/{default,admin-default}/*`, `assets/src/fonts/*`, `public/assets/dist/*`, `tests/Feature/Admin/AdminMultiThemeFeatureTest.php`, `docs/memory/inventory.md`, `MEMORY.md` | `c8919a5` |
 | 2026-10-28 | Docker bootstrap, storage user alignment (UID 10001), cold boot & component validation optimizations, Nginx 120s timeout, phpunit force in-memory SQLite isolation, all 12 extensions attached and seeded with 58 tables, static assets published, all QA architecture tests clean | `app/Assets/AssetLoader.php`, `app/Extensions/ComponentManifestValidator.php`, `app/Extensions/ThemeComponentRegistry.php`, `app/I18n/Translator.php`, `docker-compose.override.yml`, `docker/nginx/default.conf`, `phpunit.xml`, `MEMORY.md` | `9c17129` |
 | 2026-10-28 | Fix BuildKit corrupted cache leases (`docker builder prune -a -f`), memoize extension manifests & slugs in `ExtensionRegistrar`, hint i18n namespaces in `Translator`, memoize view paths & theme context, enable Twig auto-reload cache in `storage/cache/twig`, tune `opcache.revalidate_freq = 2` | `app/*`, `docker-compose.override.yml`, `docker/php/php.dev.ini`, `public/.user.ini`, `MEMORY.md` | `bf88325` |
 | 2026-10-28 | Fix `8081` Docker `502 Bad Gateway` / 52s latency by disabling `open_basedir` in `docker/php/php.dev.ini` to restore PHP `realpath_cache` on Windows bind mounts (`4096K`/`600s`), precompute `allowedRoots` in `FileLoader`, resolve `theme.*` & normalized `ext.*` namespaces directly in `Translator::resolveKey()`, cache `FranchiseSettingRepository::allAsMap()`, defer hook listener resolution in `ConfessionProvider`/`PollProvider`/`ShipProvider`, align `deploy/hosting/user.ini` with `public/.user.ini`, and remove stale `$themeContextCache` in `TwigRenderer` | `docker/php/php.dev.ini`, `deploy/hosting/user.ini`, `app/Config/{FileConfig,FileLoader,EnvironmentLoader}.php`, `app/Assets/AssetLoader.php`, `app/Extensions/{ComponentManifestValidator,ExtensionRegistrar,ThemeComponentRegistry}.php`, `app/Http/Routing/Router.php`, `app/I18n/Translator.php`, `app/View/TwigRenderer.php`, `extensions/franchise/src/Repositories/FranchiseSettingRepository.php`, `extensions/{confession,poll,ship}/*Provider.php`, `MEMORY.md` | `9a9e204` |
@@ -93,4 +93,6 @@ See [`docs/memory/decisions.md`](docs/memory/decisions.md) and [`docs/memory/tes
 | 2026-10-28 | Clean up merge conflict markers in `README.md` & `LICENSE`, document step-by-step Docker setup, extension activation, URLs, default admin credentials, CLI commands, and architecture, and add UI preview illustrations (`docs/screenshots/{home-preview,admin-preview}.svg`) | `README.md`, `LICENSE`, `docs/screenshots/{home-preview,admin-preview}.svg`, `MEMORY.md` | `6414c9e` |
 | 2026-10-28 | Add mandatory `README.md` live synchronization rule to `agent.md` (§2, §3, §5, §27, §28) requiring `README.md` to be updated alongside `MEMORY.md` whenever setup, CLI, routes, extensions, themes, or user-facing features change | `agent.md`, `MEMORY.md` | `0906c63` |
 | 2026-10-28 | Restructure `README.md` to prioritize project identity, campus community experience, interactive modules, visual showcases, and quick start over internal framework engineering specifications | `README.md`, `MEMORY.md` | `8579178` |
-| 2026-10-28 | Detach `example` extension, capture authentic browser PNG screenshots of home feed & admin dashboard via headless Chrome, and embed real previews in `README.md` | `README.md`, `docs/screenshots/{home-preview,admin-preview}.png`, `MEMORY.md` | `HEAD` |
+| 2026-10-28 | Detach `example` extension, capture authentic browser PNG screenshots of home feed & admin dashboard via headless Chrome, and embed real previews in `README.md` | `README.md`, `docs/screenshots/{home-preview,admin-preview}.png`, `MEMORY.md` | `6e11763` |
+| 2026-10-28 | Translate `README.md` to English and modernize badge/layout hierarchy | `README.md` | `d115a43` |
+| 2026-10-28 | Phase 73: Align `resources/views/layout.twig` fallback shell with CSRF meta tag, `asset_styles`/`asset_scripts` CSP nonces, dynamic locale, flash alert banner, and `#toastNotice`; add `docs/PLATFORM_SERVICES.md` & `docs/PLATFORM_EXTENSIONS.md` specs; sync `docs/ROADMAP.md` (Phases 57–83) and `MEMORY.md` commit hashes | `resources/views/layout.twig`, `tests/Feature/I18n/LocalizedViewFeatureTest.php`, `.php-cs-fixer.dist.php`, `agent.md`, `docs/ROADMAP.md`, `docs/PLATFORM_SERVICES.md`, `docs/PLATFORM_EXTENSIONS.md`, `MEMORY.md` | `HEAD` |

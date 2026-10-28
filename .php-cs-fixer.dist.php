@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use PhpCsFixer\Config;
 use PhpCsFixer\Finder;
+use PhpCsFixer\Runner\Parallel\ParallelConfig;
 use PhpCsFixer\Runner\Parallel\ParallelConfigFactory;
 
 $finder = Finder::create()
@@ -19,8 +20,12 @@ if (!is_dir($cacheDir)) {
     mkdir($cacheDir, 0775, true);
 }
 
+$parallelConfig = function_exists('proc_open')
+    ? ParallelConfigFactory::detect()
+    : new ParallelConfig(1, 20);
+
 return (new Config())
-    ->setParallelConfig(ParallelConfigFactory::detect())
+    ->setParallelConfig($parallelConfig)
     ->setCacheFile($cacheDir . '/.php-cs-fixer.cache')
     ->setRiskyAllowed(true)
     ->setRules([

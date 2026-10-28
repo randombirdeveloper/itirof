@@ -54,8 +54,17 @@ final class LocalizedViewFeatureTest extends TestCase
 
         $escapedHtml = $renderer->render(ViewName::HOME, [
             'status' => ['environment' => '<script>alert(1)</script>', 'status' => 'ok'],
+            'csp_nonce' => 'test-nonce-123',
         ]);
         self::assertStringNotContainsString('<script>alert(1)</script>', $escapedHtml);
         self::assertStringContainsString('&lt;script&gt;alert(1)&lt;/script&gt;', $escapedHtml);
+        self::assertStringContainsString('<meta name="csrf-token"', $escapedHtml);
+        self::assertStringContainsString('nonce="test-nonce-123"', $escapedHtml);
+
+        $fallbackTwig = (string) file_get_contents(\App\Config\FileConfig::resolve(\App\Config\FileConfig::VIEWS, ViewName::LAYOUT->value));
+        self::assertStringContainsString('name="csrf-token"', $fallbackTwig);
+        self::assertStringContainsString('asset_styles(', $fallbackTwig);
+        self::assertStringContainsString('asset_scripts(', $fallbackTwig);
+        self::assertStringNotContainsString("default('en')", $fallbackTwig);
     }
 }

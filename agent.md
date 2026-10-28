@@ -49,6 +49,8 @@ Read only what the task needs. `MEMORY.md` is always read first.
 | `docs/UI_COMPONENTS.md` | Binding specification and implementation plan for the Unified Custom UI Component Library (`ui_input`, `ui_select`, `ui_textarea`, `ui_checkbox`, `ui_button`) |
 | `docs/COMMUNITY_EXTENSIONS.md` | Binding specification for community & moderation extensions (`wordfilter`, `aimoderation`, `report`, `ship`) |
 | `docs/MULTISITE.md` | Binding specification for generic core `SiteContext` multisite infrastructure and `extensions/franchise` |
+| `docs/PLATFORM_SERVICES.md` | Binding specification for core Queue, Scheduler, Cache Optimizer, and Admin Dashboard Widget hooks |
+| `docs/PLATFORM_EXTENSIONS.md` | Binding specification for modular platform extensions (`media`, `notification`, `two-factor`, `backup`) |
 
 ---
 

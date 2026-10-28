@@ -1,10 +1,12 @@
 <!DOCTYPE html>
-<html lang="{{ locale|default('en') }}">
+<html lang="{{ locale }}" data-theme="{{ active_theme_mode|default('light') }}" data-theme-accent="{{ active_theme_accent|default('crimson') }}" data-theme-font="{{ active_theme_font|default('dynamic') }}" data-theme-nav="{{ active_theme_nav|default('header') }}" data-theme-columns="{{ active_theme_columns|default('double') }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ title|default(t('common.about.title')) }}</title>
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>{% block title %}{{ title|default(page_title|default(t('common.about.title'))) }}{% endblock %}</title>
     <link rel="stylesheet" href="{{ asset('app.css') }}">
+    {{ asset_styles(csp_nonce|default(null)) }}
     {{ hook('head.end') }}
 </head>
 <body>
@@ -12,13 +14,19 @@
     {{ hook('header.before') }}
     <header class="site-header">
         <nav class="site-nav">
-            <a href="{{ route('home') }}">{{ t('common.about.title') }}</a>
-            <a href="{{ route('about') }}">{{ t('common.status.ok') }}</a>
+            <a href="{{ route('home') }}">{{ t('common.error.home') }}</a>
+            <a href="{{ route('about') }}">{{ t('common.about.title') }}</a>
         </nav>
     </header>
     {{ hook('header.after') }}
     {{ hook('main.before') }}
     <main class="site-main">
+        {% if alert_message is defined and alert_message %}
+            <div class="alert alert-{{ alert_type|default('info') }}" role="status" data-flash-alert>
+                <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+                <span>{{ alert_message }}</span>
+            </div>
+        {% endif %}
         {% block content %}{% endblock %}
     </main>
     {{ hook('main.after') }}
@@ -27,7 +35,9 @@
         <span>{{ t('common.status.ok') }}</span>
     </footer>
     {{ hook('footer.after') }}
-    <script type="module" src="{{ asset('loader.js') }}" defer></script>
+    <div id="toastNotice" class="toast-notice" role="status" aria-live="polite"></div>
+    <script type="module" src="{{ asset('loader.js') }}" defer{% if csp_nonce is defined and csp_nonce %} nonce="{{ csp_nonce }}"{% endif %}></script>
+    {{ asset_scripts(csp_nonce|default(null)) }}
     {{ hook('body.end') }}
 </body>
 </html>
