@@ -7,12 +7,18 @@ export function init(root = document) {
 
     form.addEventListener('submit', async (event) => {
         event.preventDefault();
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
         const formData = new FormData(form);
+        if (csrfToken) {
+            formData.set('_csrf', csrfToken);
+        }
         const response = await fetch(form.action, {
             method: 'POST',
+            credentials: 'same-origin',
             headers: {
                 'Accept': 'application/json',
                 'X-Requested-With': 'XMLHttpRequest',
+                'X-CSRF-Token': csrfToken,
             },
             body: formData,
         });

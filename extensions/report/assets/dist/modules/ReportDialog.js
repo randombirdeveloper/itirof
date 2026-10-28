@@ -3,7 +3,7 @@ export function init(element) {
     return;
   }
 
-  const csrfToken = element.dataset.csrfToken || "";
+  const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute("content") || element.dataset.csrfToken || "";
   const form = element.querySelector("[data-report-form]");
   const typeInput = element.querySelector("[data-report-type-input]");
   const idInput = element.querySelector("[data-report-id-input]");
@@ -63,6 +63,7 @@ export function init(element) {
         }
         const response = await window.fetch(action, {
           method: "POST",
+          credentials: "same-origin",
           headers: {
             "Accept": "application/json",
             "X-CSRF-Token": csrfToken

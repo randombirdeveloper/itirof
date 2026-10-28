@@ -15,7 +15,6 @@ use App\Enums\Locale;
 use App\Enums\LogChannel;
 use App\Extensions\ComponentDefinition;
 use App\Extensions\PropDefinition;
-use App\Extensions\ThemeManager;
 use Extensions\Pagebuilder\Enums\PagebuilderHook;
 use Extensions\Pagebuilder\Enums\PagebuilderLang;
 use Extensions\Pagebuilder\Repositories\LayoutRepository;
@@ -23,7 +22,7 @@ use Extensions\Pagebuilder\Repositories\LayoutVersionRepository;
 
 final class LayoutRenderer
 {
-    private const string HTML_CACHE_PREFIX = 'pb_slot_html:';
+    private const string TREE_CACHE_PREFIX = 'pb_slot_tree:';
 
     private array $loggedMissingComponents = [];
 
@@ -31,7 +30,6 @@ final class LayoutRenderer
         private readonly LayoutRepository $layouts,
         private readonly LayoutVersionRepository $versions,
         private readonly ThemeComponentRegistryInterface $registry,
-        private readonly ThemeManager $themes,
         private readonly ViewRendererInterface $view,
         private readonly TranslatorInterface $translator,
         private readonly CacheStoreInterface $cache,
@@ -64,24 +62,20 @@ final class LayoutRenderer
             return '';
         }
 
-        $contextSuffix = $this->contextHash($slotContext);
-        $signature = $this->registrySignature();
-        $htmlCacheKey = self::HTML_CACHE_PREFIX . $cleanSlot . ':v' . $versionId . ':' . $activeLocale->value . ':' . $signature . $contextSuffix;
-        $cachedHtml = $this->cache->getScoped(CacheKey::VIEW, $htmlCacheKey);
-        if (is_string($cachedHtml)) {
-            return $cachedHtml;
+        $treeCacheKey = self::TREE_CACHE_PREFIX . $cleanSlot . ':v' . $versionId;
+        $cachedTree = $this->cache->getScoped(CacheKey::VIEW, $treeCacheKey);
+        if (is_array($cachedTree)) {
+            $tree = $cachedTree;
+        } else {
+            $version = $this->versions->findById($versionId);
+            if ($version === null) {
+                return '';
+            }
+            $tree = $this->decodeTreeJson($version->tree());
+            $this->cache->setScoped(CacheKey::VIEW, $treeCacheKey, $tree);
         }
 
-        $version = $this->versions->findById($versionId);
-        if ($version === null) {
-            return '';
-        }
-
-        $tree = $this->decodeTreeJson($version->tree());
-        $html = $this->renderTree($tree, $activeLocale, $slotContext);
-        $this->cache->setScoped(CacheKey::VIEW, $htmlCacheKey, $html);
-
-        return $html;
+        return $this->renderTree($tree, $activeLocale, $slotContext);
     }
 
     public function renderDraftLayout(int $layoutId, ?Locale $locale = null, array $slotContext = []): string
@@ -216,28 +210,6 @@ final class LayoutRenderer
             PagebuilderLang::LOG_MISSING_COMPONENT->value,
             ['component' => $type, 'node_id' => $nodeId],
         );
-    }
-
-    private function contextHash(array $slotContext): string
-    {
-        unset($slotContext['slot']);
-        if ($slotContext === []) {
-            return '';
-        }
-
-        return ':' . substr(hash('sha256', (string) json_encode($slotContext)), 0, 12);
-    }
-
-    private function registrySignature(): string
-    {
-        $entries = [$this->themes->activeChainSignature()];
-        foreach ($this->registry->all() as $definition) {
-            if ($definition instanceof ComponentDefinition) {
-                $entries[] = $definition->name . ':' . $definition->origin . ':' . $definition->view;
-            }
-        }
-
-        return substr(hash('sha256', implode('|', $entries)), 0, 16);
     }
 
     private function decodeTreeJson(string $json): array

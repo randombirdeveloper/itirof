@@ -21,9 +21,8 @@ export function init(element) {
   if (!element) {
     return;
   }
-
   const activeClass = element.dataset.activeClass || "is-liked";
-  const csrfToken = element.dataset.csrfToken || "";
+  const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute("content") || element.dataset.csrfToken || "";
   const reactionEndpoint = element.dataset.reactionEndpoint || "";
   const store = loadReactionStore();
 
@@ -45,10 +44,7 @@ export function init(element) {
       if (box) {
         box.hidden = !box.hidden;
         if (!box.hidden) {
-          const bodyInput = box.querySelector('input[name="body"]');
-          if (bodyInput) {
-            bodyInput.focus();
-          }
+          box.querySelector('input[name="body"]')?.focus();
         }
       }
     });
@@ -64,11 +60,8 @@ export function init(element) {
         }
       });
       roleSelect.addEventListener("change", () => {
-        if (aliasInput.dataset.userEdited === "1") {
-          return;
-        }
         const selectedOpt = roleSelect.options[roleSelect.selectedIndex];
-        if (selectedOpt && selectedOpt.text) {
+        if (aliasInput.dataset.userEdited !== "1" && selectedOpt && selectedOpt.text) {
           aliasInput.value = selectedOpt.text.trim().toLocaleLowerCase("tr-TR");
           aliasInput.dispatchEvent(new Event("input", { bubbles: true }));
         }
@@ -186,6 +179,7 @@ export function init(element) {
       try {
         const response = await window.fetch(reactionEndpoint, {
           method: "POST",
+          credentials: "same-origin",
           headers: {
             "Content-Type": "application/json",
             "Accept": "application/json",
@@ -218,6 +212,9 @@ export function init(element) {
         csrfInput.value = csrfToken;
       });
     }
+    if (form.dataset.shipCreateForm || form.dataset.franchiseApplyForm || form.dataset.reportForm) {
+      return;
+    }
     form.addEventListener("submit", async (event) => {
       const action = form.getAttribute("action") || "";
       if (!action || action === "#") {
@@ -245,6 +242,7 @@ export function init(element) {
         }
         const response = await window.fetch(action, {
           method: "POST",
+          credentials: "same-origin",
           headers: {
             "Accept": "application/json",
             "X-CSRF-Token": csrfToken

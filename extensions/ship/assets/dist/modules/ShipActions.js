@@ -3,7 +3,7 @@ export function init(element) {
     return;
   }
 
-  const csrfToken = element.dataset.csrfToken || "";
+  const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute("content") || element.dataset.csrfToken || "";
   const voteEndpoint = element.dataset.voteEndpoint || "";
 
   element.querySelectorAll("[data-ship-vote-btn]").forEach((btn) => {
@@ -16,6 +16,7 @@ export function init(element) {
       try {
         const response = await window.fetch(voteEndpoint, {
           method: "POST",
+          credentials: "same-origin",
           headers: {
             "Content-Type": "application/json",
             "Accept": "application/json",
@@ -67,6 +68,7 @@ export function init(element) {
         }
         const response = await window.fetch(action, {
           method: "POST",
+          credentials: "same-origin",
           headers: {
             "Accept": "application/json",
             "X-CSRF-Token": csrfToken
