@@ -65,7 +65,9 @@ final class ThemeComponentRegistry implements ThemeComponentRegistryInterface
             $this->extensionComponents[$extensionNamespace] = [];
         }
         $this->extensionComponents[$extensionNamespace][$candidate->name] = $candidate;
-        $this->resolved = null;
+        if ($this->resolved !== null && !isset($this->resolved[$candidate->name])) {
+            $this->resolved[$candidate->name] = $candidate;
+        }
     }
 
     public function registerOptionsSource(string $extensionNamespace, PropOptionsSourceInterface $source): void

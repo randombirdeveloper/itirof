@@ -17,6 +17,7 @@ use App\Exceptions\ConfigException;
 final class AssetLoader implements AssetLoaderInterface
 {
     private static array $digestCache = [];
+    private static array $resolvedPaths = [];
     private array $styles = [];
     private array $scripts = [];
     private array $activeConditions = [];
@@ -258,6 +259,9 @@ final class AssetLoader implements AssetLoaderInterface
 
     private function resolveAssetFile(string $relativeDistPath): ?string
     {
+        if (array_key_exists($relativeDistPath, self::$resolvedPaths)) {
+            return self::$resolvedPaths[$relativeDistPath];
+        }
         $clean = ltrim($relativeDistPath, '/');
         $distPrefix = FileConfig::ASSETS_DIST . '/';
         if (str_starts_with($clean, $distPrefix)) {
@@ -265,11 +269,11 @@ final class AssetLoader implements AssetLoaderInterface
         }
         $publicCandidate = $this->fileConfig->path(FileConfig::PUBLIC_ASSETS_DIST, $clean);
         if ($this->fileLoader->exists($publicCandidate)) {
-            return $publicCandidate;
+            return self::$resolvedPaths[$relativeDistPath] = $publicCandidate;
         }
         $rootCandidate = $this->fileConfig->path(FileConfig::ASSETS_DIST, $clean);
         if ($this->fileLoader->exists($rootCandidate)) {
-            return $rootCandidate;
+            return self::$resolvedPaths[$relativeDistPath] = $rootCandidate;
         }
         $preferredThemes = ($this->activeConditions['admin'] ?? false) === true
             ? [$this->config->getString(ConfigKey::VIEW_ADMIN_THEME, 'admin-default'), $this->config->getString(ConfigKey::VIEW_ACTIVE_THEME, 'default')]
@@ -277,16 +281,16 @@ final class AssetLoader implements AssetLoaderInterface
         foreach ($preferredThemes as $themeSlug) {
             $candidate = $this->fileConfig->path(FileConfig::THEMES, trim($themeSlug, '/') . '/' . FileConfig::ASSETS_DIST . '/' . $clean);
             if ($this->fileLoader->exists($candidate)) {
-                return $candidate;
+                return self::$resolvedPaths[$relativeDistPath] = $candidate;
             }
         }
         foreach ([FileConfig::THEMES, FileConfig::EXTENSIONS] as $group) {
             $dirs = glob($this->fileConfig->path($group) . '/*/' . FileConfig::ASSETS_DIST . '/' . $clean);
             if (is_array($dirs) && isset($dirs[0]) && $this->fileLoader->exists($dirs[0])) {
-                return $dirs[0];
+                return self::$resolvedPaths[$relativeDistPath] = $dirs[0];
             }
         }
 
-        return null;
+        return self::$resolvedPaths[$relativeDistPath] = null;
     }
 }

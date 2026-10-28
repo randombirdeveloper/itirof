@@ -30,6 +30,7 @@ final class ThemePreferenceService implements ThemePreferenceServiceInterface
     private const string CACHE_IDENTIFIER = 'defaults';
 
     private ?array $requestCookies = null;
+    private ?array $defaultsCache = null;
 
     public function __construct(
         private readonly ConfigInterface $config = new ConfigRepository(),
@@ -46,11 +47,14 @@ final class ThemePreferenceService implements ThemePreferenceServiceInterface
 
     public function defaults(): array
     {
+        if ($this->defaultsCache !== null) {
+            return $this->defaultsCache;
+        }
         $configured = $this->config->getArray(ConfigKey::VIEW_THEME_DEFAULTS);
         $cached = $this->cache->getScoped(CacheKey::THEME_SETTINGS, self::CACHE_IDENTIFIER);
         $source = is_array($cached) ? array_merge($configured, $cached) : $configured;
 
-        return $this->normalizeState($source);
+        return $this->defaultsCache = $this->normalizeState($source);
     }
 
     public function resolve(?array $cookies = null): array
@@ -96,6 +100,7 @@ final class ThemePreferenceService implements ThemePreferenceServiceInterface
 
         $this->config->set(ConfigKey::VIEW_THEME_DEFAULTS, $payload);
         $this->cache->setScoped(CacheKey::THEME_SETTINGS, self::CACHE_IDENTIFIER, $payload, 31536000);
+        $this->defaultsCache = null;
 
         $actorId = $this->auth?->currentUser()?->id();
         $this->auditLogger->record(

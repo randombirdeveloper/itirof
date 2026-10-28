@@ -7,6 +7,7 @@ services:
     volumes:
       - ./:/var/www/html
       - storage:/var/www/html/storage
+      - ./docker/php/php.dev.ini:/usr/local/etc/php/conf.d/zz-env.ini:ro
 
   nginx:
     volumes:

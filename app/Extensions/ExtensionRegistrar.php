@@ -32,6 +32,8 @@ final class ExtensionRegistrar
     private array $registeredAutoloaders = [];
     private array $activeProviders = [];
     private array $attached = [];
+    private array $manifestCache = [];
+    private array $slugCache = [];
 
     public function __construct(
         private readonly ContainerInterface $container = new Container(),
@@ -52,13 +54,16 @@ final class ExtensionRegistrar
 
     public function loadManifest(string $slug): array
     {
+        if (isset($this->manifestCache[$slug])) {
+            return $this->manifestCache[$slug];
+        }
         if (preg_match('/^[a-z0-9_-]+$/', $slug) !== 1) {
             throw new ExtensionException(LangKey::ERROR_EXTENSION_INVALID, parameters: ['slug' => $slug]);
         }
         $manifest = $this->fileLoader->loadJson($this->fileConfig->path(FileConfig::EXTENSIONS, $slug . '/extension.json'));
         $this->validator->validateExtension($manifest);
 
-        return $manifest;
+        return $this->manifestCache[$slug] = $manifest;
     }
 
     public function isAttached(string $slug): bool
@@ -68,10 +73,13 @@ final class ExtensionRegistrar
 
     public function resolveSlug(string $nameOrSlug): string
     {
+        if (isset($this->slugCache[$nameOrSlug])) {
+            return $this->slugCache[$nameOrSlug];
+        }
         if (preg_match('/^[a-z0-9_-]+$/', $nameOrSlug) === 1) {
             $direct = $this->fileConfig->path(FileConfig::EXTENSIONS, $nameOrSlug . '/extension.json');
             if (is_file($direct)) {
-                return $nameOrSlug;
+                return $this->slugCache[$nameOrSlug] = $nameOrSlug;
             }
         }
 
@@ -81,18 +89,18 @@ final class ExtensionRegistrar
             if (preg_match('/^[a-z0-9_-]+$/', $candidate) === 1) {
                 $path = $this->fileConfig->path(FileConfig::EXTENSIONS, $candidate . '/extension.json');
                 if (is_file($path)) {
-                    return $candidate;
+                    return $this->slugCache[$nameOrSlug] = $candidate;
                 }
             }
         }
 
         foreach ($this->discoverManifests() as $slug => $manifest) {
             if (is_string($slug) && is_array($manifest) && ($manifest['name'] ?? null) === $nameOrSlug) {
-                return $slug;
+                return $this->slugCache[$nameOrSlug] = $slug;
             }
         }
 
-        return $nameOrSlug;
+        return $this->slugCache[$nameOrSlug] = $nameOrSlug;
     }
 
     public function discoverManifests(): array

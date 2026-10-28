@@ -110,6 +110,22 @@ final class Translator implements TranslatorInterface
             return $primary;
         }
 
+        if (str_starts_with($rawKey, 'ext.')) {
+            $parts = explode('.', $rawKey, 3);
+            $hinted = isset($parts[1]) ? 'vendor/' . $parts[1] : null;
+            if ($hinted !== null && $hinted !== $namespace && isset($this->namespaces[$hinted])) {
+                $val = $this->loadCatalog($locale, $hinted)[$rawKey] ?? null;
+                if (is_string($val)) {
+                    return $val;
+                }
+            }
+        } elseif (str_starts_with($rawKey, 'theme.') && $namespace !== 'theme' && isset($this->namespaces['theme'])) {
+            $val = $this->loadCatalog($locale, 'theme')[$rawKey] ?? null;
+            if (is_string($val)) {
+                return $val;
+            }
+        }
+
         foreach (array_reverse(array_keys($this->namespaces)) as $registeredNs) {
             if (!is_string($registeredNs) || $registeredNs === 'core' || $registeredNs === $namespace) {
                 continue;

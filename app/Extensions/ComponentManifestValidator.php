@@ -254,11 +254,12 @@ final readonly class ComponentManifestValidator
         if ($viewDirectories === []) {
             return;
         }
+        static $realDirs = [];
         foreach ($viewDirectories as $dir) {
             if (!is_string($dir) || !is_file($dir . '/' . $view)) {
                 continue;
             }
-            $realDir = realpath($dir);
+            $realDir = $realDirs[$dir] ??= realpath($dir);
             $realFile = realpath($dir . '/' . $view);
             if (is_string($realDir) && is_string($realFile) && str_starts_with($realFile, $realDir . DIRECTORY_SEPARATOR)) {
                 return;
