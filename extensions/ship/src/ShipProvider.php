@@ -56,21 +56,26 @@ final class ShipProvider implements ExtensionProviderInterface
 
     public function boot(ContainerInterface $container, HookDispatcherInterface $hooks): void
     {
-        $reportListener = $container->get(ShipReportTargetListener::class);
-        if ($reportListener instanceof ShipReportTargetListener) {
-            $hooks->addFilter(
-                ShipHook::REPORT_TARGET_RESOLVE->value,
-                static fn(mixed $val, HookContext $ctx): mixed => $reportListener->resolveTarget($val, $ctx),
-                20,
-                self::EXTENSION_NAMESPACE,
-            );
-            $hooks->addFilter(
-                ShipHook::REPORT_TARGET_MODERATE->value,
-                static fn(mixed $val, HookContext $ctx): mixed => $reportListener->moderateTarget($val, $ctx),
-                20,
-                self::EXTENSION_NAMESPACE,
-            );
-        }
+        $hooks->addFilter(
+            ShipHook::REPORT_TARGET_RESOLVE->value,
+            static function (mixed $val, HookContext $ctx) use ($container): mixed {
+                $listener = $container->get(ShipReportTargetListener::class);
+
+                return $listener instanceof ShipReportTargetListener ? $listener->resolveTarget($val, $ctx) : $val;
+            },
+            20,
+            self::EXTENSION_NAMESPACE,
+        );
+        $hooks->addFilter(
+            ShipHook::REPORT_TARGET_MODERATE->value,
+            static function (mixed $val, HookContext $ctx) use ($container): mixed {
+                $listener = $container->get(ShipReportTargetListener::class);
+
+                return $listener instanceof ShipReportTargetListener ? $listener->moderateTarget($val, $ctx) : $val;
+            },
+            20,
+            self::EXTENSION_NAMESPACE,
+        );
 
         $router = $container->get(RouterInterface::class);
         if ($router instanceof RouterInterface) {

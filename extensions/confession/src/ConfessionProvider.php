@@ -122,21 +122,30 @@ final class ConfessionProvider implements ExtensionProviderInterface
             }
         }
 
-        $reportListener = $container->get(\Extensions\Confession\Listeners\ConfessionReportTargetListener::class);
-        if ($reportListener instanceof \Extensions\Confession\Listeners\ConfessionReportTargetListener) {
-            $hooks->addFilter(
-                \Extensions\Confession\Enums\ConfessionHook::REPORT_TARGET_RESOLVE->value,
-                static fn(mixed $val, \App\Hooks\HookContext $ctx): mixed => $reportListener->resolveTarget($val, $ctx),
-                20,
-                self::EXTENSION_NAMESPACE,
-            );
-            $hooks->addFilter(
-                \Extensions\Confession\Enums\ConfessionHook::REPORT_TARGET_MODERATE->value,
-                static fn(mixed $val, \App\Hooks\HookContext $ctx): mixed => $reportListener->moderateTarget($val, $ctx),
-                20,
-                self::EXTENSION_NAMESPACE,
-            );
-        }
+        $hooks->addFilter(
+            \Extensions\Confession\Enums\ConfessionHook::REPORT_TARGET_RESOLVE->value,
+            static function (mixed $val, \App\Hooks\HookContext $ctx) use ($container): mixed {
+                $listener = $container->get(\Extensions\Confession\Listeners\ConfessionReportTargetListener::class);
+
+                return $listener instanceof \Extensions\Confession\Listeners\ConfessionReportTargetListener
+                    ? $listener->resolveTarget($val, $ctx)
+                    : $val;
+            },
+            20,
+            self::EXTENSION_NAMESPACE,
+        );
+        $hooks->addFilter(
+            \Extensions\Confession\Enums\ConfessionHook::REPORT_TARGET_MODERATE->value,
+            static function (mixed $val, \App\Hooks\HookContext $ctx) use ($container): mixed {
+                $listener = $container->get(\Extensions\Confession\Listeners\ConfessionReportTargetListener::class);
+
+                return $listener instanceof \Extensions\Confession\Listeners\ConfessionReportTargetListener
+                    ? $listener->moderateTarget($val, $ctx)
+                    : $val;
+            },
+            20,
+            self::EXTENSION_NAMESPACE,
+        );
 
         $router = $container->get(RouterInterface::class);
         if ($router instanceof RouterInterface) {

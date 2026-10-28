@@ -55,7 +55,7 @@ final readonly class EnvironmentLoader
 
         $resolved = '';
         $dockerSecret = '/run/secrets/' . $secretName;
-        if (is_file($dockerSecret) && is_readable($dockerSecret)) {
+        if ($this->fileConfig->root() === FileConfig::rootPath() && is_file($dockerSecret) && is_readable($dockerSecret)) {
             $resolved = trim((string) file_get_contents($dockerSecret));
         }
 

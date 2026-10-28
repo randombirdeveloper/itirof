@@ -242,15 +242,14 @@ final class Router implements RouterInterface
 
     private function resolveSlug(string $slugKey, Locale $locale): string
     {
+        if ($slugKey === '') {
+            return '';
+        }
         $shortKey = str_starts_with($slugKey, 'routes.') ? substr($slugKey, 7) : $slugKey;
-        $localeMap = $this->localeSlugs[$locale->value] ?? [];
-        if (is_array($localeMap)) {
-            if (isset($localeMap[$shortKey]) && is_string($localeMap[$shortKey])) {
-                return $localeMap[$shortKey];
-            }
-            if (isset($localeMap[$slugKey]) && is_string($localeMap[$slugKey])) {
-                return $localeMap[$slugKey];
-            }
+        $localeMap = is_array($this->localeSlugs[$locale->value] ?? null) ? $this->localeSlugs[$locale->value] : [];
+        $mapped = $localeMap[$shortKey] ?? $localeMap[$slugKey] ?? null;
+        if (is_string($mapped)) {
+            return $mapped;
         }
         if ($this->translator !== null && $this->translator->has($slugKey, $locale)) {
             return $this->translator->get($slugKey, locale: $locale);

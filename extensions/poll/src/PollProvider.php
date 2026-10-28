@@ -68,33 +68,46 @@ final class PollProvider implements ExtensionProviderInterface
             $registry->registerOptionsSource(self::EXTENSION_NAMESPACE, $optionsSource);
         }
 
-        $hookListener = $container->get(PollConfessionHookListener::class);
-        if ($hookListener instanceof PollConfessionHookListener) {
-            $hooks->addAction(
-                PollHook::CONFESSION_COMPOSER_FIELDS->value,
-                static fn(HookContext $ctx): string => $hookListener->renderComposerFields($ctx),
-                20,
-                self::EXTENSION_NAMESPACE,
-            );
-            $hooks->addAction(
-                PollHook::CONFESSION_CARD_POLL->value,
-                static fn(HookContext $ctx): string => $hookListener->renderConfessionPoll($ctx, false),
-                20,
-                self::EXTENSION_NAMESPACE,
-            );
-            $hooks->addAction(
-                PollHook::CONFESSION_DETAIL_POLL->value,
-                static fn(HookContext $ctx): string => $hookListener->renderConfessionPoll($ctx, true),
-                20,
-                self::EXTENSION_NAMESPACE,
-            );
-            $hooks->addFilter(
-                PollHook::CONFESSION_CREATED->value,
-                static fn(mixed $val, HookContext $ctx): mixed => $hookListener->handleConfessionCreated($val, $ctx),
-                20,
-                self::EXTENSION_NAMESPACE,
-            );
-        }
+        $hooks->addAction(
+            PollHook::CONFESSION_COMPOSER_FIELDS->value,
+            static function (HookContext $ctx) use ($container): string {
+                $listener = $container->get(PollConfessionHookListener::class);
+
+                return $listener instanceof PollConfessionHookListener ? $listener->renderComposerFields($ctx) : '';
+            },
+            20,
+            self::EXTENSION_NAMESPACE,
+        );
+        $hooks->addAction(
+            PollHook::CONFESSION_CARD_POLL->value,
+            static function (HookContext $ctx) use ($container): string {
+                $listener = $container->get(PollConfessionHookListener::class);
+
+                return $listener instanceof PollConfessionHookListener ? $listener->renderConfessionPoll($ctx, false) : '';
+            },
+            20,
+            self::EXTENSION_NAMESPACE,
+        );
+        $hooks->addAction(
+            PollHook::CONFESSION_DETAIL_POLL->value,
+            static function (HookContext $ctx) use ($container): string {
+                $listener = $container->get(PollConfessionHookListener::class);
+
+                return $listener instanceof PollConfessionHookListener ? $listener->renderConfessionPoll($ctx, true) : '';
+            },
+            20,
+            self::EXTENSION_NAMESPACE,
+        );
+        $hooks->addFilter(
+            PollHook::CONFESSION_CREATED->value,
+            static function (mixed $val, HookContext $ctx) use ($container): mixed {
+                $listener = $container->get(PollConfessionHookListener::class);
+
+                return $listener instanceof PollConfessionHookListener ? $listener->handleConfessionCreated($val, $ctx) : $val;
+            },
+            20,
+            self::EXTENSION_NAMESPACE,
+        );
 
         $router = $container->get(RouterInterface::class);
         if ($router instanceof RouterInterface) {

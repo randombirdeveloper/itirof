@@ -254,12 +254,11 @@ final readonly class ComponentManifestValidator
         if ($viewDirectories === []) {
             return;
         }
-        static $realDirs = [];
         foreach ($viewDirectories as $dir) {
             if (!is_string($dir) || !is_file($dir . '/' . $view)) {
                 continue;
             }
-            $realDir = $realDirs[$dir] ??= realpath($dir);
+            $realDir = realpath($dir);
             $realFile = realpath($dir . '/' . $view);
             if (is_string($realDir) && is_string($realFile) && str_starts_with($realFile, $realDir . DIRECTORY_SEPARATOR)) {
                 return;
@@ -273,16 +272,11 @@ final readonly class ComponentManifestValidator
         if ($translator === null) {
             return;
         }
-        static $checked = [];
-        if (isset($checked[$label])) {
-            return;
-        }
         foreach (Locale::cases() as $locale) {
             if (!$translator->has($label, $locale)) {
                 throw new ExtensionException(LangKey::ERROR_COMPONENT_INVALID, parameters: ['label' => $label, 'locale' => $locale->value]);
             }
         }
-        $checked[$label] = true;
     }
 
     private function assertAllowedKeys(array $data, array $allowed): void

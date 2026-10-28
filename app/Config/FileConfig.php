@@ -45,9 +45,13 @@ final readonly class FileConfig
 
     public function __construct(string $rootPath = '')
     {
-        $base = $rootPath !== '' ? $rootPath : self::rootPath();
-        $real = realpath($base);
-        $this->resolvedRoot = $real !== false ? $real : rtrim($base, '/\\');
+        if ($rootPath === '') {
+            $this->resolvedRoot = self::rootPath();
+
+            return;
+        }
+        $real = realpath($rootPath);
+        $this->resolvedRoot = $real !== false ? $real : rtrim($rootPath, '/\\');
     }
 
     public static function rootPath(): string

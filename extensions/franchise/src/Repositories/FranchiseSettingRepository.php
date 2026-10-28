@@ -10,16 +10,34 @@ use Extensions\Franchise\Enums\FranchiseColumn;
 
 final class FranchiseSettingRepository extends BaseRepository
 {
+    private ?array $cachedMap = null;
+
     protected function entityClass(): string
     {
         return FranchiseSetting::class;
     }
 
+    public function allAsMap(): array
+    {
+        if ($this->cachedMap !== null) {
+            return $this->cachedMap;
+        }
+
+        $map = [];
+        foreach ($this->findAll() as $row) {
+            if ($row instanceof FranchiseSetting) {
+                $map[$row->settingKey()] = $row->settingValue();
+            }
+        }
+
+        return $this->cachedMap = $map;
+    }
+
     public function getValue(string $key, string $default = ''): string
     {
-        $row = $this->query()->where(FranchiseColumn::SETTING_KEY, $key)->first();
+        $map = $this->allAsMap();
 
-        return $row instanceof FranchiseSetting ? $row->settingValue() : $default;
+        return is_string($map[$key] ?? null) ? $map[$key] : $default;
     }
 
     public function setValue(string $key, string $value): void
@@ -28,6 +46,9 @@ final class FranchiseSettingRepository extends BaseRepository
         if ($existing instanceof FranchiseSetting) {
             $existing->set(FranchiseColumn::SETTING_VALUE, $value);
             $existing->save();
+            if ($this->cachedMap !== null) {
+                $this->cachedMap[$key] = $value;
+            }
 
             return;
         }
@@ -36,5 +57,9 @@ final class FranchiseSettingRepository extends BaseRepository
             FranchiseColumn::SETTING_KEY->value => $key,
             FranchiseColumn::SETTING_VALUE->value => $value,
         ]))->save();
+
+        if ($this->cachedMap !== null) {
+            $this->cachedMap[$key] = $value;
+        }
     }
 }

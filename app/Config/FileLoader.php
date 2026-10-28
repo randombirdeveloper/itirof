@@ -10,9 +10,20 @@ use App\Exceptions\FileAccessException;
 
 final readonly class FileLoader implements FileLoaderInterface
 {
+    private array $allowedRoots;
+
     public function __construct(
         private FileConfig $fileConfig = new FileConfig(),
-    ) {}
+    ) {
+        $roots = [];
+        foreach ($this->fileConfig->allowedRoots() as $allowedRoot) {
+            if (is_string($allowedRoot)) {
+                $realRoot = realpath($allowedRoot);
+                $roots[] = $realRoot !== false ? $realRoot : rtrim($allowedRoot, DIRECTORY_SEPARATOR);
+            }
+        }
+        $this->allowedRoots = $roots;
+    }
 
     public function resolveSafePath(string $path, bool $mustExist = true): string
     {
@@ -135,12 +146,7 @@ final readonly class FileLoader implements FileLoaderInterface
 
     private function isWithinAllowedRoots(string $resolvedPath): bool
     {
-        foreach ($this->fileConfig->allowedRoots() as $allowedRoot) {
-            if (!is_string($allowedRoot)) {
-                continue;
-            }
-            $realRoot = realpath($allowedRoot);
-            $normalizedRoot = $realRoot !== false ? $realRoot : rtrim($allowedRoot, DIRECTORY_SEPARATOR);
+        foreach ($this->allowedRoots as $normalizedRoot) {
             if (
                 $resolvedPath === $normalizedRoot
                 || str_starts_with($resolvedPath, $normalizedRoot . DIRECTORY_SEPARATOR)

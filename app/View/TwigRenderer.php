@@ -43,7 +43,6 @@ final class TwigRenderer implements ViewRendererInterface
     private ?Closure $adminSidebarRenderer = null;
     private ?Closure $flashProvider = null;
     private ?Closure $themeContextProvider = null;
-    private ?array $themeContextCache = null;
 
     public function __construct(
         private readonly ConfigInterface $config = new ConfigRepository(),
@@ -72,7 +71,6 @@ final class TwigRenderer implements ViewRendererInterface
     public function setThemeContextProvider(Closure $provider): void
     {
         $this->themeContextProvider = $provider;
-        $this->themeContextCache = null;
     }
 
     public function setHookRenderer(Closure $renderer): void
@@ -144,7 +142,7 @@ final class TwigRenderer implements ViewRendererInterface
         if (str_starts_with($assetsUrl, '/')) {
             $assetsUrl = $siteUrl . $assetsUrl;
         }
-        $rawThemeCtx = $this->themeContextCache ??= ($this->themeContextProvider !== null ? ($this->themeContextProvider)() : []);
+        $rawThemeCtx = $this->themeContextProvider !== null ? ($this->themeContextProvider)() : [];
         $themeCtx = is_array($rawThemeCtx) ? $rawThemeCtx : [];
         $defaults = is_array($themeCtx['defaults'] ?? null) ? $themeCtx['defaults'] : [];
         $active = is_array($themeCtx['active'] ?? null) ? $themeCtx['active'] : $defaults;

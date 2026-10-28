@@ -260,7 +260,9 @@ final class AssetLoader implements AssetLoaderInterface
     private function resolveAssetFile(string $relativeDistPath): ?string
     {
         if (array_key_exists($relativeDistPath, self::$resolvedPaths)) {
-            return self::$resolvedPaths[$relativeDistPath];
+            $cached = self::$resolvedPaths[$relativeDistPath];
+
+            return is_string($cached) ? $cached : null;
         }
         $clean = ltrim($relativeDistPath, '/');
         $distPrefix = FileConfig::ASSETS_DIST . '/';

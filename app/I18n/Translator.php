@@ -105,6 +105,10 @@ final class Translator implements TranslatorInterface
 
     private function resolveKey(string $rawKey, Locale $locale, string $namespace): ?string
     {
+        if ($rawKey === '') {
+            return null;
+        }
+
         $primary = $this->loadCatalog($locale, $namespace)[$rawKey] ?? null;
         if (is_string($primary)) {
             return $primary;
@@ -112,17 +116,25 @@ final class Translator implements TranslatorInterface
 
         if (str_starts_with($rawKey, 'ext.')) {
             $parts = explode('.', $rawKey, 3);
-            $hinted = isset($parts[1]) ? 'vendor/' . $parts[1] : null;
-            if ($hinted !== null && $hinted !== $namespace && isset($this->namespaces[$hinted])) {
-                $val = $this->loadCatalog($locale, $hinted)[$rawKey] ?? null;
-                if (is_string($val)) {
-                    return $val;
+            $normalizedTarget = isset($parts[1]) ? 'vendor/' . str_replace(['-', '_'], '', $parts[1]) : null;
+            if ($normalizedTarget !== null) {
+                foreach (array_keys($this->namespaces) as $registeredNs) {
+                    if (is_string($registeredNs) && $registeredNs !== $namespace && str_replace(['-', '_'], '', $registeredNs) === $normalizedTarget) {
+                        $val = $this->loadCatalog($locale, $registeredNs)[$rawKey] ?? null;
+                        if (is_string($val)) {
+                            return $val;
+                        }
+                    }
                 }
             }
-        } elseif (str_starts_with($rawKey, 'theme.') && $namespace !== 'theme' && isset($this->namespaces['theme'])) {
-            $val = $this->loadCatalog($locale, 'theme')[$rawKey] ?? null;
-            if (is_string($val)) {
-                return $val;
+        } elseif (str_starts_with($rawKey, 'theme.')) {
+            foreach (array_keys($this->namespaces) as $registeredNs) {
+                if (is_string($registeredNs) && $registeredNs !== $namespace && ($registeredNs === 'theme' || str_starts_with($registeredNs, 'theme.'))) {
+                    $val = $this->loadCatalog($locale, $registeredNs)[$rawKey] ?? null;
+                    if (is_string($val)) {
+                        return $val;
+                    }
+                }
             }
         }
 

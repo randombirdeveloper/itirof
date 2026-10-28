@@ -54,7 +54,7 @@ final class ExtensionRegistrar
 
     public function loadManifest(string $slug): array
     {
-        if (isset($this->manifestCache[$slug])) {
+        if (isset($this->manifestCache[$slug]) && is_array($this->manifestCache[$slug])) {
             return $this->manifestCache[$slug];
         }
         if (preg_match('/^[a-z0-9_-]+$/', $slug) !== 1) {
@@ -73,7 +73,7 @@ final class ExtensionRegistrar
 
     public function resolveSlug(string $nameOrSlug): string
     {
-        if (isset($this->slugCache[$nameOrSlug])) {
+        if (isset($this->slugCache[$nameOrSlug]) && is_string($this->slugCache[$nameOrSlug])) {
             return $this->slugCache[$nameOrSlug];
         }
         if (preg_match('/^[a-z0-9_-]+$/', $nameOrSlug) === 1) {
@@ -264,7 +264,7 @@ final class ExtensionRegistrar
         );
         foreach ($definitions as $definition) {
             if ($definition instanceof ComponentDefinition) {
-                $this->components->registerExtension($namespace, $definition, $viewDirectories);
+                $this->components->registerExtension($namespace, $definition);
             }
         }
     }
@@ -280,7 +280,7 @@ final class ExtensionRegistrar
         spl_autoload_register(static function (string $class) use ($prefix, $srcDir, $loader): void {
             if (str_starts_with($class, $prefix)) {
                 $file = $srcDir . '/' . str_replace('\\', '/', substr($class, strlen($prefix))) . '.php';
-                if ($loader->exists($file)) {
+                if (is_file($file)) {
                     $loader->loadPhpValue($file);
                 }
             }

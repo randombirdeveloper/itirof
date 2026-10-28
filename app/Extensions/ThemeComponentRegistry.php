@@ -61,12 +61,21 @@ final class ThemeComponentRegistry implements ThemeComponentRegistryInterface
             origin: $origin,
         );
 
+        $validated = $viewDirectories !== []
+            ? $this->validator->validateDefinition(
+                $candidate,
+                $viewDirectories,
+                $this->translator,
+                $this->extractValidAcceptNames($definition->accepts),
+            )
+            : $candidate;
+
         if (!isset($this->extensionComponents[$extensionNamespace]) || !is_array($this->extensionComponents[$extensionNamespace])) {
             $this->extensionComponents[$extensionNamespace] = [];
         }
-        $this->extensionComponents[$extensionNamespace][$candidate->name] = $candidate;
-        if ($this->resolved !== null && !isset($this->resolved[$candidate->name])) {
-            $this->resolved[$candidate->name] = $candidate;
+        $this->extensionComponents[$extensionNamespace][$validated->name] = $validated;
+        if ($this->resolved !== null && !isset($this->resolved[$validated->name])) {
+            $this->resolved[$validated->name] = $validated;
         }
     }
 
