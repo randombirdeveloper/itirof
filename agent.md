@@ -34,6 +34,7 @@ Read only what the task needs. `MEMORY.md` is always read first.
 | File | Purpose |
 |---|---|
 | `MEMORY.md` | Live project state, inventories, decisions, change log |
+| `README.md` | Project overview, setup/installation stages, URLs, extensions/themes, CLI commands, and UI previews (kept in sync with code changes) |
 | `docs/ARCHITECTURE.md` | Layers, request lifecycle, kernel, ORM design |
 | `docs/CONVENTIONS.md` | Naming, patterns, good and bad examples |
 | `docs/ROADMAP.md` | Ordered build phases and their definition of done |
@@ -58,10 +59,10 @@ Read only what the task needs. `MEMORY.md` is always read first.
 3. **Implement & Self-Inquire (Mandatory Gate):** follow every rule in this file and, for **every single piece of code added or modified**, explicitly ask and verify every question in the Mandatory Code Self-Inquiry Gate (§24.1): *Is this code necessary? Can I write it cleaner? Can I make it more dynamic and open to change? Can I optimize it? Can I write it shorter? Can I align it better with OOP, MVC, and SOLID principles?* Refactor immediately whenever any answer reveals a better implementation.
 4. **Test:** write tests for new behavior, then run the full suite.
 5. **Security check:** apply `docs/SECURITY.md` to the new code.
-6. **Update memory:** record changes in `MEMORY.md`.
-7. **Commit:** one commit per completed logical operation (memory file included).
+6. **Update memory & README:** record changes in `MEMORY.md`. Whenever a change affects setup/installation stages, environment variables, Docker/hosting workflows, CLI commands, routes/URLs, extensions, themes, or user-facing features/previews, `README.md` MUST also be updated in the same operation.
+7. **Commit:** one commit per completed logical operation (`MEMORY.md` and updated `README.md` included).
 
-**Definition of Done:** Mandatory Code Self-Inquiry Gate (§24.1) passed for all added/modified code, tests green, static analysis clean, no comments, nothing hardcoded, memory updated, commit created.
+**Definition of Done:** Mandatory Code Self-Inquiry Gate (§24.1) passed for all added/modified code, tests green, static analysis clean, no comments, nothing hardcoded, `MEMORY.md` (and `README.md` when applicable) updated, commit created.
 
 The agent MUST NOT claim that tests pass or that something works unless it actually ran them. If something could not be run, the agent says so.
 
@@ -79,7 +80,7 @@ The agent MUST NOT claim that tests pass or that something works unless it actua
 
 ---
 
-## 5. Memory System
+## 5. Memory and `README.md` Synchronization
 
 `MEMORY.md` at the repository root prevents re-reading the whole project each time.
 
@@ -87,7 +88,8 @@ The agent MUST NOT claim that tests pass or that something works unless it actua
 - It MUST contain: stack and versions, directory map, layer map (controllers, services, repositories, entities, DTOs), enum inventory, entity/table inventory with relations and eager/lazy choices, route table, middleware list with active state, extension/theme inventory, hook points, i18n key groups, `FileConfig` constants, test inventory, architectural decisions with reasons, open tasks, and a change log (date, summary, files, commit hash).
 - If memory and code disagree, the code wins and memory is corrected.
 - If `MEMORY.md` exceeds 300 lines it is split into `docs/memory/*.md` by topic and `MEMORY.md` becomes an index.
-- Work is not finished until memory is current.
+- **`README.md` Live Synchronization:** Whenever any change adds, removes, or modifies installation/setup stages, Docker/hosting configuration, CLI commands, public/admin routes or URLs, extensions, themes, stack versions, or user-facing capabilities/previews, `README.md` MUST be updated alongside `MEMORY.md` (keeping `README.md` `<= 300` lines).
+- Work is not finished until `MEMORY.md` (and `README.md` when applicable) is current.
 
 ---
 
@@ -377,7 +379,7 @@ Docker is the primary deployment target; `deploy/hosting/` (cPanel/Plesk/VPS) is
 9. Untyped parameters or returns
 10. Files over 300 lines
 11. Code without tests, or duplicated tests
-12. Finishing without a memory update and a commit
+12. Finishing without updating `MEMORY.md` (and `README.md` whenever setup, CLI, routes, extensions, themes, or user-facing features change) and creating a commit
 13. Delivering without the security checklist
 14. Secrets in code or images
 15. Domain features in the core, calling/importing extensions or plugins in the core, or coupling core runtime to any extension
@@ -394,7 +396,7 @@ Docker is the primary deployment target; `deploy/hosting/` (cPanel/Plesk/VPS) is
 
 ## 28. Final Checklist
 
-- [ ] `MEMORY.md` read and updated
+- [ ] `MEMORY.md` read and updated (and `README.md` updated whenever setup, CLI, routes, extensions, themes, or user-facing features change)
 - [ ] Mandatory Code Self-Inquiry Gate (§24.1) checked for every added/modified piece of code (necessary, cleaner, more dynamic/open to change, optimized, shorter, OOP/MVC/SOLID-compliant)
 - [ ] No comments
 - [ ] Core isolation preserved (no extension/plugin referenced in `app/`; system runs independently of extensions)
@@ -414,5 +416,3 @@ Docker is the primary deployment target; `deploy/hosting/` (cPanel/Plesk/VPS) is
 - [ ] Security checklist applied
 - [ ] Files under 300 lines
 - [ ] Commit created
-
-
