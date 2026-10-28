@@ -26,10 +26,10 @@ Geleneksel itiraf sayfalarının ötesine geçen platform; **akıllı yapay zeka
 ## 📸 Arayüz Önizlemesi
 
 ### 1. Ana Sayfa, Hikaye Sahnesi (Story Stage) ve Topluluk Akışı
-![Ana Sayfa ve Topluluk Akışı Önizlemesi](docs/screenshots/home-preview.svg)
+![Ana Sayfa ve Topluluk Akışı Önizlemesi](docs/screenshots/home-preview.png)
 
-### 2. Yönetim Paneli, PageBuilder ve Tema Ayarları
-![Yönetim Paneli ve PageBuilder Önizlemesi](docs/screenshots/admin-preview.svg)
+### 2. Yönetim Paneli (Admin Dashboard) ve Sistem Genel Bakışı
+![Yönetim Paneli ve Sistem Genel Bakışı Önizlemesi](docs/screenshots/admin-preview.png)
 
 ---
 
