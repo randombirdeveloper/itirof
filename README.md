@@ -1,214 +1,133 @@
-# Modüler PHP Çerçevesi & Kampüs İtiraf / Topluluk Platformu (`v1.11.0`)
+# 🎓 Kampüs İtiraf & Topluluk Platformu
 
-Güvenli, modüler ve alan-bağımsız (domain-agnostic) bir PHP 8.4+ çekirdeği (`App\`) üzerine inşa edilmiş; tüm iş mantığının çalışma zamanında takılıp çıkarılabilen **eklentiler (`extensions/*`)**, tüm görsel çıktının ise miras alınabilir **temalar (`themes/*`)** üzerinden sunulduğu modern web uygulama çerçevesi ve topluluk platformu.
+[![Sürüm](https://img.shields.io/badge/sürüm-v1.11.0-blue.svg)](CHANGELOG.md)
+[![Lisans](https://img.shields.io/badge/lisans-MIT-green.svg)](LICENSE)
+[![Dil](https://img.shields.io/badge/dil-Türkçe%20%7C%20English-orange.svg)](#çift-dil-desteği-tr--en)
+[![Çoklu Kampüs](https://img.shields.io/badge/ağ-Çoklu%20Kampüs%20(Franchise)-purple.svg)](#-çoklu-kampüs-ve-topluluk-ağı-franchise)
 
-> **Durum:** `v1.11.0` — Faz 0–72 tamamlandı (`146` PHPUnit testi, `PHPStan level: max`, `@PER-CS2.0`, `<= 300` satır dosya sınırı). Ayrıntılar için [`MEMORY.md`](MEMORY.md) ve [`docs/ROADMAP.md`](docs/ROADMAP.md) dosyalarına bakın.
+Üniversiteler, kampüsler ve yerel topluluklar için geliştirilmiş; üyelerin özgürce ve güvenle paylaşımlarda bulunabildiği, anketler ve eğlenceli etkinliklerle kampüsün nabzını tutan **yeni nesil anonim topluluk ve itiraf platformu**.
 
 ---
 
-## Ekran Görüntüleri ve Arayüz Önizlemesi
+## 📌 Proje Hakkında
 
-### 1. Ana Sayfa, Hikaye Sahnesi (Story Stage), İtiraf Akışı, Anket ve Ship Widget'ları
+**Kampüs İtiraf**, öğrencilerin ve topluluk üyelerinin kimlik kaygısı taşımadan anılarını, düşüncelerini ve içlerini dökmek istedikleri hikayeleri paylaşabilecekleri modern bir dijital buluşma noktasıdır.
+
+Geleneksel itiraf sayfalarının ötesine geçen platform; **akıllı yapay zeka moderasyonu**, **etkileşimli hikaye sahnesi**, **kampüs anketleri**, **ship (eşleştirme) panosu** ve **çoklu kampüs ağı** gibi modüllerle zenginleştirilmiş kapsamlı bir sosyal ekosistem sunar.
+
+### 🎯 Neden Bu Platform?
+- **Güvenli Anonimlik:** Kişisel verileri riske atmadan ifade özgürlüğü sağlar; siber zorbalık ve uygunsuz içerikleri yapay zeka ve moderasyon kuyruğuyla engeller.
+- **Canlı ve Dinamik Etkileşim:** Statik metin paylaşımlarının yerine hikaye şeritleri, reaksiyonlar, mini anketler ve eşleştirme oyunları sunar.
+- **Tam Kontrol ve Esneklik:** Topluluk yöneticileri için görsel sayfa düzenleme (PageBuilder), duyuru yönetimi ve esnek tema özelleştirme imkânı tanır.
+- **Ölçeklenebilir Topluluk Ağı:** Tek bir kurulumla birden fazla üniversite veya fakülte için bağımsız alt topluluklar oluşturulabilir.
+
+---
+
+## 📸 Arayüz Önizlemesi
+
+### 1. Ana Sayfa, Hikaye Sahnesi (Story Stage) ve Topluluk Akışı
 ![Ana Sayfa ve Topluluk Akışı Önizlemesi](docs/screenshots/home-preview.svg)
 
-### 2. Yönetim Paneli (Admin Panel), PageBuilder Slot Editörü ve Tema Yöneticisi
+### 2. Yönetim Paneli, PageBuilder ve Tema Ayarları
 ![Yönetim Paneli ve PageBuilder Önizlemesi](docs/screenshots/admin-preview.svg)
 
 ---
 
-## Temel Mimari İlkeler
+## ✨ Öne Çıkan Özellikler
 
-- **Alan-Bağımsız Çekirdek (`app/`):** Çekirdekte hiçbir sabit ürün, blog, forum veya CMS kodu bulunmaz; tüm alan özellikleri `extensions/*` altında yaşar.
-- **Katmanlı MVC Mimarisi:** `Controller → Service → Repository → Entity` katmanları, PSR-7/15/17 HTTP hattı ve erişilebilir `ui_*` Twig bileşen kütüphanesi.
-- **Yalnızca Fluent ORM & `SchemaBuilder`:** Zincirlenebilir sorgular (`find`, `findAll`, `where`, `whereNull`, `with`, `increment`, `save`, `update`, `delete`) ve akıcı migrasyonlar (`SchemaBuilder` + `TableBlueprint`). `app/Database/` dışında ham SQL (`SELECT`, `INSERT`, `UPDATE`, `DELETE`, `CREATE TABLE`) yasaktır.
-- **Sıfır Sabit Kodlama (Zero Hardcoding):** Durumlar, sütunlar, rotalar, kancalar (hooks) ve izinler `BackedEnum` olarak tanımlanır; tüm metinler ve URL dilimleri iki dillidir (`tr` / `en`).
-- **Güvenlik Odaklı Tasarım:** İstek başına kriptografik nonce'lu sıkı CSP (`style-src 'self'`, `script-src 'self' 'nonce-...'`), Subresource Integrity (`sha384`), RBAC, CSRF koruması (`CsrfMiddleware`), rota duyarlı hız sınırlama (`RateLimitMiddleware`), SSRF koruması ve çoklu site (`SiteContext`) izolasyonu.
-- **Kompakt ve Yorumsuz Kod:** Tüm kaynak dosyalar `<= 300` satırdır ve sıfır yorum satırı içerir (`CodebaseArchitectureTest` ile denetlenir).
+### 🗣️ Anonim İtiraf ve Paylaşım Akışı
+- **Özgürce Paylaşım:** Kullanıcılar ister tamamen anonim olarak, ister isteğe bağlı üye hesaplarıyla itiraf gönderebilir.
+- **Kategoriler ve Etiketler:** Aşk, dersler, yurt yaşamı, kampüs dedikoduları ve sınavlar gibi tematik kategorilerle düzenli içerik akışı.
+- **Duygu Reaksiyonları ve Yorumlar:** Beğenme, şaşırma, kalp gibi anlık tepkiler verme ve itiraflar altında seviyeli sohbet başlatma.
+- **Öne Çıkanlar ve Trendler:** Topluluğun en çok ilgi gösterdiği paylaşımların vitrine çıkarılması.
+
+### ⚡ Hikaye Sahnesi (Story Stage)
+- Popüler sosyal medya uygulamalarındaki gibi sayfanın üstünde yer alan dinamik hikaye akışı.
+- Kampüsün en güncel ve en çok konuşulan itiraflarını hızlıca kaydırarak görsel bir şeritte okuma imkânı.
+
+### 📊 Kampüs Anketleri
+- Kampüsün gündemini belirleyen haftalık veya konu bazlı anketler.
+- İtirafların içine entegre edilebilen soru-cevaplar ve doğrudan kenar çubuğundan tek tıkla oy kullanma.
+
+### 💘 Kampüs Eşleştirme (Ship Panosu)
+- Kampüste birbirine yakıştırılan kişileri veya eğlenceli ikilileri eşleştirme alanı.
+- Topluluğun oylarıyla belirlenen canlı uyum yüzdesi ve sempatik yorumlaşma ortamı.
+
+### 🤖 Akıllı Moderasyon ve Güvenlik
+- **Yapay Zeka Destekli Filtreleme:** Gönderileri otomatik inceleyen çoklu AI desteği (Gemini, Claude, OpenAI, DeepSeek, Groq).
+- **Yasaklı Kelime & Küfür Koruması:** Hakaret ve nefret söylemini anında yakalayan, maskeleyen veya karantinaya alan otomatik filtre.
+- **Topluluk Şikayet Mekanizması:** Rahatsız edici içeriklerin kullanıcılar tarafından tek tıkla moderasyon kuyruğuna bildirilmesi.
+- **KVKK ve İtiraz Süreci:** İçerik kaldırma ve hak ihlali başvurularının şeffaf bir şekilde takip edilebildiği itiraz sorgulama sistemi.
+
+### 🎨 Kişiselleştirilebilir Görünüm Sihirbazı
+- **4 Yüzey Teması:** Açık (Light), Koyu (Dark), Gece Yarısı (Midnight) ve Okyanus (Ocean).
+- **5 Vurgu Rengi:** Crimson (Kırmızı), Mavi, Zümrüt Yeşili, Camgöbeği ve Kehribar.
+- **Tipografi Seçenekleri:** Modern dinamik yazı tipi (`Outfit`) veya samimi el yazısı hissi veren (`Caveat`).
+- **Esnek Yerleşim:** Üst bar veya sol menü navigasyonu; tekli, ikili veya üçlü sütun akışı.
+
+### 🏛️ Çoklu Kampüs ve Topluluk Ağı (Franchise)
+- Tek bir merkezi sistemden birden çok üniversite, fakülte veya kulüp için özel alt alan adı (`*.localhost` veya özel alan adları) oluşturma.
+- Her kampüsün kendi akışını, itiraflarını ve moderatörlerini bağımsız olarak yönetebilmesi.
+
+### 🛠️ Görsel Sayfa Düzenleyici (PageBuilder) & Yönetim
+- Kod yazmadan ana sayfa ve alt sayfaların bloklarını, bileşenlerini sürükle-bırak yöntemiyle düzenleme.
+- Kapsamlı yönetici paneli üzerinden kullanıcı yetkilendirmesi, duyuru yönetimi ve detaylı içerik denetimi.
+
+### 🌍 Çift Dil Desteği (TR / EN)
+- Türkçe ve İngilizce dil desteği ile hem yerel hem de uluslararası öğrencilere hitap eden kusursuz kullanıcı deneyimi.
 
 ---
 
-## Teknoloji Yığını
+## 🚀 Hızlı Başlangıç
 
-| Katman | Teknoloji |
-|---|---|
-| **Dil & Çalışma Zamanı** | PHP `8.4+` / `8.5` (`php-fpm-alpine`), `declare(strict_types=1)` |
-| **Veritabanı** | MariaDB `11.4` (`InnoDB`, `utf8mb4_unicode_ci`) / Testlerde bellek içi SQLite |
-| **Önbellek & Oturum** | Redis `7.4` (çoklu site ad alanı izoleli) + otomatik çöp toplama destekli `FileCache` |
-| **Şablon & Arayüz** | Twig `3.30` (`autoescape: html`) + `ui_*` bileşenleri + kendi barındırdığı `Outfit` & `Caveat` yazı tipleri |
-| **Web Sunucusu** | Nginx `1.27` (`docker/nginx/default.conf`, `deploy/hosting/nginx.vps.conf`) |
-| **Kalite Kapıları (QA)** | PHPUnit `12.5` (`146` test), PHPStan `2.3` (`level: max`), PHP-CS-Fixer (`@PER-CS2.0`) |
-
----
-
-## Adım Adım Kurulum Rehberi (Docker ile Hızlı Kurulum)
-
-### Ön Gereksinimler
-- **Docker Desktop** (veya Docker Engine + Docker Compose v2)
-- **Git**
-- Port `8081` (Web) ve isteğe bağlı `8082` (`phpMyAdmin` - `dev` profili) boş olmalıdır.
+Projeyi yerel geliştirme ortamınızda Docker ile dakikalar içinde çalıştırabilirsiniz:
 
 ### 1. Depoyu Klonlayın ve Ortam Dosyasını Hazırlayın
-
 ```bash
 git clone https://github.com/randombirdeveloper/itiraf.git
 cd itiraf
 cp .env.example .env
 ```
 
-> **Not:** `./secrets/` dizininde geliştirme ortamı için varsayılan `db_password.txt`, `db_root_password.txt`, `redis_password.txt` ve `app_key.txt` dosyaları mevcuttur. Üretim (`production`) ortamında bu dosyaları güçlü rastgele değerlerle güncelleyin.
-
 ### 2. Docker Konteynerlerini Başlatın
-
 ```bash
 docker compose up -d --build
 ```
 
-Konteynerlerin durumunu kontrol edin (`nginx`, `php`, `mariadb`, `redis` servislerinin `Up (healthy)` olduğundan emin olun):
+### 3. Uygulamayı Açın
+Konteynerler hazır olduğunda tarayıcınızdan aşağıdaki adreslere erişebilirsiniz:
 
-```bash
-docker compose ps
-```
-
-### 3. Bağımlılıkları Yükleyin, Veritabanını ve Eklentileri Hazırlayın
-
-```bash
-docker compose exec php composer install
-docker compose exec php php bin/console migrate
-docker compose exec php php bin/console db:seed
-docker compose exec php php bin/console assets:publish
-docker compose exec php php bin/console cache:clear
-```
-
-### 4. Tüm Eklentileri Etkinleştirin (İlk Kurulumda)
-
-```bash
-docker compose exec php php bin/console ext:attach menu
-docker compose exec php php bin/console ext:attach pagebuilder
-docker compose exec php php bin/console ext:attach confession
-docker compose exec php php bin/console ext:attach auth
-docker compose exec php php bin/console ext:attach poll
-docker compose exec php php bin/console ext:attach announcement
-docker compose exec php php bin/console ext:attach wordfilter
-docker compose exec php php bin/console ext:attach aimoderation
-docker compose exec php php bin/console ext:attach report
-docker compose exec php php bin/console ext:attach ship
-docker compose exec php php bin/console ext:attach franchise
-docker compose exec php php bin/console db:seed
-docker compose exec php php bin/console assets:publish
-```
-
----
-
-## Uygulamaya Erişim ve Varsayılan Bilgiler
-
-Kurulum tamamlandığında tarayıcınızdan aşağıdaki adreslere erişebilirsiniz:
-
-| Sayfa / Servis | Türkçe URL | İngilizce URL |
+| Sayfa | Türkçe Bağlantı | İngilizce Bağlantı |
 |---|---|---|
-| **Ana Sayfa (İtiraflar)** | `http://localhost:8081/tr/itiraflar` | `http://localhost:8081/en/confessions` |
-| **Anonim İtiraf Yaz** | `http://localhost:8081/tr/itiraf-yaz` | `http://localhost:8081/en/submit-confession` |
-| **İtiraz & Başvuru Sorgu** | `http://localhost:8081/tr/itiraz-basvurusu` | `http://localhost:8081/en/content-appeal` |
-| **KVKK Aydınlatma Metni** | `http://localhost:8081/tr/kvkk-aydinlatma` | `http://localhost:8081/en/privacy-notice` |
+| **Ana Sayfa / İtiraf Akışı** | `http://localhost:8081/tr/itiraflar` | `http://localhost:8081/en/confessions` |
+| **İtiraf Gönder** | `http://localhost:8081/tr/itiraf-yaz` | `http://localhost:8081/en/submit-confession` |
 | **Kampüs Ship Panosu** | `http://localhost:8081/tr/ship` | `http://localhost:8081/en/ship` |
-| **Franchise Topluluklar** | `http://localhost:8081/tr/topluluklar` | `http://localhost:8081/en/communities` |
-| **Üye Giriş / Kayıt** | `http://localhost:8081/tr/giris` | `http://localhost:8081/en/login` |
+| **İtiraz & KVKK Başvurusu** | `http://localhost:8081/tr/itiraz-basvurusu` | `http://localhost:8081/en/content-appeal` |
 | **Yönetim Paneli Girişi** | `http://localhost:8081/tr/yonetim/oturum-ac` | `http://localhost:8081/en/admin/sign-in` |
 | **Yönetim Paneli (Özet)** | `http://localhost:8081/tr/yonetim` | `http://localhost:8081/en/admin` |
 
-### Varsayılan Yönetici (Admin) Hesabı
-- **Kullanıcı Adı / E-posta:** `admin` (veya `admin@example.com`)
-- **Şifre:** `admin`
-
-### Geliştirme Araçları (`phpMyAdmin`)
-`phpMyAdmin` arayüzünü `127.0.0.1:8082` üzerinde başlatmak için `dev` profilini kullanın:
-
-```bash
-docker compose --profile dev up -d
-```
+> **Varsayılan Yönetici Bilgileri:**
+> - Kullanıcı: `admin` (veya `admin@example.com`)
+> - Şifre: `admin`
 
 ---
 
-## Yüklü Temalar ve Eklentiler
+## 📚 Teknik Dokümantasyon
 
-### Temalar (`themes/`)
-- **`default` (`vendor/default-theme`):** 4 sekmeli canlı görünüm widget'ı (`light`, `dark`, `midnight`, `ocean` yüzey modları; `crimson`, `blue`, `emerald`, `cyan`, `amber` vurgu renkleri; `Outfit` dinamik ve `Caveat` el yazısı font seçenekleri; `header` / `sidebar` navigasyon ve `1` / `2` / `3` sütun yerleşim düzenleri).
-- **`admin-default` (`vendor/admin-default-theme`) & `admin-ocean` (`vendor/admin-ocean-theme`):** Yönetim paneli temaları; varsayılan tema görünüm yöneticisi (`RouteName::ADMIN_THEME_SETTINGS`) içerir.
+Mimari yapı, veritabanı şeması, eklenti geliştirme ve güvenlik standartları gibi teknik ayrıntılar için hazırlanan özel dokümanlar:
 
-### Eklentiler (`extensions/`)
-| Eklenti | Ad Alanı | Açıklama |
-|---|---|---|
-| `confession` | `Extensions\Confession` | Hikaye sahnesi (`story-stage`), anonim itiraf gönderimi, kategoriler, etiketler, yorumlar, reaksiyonlar, itiraz (`appeal`) ve KVKK matrisi |
-| `poll` | `Extensions\Poll` | Kenar çubuğu haftalık anketleri, forum anket panosu ve itiraf içi anketler (`/tr/anketler/oy-ver`) |
-| `pagebuilder` | `Extensions\Pagebuilder` | Sürükle-bırak destekli, versiyonlu ve geri alınabilir (rollback) sayfa slotu ve bileşen ağacı düzenleyicisi |
-| `menu` | `Extensions\Menu` | Çok dilli üst menü, alt bilgi (footer) ve mobil çekmece navigasyon yönetimi |
-| `ship` | `Extensions\Ship` | Kampüs isim eşleştirme, uyum yüzdesi ve anonim oylama panosu |
-| `report` | `Extensions\Report` | İçerik bildirim modalı ve merkezi moderasyon vaka kuyruğu |
-| `wordfilter` | `Extensions\Wordfilter` | Yasaklı kelime/kalıp yakalama, maskeleme ve otomatik karantina |
-| `aimoderation` | `Extensions\Aimoderation` | Çoklu sağlayıcı (`Gemini`, `OpenAI`, `Claude`, `DeepSeek`, `Groq`) destekli yapay zeka içerik moderasyonu |
-| `announcement` | `Extensions\Announcement` | Duyuru bandı ve kenar çubuğu duyuru kartları |
-| `auth` | `Extensions\Auth` | Bağımsız açılıp kapatılabilen üye kayıt/giriş sistemi ve kimlik doğrulama portalı |
-| `franchise` | `Extensions\Franchise` | Joker alt alan adı (`*.localhost`) tabanlı çoklu site (multisite) topluluk ağı ve SSO |
-| `example` | `Extensions\Example` | Referans eklenti şablonu |
-
----
-
-## Konsol (CLI) Komutları ve Kalite Kapıları
-
-```bash
-docker compose exec php php bin/console list
-docker compose exec php php bin/console route:list
-docker compose exec php php bin/console ext:list
-docker compose exec php php bin/console theme:list
-docker compose exec php php bin/console migrate
-docker compose exec php php bin/console migrate:rollback
-docker compose exec php php bin/console db:seed
-docker compose exec php php bin/console assets:publish
-docker compose exec php php bin/console cache:clear
-```
-
-Kalite kapılarını (testler, statik analiz ve kod stili) çalıştırmak için:
-
-```bash
-docker compose exec php vendor/bin/phpunit
-docker compose exec php vendor/bin/phpstan analyse --memory-limit=512M
-docker compose exec -e PHP_CS_FIXER_IGNORE_ENV=1 php vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.dist.php --dry-run --diff
-```
-
----
-
-## Dizin Yapısı ve Dokümantasyon
-
-```text
-app/            Çekirdek çerçeve (Kernel, Controllers, Services, Repositories, Entities, DTO, Enums, Middleware)
-config/         Ortam değişkeni tabanlı yapılandırma dosyaları
-database/       Çekirdek fluent migrasyonlar ve başlangıç verileri (seeders)
-resources/      Çekirdek dil dosyaları (en/tr) ve yeniden kullanılabilir Twig UI bileşenleri (ui_*)
-themes/         Genel ve yönetim temaları (default, admin-default, admin-ocean)
-extensions/     Modüler alan ve platform eklentileri (12 eklenti)
-assets/         Çekirdek ES modül kaynakları ve derlenmiş çıktılar
-public/         Web kök dizini (index.php ve yayınlanmış statik varlıklar)
-storage/        Günlükler, önbellek (storage/cache) ve yüklemeler
-tests/          Unit, Integration, Feature ve Architecture test paketleri
-docker/         Sertleştirilmiş Docker konteyner yapılandırmaları
-deploy/         Üretim VPS ve paylaşımlı barındırma yapılandırmaları
-docs/           Mimari, güvenlik, test, çoklu dil ve operasyonel belgeler
-agent.md        Bağlayıcı mühendislik ve mimari kurallar
-MEMORY.md       Canlı proje durumu ve değişiklik günlüğü
-```
-
-| Belge | İçerik |
+| Belge | Kapsam |
 |---|---|
-| [`agent.md`](agent.md) | Bağlayıcı mühendislik kuralları ve kalite kapıları |
-| [`MEMORY.md`](MEMORY.md) | Canlı proje durumu, envanter bağlantıları ve değişiklik geçmişi |
-| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Katmanlar, çekirdek, ORM, çoklu site izolasyonu ve istek yaşam döngüsü |
-| [`docs/SECURITY.md`](docs/SECURITY.md) | Güvenlik politikası, CSP, RBAC ve denetim kontrol listesi |
-| [`docs/EXTENSIONS.md`](docs/EXTENSIONS.md) | Eklenti, tema, bileşen ve kanca (hook) sözleşmeleri |
-| [`docs/PAGEBUILDER.md`](docs/PAGEBUILDER.md) | PageBuilder slot mimarisi ve bileşen şeması |
-| [`docs/DOCKER.md`](docs/DOCKER.md) | Docker konteyner ve alt alan adı altyapısı |
-| [`CHANGELOG.md`](CHANGELOG.md) | Sürüm geçmişi |
+| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Katmanlı MVC mimarisi, çekirdek (core) ve istek yaşam döngüsü |
+| [`docs/SECURITY.md`](docs/SECURITY.md) | Güvenlik protokolleri, CSP, RBAC ve moderasyon denetimi |
+| [`docs/EXTENSIONS.md`](docs/EXTENSIONS.md) | Modüler eklenti, tema ve kanca (hook) geliştirme rehberi |
+| [`docs/PAGEBUILDER.md`](docs/PAGEBUILDER.md) | Sürükle-bırak sayfa slotları ve bileşen kütüphanesi mimarisi |
+| [`docs/MULTISITE.md`](docs/MULTISITE.md) | Çoklu kampüs (franchise) altyapısı ve izolasyon prensipleri |
+| [`docs/DOCKER.md`](docs/DOCKER.md) | Konteyner orkestrasyonu, performans optimizasyonu ve dağıtım |
+| [`CHANGELOG.md`](CHANGELOG.md) | Sürüm notları ve değişiklik geçmişi |
 
 ---
 
-## Lisans
+## 📄 Lisans
 
-MIT Lisansı. Ayrıntılar için [`LICENSE`](LICENSE) dosyasına bakın.
+Bu proje [MIT Lisansı](LICENSE) kapsamında açık kaynak olarak sunulmaktadır.
