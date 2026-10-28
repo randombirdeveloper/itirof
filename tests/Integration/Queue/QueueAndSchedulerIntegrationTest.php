@@ -239,4 +239,49 @@ final class QueueAndSchedulerIntegrationTest extends TestCase
         self::assertSame(0, $kernel->handle(['bin/console', 'queue:prune'])['exitCode']);
         self::assertSame(0, $kernel->handle(['bin/console', 'schedule:run'])['exitCode']);
     }
+
+    public function test_async_aimoderation_enqueues_job_and_resolves_pending_confession(): void
+    {
+        $extManager = $this->app->container()->get(\App\Extensions\ExtensionManager::class);
+        $queue = $this->app->container()->get(DatabaseQueue::class);
+        $worker = $this->app->container()->get(QueueWorker::class);
+        $hooks = $this->app->container()->get(HookDispatcherInterface::class);
+
+        self::assertInstanceOf(\App\Extensions\ExtensionManager::class, $extManager);
+        self::assertInstanceOf(DatabaseQueue::class, $queue);
+        self::assertInstanceOf(QueueWorker::class, $worker);
+        self::assertInstanceOf(HookDispatcherInterface::class, $hooks);
+
+        foreach (['menu', 'pagebuilder', 'confession', 'aimoderation'] as $slug) {
+            $extManager->install($slug);
+            $extManager->attach($slug);
+        }
+
+        $aiSettings = $this->app->container()->get(\Extensions\Aimoderation\Repositories\AimoderationSettingRepository::class);
+        self::assertInstanceOf(\Extensions\Aimoderation\Repositories\AimoderationSettingRepository::class, $aiSettings);
+        $aiSettings->upsert('enabled', '1');
+        $aiSettings->upsert('execution_mode', 'async');
+        $aiSettings->upsert('failure_policy', 'allow');
+
+        $aiService = $this->app->container()->get(\Extensions\Aimoderation\Services\AimoderationService::class);
+        self::assertInstanceOf(\Extensions\Aimoderation\Services\AimoderationService::class, $aiService);
+
+        $subject = new \App\DTO\ContentScreeningSubject(
+            'confession.create',
+            ['title' => 'Async Screening Title', 'body' => 'Async screening body text'],
+            \App\Enums\Locale::EN,
+        );
+        $initial = $aiService->screen(\App\DTO\ContentScreeningResult::allowed(), $subject);
+        self::assertTrue($initial->isFlagged());
+        self::assertSame(1, $queue->pendingCount(QueueName::MODERATION));
+
+        $resolvedEvents = [];
+        $hooks->addAction(HookName::CONTENT_SCREEN_RESOLVED, static function (\App\Hooks\HookContext $ctx) use (&$resolvedEvents): void {
+            $resolvedEvents[] = $ctx->all();
+        });
+
+        self::assertSame(1, $worker->workBatch(QueueName::MODERATION, 5));
+        self::assertCount(1, $resolvedEvents);
+        self::assertSame('allowed', $resolvedEvents[0]['decision'] ?? '');
+    }
 }

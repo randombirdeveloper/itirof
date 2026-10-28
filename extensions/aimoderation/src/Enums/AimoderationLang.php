@@ -22,6 +22,9 @@ enum AimoderationLang: string
     case ADMIN_DAILY_CAP = 'ext.aimoderation.admin.daily_cap';
     case ADMIN_TIMEOUT = 'ext.aimoderation.admin.timeout';
     case ADMIN_FAILURE_POLICY = 'ext.aimoderation.admin.failure_policy';
+    case ADMIN_EXECUTION_MODE = 'ext.aimoderation.admin.execution_mode';
+    case MODE_SYNC = 'ext.aimoderation.mode.sync';
+    case MODE_ASYNC = 'ext.aimoderation.mode.async';
     case ADMIN_SAVE_BTN = 'ext.aimoderation.admin.save_btn';
     case ADMIN_TEST_TITLE = 'ext.aimoderation.admin.test_title';
     case ADMIN_TEST_TEXT = 'ext.aimoderation.admin.test_text';

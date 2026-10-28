@@ -17,6 +17,7 @@ use Extensions\Aimoderation\AimoderationProvider;
 use Extensions\Aimoderation\DTO\Request\TestAimoderationSampleRequest;
 use Extensions\Aimoderation\DTO\Request\UpdateAimoderationSettingsRequest;
 use Extensions\Aimoderation\DTO\Response\AimoderationActionResponse;
+use Extensions\Aimoderation\Enums\AimoderationExecutionMode;
 use Extensions\Aimoderation\Enums\AimoderationFailurePolicy;
 use Extensions\Aimoderation\Enums\AimoderationLang;
 use Extensions\Aimoderation\Enums\AimoderationRoute;
@@ -58,6 +59,11 @@ final readonly class AimoderationAdminController
             'label' => $this->translator->get($fp->label(), [], $locale, AimoderationProvider::VENDOR_NAMESPACE),
         ], AimoderationFailurePolicy::cases());
 
+        $executionModes = array_map(fn(AimoderationExecutionMode $em): array => [
+            'value' => $em->value,
+            'label' => $this->translator->get($em->label(), [], $locale, AimoderationProvider::VENDOR_NAMESPACE),
+        ], AimoderationExecutionMode::cases());
+
         return $this->view->renderResponse(
             self::ADMIN_VIEW,
             [
@@ -73,6 +79,7 @@ final readonly class AimoderationAdminController
                 'providers' => $providers,
                 'fallback_options' => $fallbackOptions,
                 'policies' => $policies,
+                'execution_modes' => $executionModes,
             ],
         );
     }

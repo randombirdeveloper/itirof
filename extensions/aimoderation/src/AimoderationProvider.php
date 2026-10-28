@@ -8,6 +8,7 @@ use App\Contracts\AdminNavigationRegistryInterface;
 use App\Contracts\ContainerInterface;
 use App\Contracts\ExtensionProviderInterface;
 use App\Contracts\HookDispatcherInterface;
+use App\Contracts\JobRegistryInterface;
 use App\Contracts\RouterInterface;
 use App\Contracts\SeederInterface;
 use App\Enums\AdminNavGroup;
@@ -20,6 +21,7 @@ use Extensions\Aimoderation\Controllers\AimoderationAdminController;
 use Extensions\Aimoderation\Enums\AimoderationLang;
 use Extensions\Aimoderation\Enums\AimoderationPermission;
 use Extensions\Aimoderation\Enums\AimoderationRoute;
+use Extensions\Aimoderation\Jobs\AimoderationScreenJob;
 use Extensions\Aimoderation\Listeners\AimoderationScreenListener;
 use Extensions\Aimoderation\Repositories\AimoderationSettingRepository;
 use Extensions\Aimoderation\Repositories\AimoderationUsageRepository;
@@ -40,6 +42,7 @@ final class AimoderationProvider implements ExtensionProviderInterface
         $container->singleton(AimoderationUsageRepository::class);
         $container->singleton(AiProviderClient::class);
         $container->singleton(AimoderationService::class);
+        $container->singleton(AimoderationScreenJob::class);
         $container->singleton(AimoderationScreenListener::class);
         $container->singleton(AimoderationAdminController::class);
         $container->singleton(AimoderationDatabaseSeeder::class);
@@ -50,6 +53,13 @@ final class AimoderationProvider implements ExtensionProviderInterface
     public function boot(ContainerInterface $container, HookDispatcherInterface $hooks): void
     {
         $hooks->addFilter(HookName::CONTENT_SCREEN, AimoderationScreenListener::class, 50, self::EXTENSION_NAMESPACE);
+
+        if ($container->has(JobRegistryInterface::class)) {
+            $jobs = $container->get(JobRegistryInterface::class);
+            if ($jobs instanceof JobRegistryInterface) {
+                $jobs->register(AimoderationScreenJob::JOB_KEY, AimoderationScreenJob::class, self::EXTENSION_NAMESPACE);
+            }
+        }
 
         $router = $container->get(RouterInterface::class);
         if ($router instanceof RouterInterface) {

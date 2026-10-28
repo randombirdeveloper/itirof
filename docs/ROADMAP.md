@@ -227,8 +227,8 @@ The core stays domain-agnostic. Domain products are built as separate extensions
   - [x] Eliminate inline collaborator fallback instantiation in `ErrorHandlingMiddleware` and replace hardcoded `'fa-*'` icon strings in PHP with backed icon enums (`AdminIcon` and extension `*Icon` enums) enforced by architecture tests.
 - [x] **Phase 75 — Core Asynchronous Queue & Task Scheduler (`app/Queue`, `app/Scheduling`):**
   - [x] Add `QueueInterface`, `JobHandlerInterface`, `JobRegistryInterface`, `DatabaseQueue`, `RedisQueue`, `SyncQueue`, `QueueWorker`, `SchedulerInterface`, `CronExpression`, `queue_jobs`/`failed_jobs` migrations, and CLI `queue:*` / `schedule:run` commands.
-- [ ] **Phase 76 — Asynchronous AI Moderation Mode (`extensions/aimoderation`):**
-  - [ ] Add `sync`/`async` execution mode (`AimoderationScreenJob`) and `HookName::CONTENT_SCREEN_RESOLVED` callback dispatch for non-blocking content moderation.
+- [x] **Phase 76 — Asynchronous AI Moderation Mode (`extensions/aimoderation`):**
+  - [x] Add `sync`/`async` execution mode (`AimoderationScreenJob`) and `HookName::CONTENT_SCREEN_RESOLVED` callback dispatch for non-blocking content moderation.
 - [ ] **Phase 77 — Pre-Deployment Optimizer & Cache Warmup (`bin/console optimize` / `cache:warmup`):**
   - [ ] Add `CacheWarmerInterface`, `CacheOptimizer`, and CLI commands (`optimize`, `cache:warmup`, `optimize:clear`) to pre-compile realpath, SRI digest, i18n, component manifest, Twig template, and route caches.
 - [ ] **Phase 78 — Dynamic Admin Dashboard Widget Hook (`HookName::ADMIN_DASHBOARD_WIDGETS`):**

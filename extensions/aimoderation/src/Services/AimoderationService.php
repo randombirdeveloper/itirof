@@ -4,20 +4,26 @@ declare(strict_types=1);
 
 namespace Extensions\Aimoderation\Services;
 
+use App\Contracts\HookDispatcherInterface;
+use App\Contracts\QueueInterface;
 use App\Contracts\TranslatorInterface;
 use App\DTO\ContentScreeningResult;
 use App\DTO\ContentScreeningSubject;
+use App\Enums\HookName;
 use App\Enums\Locale;
+use App\Enums\QueueName;
 use App\Enums\ScreeningDecision;
 use App\I18n\Translator;
 use Extensions\Aimoderation\AimoderationProvider;
 use Extensions\Aimoderation\DTO\Request\TestAimoderationSampleRequest;
 use Extensions\Aimoderation\DTO\Request\UpdateAimoderationSettingsRequest;
 use Extensions\Aimoderation\Entities\AimoderationVerdict;
+use Extensions\Aimoderation\Enums\AimoderationExecutionMode;
 use Extensions\Aimoderation\Enums\AimoderationFailurePolicy;
 use Extensions\Aimoderation\Enums\AimoderationLang;
 use Extensions\Aimoderation\Enums\AiProvider;
 use Extensions\Aimoderation\Enums\ModerationCategory;
+use Extensions\Aimoderation\Jobs\AimoderationScreenJob;
 use Extensions\Aimoderation\Repositories\AimoderationSettingRepository;
 use Extensions\Aimoderation\Repositories\AimoderationUsageRepository;
 use Extensions\Aimoderation\Repositories\AimoderationVerdictRepository;
@@ -32,9 +38,11 @@ final readonly class AimoderationService
         private AimoderationUsageRepository $usage = new AimoderationUsageRepository(),
         private AiProviderClient $client = new AiProviderClient(),
         private TranslatorInterface $translator = new Translator(),
+        private ?QueueInterface $queue = null,
+        private ?HookDispatcherInterface $hooks = null,
     ) {}
 
-    public function screen(ContentScreeningResult $current, ContentScreeningSubject $subject): ContentScreeningResult
+    public function screen(ContentScreeningResult $current, ContentScreeningSubject $subject, bool $forceSync = false): ContentScreeningResult
     {
         if ($current->decision === ScreeningDecision::REJECTED) {
             return $current;
@@ -61,6 +69,25 @@ final readonly class AimoderationService
         $text = implode("\n", $combinedParts);
         $contentHash = hash('sha256', $text);
         $primary = AiProvider::tryFrom($this->settings->str($map, 'primary_provider', 'deepseek')) ?? AiProvider::DEEPSEEK;
+
+        $cached = $this->verdicts->findByHashAndProvider($contentHash, $primary->value);
+        if ($cached instanceof AimoderationVerdict) {
+            return $this->resultFromDecision($cached->decision(), $cached->topCategory(), $primaryField, $subject->locale, $current);
+        }
+
+        $mode = AimoderationExecutionMode::tryFrom($this->settings->str($map, 'execution_mode', 'sync')) ?? AimoderationExecutionMode::SYNC;
+        if (!$forceSync && $mode === AimoderationExecutionMode::ASYNC && $this->queue !== null) {
+            $this->queue->push(AimoderationScreenJob::JOB_KEY, [
+                'context' => $subject->context,
+                'fields' => $subject->fields,
+                'locale' => $subject->locale->value,
+                'actor_id' => $subject->actorId,
+                'content_hash' => $contentHash,
+            ], QueueName::MODERATION);
+
+            return ContentScreeningResult::flagged($primaryField, AimoderationProvider::VENDOR_NAMESPACE);
+        }
+
         $model = $this->settings->str($map, 'model', $primary->defaultModel());
         $fallbackRaw = $this->settings->str($map, 'fallback_provider', '');
         $rejectThreshold = max(20, min(100, $this->settings->num($map, 'reject_threshold', 70)));
@@ -68,11 +95,6 @@ final readonly class AimoderationService
         $dailyCap = max(10, $this->settings->num($map, 'daily_cap', 2000));
         $timeout = max(1, min(5, $this->settings->num($map, 'timeout_seconds', 3)));
         $failurePolicy = $this->settings->str($map, 'failure_policy', 'pending');
-
-        $cached = $this->verdicts->findByHashAndProvider($contentHash, $primary->value);
-        if ($cached instanceof AimoderationVerdict) {
-            return $this->resultFromDecision($cached->decision(), $cached->topCategory(), $primaryField, $subject->locale, $current);
-        }
 
         $today = gmdate('Y-m-d');
         if ($this->usage->getTodayRequestCount($today) >= $dailyCap) {
@@ -106,6 +128,28 @@ final readonly class AimoderationService
         $this->usage->incrementUsage($today, $usedProvider, $decision->value);
 
         return $this->resultFromDecision($decision->value, $topCategory, $primaryField, $subject->locale, $current);
+    }
+
+    public function evaluateQueuedJob(array $payload): ContentScreeningResult
+    {
+        $context = is_string($payload['context'] ?? null) ? $payload['context'] : '';
+        $fields = is_array($payload['fields'] ?? null) ? $payload['fields'] : [];
+        $rawLocale = is_string($payload['locale'] ?? null) ? $payload['locale'] : Locale::EN->value;
+        $locale = Locale::tryFrom($rawLocale) ?? Locale::EN;
+        $actorId = is_int($payload['actor_id'] ?? null) ? $payload['actor_id'] : null;
+
+        $subject = new ContentScreeningSubject($context, $fields, $locale, $actorId);
+        $result = $this->screen(ContentScreeningResult::allowed(), $subject, forceSync: true);
+
+        $this->hooks?->dispatch(HookName::CONTENT_SCREEN_RESOLVED, [
+            'context' => $context,
+            'fields' => $fields,
+            'decision' => $result->decision->value,
+            'content_hash' => is_string($payload['content_hash'] ?? null) ? $payload['content_hash'] : '',
+            'actor_id' => $actorId,
+        ]);
+
+        return $result;
     }
 
     public function testSample(TestAimoderationSampleRequest $request): array
@@ -145,6 +189,7 @@ final readonly class AimoderationService
         $primary = AiProvider::tryFrom($this->settings->str($map, 'primary_provider', 'deepseek')) ?? AiProvider::DEEPSEEK;
         $model = $this->settings->str($map, 'model', $primary->defaultModel());
         $policy = AimoderationFailurePolicy::tryFrom($this->settings->str($map, 'failure_policy', 'pending')) ?? AimoderationFailurePolicy::PENDING;
+        $mode = AimoderationExecutionMode::tryFrom($this->settings->str($map, 'execution_mode', 'sync')) ?? AimoderationExecutionMode::SYNC;
         $rejectThreshold = max(20, min(100, $this->settings->num($map, 'reject_threshold', 70)));
         $reviewThreshold = min($rejectThreshold, max(10, min(95, $this->settings->num($map, 'review_threshold', 45))));
 
@@ -158,6 +203,7 @@ final readonly class AimoderationService
             'daily_cap' => max(10, $this->settings->num($map, 'daily_cap', 2000)),
             'timeout_seconds' => max(1, min(5, $this->settings->num($map, 'timeout_seconds', 3))),
             'failure_policy' => $policy->value,
+            'execution_mode' => $mode->value,
         ];
     }
 
@@ -166,6 +212,7 @@ final readonly class AimoderationService
         $primary = AiProvider::tryFrom($request->primary_provider) ?? AiProvider::DEEPSEEK;
         $fallback = AiProvider::tryFrom($request->fallback_provider);
         $policy = AimoderationFailurePolicy::tryFrom($request->failure_policy) ?? AimoderationFailurePolicy::PENDING;
+        $mode = AimoderationExecutionMode::tryFrom($request->execution_mode) ?? AimoderationExecutionMode::SYNC;
         $model = trim($request->model) !== '' ? trim($request->model) : $primary->defaultModel();
         $rejectThreshold = max(20, min(100, $request->reject_threshold));
         $reviewThreshold = min($rejectThreshold, max(10, min(95, $request->review_threshold)));
@@ -179,6 +226,7 @@ final readonly class AimoderationService
         $this->settings->upsert('daily_cap', (string) max(10, $request->daily_cap));
         $this->settings->upsert('timeout_seconds', (string) max(1, min(5, $request->timeout_seconds)));
         $this->settings->upsert('failure_policy', $policy->value);
+        $this->settings->upsert('execution_mode', $mode->value);
 
         return $this->getSettings();
     }
@@ -189,14 +237,9 @@ final readonly class AimoderationService
         foreach ($this->verdicts->findRecent(25) as $v) {
             if ($v instanceof AimoderationVerdict) {
                 $verdicts[] = [
-                    'id' => (int) ($v->id() ?? 0),
-                    'provider' => $v->provider(),
-                    'model' => $v->model(),
-                    'decision' => $v->decision(),
-                    'top_category' => $v->topCategory(),
-                    'max_score' => $v->maxScore(),
-                    'latency_ms' => $v->latencyMs(),
-                    'created_at' => $v->createdAt(),
+                    'id' => (int) ($v->id() ?? 0), 'provider' => $v->provider(), 'model' => $v->model(),
+                    'decision' => $v->decision(), 'top_category' => $v->topCategory(),
+                    'max_score' => $v->maxScore(), 'latency_ms' => $v->latencyMs(), 'created_at' => $v->createdAt(),
                 ];
             }
         }

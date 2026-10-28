@@ -238,4 +238,16 @@ final class ConfessionRepository extends BaseRepository
     {
         return $confession->save();
     }
+
+    public function findLatestPendingByTitleAndBody(string $title, string $body): ?Confession
+    {
+        $entity = $this->query()
+            ->where(ConfessionColumn::STATUS, ConfessionStatus::PENDING->value)
+            ->where(ConfessionColumn::TITLE, $title)
+            ->where(ConfessionColumn::BODY, $body)
+            ->orderBy(ConfessionColumn::ID, SortDirection::DESC)
+            ->first();
+
+        return $entity instanceof Confession ? $entity : null;
+    }
 }

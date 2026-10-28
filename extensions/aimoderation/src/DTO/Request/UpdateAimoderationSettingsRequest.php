@@ -28,5 +28,7 @@ final readonly class UpdateAimoderationSettingsRequest
         public int $timeout_seconds = 4,
         #[Rule(RuleName::MAX_LENGTH, '16')]
         public string $failure_policy = 'pending',
+        #[Rule(RuleName::MAX_LENGTH, '16')]
+        public string $execution_mode = 'sync',
     ) {}
 }

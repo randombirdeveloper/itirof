@@ -83,6 +83,10 @@
                     {{ ui_input({type: 'number', name: 'timeout_seconds', value: settings.timeout_seconds|default(4), min: 1, max: 5}) }}
                 </div>
             </div>
+            <div class="form-field">
+                <label>{{ t('ext.aimoderation.admin.execution_mode', {}, 'vendor/aimoderation') }}</label>
+                {{ ui_select({name: 'execution_mode', options: execution_modes|default([]), selected: settings.execution_mode|default('sync')}) }}
+            </div>
             <div>
                 {{ ui_button({type: 'submit', variant: 'primary', icon: 'fa-solid fa-floppy-disk', label: t('ext.aimoderation.admin.save_btn', {}, 'vendor/aimoderation')}) }}
             </div>

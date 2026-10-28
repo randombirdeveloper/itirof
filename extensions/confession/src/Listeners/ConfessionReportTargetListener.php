@@ -43,4 +43,15 @@ final readonly class ConfessionReportTargetListener
 
         return $this->adminService->moderateReportTarget($type, $targetId, $action) ? true : $value;
     }
+
+    public function onScreenResolved(HookContext $context): void
+    {
+        $screenContext = $context->getString('context', '');
+        $fields = $context->get('fields', []);
+        $decision = $context->getString('decision', '');
+
+        if ($screenContext !== '' && is_array($fields) && $decision !== '') {
+            $this->adminService->applyScreenResolution($screenContext, $fields, $decision);
+        }
+    }
 }

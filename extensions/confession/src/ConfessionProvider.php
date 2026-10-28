@@ -147,6 +147,17 @@ final class ConfessionProvider implements ExtensionProviderInterface
             20,
             self::EXTENSION_NAMESPACE,
         );
+        $hooks->addAction(
+            \App\Enums\HookName::CONTENT_SCREEN_RESOLVED,
+            static function (\App\Hooks\HookContext $ctx) use ($container): void {
+                $listener = $container->get(\Extensions\Confession\Listeners\ConfessionReportTargetListener::class);
+                if ($listener instanceof \Extensions\Confession\Listeners\ConfessionReportTargetListener) {
+                    $listener->onScreenResolved($ctx);
+                }
+            },
+            20,
+            self::EXTENSION_NAMESPACE,
+        );
 
         $router = $container->get(RouterInterface::class);
         if ($router instanceof RouterInterface) {

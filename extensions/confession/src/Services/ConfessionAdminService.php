@@ -230,4 +230,29 @@ final readonly class ConfessionAdminService
 
         return false;
     }
+
+    public function applyScreenResolution(string $context, array $fields, string $decision): bool
+    {
+        if ($context !== 'confession.create') {
+            return false;
+        }
+        $title = is_string($fields['title'] ?? null) ? trim($fields['title']) : '';
+        $body = is_string($fields['body'] ?? null) ? trim($fields['body']) : '';
+        if ($title === '' || $body === '') {
+            return false;
+        }
+        $pending = $this->confessions->findLatestPendingByTitleAndBody($title, $body);
+        if (!$pending instanceof Confession || $pending->id() === null) {
+            return false;
+        }
+
+        if ($decision === 'rejected') {
+            return $this->moderateReportTarget('confession', $pending->id(), 'remove');
+        }
+        if ($decision === 'allowed' && !$this->settings->isModerationRequired()) {
+            return $this->moderateReportTarget('confession', $pending->id(), 'publish');
+        }
+
+        return false;
+    }
 }
