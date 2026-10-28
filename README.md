@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Framework
 
 A secure, modular, domain-agnostic PHP framework. It does not ship a fixed blog, forum, shop, or CMS in core — it ships the foundation those systems are built on, and every domain feature arrives as a self-contained **extension** rendered through an inheritable **theme**.
@@ -117,3 +118,7 @@ MEMORY.md       Live project state
 
 MIT License. See `LICENSE`.
 
+=======
+# itiraf
+It is a project which allowss users to share their confessions
+>>>>>>> c8919a5afd2fd25fccfdda412a6ccb27d53690a4
