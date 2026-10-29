@@ -3,8 +3,8 @@
 > Read this file first on every command. Update it after every command. Detailed split sections live in `docs/memory/inventory.md`, `docs/memory/testing.md`, and `docs/memory/decisions.md`.
 
 - **Last updated:** 2026-10-29
-- **Current roadmap phase:** Phase 99 complete (v2.1.4 — Full-Stack High-Concurrency Performance Overhaul: Boot Query Memoization, Speculation Rules Conservative Mode, PHP-FPM Pool Scaling, Service Worker Cache Fix)
-- **Last commit:** `baa5591`
+- **Current roadmap phase:** Phase 100 complete (v2.1.5 — Fix SRI Digest Mismatch via Service Worker Network-First, Asset Versioning & Font Preload URL Alignment)
+- **Last commit:** `pending`
 
 ## 1. Project Summary
 
@@ -16,7 +16,7 @@ Domain-agnostic PHP framework (`app/framework`, root namespace `App\`). No fixed
 |---|---|---|
 | PHP / MariaDB / Redis | PHP `8.5.11` CLI (`8.4.1-fpm-alpine3.20`), MariaDB `11.4.4`, Redis `7.4.1` | Strict PSR-4 (`App\`) + dynamic `Extensions\*` |
 | Twig / Composer | Twig `v3.30.0` (autoescape on), Composer `2.10.3` | Zero inline styles/scripts (`data-*` only) |
-| QA Suite | PHPUnit `12.5.40` (`195` tests, `744,640` assertions), PHPStan `2.3.1` (`level: max`, 0 errors across 1025 files), PHP-CS-Fixer `v3.75.0` (`@PER-CS2.0`) | Zero errors, zero warnings, zero comments |
+| QA Suite | PHPUnit `12.5.40` (`195` tests, `744,753` assertions), PHPStan `2.3.1` (`level: max`, 0 errors across 1025 files), PHP-CS-Fixer `v3.75.0` (`@PER-CS2.0`) | Zero errors, zero warnings, zero comments |
 
 ## 3. Directory Map
 
@@ -122,3 +122,4 @@ See [`docs/memory/decisions.md`](docs/memory/decisions.md) and [`docs/memory/tes
 | 2026-10-29 | Phase 97 (`v2.1.2`): Complete Full-Stack Performance Suite: JavaScript Bundle Aggregation (`bundle-app.min.js`), HTML Minification (`HtmlMinifier`), PWA Service Worker (`sw.js`), HTTP/2 Protocol (`http2 on`), and PHP OPcache Preload (`preload.php`) | `app/*`, `assets/*`, `deploy/*`, `docker/*`, `extensions/*`, `public/*`, `MEMORY.md`, `CHANGELOG.md` | `07cbaa3` |
 | 2026-10-29 | Phase 98 (`v2.1.3`): Fix CSP Speculation Rules Blocking (`CspNonceInterface`, `CspNonce`, `setCspNonceProvider`), Rebase Webfont URLs in `AssetBundler::minifyCss()` (`webfonts/*`), Add Webfonts Publishing Fallback, and Fix Web Vitals Route Translation & API Group | `app/*`, `extensions/performance/*`, `themes/*`, `resources/*`, `tests/*`, `MEMORY.md`, `CHANGELOG.md` | `a6cb0f1` |
 | 2026-10-29 | Phase 99 (`v2.1.4`): Full-Stack High-Concurrency Performance Overhaul: Dynamic schema table & attached extension memoization in worker RAM, settings map caching across `franchise`/`feed`/`backup`/`performance`, Speculation Rules conservative mode (prevent worker flood), PHP-FPM pool scaled to 20 workers, and Service Worker query-agnostic asset matching | `app/*`, `extensions/*`, `public/sw.js`, `docker/*`, `deploy/*`, `MEMORY.md`, `CHANGELOG.md` | `baa5591` |
+| 2026-10-29 | Phase 100 (`v2.1.5`): Fix SRI Digest Mismatch via Service Worker Network-First Strategy, Purge Obsolete Caches on Install/Activate, Add Content-Hash Versioning to `CacheOptimizer::warmupAssets()`, and Match Font Preload URLs to CSS `@font-face` Rules | `app/Assets/AssetLoader.php`, `app/Cache/CacheOptimizer.php`, `public/sw.js`, `assets/dist/loader.js`, `assets/src/js/loader.js`, `MEMORY.md`, `CHANGELOG.md` | `pending` |

@@ -140,7 +140,11 @@ final readonly class CacheOptimizer implements CacheWarmerInterface
             $sri = $this->assets->computeSri($rel);
             $paths[$rel] = $file;
             if ($sri !== null) {
-                $digests[$file] = ['sri' => $sri];
+                $content = $this->fileLoader->readFile($file);
+                $digests[$file] = [
+                    'sri' => $sri,
+                    'ver' => substr(hash('sha256', $content), 0, 10),
+                ];
             }
         }
 

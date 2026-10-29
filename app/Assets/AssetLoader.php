@@ -88,7 +88,9 @@ final class AssetLoader implements AssetLoaderInterface
             $rel = $as === 'script' ? 'modulepreload' : 'preload';
             $asAttr = $as !== 'script' ? ' as="' . htmlspecialchars($as, ENT_QUOTES, 'UTF-8') . '"' : '';
             $nonceAttr = $nonce !== null && $nonce !== '' ? ' nonce="' . htmlspecialchars($nonce, ENT_QUOTES, 'UTF-8') . '"' : '';
-            $tags[] = '<link rel="' . $rel . '" href="' . htmlspecialchars($this->url(is_string($item['path'] ?? null) ? $item['path'] : ''), ENT_QUOTES, 'UTF-8') . '"' . $asAttr . $type . $cross . $nonceAttr . '>';
+            $rawPath = is_string($item['path'] ?? null) ? $item['path'] : '';
+            $href = $this->url($rawPath, $as === 'font' ? '' : null);
+            $tags[] = '<link rel="' . $rel . '" href="' . htmlspecialchars($href, ENT_QUOTES, 'UTF-8') . '"' . $asAttr . $type . $cross . $nonceAttr . '>';
         }
 
         return implode("\n", $tags);
@@ -145,8 +147,7 @@ final class AssetLoader implements AssetLoaderInterface
 
     private function shouldUseBundle(): bool
     {
-        return $this->config->environment() !== Environment::TESTING
-            && $this->config->getBool(ConfigKey::ASSETS_BUNDLE, true);
+        return $this->config->environment() !== Environment::TESTING && $this->config->getBool(ConfigKey::ASSETS_BUNDLE, true);
     }
 
     private function resolveBundleFile(string $admin, string $app, ?string $fallback): ?string
@@ -277,8 +278,8 @@ final class AssetLoader implements AssetLoaderInterface
             }
         }
         $isAdmin = ($this->activeConditions['admin'] ?? false) === true;
-        $primary = $isAdmin ? $this->config->getString(ConfigKey::VIEW_ADMIN_THEME, 'admin-default') : $this->config->getString(ConfigKey::VIEW_ACTIVE_THEME, 'default');
-        $fallback = $isAdmin ? $this->config->getString(ConfigKey::VIEW_ACTIVE_THEME, 'default') : $this->config->getString(ConfigKey::VIEW_ADMIN_THEME, 'admin-default');
+        $primary = $this->config->getString($isAdmin ? ConfigKey::VIEW_ADMIN_THEME : ConfigKey::VIEW_ACTIVE_THEME, $isAdmin ? 'admin-default' : 'default');
+        $fallback = $this->config->getString($isAdmin ? ConfigKey::VIEW_ACTIVE_THEME : ConfigKey::VIEW_ADMIN_THEME, $isAdmin ? 'default' : 'admin-default');
         foreach ([$primary, $fallback] as $themeSlug) {
             $candidate = $this->fileConfig->path(FileConfig::THEMES, trim($themeSlug, '/') . '/' . FileConfig::ASSETS_DIST . '/' . $clean);
             if ($this->fileLoader->exists($candidate)) {

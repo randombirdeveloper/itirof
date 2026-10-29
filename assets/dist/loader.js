@@ -57,7 +57,9 @@ if (typeof document !== "undefined") {
 
 if (typeof navigator !== "undefined" && "serviceWorker" in navigator && typeof window !== "undefined") {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch(() => {});
+    navigator.serviceWorker.register("/sw.js", { scope: "/" }).then((reg) => {
+      reg.update().catch(() => {});
+    }).catch(() => {});
   }, { passive: true });
 }
 

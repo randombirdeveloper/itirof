@@ -1,14 +1,21 @@
-const CACHE_NAME = "itrifo-static-v2.1.1";
+const CACHE_NAME = "itrifo-static-v2.1.4";
 const PRECACHE = [
-  "/assets/dist/bundle-app.min.css",
-  "/assets/dist/bundle-app.min.js",
   "/assets/dist/webfonts/fa-solid-900.woff2",
   "/assets/dist/webfonts/outfit-latin.woff2"
 ];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(PRECACHE)).then(() => self.skipWaiting())
+    caches.keys().then((keys) =>
+      Promise.all(
+        keys.map((key) => {
+          if (key !== CACHE_NAME) {
+            return caches.delete(key);
+          }
+          return null;
+        })
+      )
+    ).then(() => caches.open(CACHE_NAME)).then((cache) => cache.addAll(PRECACHE)).then(() => self.skipWaiting())
   );
 });
 
@@ -33,19 +40,32 @@ self.addEventListener("fetch", (event) => {
     return;
   }
   if (url.pathname.startsWith("/assets/dist/")) {
-    event.respondWith(
-      caches.match(event.request, { ignoreSearch: true }).then((cached) => {
-        if (cached) {
-          return cached;
-        }
-        return fetch(event.request).then((response) => {
-          if (response && response.status === 200) {
-            const clone = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+    if (url.pathname.endsWith(".woff2") || url.pathname.endsWith(".woff") || url.pathname.endsWith(".ttf")) {
+      event.respondWith(
+        caches.match(event.request, { ignoreSearch: true }).then((cached) => {
+          if (cached) {
+            return cached;
           }
-          return response;
-        });
-      })
+          return fetch(event.request).then((response) => {
+            if (response && response.status === 200) {
+              const clone = response.clone();
+              caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+            }
+            return response;
+          });
+        })
+      );
+      return;
+    }
+
+    event.respondWith(
+      fetch(event.request).then((response) => {
+        if (response && response.status === 200) {
+          const clone = response.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+        }
+        return response;
+      }).catch(() => caches.match(event.request))
     );
   }
 });
