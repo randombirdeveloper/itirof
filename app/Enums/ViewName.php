@@ -27,6 +27,7 @@ enum ViewName: string
     case ADMIN_AUDIT_LOGS = 'admin/audit_logs.twig';
     case ERROR_PAGE = 'errors/error.twig';
     case ERROR_STATE = 'components/error-state.twig';
+    case MEDIA_PICTURE = 'components/media/picture.twig';
 
     public function label(): string
     {

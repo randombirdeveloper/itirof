@@ -93,17 +93,45 @@ final readonly class MediaService
         if (!$item instanceof MediaItem) {
             return;
         }
-        $w = $item->width() ?? 320;
-        $h = $item->height() ?? 240;
-        $this->variants->upsertVariant(
-            $itemId,
-            'thumb',
-            $item->filename(),
-            $item->mimeType(),
-            min(320, max(1, $w)),
-            min(240, max(1, $h)),
-            $item->sizeBytes(),
-        );
+
+        $variants = $this->processor->generateResponsiveVariants($item->filename(), $item->mimeType());
+        if ($variants === []) {
+            $w = $item->width() ?? 320;
+            $h = $item->height() ?? 240;
+            $this->variants->upsertVariant(
+                $itemId,
+                'thumb',
+                $item->filename(),
+                $item->mimeType(),
+                min(320, max(1, $w)),
+                min(240, max(1, $h)),
+                $item->sizeBytes(),
+            );
+
+            return;
+        }
+
+        foreach ($variants as $v) {
+            if (!is_array($v)) {
+                continue;
+            }
+            $vKey = is_string($v['key'] ?? null) ? $v['key'] : '';
+            $vFilename = is_string($v['filename'] ?? null) ? $v['filename'] : '';
+            $vMime = is_string($v['mime'] ?? null) ? $v['mime'] : 'image/webp';
+            $vWidth = is_int($v['width'] ?? null) ? $v['width'] : 320;
+            $vHeight = is_int($v['height'] ?? null) ? $v['height'] : 240;
+            $vSize = is_int($v['size'] ?? null) ? $v['size'] : 0;
+
+            $this->variants->upsertVariant(
+                $itemId,
+                $vKey,
+                $vFilename,
+                $vMime,
+                $vWidth,
+                $vHeight,
+                $vSize,
+            );
+        }
     }
 
     public function updateMetadata(UpdateMediaMetadataRequest $request): array

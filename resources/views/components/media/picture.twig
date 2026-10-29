@@ -1,0 +1,22 @@
+<picture{% if picture_class %} class="{{ picture_class }}"{% endif %}>
+    {% if srcset_avif %}
+        <source type="image/avif" srcset="{{ srcset_avif }}"{% if sizes %} sizes="{{ sizes }}"{% endif %}>
+    {% endif %}
+    {% if srcset_webp or webp_src %}
+        <source type="image/webp" srcset="{{ srcset_webp|default(webp_src) }}"{% if sizes %} sizes="{{ sizes }}"{% endif %}>
+    {% endif %}
+    {% if srcset %}
+        <source srcset="{{ srcset }}"{% if sizes %} sizes="{{ sizes }}"{% endif %}>
+    {% endif %}
+    <img
+        src="{{ src }}"
+        alt="{{ alt|default('') }}"
+        {% if width %}width="{{ width }}"{% endif %}
+        {% if height %}height="{{ height }}"{% endif %}
+        loading="{{ loading|default('lazy') }}"
+        decoding="{{ decoding|default('async') }}"
+        {% if fetchpriority %}fetchpriority="{{ fetchpriority }}"{% endif %}
+        {% if class %}class="{{ class }}"{% endif %}
+        {% if style %}style="{{ style }}"{% endif %}
+    >
+</picture>

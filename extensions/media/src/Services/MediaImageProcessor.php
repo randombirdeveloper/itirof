@@ -46,6 +46,78 @@ final readonly class MediaImageProcessor
         ];
     }
 
+    public function generateResponsiveVariants(string $relativePath, string $mime): array
+    {
+        $fullPath = $this->fileConfig->path(FileConfig::UPLOAD_DIR, $relativePath);
+        if (!is_file($fullPath) || !str_starts_with($mime, 'image/')) {
+            return [];
+        }
+
+        $bytes = $this->fileLoader->readFile($fullPath);
+        if ($bytes === '') {
+            return [];
+        }
+
+        $origW = 1280;
+        $origH = 720;
+        if (function_exists('getimagesizefromstring')) {
+            $dims = getimagesizefromstring($bytes);
+            if (is_array($dims)) {
+                $origW = max(1, (int) $dims[0]);
+                $origH = max(1, (int) $dims[1]);
+            }
+        }
+
+        $breakpoints = [
+            'thumb' => 320,
+            'medium' => 640,
+            'large' => 960,
+            'xlarge' => 1280,
+        ];
+
+        $relDir = dirname($relativePath);
+        $baseName = pathinfo($relativePath, PATHINFO_FILENAME);
+        $results = [];
+
+        foreach ($breakpoints as $key => $maxW) {
+            $scale = min($maxW / $origW, 1.0);
+            $targetW = max(1, (int) round($origW * $scale));
+            $targetH = max(1, (int) round($origH * $scale));
+
+            $variantFilename = ($relDir === '.' || $relDir === '' ? '' : $relDir . '/') . $baseName . '_' . $key . '.webp';
+            $targetFullPath = $this->fileConfig->path(FileConfig::UPLOAD_DIR, $variantFilename);
+
+            if (function_exists('imagecreatefromstring') && function_exists('imagewebp')) {
+                $src = imagecreatefromstring($bytes);
+                if ($src !== false) {
+                    $target = imagecreatetruecolor($targetW, $targetH);
+                    imagealphablending($target, false);
+                    imagesavealpha($target, true);
+                    imagecopyresampled($target, $src, 0, 0, 0, 0, $targetW, $targetH, $origW, $origH);
+                    imagewebp($target, $targetFullPath, 85);
+                    imagedestroy($target);
+                    imagedestroy($src);
+                }
+            } else {
+                $this->fileLoader->writeFile($targetFullPath, $bytes);
+            }
+
+            $size = is_file($targetFullPath) ? (int) filesize($targetFullPath) : strlen($bytes);
+
+            $results[] = [
+                'key' => $key,
+                'filename' => basename($variantFilename),
+                'relative_path' => $variantFilename,
+                'mime' => 'image/webp',
+                'width' => $targetW,
+                'height' => $targetH,
+                'size' => $size,
+            ];
+        }
+
+        return $results;
+    }
+
     public function stripJpegExif(string $bytes): string
     {
         if (!str_starts_with($bytes, "\xFF\xD8")) {

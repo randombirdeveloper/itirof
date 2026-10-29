@@ -255,7 +255,7 @@ final class TwigRenderer implements ViewRendererInterface
         $env->addFunction(new TwigFunction('localized_date', fn(DateTimeInterface|string $date): string => $this->localizedDate->format($date)));
         $env->addFunction(new TwigFunction('format_number', fn(int|float $number, int $decimals = 0): string => $this->formatter->number($number, $decimals)));
         $env->addFunction(new TwigFunction('admin_sidebar', fn(string $activePageName = '', string $sidebarState = 'expanded'): Markup => $this->markup($this->adminSidebarRenderer !== null ? ($this->adminSidebarRenderer)($activePageName, $sidebarState) : '')));
-        foreach (['ui_input' => ViewName::FORM_INPUT, 'ui_textarea' => ViewName::FORM_TEXTAREA, 'ui_select' => ViewName::FORM_SELECT, 'ui_checkbox' => ViewName::FORM_CHECKBOX, 'ui_button' => ViewName::FORM_BUTTON] as $fnName => $viewEnum) {
+        foreach (['ui_input' => ViewName::FORM_INPUT, 'ui_textarea' => ViewName::FORM_TEXTAREA, 'ui_select' => ViewName::FORM_SELECT, 'ui_checkbox' => ViewName::FORM_CHECKBOX, 'ui_button' => ViewName::FORM_BUTTON, 'ui_picture' => ViewName::MEDIA_PICTURE] as $fnName => $viewEnum) {
             $env->addFunction(new TwigFunction($fnName, function (array $props = []) use ($viewEnum): Markup {
                 if (isset($props['data']) && is_array($props['data'])) {
                     $props['data'] = array_filter($props['data'], static fn(mixed $k): bool => is_string($k) && preg_match('/^[a-zA-Z0-9_-]+$/', $k) === 1, ARRAY_FILTER_USE_KEY);
