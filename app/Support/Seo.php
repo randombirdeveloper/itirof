@@ -19,6 +19,7 @@ final class Seo implements SeoInterface
 {
     private string $title = '';
     private string $description = '';
+    private string $keywords = '';
     private string $canonical = '';
     private string $robots = '';
     private array $og = [];
@@ -45,6 +46,13 @@ final class Seo implements SeoInterface
     public function setDescription(string $description): self
     {
         $this->description = $this->sanitizer->cleanText($description);
+
+        return $this;
+    }
+
+    public function setKeywords(string $keywords): self
+    {
+        $this->keywords = $this->sanitizer->cleanText($keywords);
 
         return $this;
     }
@@ -153,6 +161,10 @@ final class Seo implements SeoInterface
             $tags[] = '<meta name="description" content="' . $escapedDesc . '">';
             $tags[] = '<meta property="og:description" content="' . $escapedDesc . '">';
             $tags[] = '<meta name="twitter:description" content="' . $escapedDesc . '">';
+        }
+
+        if ($this->keywords !== '') {
+            $tags[] = '<meta name="keywords" content="' . $this->sanitizer->escapeAttribute($this->keywords) . '">';
         }
 
         if ($this->robots !== '') {

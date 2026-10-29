@@ -1,0 +1,39 @@
+{
+  "name": "vendor/seo",
+  "version": "1.0.0",
+  "description_key": "ext.seo.admin.title",
+  "type": "extension",
+  "scope": "platform",
+  "namespace": "Extensions\\Seo",
+  "provider": "Extensions\\Seo\\SeoProvider",
+  "requires": {
+    "php": "^8.4",
+    "core": "^1.0"
+  },
+  "dependencies": {},
+  "permissions": [
+    "seo.view",
+    "seo.manage",
+    "seo.settings"
+  ],
+  "hooks": {
+    "actions": {},
+    "filters": {
+      "site.resolve": [
+        "Extensions\\Seo\\Listeners\\SeoRedirectListener"
+      ],
+      "seo.meta_build": [
+        "Extensions\\Seo\\Listeners\\SeoMetaBuildListener"
+      ]
+    }
+  },
+  "migrations": "database/migrations",
+  "middleware": [],
+  "assets": {
+    "css": [],
+    "js": []
+  },
+  "translations": "resources/lang",
+  "views": "resources/views",
+  "components": []
+}

@@ -255,7 +255,7 @@ final class Router implements RouterInterface
             return $this->translator->get($slugKey, locale: $locale);
         }
 
-        return str_replace('.', '/', $shortKey);
+        return preg_match('/\.[a-z0-9]+$/i', $shortKey) === 1 ? $shortKey : str_replace('.', '/', $shortKey);
     }
 
     private function buildCompiledEntry(RouteDefinition $route, Locale $locale, ?Locale $locked, string $pathPattern): array

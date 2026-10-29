@@ -12,6 +12,8 @@ interface SeoInterface
 
     public function setDescription(string $description): self;
 
+    public function setKeywords(string $keywords): self;
+
     public function setCanonical(string $url): self;
 
     public function setRobots(string $directives): self;
