@@ -113,18 +113,16 @@ final readonly class AssetBundler
     private function writeDistArtifacts(string $outputDistPath, string $content): void
     {
         $clean = ltrim($outputDistPath, '/');
-        foreach ([FileConfig::PUBLIC_ASSETS_DIST, FileConfig::ASSETS_DIST] as $base) {
-            $target = $this->fileConfig->path($base, $clean);
-            $dir = dirname($target);
-            if (!is_dir($dir)) {
-                mkdir($dir, 0775, true);
-            }
-            $this->fileLoader->writeFile($target, $content);
-            if (function_exists('gzencode')) {
-                $gz = gzencode($content, 9);
-                if (is_string($gz)) {
-                    $this->fileLoader->writeFile($target . '.gz', $gz);
-                }
+        $target = $this->fileConfig->path(FileConfig::PUBLIC_ASSETS_DIST, $clean);
+        $dir = dirname($target);
+        if (!is_dir($dir)) {
+            mkdir($dir, 0775, true);
+        }
+        $this->fileLoader->writeFile($target, $content);
+        if (function_exists('gzencode')) {
+            $gz = gzencode($content, 9);
+            if (is_string($gz)) {
+                $this->fileLoader->writeFile($target . '.gz', $gz);
             }
         }
     }

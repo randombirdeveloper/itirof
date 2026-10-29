@@ -6,6 +6,7 @@ return [
     'enums.http_status.ok' => 'Tamam',
     'enums.http_status.created' => 'Oluşturuldu',
     'enums.http_status.no_content' => 'İçerik Yok',
+    'enums.http_status.not_modified' => 'Değiştirilmedi',
     'enums.http_status.found' => 'Bulundu',
     'enums.http_status.bad_request' => 'Hatalı İstek',
     'enums.http_status.unauthorized' => 'Yetkisiz',

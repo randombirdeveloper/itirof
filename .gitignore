@@ -12,4 +12,5 @@
 /.php-cs-fixer.cache
 /phpstan.resultCache.php
 /public/assets/dist
+/assets/dist/bundle-theme.*
 /designitiraf/

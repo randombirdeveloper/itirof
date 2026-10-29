@@ -44,6 +44,7 @@ enum LangKey: string
     case HTTP_OK = 'enums.http_status.ok';
     case HTTP_CREATED = 'enums.http_status.created';
     case HTTP_NO_CONTENT = 'enums.http_status.no_content';
+    case HTTP_NOT_MODIFIED = 'enums.http_status.not_modified';
     case HTTP_FOUND = 'enums.http_status.found';
     case HTTP_BAD_REQUEST = 'enums.http_status.bad_request';
     case HTTP_UNAUTHORIZED = 'enums.http_status.unauthorized';

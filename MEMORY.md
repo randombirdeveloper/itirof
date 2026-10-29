@@ -3,8 +3,8 @@
 > Read this file first on every command. Update it after every command. Detailed split sections live in `docs/memory/inventory.md`, `docs/memory/testing.md`, and `docs/memory/decisions.md`.
 
 - **Last updated:** 2026-10-29
-- **Current roadmap phase:** Phase 86 complete (Phase 86: Font Awesome Swap Mode & Core Web Vitals CLS/INP)
-- **Last commit:** `992718f`
+- **Current roadmap phase:** Phase 87 complete (Phase 87: Web Server, Nginx Tuning, OPcache JIT & ETag / 304 Support)
+- **Last commit:** `dce0803`
 
 ## 1. Project Summary
 
@@ -16,7 +16,7 @@ Domain-agnostic PHP framework (`app/framework`, root namespace `App\`). No fixed
 |---|---|---|
 | PHP / MariaDB / Redis | PHP `8.5.11` CLI (`8.4.1-fpm-alpine3.20`), MariaDB `11.4.4`, Redis `7.4.1` | Strict PSR-4 (`App\`) + dynamic `Extensions\*` |
 | Twig / Composer | Twig `v3.30.0` (autoescape on), Composer `2.10.3` | Zero inline styles/scripts (`data-*` only) |
-| QA Suite | PHPUnit `12.5.40` (`156` tests, `681,118` assertions), PHPStan `2.3.1` (`level: max`), PHP-CS-Fixer `v3.75.0` (`@PER-CS2.0`) | Zero errors, zero warnings |
+| QA Suite | PHPUnit `12.5.40` (`161` tests, `690,012` assertions), PHPStan `2.3.1` (`level: max`), PHP-CS-Fixer `v3.75.0` (`@PER-CS2.0`) | Zero errors, zero warnings |
 
 ## 3. Directory Map
 
@@ -108,4 +108,5 @@ See [`docs/memory/decisions.md`](docs/memory/decisions.md) and [`docs/memory/tes
 | 2026-10-29 | Phase 83 (`v2.0.0`): Provision & attach all 4 new extensions (`media`, `notification`, `two-factor`, `backup`) in live container, publish assets, warm 6 platform caches (`bin/console optimize`), pass full QA gate (`156` PHPUnit tests / `681,118` assertions, PHPStan `level: max` `0` errors, PHP-CS-Fixer `921` files), and synchronize `CHANGELOG.md`, `README.md`, `docs/ROADMAP.md`, `docs/memory/*`, and `MEMORY.md` | `CHANGELOG.md`, `README.md`, `docs/ROADMAP.md`, `docs/memory/{inventory,testing}.md`, `MEMORY.md` | `992718f` |
 | 2026-10-29 | Phase 84: Core `SeoInterface` & `App\Support\Seo` Enhancement and Theme `<head>` Integration (`setRobots`, `setOpenGraph`, `setTwitterCard`, `setPaginationLinks`, `addSchemaGraph`, JSON-LD schema builder with CSP nonce, `seo_meta()` Twig function, `SEO_META_BUILD`/`SEO_SITEMAP_ENTRIES` hook enums, layout integration across `themes/default` and `resources/views`) | `app/Contracts/SeoInterface.php`, `app/Support/Seo.php`, `app/Enums/HookName.php`, `app/View/TwigRenderer.php`, `app/Kernel/Providers/ViewServiceProvider.php`, `themes/default/views/layout.twig`, `resources/views/layout.twig`, `tests/*`, `docs/ROADMAP.md`, `MEMORY.md` | `babb3ea` |
 | 2026-10-29 | Phase 85: `AssetLoader` Minification, Bundle Pipeline, Preloads & Conditional Assets (`AssetBundler` CSS/JS minifier + `gzencode(..., 9)` pre-compression in `AssetsPublishCommand`, `registerPreload()` / `renderPreloads()`, `asset_preloads()` in Twig, condition-aware asset registration in `ExtensionRegistrar`) | `app/Assets/{AssetBundler,AssetLoader}.php`, `app/Console/Commands/AssetsPublishCommand.php`, `app/Contracts/AssetLoaderInterface.php`, `app/Extensions/ExtensionRegistrar.php`, `app/Kernel/Providers/ViewServiceProvider.php`, `app/View/TwigRenderer.php`, `themes/default/views/layout.twig`, `resources/views/layout.twig`, `tests/Unit/Assets/AssetLoaderTest.php`, `docs/ROADMAP.md`, `MEMORY.md` | `e05b57b` |
-| 2026-10-29 | Phase 86: Font Awesome Swap Mode & Core Web Vitals CLS/INP (`font-display: swap` in `icons.css`, critical WOFF2 font preloads in `ThemeManager` & `themes/default/theme.json`, and non-blocking `requestIdleCallback` module initialization in `loader.js`) | `themes/default/assets/dist/css/icons.css`, `public/assets/dist/css/icons.css`, `themes/default/theme.json`, `app/Extensions/ThemeManager.php`, `assets/src/js/loader.js`, `public/assets/dist/loader.js`, `docs/ROADMAP.md`, `MEMORY.md` | `HEAD` |
+| 2026-10-29 | Phase 86: Font Awesome Swap Mode & Core Web Vitals CLS/INP (`font-display: swap` in `icons.css`, critical WOFF2 font preloads in `ThemeManager` & `themes/default/theme.json`, and non-blocking `requestIdleCallback` module initialization in `loader.js`) | `themes/default/assets/dist/css/icons.css`, `public/assets/dist/css/icons.css`, `themes/default/theme.json`, `app/Extensions/ThemeManager.php`, `assets/src/js/loader.js`, `public/assets/dist/loader.js`, `docs/ROADMAP.md`, `MEMORY.md` | `dce0803` |
+| 2026-10-29 | Phase 87: Web Server, Nginx Tuning, OPcache JIT & ETag / 304 Support (`HttpStatus::NOT_MODIFIED = 304`, `LangKey::HTTP_NOT_MODIFIED` enums & translations, automatic `xxh128` body ETag and 304 Not Modified generation in `SecurityHeadersMiddleware`, `gzip_static on` and `open_file_cache` in `default.conf` & `nginx.vps.conf`, OPcache JIT 1255 & realpath cache in `php.prod.ini`, AVIF/365d cache headers in `.htaccess` and `htaccess.apache`, and `SecurityHeadersMiddlewareTest`) | `app/Enums/{HttpStatus,LangKey}.php`, `resources/lang/{en,tr}/enums.php`, `app/Middleware/SecurityHeadersMiddleware.php`, `app/Assets/AssetLoader.php`, `docker/nginx/default.conf`, `deploy/hosting/nginx.vps.conf`, `docker/php/php.prod.ini`, `public/.htaccess`, `deploy/hosting/htaccess.apache`, `tests/Unit/Http/SecurityHeadersMiddlewareTest.php`, `MEMORY.md` | `HEAD` |

@@ -14,6 +14,7 @@ use App\Enums\LangKey;
 use App\Enums\MiddlewareGroup;
 use App\Enums\MiddlewareName;
 use App\Exceptions\SecurityException;
+use App\Http\Message\Response;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\MiddlewareInterface;
@@ -57,8 +58,32 @@ final readonly class SecurityHeadersMiddleware implements MiddlewareInterface
             $response = $response->withHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
         }
 
-        if ($requestWithNonce->getAttribute('user_id') !== null || $response->hasHeader('Set-Cookie')) {
+        $isAuthOrCookie = $requestWithNonce->getAttribute('user_id') !== null || $response->hasHeader('Set-Cookie');
+        if ($isAuthOrCookie) {
             $response = $response->withHeader('Cache-Control', 'no-store, private');
+        } elseif ($request->getMethod() === 'GET' && $response->getStatusCode() === HttpStatus::OK->value) {
+            $bodyContent = (string) $response->getBody();
+            if ($response->getBody()->isSeekable()) {
+                $response->getBody()->rewind();
+            }
+            $etag = 'W/"' . hash('xxh128', $bodyContent) . '"';
+            $response = $response->withHeader('ETag', $etag);
+            if (!$response->hasHeader('Cache-Control')) {
+                $response = $response->withHeader('Cache-Control', 'public, max-age=0, must-revalidate');
+            }
+            $ifNoneMatch = trim($request->getHeaderLine('If-None-Match'));
+            if ($ifNoneMatch !== '' && ($ifNoneMatch === $etag || $ifNoneMatch === '*')) {
+                return new Response(
+                    HttpStatus::NOT_MODIFIED->value,
+                    [
+                        'ETag' => $etag,
+                        'Cache-Control' => 'public, max-age=0, must-revalidate',
+                        'Content-Security-Policy' => $csp,
+                        'X-Content-Type-Options' => 'nosniff',
+                        'Referrer-Policy' => 'strict-origin-when-cross-origin',
+                    ],
+                );
+            }
         }
 
         return $response;

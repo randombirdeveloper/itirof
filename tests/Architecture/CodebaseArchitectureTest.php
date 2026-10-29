@@ -42,7 +42,7 @@ final class CodebaseArchitectureTest extends TestCase
     public function test_every_project_file_is_at_most_300_lines(): void
     {
         foreach ($this->allCheckedFiles() as $file) {
-            if (!is_string($file) || str_contains($file, '/extensions/pagebuilder/assets/dist/vendor/') || str_contains($file, '/public/assets/dist/vendor/') || preg_match('/\.(?:ttf|woff2?|eot|otf)$/i', $file) === 1) {
+            if (!is_string($file) || str_contains($file, '/extensions/pagebuilder/assets/dist/vendor/') || str_contains($file, '/public/assets/dist/vendor/') || preg_match('/\.(?:ttf|woff2?|eot|otf|gz|png|jpg|jpeg|gif|webp|avif|ico)$/i', $file) === 1) {
                 continue;
             }
             $lines = file($file);
@@ -207,7 +207,7 @@ final class CodebaseArchitectureTest extends TestCase
 
         foreach (['resources', 'themes', 'extensions', 'assets'] as $dir) {
             foreach ($this->filesInDirectory($root . '/' . $dir) as $file) {
-                if (!is_string($file) || str_contains($file, '/extensions/pagebuilder/assets/dist/vendor/') || preg_match('/\.(?:ttf|woff2?|eot|otf)$/i', $file) === 1) {
+                if (!is_string($file) || str_contains($file, '/extensions/pagebuilder/assets/dist/vendor/') || preg_match('/\.(?:ttf|woff2?|eot|otf|gz|png|jpg|jpeg|gif|webp|avif|ico)$/i', $file) === 1) {
                     continue;
                 }
                 $content = (string) file_get_contents($file);

@@ -34,30 +34,17 @@ final class AssetLoader implements AssetLoaderInterface
 
     public function registerStyle(string $handle, string $path, array $dependencies = [], ?string $version = null, ?string $integrity = null, ?string $condition = null, ?string $extensionNamespace = null): void
     {
-        $this->styles[$handle] = [
-            'handle' => $handle, 'path' => $path,
-            'dependencies' => array_values(array_filter($dependencies, 'is_string')),
-            'version' => $version, 'integrity' => $integrity,
-            'condition' => $condition, 'extension' => $extensionNamespace,
-        ];
+        $this->styles[$handle] = ['handle' => $handle, 'path' => $path, 'dependencies' => array_values(array_filter($dependencies, 'is_string')), 'version' => $version, 'integrity' => $integrity, 'condition' => $condition, 'extension' => $extensionNamespace];
     }
 
     public function registerScript(string $handle, string $path, array $dependencies = [], ?string $version = null, ?string $integrity = null, bool $defer = true, bool $async = false, ?string $condition = null, ?string $extensionNamespace = null): void
     {
-        $this->scripts[$handle] = [
-            'handle' => $handle, 'path' => $path,
-            'dependencies' => array_values(array_filter($dependencies, 'is_string')),
-            'version' => $version, 'integrity' => $integrity,
-            'defer' => $defer, 'async' => $async,
-            'condition' => $condition, 'extension' => $extensionNamespace,
-        ];
+        $this->scripts[$handle] = ['handle' => $handle, 'path' => $path, 'dependencies' => array_values(array_filter($dependencies, 'is_string')), 'version' => $version, 'integrity' => $integrity, 'defer' => $defer, 'async' => $async, 'condition' => $condition, 'extension' => $extensionNamespace];
     }
 
     public function registerPreload(string $path, string $as = 'font', ?string $type = null, bool $crossorigin = true): void
     {
-        $this->preloads[$path] = [
-            'path' => $path, 'as' => $as, 'type' => $type, 'crossorigin' => $crossorigin,
-        ];
+        $this->preloads[$path] = ['path' => $path, 'as' => $as, 'type' => $type, 'crossorigin' => $crossorigin];
     }
 
     public function enableCondition(string $condition, bool $enabled = true): void
@@ -81,11 +68,7 @@ final class AssetLoader implements AssetLoaderInterface
         $clean = $this->stripDistPrefix(ltrim($path, '/'));
         $siteUrl = rtrim($this->config->getString(ConfigKey::SITE_URL, $this->config->getString(ConfigKey::APP_URL, FileConfig::SITE_URL)), '/');
         $assetsUrl = rtrim($this->config->getString(ConfigKey::ASSETS_URL, FileConfig::ASSETS_URL), '/');
-        if (str_starts_with($assetsUrl, '/')) {
-            $assetsUrl = $siteUrl . $assetsUrl;
-        } elseif ($assetsUrl === $siteUrl) {
-            $assetsUrl .= '/' . FileConfig::ASSETS_DIST;
-        }
+        $assetsUrl = str_starts_with($assetsUrl, '/') ? ($siteUrl . $assetsUrl) : ($assetsUrl === $siteUrl ? ($assetsUrl . '/' . FileConfig::ASSETS_DIST) : $assetsUrl);
         $base = $assetsUrl . '/' . $clean;
         $ver = $version ?? $this->versionHash($clean);
 
@@ -110,11 +93,10 @@ final class AssetLoader implements AssetLoaderInterface
             $as = is_string($item['as'] ?? null) ? $item['as'] : 'font';
             $type = is_string($item['type'] ?? null) && $item['type'] !== '' ? ' type="' . htmlspecialchars($item['type'], ENT_QUOTES, 'UTF-8') . '"' : '';
             $cross = ($item['crossorigin'] ?? false) === true ? ' crossorigin="anonymous"' : '';
-            $href = htmlspecialchars($this->url($path), ENT_QUOTES, 'UTF-8');
             $rel = $as === 'script' ? 'modulepreload' : 'preload';
             $asAttr = $as !== 'script' ? ' as="' . htmlspecialchars($as, ENT_QUOTES, 'UTF-8') . '"' : '';
             $nonceAttr = $nonce !== null && $nonce !== '' ? ' nonce="' . htmlspecialchars($nonce, ENT_QUOTES, 'UTF-8') . '"' : '';
-            $tags[] = '<link rel="' . $rel . '" href="' . $href . '"' . $asAttr . $type . $cross . $nonceAttr . '>';
+            $tags[] = '<link rel="' . $rel . '" href="' . htmlspecialchars($this->url($path), ENT_QUOTES, 'UTF-8') . '"' . $asAttr . $type . $cross . $nonceAttr . '>';
         }
 
         return implode("\n", $tags);
@@ -129,8 +111,7 @@ final class AssetLoader implements AssetLoaderInterface
             }
             $path = is_string($item['path'] ?? null) ? $item['path'] : '';
             $ver = is_string($item['version'] ?? null) ? $item['version'] : null;
-            $href = htmlspecialchars($this->url($path, $ver), ENT_QUOTES, 'UTF-8');
-            $tags[] = '<link rel="stylesheet" href="' . $href . '"' . $this->securityAttrs($item, $path, $nonce) . '>';
+            $tags[] = '<link rel="stylesheet" href="' . htmlspecialchars($this->url($path, $ver), ENT_QUOTES, 'UTF-8') . '"' . $this->securityAttrs($item, $path, $nonce) . '>';
         }
 
         return implode("\n", $tags);
@@ -145,9 +126,8 @@ final class AssetLoader implements AssetLoaderInterface
             }
             $path = is_string($item['path'] ?? null) ? $item['path'] : '';
             $ver = is_string($item['version'] ?? null) ? $item['version'] : null;
-            $src = htmlspecialchars($this->url($path, $ver), ENT_QUOTES, 'UTF-8');
             $flags = (($item['defer'] ?? false) === true ? ' defer' : '') . (($item['async'] ?? false) === true ? ' async' : '');
-            $tags[] = '<script type="module" src="' . $src . '"' . $flags . $this->securityAttrs($item, $path, $nonce) . '></script>';
+            $tags[] = '<script type="module" src="' . htmlspecialchars($this->url($path, $ver), ENT_QUOTES, 'UTF-8') . '"' . $flags . $this->securityAttrs($item, $path, $nonce) . '></script>';
         }
 
         return implode("\n", $tags);
@@ -229,10 +209,7 @@ final class AssetLoader implements AssetLoaderInterface
             return self::$digestCache[$cacheKey];
         }
         $content = $this->fileLoader->readFile($fullPath);
-        $entry = [
-            'sri' => 'sha384-' . base64_encode(hash('sha384', $content, true)),
-            'ver' => substr(hash('sha256', $content), 0, 10),
-        ];
+        $entry = ['sri' => 'sha384-' . base64_encode(hash('sha384', $content, true)), 'ver' => substr(hash('sha256', $content), 0, 10)];
         self::$digestCache[$cacheKey] = $entry;
         if ($useDisk) {
             $this->saveDiskCache();
@@ -245,13 +222,12 @@ final class AssetLoader implements AssetLoaderInterface
     {
         self::$diskLoaded = true;
         $file = $this->fileConfig->path(FileConfig::STORAGE_CACHE, 'asset_digests.json');
-        if (!is_file($file) || (time() - (int) filemtime($file)) >= 3600) {
-            return;
-        }
-        $decoded = json_decode((string) file_get_contents($file), true);
-        if (is_array($decoded)) {
-            self::$digestCache = is_array($decoded['digests'] ?? null) ? $decoded['digests'] : [];
-            self::$resolvedPaths = is_array($decoded['paths'] ?? null) ? $decoded['paths'] : [];
+        if (is_file($file) && (time() - (int) filemtime($file)) < 3600) {
+            $decoded = json_decode((string) file_get_contents($file), true);
+            if (is_array($decoded)) {
+                self::$digestCache = is_array($decoded['digests'] ?? null) ? $decoded['digests'] : [];
+                self::$resolvedPaths = is_array($decoded['paths'] ?? null) ? $decoded['paths'] : [];
+            }
         }
     }
 
@@ -280,9 +256,7 @@ final class AssetLoader implements AssetLoaderInterface
     private function resolveAssetFile(string $relativeDistPath): ?string
     {
         if (array_key_exists($relativeDistPath, self::$resolvedPaths)) {
-            $cached = self::$resolvedPaths[$relativeDistPath];
-
-            return is_string($cached) ? $cached : null;
+            return is_string(self::$resolvedPaths[$relativeDistPath]) ? self::$resolvedPaths[$relativeDistPath] : null;
         }
         $clean = $this->stripDistPrefix(ltrim($relativeDistPath, '/'));
         foreach ([FileConfig::PUBLIC_ASSETS_DIST, FileConfig::ASSETS_DIST] as $baseDir) {

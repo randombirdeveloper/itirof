@@ -9,6 +9,7 @@ enum HttpStatus: int
     case OK = 200;
     case CREATED = 201;
     case NO_CONTENT = 204;
+    case NOT_MODIFIED = 304;
     case FOUND = 302;
     case BAD_REQUEST = 400;
     case UNAUTHORIZED = 401;
@@ -27,6 +28,7 @@ enum HttpStatus: int
             self::OK => LangKey::HTTP_OK->value,
             self::CREATED => LangKey::HTTP_CREATED->value,
             self::NO_CONTENT => LangKey::HTTP_NO_CONTENT->value,
+            self::NOT_MODIFIED => LangKey::HTTP_NOT_MODIFIED->value,
             self::FOUND => LangKey::HTTP_FOUND->value,
             self::BAD_REQUEST => LangKey::HTTP_BAD_REQUEST->value,
             self::UNAUTHORIZED => LangKey::HTTP_UNAUTHORIZED->value,

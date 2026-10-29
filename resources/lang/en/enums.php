@@ -6,6 +6,7 @@ return [
     'enums.http_status.ok' => 'OK',
     'enums.http_status.created' => 'Created',
     'enums.http_status.no_content' => 'No Content',
+    'enums.http_status.not_modified' => 'Not Modified',
     'enums.http_status.found' => 'Found',
     'enums.http_status.bad_request' => 'Bad Request',
     'enums.http_status.unauthorized' => 'Unauthorized',
