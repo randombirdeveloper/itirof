@@ -158,6 +158,29 @@ final class ConfessionProvider implements ExtensionProviderInterface
             20,
             self::EXTENSION_NAMESPACE,
         );
+        $hooks->addFilter(
+            \App\Enums\HookName::ADMIN_DASHBOARD_WIDGETS,
+            static function (mixed $widgets) use ($container): array {
+                $list = is_array($widgets) ? $widgets : [];
+                $repo = $container->get(ConfessionRepository::class);
+                $translator = $container->get(\App\Contracts\TranslatorInterface::class);
+                if ($repo instanceof ConfessionRepository && $translator instanceof \App\Contracts\TranslatorInterface) {
+                    $list[] = new \App\DTO\Admin\DashboardWidget(
+                        key: 'confessions',
+                        label: $translator->get(ConfessionLang::UI_TITLE->value, [], null, self::VENDOR_NAMESPACE),
+                        value: $repo->count(),
+                        icon: ConfessionIcon::ADMIN_NAV->value,
+                        permission: ConfessionPermission::VIEW->value,
+                        priority: 20,
+                        extensionNamespace: self::EXTENSION_NAMESPACE,
+                    );
+                }
+
+                return $list;
+            },
+            20,
+            self::EXTENSION_NAMESPACE,
+        );
 
         $router = $container->get(RouterInterface::class);
         if ($router instanceof RouterInterface) {

@@ -74,6 +74,30 @@ final class FranchiseProvider implements ExtensionProviderInterface
     {
         $this->ensureDefaultSettings($container);
 
+        $hooks->addFilter(
+            \App\Enums\HookName::ADMIN_DASHBOARD_WIDGETS,
+            static function (mixed $widgets) use ($container): array {
+                $list = is_array($widgets) ? $widgets : [];
+                $repo = $container->get(FranchiseSiteRepository::class);
+                $translator = $container->get(\App\Contracts\TranslatorInterface::class);
+                if ($repo instanceof FranchiseSiteRepository && $translator instanceof \App\Contracts\TranslatorInterface) {
+                    $list[] = new \App\DTO\Admin\DashboardWidget(
+                        key: 'franchises',
+                        label: $translator->get(FranchiseLang::ADMIN_NAV->value, [], null, self::VENDOR_NAMESPACE),
+                        value: $repo->count(),
+                        icon: FranchiseRoute::ADMIN_INDEX->icon(),
+                        permission: FranchisePermission::VIEW->value,
+                        priority: 50,
+                        extensionNamespace: self::EXTENSION_NAMESPACE,
+                    );
+                }
+
+                return $list;
+            },
+            50,
+            self::EXTENSION_NAMESPACE,
+        );
+
         $router = $container->get(RouterInterface::class);
         if ($router instanceof RouterInterface) {
             $this->registerRoutes($router);

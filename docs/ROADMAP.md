@@ -231,8 +231,8 @@ The core stays domain-agnostic. Domain products are built as separate extensions
   - [x] Add `sync`/`async` execution mode (`AimoderationScreenJob`) and `HookName::CONTENT_SCREEN_RESOLVED` callback dispatch for non-blocking content moderation.
 - [x] **Phase 77 — Pre-Deployment Optimizer & Cache Warmup (`bin/console optimize` / `cache:warmup`):**
   - [x] Add `CacheWarmerInterface`, `CacheOptimizer`, and CLI commands (`optimize`, `cache:warmup`, `optimize:clear`) to pre-compile realpath, SRI digest, i18n, component manifest, Twig template, and route caches.
-- [ ] **Phase 78 — Dynamic Admin Dashboard Widget Hook (`HookName::ADMIN_DASHBOARD_WIDGETS`):**
-  - [ ] Add `DashboardWidget` DTO, RBAC-filtered widget aggregation in `AdminDashboardService`, `dashboard-widget-grid.twig`, and extension KPI widget listeners.
+- [x] **Phase 78 — Dynamic Admin Dashboard Widget Hook (`HookName::ADMIN_DASHBOARD_WIDGETS`):**
+  - [x] Add `DashboardWidget` DTO, RBAC-filtered widget aggregation in `AdminDashboardService`, `dashboard-widget-grid.twig`, and extension KPI widget listeners.
 - [ ] **Phase 79 — Media Library Extension (`extensions/media` — `vendor/media`):**
   - [ ] 4 `md_*` tables, EXIF-stripping image sanitizer & variant generator, `MediaOptionsSource` (`media.items`), and localized admin media manager.
 - [ ] **Phase 80 — Notification Center Extension (`extensions/notification` — `vendor/notification`):**

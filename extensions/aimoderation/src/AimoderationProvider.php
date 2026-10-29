@@ -53,6 +53,29 @@ final class AimoderationProvider implements ExtensionProviderInterface
     public function boot(ContainerInterface $container, HookDispatcherInterface $hooks): void
     {
         $hooks->addFilter(HookName::CONTENT_SCREEN, AimoderationScreenListener::class, 50, self::EXTENSION_NAMESPACE);
+        $hooks->addFilter(
+            HookName::ADMIN_DASHBOARD_WIDGETS,
+            static function (mixed $widgets) use ($container): array {
+                $list = is_array($widgets) ? $widgets : [];
+                $usage = $container->get(AimoderationUsageRepository::class);
+                $translator = $container->get(\App\Contracts\TranslatorInterface::class);
+                if ($usage instanceof AimoderationUsageRepository && $translator instanceof \App\Contracts\TranslatorInterface) {
+                    $list[] = new \App\DTO\Admin\DashboardWidget(
+                        key: 'ai_moderation',
+                        label: $translator->get(AimoderationLang::ADMIN_NAV_LABEL->value, [], null, self::VENDOR_NAMESPACE),
+                        value: $usage->getTodayRequestCount(gmdate('Y-m-d')),
+                        icon: AimoderationRoute::ADMIN_INDEX->icon(),
+                        permission: AimoderationPermission::VIEW->value,
+                        priority: 40,
+                        extensionNamespace: self::EXTENSION_NAMESPACE,
+                    );
+                }
+
+                return $list;
+            },
+            40,
+            self::EXTENSION_NAMESPACE,
+        );
 
         if ($container->has(JobRegistryInterface::class)) {
             $jobs = $container->get(JobRegistryInterface::class);

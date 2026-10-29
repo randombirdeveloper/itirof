@@ -60,6 +60,29 @@ final class ReportProvider implements ExtensionProviderInterface
         $hooks->addAction('confession.comment.actions', ReportActionHookListener::class, 30, self::EXTENSION_NAMESPACE);
         $hooks->addAction('ship.card.actions', ReportActionHookListener::class, 30, self::EXTENSION_NAMESPACE);
         $hooks->addAction(HookName::BODY_END, ReportModalHookListener::class, 30, self::EXTENSION_NAMESPACE);
+        $hooks->addFilter(
+            HookName::ADMIN_DASHBOARD_WIDGETS,
+            static function (mixed $widgets) use ($container): array {
+                $list = is_array($widgets) ? $widgets : [];
+                $repo = $container->get(ReportCaseRepository::class);
+                $translator = $container->get(\App\Contracts\TranslatorInterface::class);
+                if ($repo instanceof ReportCaseRepository && $translator instanceof \App\Contracts\TranslatorInterface) {
+                    $list[] = new \App\DTO\Admin\DashboardWidget(
+                        key: 'reports',
+                        label: $translator->get(ReportLang::ADMIN_NAV_LABEL->value, [], null, self::VENDOR_NAMESPACE),
+                        value: $repo->count(),
+                        icon: ReportRoute::ADMIN_INDEX->icon(),
+                        permission: ReportPermission::VIEW->value,
+                        priority: 30,
+                        extensionNamespace: self::EXTENSION_NAMESPACE,
+                    );
+                }
+
+                return $list;
+            },
+            30,
+            self::EXTENSION_NAMESPACE,
+        );
 
         $router = $container->get(RouterInterface::class);
         if ($router instanceof RouterInterface) {

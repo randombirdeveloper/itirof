@@ -6,12 +6,15 @@ namespace App\Services\Admin;
 
 use App\Contracts\AuditLoggerInterface;
 use App\Contracts\AuditLogRepositoryInterface;
+use App\Contracts\AuthorizerInterface;
 use App\Contracts\AuthServiceInterface;
 use App\Contracts\ExtensionRepositoryInterface;
+use App\Contracts\HookDispatcherInterface;
 use App\Contracts\RoleRepositoryInterface;
 use App\Contracts\ThemePreferenceServiceInterface;
 use App\Contracts\TranslatorInterface;
 use App\Contracts\UserRepositoryInterface;
+use App\DTO\Admin\DashboardWidget;
 use App\DTO\Request\Admin\ActivateThemeRequest;
 use App\DTO\Request\Admin\ExtensionLifecycleActionRequest;
 use App\DTO\Request\Admin\UpdateThemeSettingsRequest;
@@ -21,12 +24,14 @@ use App\Entities\ExtensionRecord;
 use App\Enums\AdminPageName;
 use App\Enums\AuditLogColumn;
 use App\Enums\ExtensionStatus;
+use App\Enums\HookName;
 use App\Enums\LangKey;
 use App\Enums\SecurityEvent;
 use App\Exceptions\ValidationException;
 use App\Extensions\ExtensionManager;
 use App\Extensions\ExtensionRegistrar;
 use App\Extensions\ThemeManager;
+use App\Hooks\HookDispatcher;
 use App\I18n\Translator;
 use App\Repositories\AuditLogRepository;
 use App\Repositories\ExtensionRepository;
@@ -49,6 +54,8 @@ final readonly class AdminDashboardService
         private AuditLoggerInterface $auditLogger = new AuditLogger(),
         private ?AuthServiceInterface $auth = null,
         private ThemePreferenceServiceInterface $themePreferences = new ThemePreferenceService(),
+        private HookDispatcherInterface $hooks = new HookDispatcher(),
+        private ?AuthorizerInterface $authorizer = null,
     ) {}
 
     public function dashboardViewData(): array
@@ -82,8 +89,52 @@ final readonly class AdminDashboardService
                 'extensions_count' => count($this->extensions->findAllAttached()),
                 'audit_count' => $this->auditLogs->count(),
             ],
+            'extension_widgets' => $this->resolveExtensionWidgets(),
             'recent_audits' => $recent,
         ];
+    }
+
+    private function resolveExtensionWidgets(): array
+    {
+        $filtered = $this->hooks->filter(HookName::ADMIN_DASHBOARD_WIDGETS, []);
+        if (!is_array($filtered)) {
+            return [];
+        }
+
+        $actorId = $this->auth?->currentUser()?->id();
+        $widgets = [];
+
+        foreach ($filtered as $item) {
+            if ($item instanceof DashboardWidget) {
+                $row = $item->toArray();
+            } elseif (is_array($item)) {
+                $row = $item;
+            } else {
+                continue;
+            }
+
+            $permission = is_string($row['permission'] ?? null) ? trim($row['permission']) : '';
+            if ($permission === '') {
+                continue;
+            }
+            if ($actorId !== null && $this->authorizer !== null && !$this->authorizer->can($actorId, $permission)) {
+                continue;
+            }
+
+            $widgets[] = [
+                'key' => is_string($row['key'] ?? null) ? $row['key'] : 'metric',
+                'label' => is_string($row['label'] ?? null) ? $row['label'] : '',
+                'value' => is_int($row['value'] ?? null) || is_string($row['value'] ?? null) ? $row['value'] : 0,
+                'icon' => is_string($row['icon'] ?? null) ? $row['icon'] : AdminPageName::DASHBOARD->icon()->value,
+                'tone' => is_string($row['tone'] ?? null) ? $row['tone'] : 'primary',
+                'url' => is_string($row['url'] ?? null) ? $row['url'] : null,
+                'priority' => is_int($row['priority'] ?? null) ? $row['priority'] : 100,
+            ];
+        }
+
+        usort($widgets, static fn(array $a, array $b): int => ((int) $a['priority']) <=> ((int) $b['priority']));
+
+        return $widgets;
     }
 
     public function extensionsViewData(): array

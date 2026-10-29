@@ -26,6 +26,14 @@
             value: stats.audit_count|default(0),
             icon: 'fa-solid fa-clipboard-list'
         } only %}
+        {% for widget in extension_widgets|default([]) %}
+            {% include 'components/admin/stat-card.twig' with {
+                key: widget.key,
+                label: widget.label,
+                value: widget.value,
+                icon: widget.icon
+            } only %}
+        {% endfor %}
     </div>
 
     <div class="admin-grid-2">

@@ -106,12 +106,27 @@ final class AdminPanelCoreFeatureTest extends TestCase
         self::assertSame(HttpStatus::FOUND->value, $authRootRedirect->getStatusCode());
         self::assertSame('/en/admin/dashboard', $authRootRedirect->getHeaderLine('Location'));
 
+        $hooks = $this->app->container()->get(\App\Contracts\HookDispatcherInterface::class);
+        if ($hooks instanceof \App\Contracts\HookDispatcherInterface) {
+            $hooks->addFilter(\App\Enums\HookName::ADMIN_DASHBOARD_WIDGETS, static function (mixed $w): array {
+                $list = is_array($w) ? $w : [];
+                $list[] = new \App\DTO\Admin\DashboardWidget('allowed_kpi', 'Allowed KPI', 42, \App\Enums\AdminIcon::USERS->value, 'primary', PermissionKey::ADMIN_ACCESS->value);
+                $list[] = new \App\DTO\Admin\DashboardWidget('denied_kpi', 'Denied KPI', 99, \App\Enums\AdminIcon::ROLES->value, 'danger', PermissionKey::ROLE_MANAGE->value);
+                $list[] = new \App\DTO\Admin\DashboardWidget('empty_perm_kpi', 'No Perm KPI', 7, \App\Enums\AdminIcon::AUDIT_LOGS->value, 'warning', '');
+
+                return $list;
+            });
+        }
+
         $dashResp = $this->get('/en/admin/dashboard');
         self::assertSame(HttpStatus::OK->value, $dashResp->getStatusCode());
         $dashHtml = (string) $dashResp->getBody();
         self::assertStringContainsString('data-module="AdminSidebar"', $dashHtml);
         self::assertStringContainsString('data-admin-active-page="admin.dashboard"', $dashHtml);
         self::assertStringContainsString('data-admin-page="admin.dashboard"', $dashHtml);
+        self::assertStringContainsString('data-stat-card="allowed_kpi"', $dashHtml);
+        self::assertStringNotContainsString('data-stat-card="denied_kpi"', $dashHtml);
+        self::assertStringNotContainsString('data-stat-card="empty_perm_kpi"', $dashHtml);
         self::assertStringNotContainsString('data-admin-page="admin.extensions"', $dashHtml);
         self::assertStringNotContainsString('data-admin-page="admin.users"', $dashHtml);
 

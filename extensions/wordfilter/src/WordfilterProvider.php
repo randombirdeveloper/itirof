@@ -50,6 +50,29 @@ final class WordfilterProvider implements ExtensionProviderInterface
     public function boot(ContainerInterface $container, HookDispatcherInterface $hooks): void
     {
         $hooks->addFilter(HookName::CONTENT_SCREEN, WordfilterScreenListener::class, 10, self::EXTENSION_NAMESPACE);
+        $hooks->addFilter(
+            HookName::ADMIN_DASHBOARD_WIDGETS,
+            static function (mixed $widgets) use ($container): array {
+                $list = is_array($widgets) ? $widgets : [];
+                $repo = $container->get(WordfilterTermRepository::class);
+                $translator = $container->get(\App\Contracts\TranslatorInterface::class);
+                if ($repo instanceof WordfilterTermRepository && $translator instanceof \App\Contracts\TranslatorInterface) {
+                    $list[] = new \App\DTO\Admin\DashboardWidget(
+                        key: 'wordfilter',
+                        label: $translator->get(WordfilterLang::ADMIN_NAV_LABEL->value, [], null, self::VENDOR_NAMESPACE),
+                        value: $repo->count(),
+                        icon: WordfilterRoute::ADMIN_INDEX->icon(),
+                        permission: WordfilterPermission::VIEW->value,
+                        priority: 45,
+                        extensionNamespace: self::EXTENSION_NAMESPACE,
+                    );
+                }
+
+                return $list;
+            },
+            45,
+            self::EXTENSION_NAMESPACE,
+        );
 
         $router = $container->get(RouterInterface::class);
         if ($router instanceof RouterInterface) {
