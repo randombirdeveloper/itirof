@@ -286,6 +286,11 @@ The core stays domain-agnostic. Domain products are built as separate extensions
   - [x] Add PWA Service Worker (`public/sw.js`) with Cache-First strategy for static assets (`/assets/dist/*`) and automatic registration in `loader.js`.
   - [x] Enable HTTP/2 (`http2 on;`) in `docker/nginx/default.conf` and `deploy/hosting/nginx.vps.conf`.
   - [x] Add PHP-FPM OPcache Preload (`docker/php/preload.php`) pre-compiling core framework classes and router at boot.
+- [x] **Phase 98 — CSP Nonce Integration, Font Asset URL Rebasing & Telemetry Route Fix (`v2.1.3`):**
+  - [x] Introduce `CspNonceInterface` and `CspNonce` singleton in `App\Security`, wiring `$twig->setCspNonceProvider()` to guarantee request CSP nonce availability in all views and passing nonce to `<script type="speculationrules">`.
+  - [x] Rebase font relative paths in `AssetBundler::minifyCss()` from `../webfonts/` to `webfonts/` to align with `/assets/dist/bundle-app.min.css` location, eliminating 404 font errors and preload mismatch warnings.
+  - [x] Add fallback font publishing in `AssetsPublishCommand` to `public/assets/webfonts/`.
+  - [x] Fix `vendor/performance` route translation keys (`ext.performance.routes.*`) and assign `PerformanceRoute::ACTIONS_BEACON` to `MiddlewareGroup::API` to allow CSRF-free browser telemetry beacons.
 
 
 

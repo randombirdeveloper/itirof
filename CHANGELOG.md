@@ -13,6 +13,12 @@ Rules for agents:
 
 ## [Unreleased]
 
+### Fixed
+
+- Phase 98: Fixed Chromium CSP violation blocking inline Speculation Rules (`<script type="speculationrules">`) by introducing `CspNonceInterface` and `CspNonce` singleton in `App\Security`, wiring `$twig->setCspNonceProvider()`, and automatically passing request's CSP nonce to `hook('head.end')` and `hook('body.end')`.
+- Phase 98: Fixed 404 font load errors (`fa-solid-900.woff2`, `outfit-latin.woff2`, `fa-regular-400.woff2`, etc.) and font link preload warnings by rebasing relative webfont paths in `AssetBundler::minifyCss()` from `../webfonts/` to `webfonts/`, aligning with `/assets/dist/bundle-app.min.css` location, and added fallback font directory copy in `AssetsPublishCommand`.
+- Phase 98: Fixed 403 Forbidden CSRF error on `actions/web-vitals` browser telemetry beacon by assigning `PerformanceRoute::ACTIONS_BEACON` to `MiddlewareGroup::API` (bypassing CSRF check for asynchronous beacons) and qualifying route translation keys with `ext.performance.routes.` in `extensions/performance/resources/lang/{en,tr}/routes.php`.
+
 ---
 
 ## [2.1.2] - 2026-10-29

@@ -198,4 +198,23 @@ final class PerformanceExtensionFeatureTest extends TestCase
         self::assertSame(HttpStatus::OK->value, $response->getStatusCode());
         self::assertStringContainsString('<!DOCTYPE html>', (string) $response->getBody());
     }
+
+    public function test_web_vitals_route_dispatches_through_kernel_without_csrf_requirement(): void
+    {
+        $payload = (string) json_encode([
+            'metric' => 'FCP',
+            'value' => 240.5,
+            'rating' => 'good',
+            'path' => '/en/write-confession',
+        ], JSON_THROW_ON_ERROR);
+
+        $request = new ServerRequest('POST', 'http://localhost/en/actions/web-vitals', [
+            'Host' => 'localhost',
+            'Content-Type' => 'application/json',
+        ], new Stream($payload));
+
+        $response = $this->app->handle($request);
+        self::assertSame(HttpStatus::OK->value, $response->getStatusCode());
+        self::assertStringContainsString('record_metric', (string) $response->getBody());
+    }
 }

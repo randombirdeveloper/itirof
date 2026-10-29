@@ -106,7 +106,8 @@ final readonly class AssetBundler
 
     public function minifyCss(string $css): string
     {
-        $noComments = (string) preg_replace('!/\*[^*]*\*+([^/*][^*]*\*+)*/!', '', $css);
+        $rebased = str_replace(['../webfonts/', '..//webfonts/'], 'webfonts/', $css);
+        $noComments = (string) preg_replace('!/\*[^*]*\*+([^/*][^*]*\*+)*/!', '', $rebased);
         $condensed = (string) preg_replace('/\s+/', ' ', $noComments);
         $trimmedSymbols = (string) preg_replace('/\s*([:;{}])\s*/', '$1', $condensed);
 

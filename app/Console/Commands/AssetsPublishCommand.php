@@ -105,6 +105,12 @@ final readonly class AssetsPublishCommand implements CommandInterface
             }
         }
 
+        $distFonts = $targetRoot . DIRECTORY_SEPARATOR . 'webfonts';
+        $fallbackFonts = dirname($targetRoot) . DIRECTORY_SEPARATOR . 'webfonts';
+        if (is_dir($distFonts)) {
+            $this->copyDirectory($distFonts, $fallbackFonts);
+        }
+
         return $this->translator->get(LangKey::CLI_ASSETS_PUBLISHED);
     }
 

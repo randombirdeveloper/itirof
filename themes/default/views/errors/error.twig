@@ -8,7 +8,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ code }} · {{ t(title_key) }} | {{ settings['site.brand_name']|default(t('theme.shell.brand_name')) }}</title>
     {{ asset_styles(csp_nonce|default(null)) }}
-    {{ hook('head.end') }}
+    {{ hook('head.end', {nonce: csp_nonce|default(null)}) }}
 </head>
 <body class="theme-default theme-standalone-surface" data-module="DialogModal" data-open-class="is-open">
     {{ hook('body.start') }}
@@ -18,6 +18,6 @@
     {% include 'partials/theme-widget.twig' %}
     <script type="module" src="{{ asset('loader.js') }}" defer{% if csp_nonce is defined and csp_nonce %} nonce="{{ csp_nonce }}"{% endif %}></script>
     {{ asset_scripts(csp_nonce|default(null)) }}
-    {{ hook('body.end') }}
+    {{ hook('body.end', {nonce: csp_nonce|default(null)}) }}
 </body>
 </html>

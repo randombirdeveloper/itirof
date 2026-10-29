@@ -8,7 +8,7 @@
     {{ seo_meta(csp_nonce|default(null)) }}
     {{ asset_preloads(csp_nonce|default(null)) }}
     {{ asset_styles(csp_nonce|default(null)) }}
-    {{ hook('head.end') }}
+    {{ hook('head.end', {nonce: csp_nonce|default(null)}) }}
 </head>
 <body class="theme-default" data-module="DialogModal" data-open-class="is-open">
     {{ hook('body.start') }}
@@ -32,6 +32,6 @@
     <div id="toastNotice" class="toast-notice" role="status" aria-live="polite"></div>
     <script type="module" src="{{ asset('loader.js') }}" defer{% if csp_nonce is defined and csp_nonce %} nonce="{{ csp_nonce }}"{% endif %}></script>
     {{ asset_scripts(csp_nonce|default(null)) }}
-    {{ hook('body.end') }}
+    {{ hook('body.end', {nonce: csp_nonce|default(null)}) }}
 </body>
 </html>

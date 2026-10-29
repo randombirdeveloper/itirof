@@ -14,6 +14,7 @@ use App\Contracts\AuthServiceInterface;
 use App\Contracts\CacheStoreInterface;
 use App\Contracts\ConfigInterface;
 use App\Contracts\ContainerInterface;
+use App\Contracts\CspNonceInterface;
 use App\Contracts\CsrfGuardInterface;
 use App\Contracts\RateLimiterInterface;
 use App\Contracts\ServiceProviderInterface;
@@ -22,6 +23,7 @@ use App\Contracts\SiteContextInterface;
 use App\Enums\CacheDriver;
 use App\Enums\ConfigKey;
 use App\Enums\Environment;
+use App\Security\CspNonce;
 use App\Security\CsrfGuard;
 use App\Security\RateLimiter;
 use App\Security\SessionManager;
@@ -85,6 +87,9 @@ final class SecurityServiceProvider implements ServiceProviderInterface
         $container->singleton(CsrfGuard::class);
         $container->singleton(CsrfGuardInterface::class, CsrfGuard::class);
 
+        $container->singleton(CspNonce::class);
+        $container->singleton(CspNonceInterface::class, CspNonce::class);
+
         $container->singleton(RateLimiter::class);
         $container->singleton(RateLimiterInterface::class, RateLimiter::class);
 
@@ -119,6 +124,12 @@ final class SecurityServiceProvider implements ServiceProviderInterface
             $csrf = $container->get(CsrfGuardInterface::class);
             if ($twig instanceof TwigRenderer && $csrf instanceof CsrfGuardInterface) {
                 $twig->setCsrfTokenProvider(static fn(): string => $csrf->token());
+            }
+            if ($twig instanceof TwigRenderer && $container->has(CspNonceInterface::class)) {
+                $cspNonce = $container->get(CspNonceInterface::class);
+                if ($cspNonce instanceof CspNonceInterface) {
+                    $twig->setCspNonceProvider(static fn(): string => $cspNonce->get());
+                }
             }
             if ($twig instanceof TwigRenderer && $container->has(SessionInterface::class)) {
                 $session = $container->get(SessionInterface::class);

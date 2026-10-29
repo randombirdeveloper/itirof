@@ -7,6 +7,7 @@ namespace App\Middleware;
 use App\Attributes\MiddlewareMeta;
 use App\Config\ConfigRepository;
 use App\Contracts\ConfigInterface;
+use App\Contracts\CspNonceInterface;
 use App\Enums\ConfigKey;
 use App\Enums\Environment;
 use App\Enums\HttpStatus;
@@ -15,6 +16,7 @@ use App\Enums\MiddlewareGroup;
 use App\Enums\MiddlewareName;
 use App\Exceptions\SecurityException;
 use App\Http\Message\Response;
+use App\Security\CspNonce;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\MiddlewareInterface;
@@ -25,6 +27,7 @@ final readonly class SecurityHeadersMiddleware implements MiddlewareInterface
 {
     public function __construct(
         private ConfigInterface $config = new ConfigRepository(),
+        private CspNonceInterface $cspNonce = new CspNonce(),
     ) {}
 
     public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
@@ -35,7 +38,13 @@ final readonly class SecurityHeadersMiddleware implements MiddlewareInterface
             $request = $request->withUri($request->getUri()->withScheme('https'), true);
         }
 
-        $nonce = bin2hex(random_bytes(16));
+        $attr = $request->getAttribute('csp_nonce');
+        if (is_string($attr) && $attr !== '') {
+            $this->cspNonce->set($attr);
+            $nonce = $attr;
+        } else {
+            $nonce = $this->cspNonce->get();
+        }
         $requestWithNonce = $request->withAttribute('csp_nonce', $nonce);
 
         $response = $handler->handle($requestWithNonce);

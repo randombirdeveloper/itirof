@@ -173,7 +173,7 @@ final class PerformanceProvider implements ExtensionProviderInterface
             slugKey: PerformanceLang::ROUTE_ACTIONS_BEACON->value,
             controller: WebVitalsActionController::class,
             action: 'record',
-            group: MiddlewareGroup::GLOBAL,
+            group: MiddlewareGroup::API,
             localized: true,
             extensionNamespace: self::EXTENSION_NAMESPACE,
         ));

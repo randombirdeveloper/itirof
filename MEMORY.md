@@ -3,8 +3,8 @@
 > Read this file first on every command. Update it after every command. Detailed split sections live in `docs/memory/inventory.md`, `docs/memory/testing.md`, and `docs/memory/decisions.md`.
 
 - **Last updated:** 2026-10-29
-- **Current roadmap phase:** Phase 97 complete (v2.1.2 — Full-Stack Performance Suite: JavaScript Bundle Aggregation, HTML Minification, PWA Service Worker, HTTP/2 Protocol, and OPcache Preload)
-- **Last commit:** `07cbaa3`
+- **Current roadmap phase:** Phase 98 complete (v2.1.3 — CSP Nonce Integration for Speculation Rules, Font Asset URL Rebasing, and Web Vitals Telemetry Route Fix)
+- **Last commit:** `a6cb0f1`
 
 ## 1. Project Summary
 
@@ -16,7 +16,7 @@ Domain-agnostic PHP framework (`app/framework`, root namespace `App\`). No fixed
 |---|---|---|
 | PHP / MariaDB / Redis | PHP `8.5.11` CLI (`8.4.1-fpm-alpine3.20`), MariaDB `11.4.4`, Redis `7.4.1` | Strict PSR-4 (`App\`) + dynamic `Extensions\*` |
 | Twig / Composer | Twig `v3.30.0` (autoescape on), Composer `2.10.3` | Zero inline styles/scripts (`data-*` only) |
-| QA Suite | PHPUnit `12.5.40` (`192` tests, `741,012` assertions), PHPStan `2.3.1` (`level: max`, 0 errors across 1022 files), PHP-CS-Fixer `v3.75.0` (`@PER-CS2.0`) | Zero errors, zero warnings, zero comments |
+| QA Suite | PHPUnit `12.5.40` (`195` tests, `742,991` assertions), PHPStan `2.3.1` (`level: max`, 0 errors across 1024 files), PHP-CS-Fixer `v3.75.0` (`@PER-CS2.0`) | Zero errors, zero warnings, zero comments |
 
 ## 3. Directory Map
 
@@ -120,3 +120,4 @@ See [`docs/memory/decisions.md`](docs/memory/decisions.md) and [`docs/memory/tes
 | 2026-10-29 | Phase 95 (`v2.1.0`): Full QA Gate, Lighthouse & Performance Release Verification (192 PHPUnit tests / 737,504 assertions green, PHPStan level max 0 errors across 1021 files, PHP-CS-Fixer clean formatting, zero comments enforced across codebase, `README.md`, `CHANGELOG.md`, `docs/ROADMAP.md` synchronized) | `README.md`, `CHANGELOG.md`, `docs/ROADMAP.md`, `MEMORY.md` | `7e0332b` |
 | 2026-10-29 | Phase 96 (`v2.1.1`): Page Load Speed Overhaul, Single CSS Bundle (`bundle-app.min.css`), Full-Page Guest Cache Activation, Speculation Rules Filter Rendering, Persistent MariaDB Connections, and Nginx Network Tuning | `app/*`, `config/*`, `deploy/*`, `docker/*`, `extensions/*`, `resources/*`, `themes/*`, `MEMORY.md`, `CHANGELOG.md` | `4c5b1e5` |
 | 2026-10-29 | Phase 97 (`v2.1.2`): Complete Full-Stack Performance Suite: JavaScript Bundle Aggregation (`bundle-app.min.js`), HTML Minification (`HtmlMinifier`), PWA Service Worker (`sw.js`), HTTP/2 Protocol (`http2 on`), and PHP OPcache Preload (`preload.php`) | `app/*`, `assets/*`, `deploy/*`, `docker/*`, `extensions/*`, `public/*`, `MEMORY.md`, `CHANGELOG.md` | `07cbaa3` |
+| 2026-10-29 | Phase 98 (`v2.1.3`): Fix CSP Speculation Rules Blocking (`CspNonceInterface`, `CspNonce`, `setCspNonceProvider`), Rebase Webfont URLs in `AssetBundler::minifyCss()` (`webfonts/*`), Add Webfonts Publishing Fallback, and Fix Web Vitals Route Translation & API Group | `app/*`, `extensions/performance/*`, `themes/*`, `resources/*`, `tests/*`, `MEMORY.md`, `CHANGELOG.md` | `a6cb0f1` |

@@ -47,6 +47,7 @@ final class TwigRenderer implements ViewRendererInterface
     private ?Closure $adminSidebarRenderer = null;
     private ?Closure $flashProvider = null;
     private ?Closure $themeContextProvider = null;
+    private ?Closure $cspNonceProvider = null;
 
     public function __construct(
         private readonly ConfigInterface $config = new ConfigRepository(),
@@ -62,55 +63,17 @@ final class TwigRenderer implements ViewRendererInterface
         }
     }
 
-    public function setCsrfTokenProvider(Closure $provider): void
-    {
-        $this->csrfTokenProvider = $provider;
-    }
-
-    public function setFlashProvider(Closure $provider): void
-    {
-        $this->flashProvider = $provider;
-    }
-
-    public function setThemeContextProvider(Closure $provider): void
-    {
-        $this->themeContextProvider = $provider;
-    }
-
-    public function setHookRenderer(Closure $renderer): void
-    {
-        $this->hookRenderer = $renderer;
-    }
-
-    public function setAssetResolver(Closure $resolver): void
-    {
-        $this->assetResolver = $resolver;
-    }
-
-    public function setStylesRenderer(Closure $renderer): void
-    {
-        $this->stylesRenderer = $renderer;
-    }
-
-    public function setScriptsRenderer(Closure $renderer): void
-    {
-        $this->scriptsRenderer = $renderer;
-    }
-
-    public function setPreloadsRenderer(Closure $renderer): void
-    {
-        $this->preloadsRenderer = $renderer;
-    }
-
-    public function setSeoRenderer(Closure $renderer): void
-    {
-        $this->seoRenderer = $renderer;
-    }
-
-    public function setAdminSidebarRenderer(Closure $renderer): void
-    {
-        $this->adminSidebarRenderer = $renderer;
-    }
+    public function setCsrfTokenProvider(Closure $provider): void { $this->csrfTokenProvider = $provider; }
+    public function setFlashProvider(Closure $provider): void { $this->flashProvider = $provider; }
+    public function setThemeContextProvider(Closure $provider): void { $this->themeContextProvider = $provider; }
+    public function setHookRenderer(Closure $renderer): void { $this->hookRenderer = $renderer; }
+    public function setAssetResolver(Closure $resolver): void { $this->assetResolver = $resolver; }
+    public function setStylesRenderer(Closure $renderer): void { $this->stylesRenderer = $renderer; }
+    public function setScriptsRenderer(Closure $renderer): void { $this->scriptsRenderer = $renderer; }
+    public function setPreloadsRenderer(Closure $renderer): void { $this->preloadsRenderer = $renderer; }
+    public function setSeoRenderer(Closure $renderer): void { $this->seoRenderer = $renderer; }
+    public function setAdminSidebarRenderer(Closure $renderer): void { $this->adminSidebarRenderer = $renderer; }
+    public function setCspNonceProvider(Closure $provider): void { $this->cspNonceProvider = $provider; }
 
     public function addPath(string $directory, bool $prepend = false): void
     {
@@ -152,11 +115,13 @@ final class TwigRenderer implements ViewRendererInterface
         $themeCtx = is_array($rawThemeCtx) ? $rawThemeCtx : [];
         $defaults = is_array($themeCtx['defaults'] ?? null) ? $themeCtx['defaults'] : [];
         $active = is_array($themeCtx['active'] ?? null) ? $themeCtx['active'] : $defaults;
+        $nonce = !isset($context['csp_nonce']) && $this->cspNonceProvider !== null ? ($this->cspNonceProvider)() : ($context['csp_nonce'] ?? '');
 
         $normalizedContext = array_merge([
             ViewKey::LOCALE->value => $this->translator->locale()->value,
             'site_url' => $siteUrl,
             'assets_url' => $assetsUrl,
+            'csp_nonce' => $nonce,
             'theme_defaults' => $defaults,
             'default_theme_mode' => $defaults['mode'] ?? 'light',
             'default_theme_accent' => $defaults['accent'] ?? 'crimson',
@@ -247,11 +212,17 @@ final class TwigRenderer implements ViewRendererInterface
         $env->addFunction(new TwigFunction('csrf_token', fn(): string => $this->csrfTokenProvider !== null && is_string($t = ($this->csrfTokenProvider)()) ? $t : ''));
         $env->addFunction(new TwigFunction('csrf', fn(): Markup => new Markup(trim($this->render(ViewName::FORM_INPUT, ['type' => 'hidden', 'name' => '_csrf', 'value' => $this->csrfTokenProvider !== null && is_string($t = ($this->csrfTokenProvider)()) ? $t : ''])), 'UTF-8')));
         $env->addFunction(new TwigFunction('asset', fn(string $path): string => $this->resolveAssetUrl($path)));
-        $env->addFunction(new TwigFunction('asset_styles', fn(?string $nonce = null): Markup => $this->markup($this->stylesRenderer !== null ? ($this->stylesRenderer)($nonce) : '')));
-        $env->addFunction(new TwigFunction('asset_scripts', fn(?string $nonce = null): Markup => $this->markup($this->scriptsRenderer !== null ? ($this->scriptsRenderer)($nonce) : '')));
-        $env->addFunction(new TwigFunction('asset_preloads', fn(?string $nonce = null): Markup => $this->markup($this->preloadsRenderer !== null ? ($this->preloadsRenderer)($nonce) : '')));
-        $env->addFunction(new TwigFunction('seo_meta', fn(?string $nonce = null): Markup => $this->markup($this->seoRenderer !== null ? ($this->seoRenderer)($nonce) : '')));
-        $env->addFunction(new TwigFunction('hook', fn(BackedEnum|string $hook, array $payload = []): Markup => $this->markup($this->hookRenderer !== null ? ($this->hookRenderer)($hook instanceof BackedEnum ? (string) $hook->value : $hook, $payload) : '')));
+        $env->addFunction(new TwigFunction('asset_styles', fn(array $c, ?string $n = null): Markup => $this->markup($this->stylesRenderer !== null ? ($this->stylesRenderer)($n ?? (is_string($c['csp_nonce'] ?? null) ? $c['csp_nonce'] : null)) : ''), ['needs_context' => true]));
+        $env->addFunction(new TwigFunction('asset_scripts', fn(array $c, ?string $n = null): Markup => $this->markup($this->scriptsRenderer !== null ? ($this->scriptsRenderer)($n ?? (is_string($c['csp_nonce'] ?? null) ? $c['csp_nonce'] : null)) : ''), ['needs_context' => true]));
+        $env->addFunction(new TwigFunction('asset_preloads', fn(array $c, ?string $n = null): Markup => $this->markup($this->preloadsRenderer !== null ? ($this->preloadsRenderer)($n ?? (is_string($c['csp_nonce'] ?? null) ? $c['csp_nonce'] : null)) : ''), ['needs_context' => true]));
+        $env->addFunction(new TwigFunction('seo_meta', fn(array $c, ?string $n = null): Markup => $this->markup($this->seoRenderer !== null ? ($this->seoRenderer)($n ?? (is_string($c['csp_nonce'] ?? null) ? $c['csp_nonce'] : null)) : ''), ['needs_context' => true]));
+        $env->addFunction(new TwigFunction('hook', function (array $c, BackedEnum|string $hook, array $payload = []): Markup {
+            if (!isset($payload['nonce']) && isset($c['csp_nonce']) && is_string($c['csp_nonce']) && $c['csp_nonce'] !== '') {
+                $payload['nonce'] = $c['csp_nonce'];
+            }
+
+            return $this->markup($this->hookRenderer !== null ? ($this->hookRenderer)($hook instanceof BackedEnum ? (string) $hook->value : $hook, $payload) : '');
+        }, ['needs_context' => true]));
         $env->addFunction(new TwigFunction('localized_date', fn(DateTimeInterface|string $date): string => $this->localizedDate->format($date)));
         $env->addFunction(new TwigFunction('format_number', fn(int|float $number, int $decimals = 0): string => $this->formatter->number($number, $decimals)));
         $env->addFunction(new TwigFunction('admin_sidebar', fn(string $activePageName = '', string $sidebarState = 'expanded'): Markup => $this->markup($this->adminSidebarRenderer !== null ? ($this->adminSidebarRenderer)($activePageName, $sidebarState) : '')));
