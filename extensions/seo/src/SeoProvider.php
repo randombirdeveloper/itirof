@@ -85,6 +85,34 @@ final class SeoProvider implements ExtensionProviderInterface
             self::EXTENSION_NAMESPACE,
         );
 
+        $hooks->addFilter(
+            'cache.warmup',
+            static function (mixed $artifacts) use ($container): array {
+                $list = is_array($artifacts) ? $artifacts : [];
+                $sitemap = $container->get(SitemapService::class);
+                if ($sitemap instanceof SitemapService) {
+                    $sitemap->generate(fresh: true);
+                    $list[] = 'sitemap.xml';
+                }
+
+                return $list;
+            },
+            30,
+            self::EXTENSION_NAMESPACE,
+        );
+
+        $hooks->addAction(
+            'cache.clear',
+            static function () use ($container): void {
+                $cache = $container->get(\App\Contracts\CacheStoreInterface::class);
+                if ($cache instanceof \App\Contracts\CacheStoreInterface) {
+                    $cache->delete('seo_sitemap_xml');
+                }
+            },
+            30,
+            self::EXTENSION_NAMESPACE,
+        );
+
         $router = $container->get(RouterInterface::class);
         if ($router instanceof RouterInterface) {
             $this->registerRoutes($router);

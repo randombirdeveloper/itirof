@@ -76,6 +76,36 @@ final class FeedProvider implements ExtensionProviderInterface
             $hooks->addAction('content.changed', $invalidateListener, 50, self::EXTENSION_NAMESPACE);
         }
 
+        $hooks->addFilter(
+            'cache.warmup',
+            static function (mixed $artifacts) use ($container): array {
+                $list = is_array($artifacts) ? $artifacts : [];
+                $feed = $container->get(FeedService::class);
+                if ($feed instanceof FeedService) {
+                    $feed->renderRss('en', fresh: true);
+                    $feed->renderJson('en', fresh: true);
+                    $list[] = 'feed.xml';
+                    $list[] = 'feed.json';
+                }
+
+                return $list;
+            },
+            30,
+            self::EXTENSION_NAMESPACE,
+        );
+
+        $hooks->addAction(
+            'cache.clear',
+            static function () use ($container): void {
+                $feed = $container->get(FeedService::class);
+                if ($feed instanceof FeedService) {
+                    $feed->clearCache();
+                }
+            },
+            30,
+            self::EXTENSION_NAMESPACE,
+        );
+
         $router = $container->get(RouterInterface::class);
         if ($router instanceof RouterInterface) {
             $this->registerRoutes($router);

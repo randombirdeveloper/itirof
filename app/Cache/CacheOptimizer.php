@@ -11,6 +11,7 @@ use App\Contracts\AssetLoaderInterface;
 use App\Contracts\CacheStoreInterface;
 use App\Contracts\CacheWarmerInterface;
 use App\Contracts\FileLoaderInterface;
+use App\Contracts\HookDispatcherInterface;
 use App\Contracts\RouterInterface;
 use App\Contracts\TranslatorInterface;
 use App\Enums\LangKey;
@@ -39,6 +40,7 @@ final readonly class CacheOptimizer implements CacheWarmerInterface
         private RouterInterface $router = new Router(),
         private CacheStoreInterface $cache = new FileCache(),
         private ?ExtensionRegistrar $registrar = null,
+        private ?HookDispatcherInterface $hooks = null,
     ) {}
 
     public function warmup(): array
@@ -66,7 +68,19 @@ final readonly class CacheOptimizer implements CacheWarmerInterface
         $routeMap = $this->warmupRoutes();
         $this->writeJson($cacheDir . '/routes.json', $routeMap);
 
-        return self::ARTIFACT_FILES;
+        $artifacts = self::ARTIFACT_FILES;
+        if ($this->hooks !== null) {
+            $warmed = $this->hooks->filter('cache.warmup', []);
+            if (is_array($warmed)) {
+                foreach ($warmed as $item) {
+                    if (is_string($item) && $item !== '' && !in_array($item, $artifacts, true)) {
+                        $artifacts[] = $item;
+                    }
+                }
+            }
+        }
+
+        return $artifacts;
     }
 
     public function clear(): void
@@ -79,6 +93,9 @@ final readonly class CacheOptimizer implements CacheWarmerInterface
             }
         }
         $this->cache->clear();
+        if ($this->hooks !== null) {
+            $this->hooks->dispatch('cache.clear', []);
+        }
     }
 
     private function warmupFileLoader(): array
