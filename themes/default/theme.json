@@ -27,6 +27,20 @@
       "modules/UiInput.js",
       "modules/UiTextarea.js",
       "theme.js"
+    ],
+    "preloads": [
+      {
+        "path": "webfonts/fa-solid-900.woff2",
+        "as": "font",
+        "type": "font/woff2",
+        "crossorigin": true
+      },
+      {
+        "path": "webfonts/outfit-latin.woff2",
+        "as": "font",
+        "type": "font/woff2",
+        "crossorigin": true
+      }
     ]
   },
   "translations": "resources/lang",

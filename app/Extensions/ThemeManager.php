@@ -201,24 +201,29 @@ final class ThemeManager
                 $prevScript = $handle;
             }
         }
+
+        foreach (is_array($assets['preloads'] ?? null) ? $assets['preloads'] : [] as $p) {
+            if (is_array($p) && is_string($p['path'] ?? null)) {
+                $this->assets->registerPreload(
+                    $p['path'],
+                    is_string($p['as'] ?? null) ? $p['as'] : 'font',
+                    is_string($p['type'] ?? null) ? $p['type'] : null,
+                    (bool) ($p['crossorigin'] ?? true),
+                );
+            }
+        }
     }
 
     private function clearRegistered(array &$views, array &$trans, array &$assets): void
     {
         foreach ($views as $dir) {
-            if (is_string($dir)) {
-                $this->twig->removePath($dir);
-            }
+            is_string($dir) ? $this->twig->removePath($dir) : null;
         }
         foreach ($trans as $ns) {
-            if (is_string($ns)) {
-                $this->translator->unregisterNamespace($ns);
-            }
+            is_string($ns) ? $this->translator->unregisterNamespace($ns) : null;
         }
         foreach ($assets as $assetNs) {
-            if (is_string($assetNs)) {
-                $this->assets->removeByExtension($assetNs);
-            }
+            is_string($assetNs) ? $this->assets->removeByExtension($assetNs) : null;
         }
         $views = [];
         $trans = [];

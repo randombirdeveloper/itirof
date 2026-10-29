@@ -252,8 +252,8 @@ The core stays domain-agnostic. Domain products are built as separate extensions
   - [x] Add `setRobots`, `setOpenGraph`, `setTwitterCard`, `setPaginationLinks`, `addSchemaGraph`, JSON-LD schema builder with CSP nonce, `seo_meta()` Twig function, `SEO_META_BUILD`/`SEO_SITEMAP_ENTRIES` hook enums, and layout integration across `themes/default` and `resources/views`.
 - [x] **Phase 85 — `AssetLoader` Minification, Bundle Pipeline, Preloads & Conditional Assets:**
   - [x] Add `AssetBundler` (CSS/JS minification + `.gz` pre-compression), `registerPreload()`/`renderPreloads()`, `asset_preloads()` Twig function, and condition-aware manifest asset loading in `ExtensionRegistrar`.
-- [ ] **Phase 86 — Font Awesome Subsetting, Swap Mode & Core Web Vitals (CLS/INP):**
-  - [ ] `icons.css` `font-display: swap`, critical WOFF2 preload, `loader.js` `requestIdleCallback` / `IntersectionObserver` module scheduling.
+- [x] **Phase 86 — Font Awesome Subsetting, Swap Mode & Core Web Vitals (CLS/INP):**
+  - [x] Configure `font-display: swap` in `icons.css`, add font preloads (`fa-solid-900.woff2`, `outfit-latin.woff2`) to `theme.json` assets and `ThemeManager`, and add non-blocking `requestIdleCallback` scheduling in `loader.js`.
 - [ ] **Phase 87 — Web Server, Nginx Tuning, PHP-FPM OPcache JIT/Preload & Lazy Session ETag:**
   - [ ] Lazy anonymous session start, `ETag` / `304 Not Modified`, Nginx `gzip_static` + `open_file_cache`, `php.prod.ini` OPcache JIT.
 - [ ] **Phase 88 — SEO Extension (`extensions/seo` — `vendor/seo`):**
