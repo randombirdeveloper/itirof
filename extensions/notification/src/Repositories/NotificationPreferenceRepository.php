@@ -43,4 +43,3 @@ final class NotificationPreferenceRepository extends BaseRepository
         ]))->save();
     }
 }
-

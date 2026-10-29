@@ -26,4 +26,3 @@ final readonly class AimoderationScreenJob implements JobHandlerInterface
         $this->service->evaluateQueuedJob($job->payload);
     }
 }
-

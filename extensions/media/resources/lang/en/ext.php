@@ -35,4 +35,3 @@ return [
     'ext.media.flash.settings_saved' => 'Media pipeline settings saved.',
     'ext.media.errors.not_found' => 'Media item not found.',
 ];
-

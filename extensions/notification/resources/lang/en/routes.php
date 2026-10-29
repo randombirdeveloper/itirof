@@ -11,4 +11,3 @@ return [
     'ext.notification.route.admin_broadcast' => 'notifications/broadcast',
     'ext.notification.route.admin_settings' => 'notifications/settings',
 ];
-

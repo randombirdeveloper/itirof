@@ -28,4 +28,3 @@ enum NotificationColumn: string
         return $this->value;
     }
 }
-

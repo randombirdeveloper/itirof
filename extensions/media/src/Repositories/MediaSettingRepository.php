@@ -56,4 +56,3 @@ final class MediaSettingRepository extends BaseRepository
         ]))->save();
     }
 }
-

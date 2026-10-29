@@ -241,8 +241,8 @@ The core stays domain-agnostic. Domain products are built as separate extensions
   - [x] `HookName::AUTH_CHALLENGE`, 3 `tf_*` tables, RFC 6238 TOTP (`sodium_crypto_secretbox` encrypted secrets + replay guard), Argon2id recovery codes, challenge UI, and admin policy panel.
 - [x] **Phase 82 — Backup & Recovery Extension (`extensions/backup` — `vendor/backup`):**
   - [x] 2 `bk_*` tables, chunked ORM NDJSON + manifest encrypted `ZipArchive` exporter, scheduled retention pruning task, CLI restore command, and admin backup manager.
-- [ ] **Phase 83 — Full Security, Architecture, Query Budget & `v2.0.0` Release Hardening:**
-  - [ ] Full `docs/SECURITY.md` audit, 403/CSRF/IDOR matrix across all new extensions, E2E verification, and `MEMORY.md` / `README.md` / `CHANGELOG.md` sync.
+- [x] **Phase 83 — Full Security, Architecture, Query Budget & `v2.0.0` Release Hardening:**
+  - [x] Full `docs/SECURITY.md` audit, 403/CSRF/IDOR matrix across all new extensions, E2E verification, and `MEMORY.md` / `README.md` / `CHANGELOG.md` sync.
 
 
 

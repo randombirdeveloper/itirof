@@ -58,4 +58,3 @@ final class MediaVariantRepository extends BaseRepository
         $this->query()->where(MediaColumn::MEDIA_ITEM_ID, $itemId)->delete();
     }
 }
-

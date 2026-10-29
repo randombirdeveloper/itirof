@@ -33,4 +33,3 @@ return [
     'ext.notification.flash.settings_saved' => 'Notification settings saved.',
     'ext.notification.flash.updated' => 'Notification status updated.',
 ];
-

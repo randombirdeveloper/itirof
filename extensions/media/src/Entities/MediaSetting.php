@@ -48,4 +48,3 @@ final class MediaSetting extends BaseEntity
         return is_string($val) ? $val : '';
     }
 }
-

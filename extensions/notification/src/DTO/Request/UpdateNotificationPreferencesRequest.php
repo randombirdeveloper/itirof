@@ -18,4 +18,3 @@ final readonly class UpdateNotificationPreferencesRequest
         public int $mute_system = 0,
     ) {}
 }
-

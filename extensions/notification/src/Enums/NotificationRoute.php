@@ -24,4 +24,3 @@ enum NotificationRoute: string
         return 'fa-solid fa-bell';
     }
 }
-

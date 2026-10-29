@@ -55,6 +55,11 @@
 | `ReportCategory`, `ReportCategoryTranslation`, `ReportCase`, `ReportEntry`, `ReportSetting` | `ReportTable::*` (`5` `rp_*` tables) | `translations` (`hasMany`), `entries` (`hasMany`) | Eager via `ReportCategoryRepository` and `ReportCaseRepository` |
 | `ShipName`, `ShipPair`, `ShipVote`, `ShipSetting` | `ShipTable::*` (`4` `sh_*` tables) | — | Direct ORM via `ShipNameRepository`, `ShipPairRepository`, `ShipVoteRepository`, `ShipSettingRepository` |
 | `FranchiseSite`, `FranchiseApplication`, `FranchiseToken`, `FranchiseSetting` | `FranchiseTable::*` (`4` global unprefixed `fr_*` tables) | — | Direct ORM via `FranchiseSiteRepository`, `FranchiseApplicationRepository`, `FranchiseTokenRepository`, `FranchiseSettingRepository` |
+| `QueueJob`, `FailedJob` | `TableName::{QUEUE_JOBS,FAILED_JOBS}` (`2` core queue tables) | — | Direct ORM via `QueueJobRepository`, `FailedJobRepository` |
+| `MediaItem`, `MediaItemTranslation`, `MediaVariant`, `MediaSetting` | `MediaTable::*` (`4` `md_*` tables) | — | Direct ORM via `MediaItemRepository`, `MediaItemTranslationRepository`, `MediaVariantRepository`, `MediaSettingRepository` |
+| `NotificationItem`, `NotificationPreference`, `NotificationSetting` | `NotificationTable::*` (`3` `nt_*` tables) | — | Direct ORM via `NotificationItemRepository`, `NotificationPreferenceRepository`, `NotificationSettingRepository` |
+| `TwoFactorSecret`, `TwoFactorRecoveryCode`, `TwoFactorSetting` | `TwoFactorTable::*` (`3` `tf_*` tables) | — | Direct ORM via `TwoFactorSecretRepository`, `TwoFactorRecoveryCodeRepository`, `TwoFactorSettingRepository` |
+| `BackupArchive`, `BackupSetting` | `BackupTable::*` (`2` `bk_*` tables) | — | Direct ORM via `BackupArchiveRepository`, `BackupSettingRepository` |
 
 ---
 
@@ -79,3 +84,7 @@
 | `ReportRoute::{SUBMIT,ADMIN_*}` (7 routes; 6 `isAdmin: true`) | `/en/actions/report`, `/tr/islem/bildir`, `/en/admin/reports*`, `/tr/yonetim/raporlar*` | `null` | `MiddlewareGroup::WEB` | `ReportActionController`, `ReportAdminController` |
 | `ShipRoute::{INDEX,CREATE,VOTE,ADMIN_*}` (7 routes; 4 `isAdmin: true`) | `/en/ships*`, `/tr/shipler*`, `/en/admin/ships*`, `/tr/yonetim/shipler*` | `null` | `MiddlewareGroup::WEB` | `ShipPageController`, `ShipActionController`, `ShipAdminController` |
 | `FranchiseRoute::{DIRECTORY,APPLY,SSO_CONSUME,ADMIN_*}` (10 routes; 7 `isAdmin: true`) | `/en/communities*`, `/tr/topluluklar*`, `/en/admin/franchises*`, `/tr/yonetim/bayilik*` | `null` | `MiddlewareGroup::WEB` | `FranchisePageController`, `FranchiseActionController`, `FranchiseAdminController` |
+| `MediaRoute::ADMIN_*` (5 routes, `isAdmin: true`) | `/en/admin/media*`, `/tr/yonetim/medya*` | `null` | `MiddlewareGroup::WEB` | `MediaAdminController` |
+| `NotificationRoute::{FEED,READ,READ_ALL,PREFERENCES,ADMIN_*}` (7 routes; 3 `isAdmin: true`) | `/en/notifications/*`, `/tr/bildirimler/*`, `/en/admin/notifications*`, `/tr/yonetim/bildirimler*` | `null` | `MiddlewareGroup::WEB` | `NotificationController`, `NotificationAdminController` |
+| `TwoFactorRoute::{CHALLENGE,VERIFY,ENROLL,DISABLE,ADMIN_*}` (7 routes; 3 `isAdmin: true`) | `/en/two-factor/*`, `/tr/iki-asamali-dogrulama/*`, `/en/admin/two-factor*`, `/tr/yonetim/iki-asamali-dogrulama*` | `null` | `MiddlewareGroup::WEB` | `TwoFactorController`, `TwoFactorAdminController` |
+| `BackupRoute::ADMIN_*` (4 routes, `isAdmin: true`) | `/en/admin/backups*`, `/tr/yonetim/yedekler*` | `null` | `MiddlewareGroup::WEB` | `BackupAdminController` |

@@ -24,4 +24,3 @@ final readonly class BroadcastNotificationRequest
         public string $target_url = '',
     ) {}
 }
-

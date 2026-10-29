@@ -249,4 +249,3 @@ final class NotificationExtensionFeatureTest extends TestCase
         $this->csrf->token();
     }
 }
-

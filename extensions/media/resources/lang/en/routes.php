@@ -9,4 +9,3 @@ return [
     'ext.media.route.admin_delete' => 'media/delete',
     'ext.media.route.admin_settings' => 'media/settings',
 ];
-

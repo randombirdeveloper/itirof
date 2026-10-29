@@ -14,4 +14,3 @@ enum NotificationPermission: string
         return $this->value;
     }
 }
-

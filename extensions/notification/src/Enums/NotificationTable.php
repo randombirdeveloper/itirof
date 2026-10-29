@@ -15,4 +15,3 @@ enum NotificationTable: string
         return $this->value;
     }
 }
-

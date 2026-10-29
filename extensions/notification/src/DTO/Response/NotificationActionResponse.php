@@ -24,4 +24,3 @@ final readonly class NotificationActionResponse implements ResponseDtoInterface
         ];
     }
 }
-

@@ -35,4 +35,3 @@ return [
     'ext.media.flash.settings_saved' => 'Medya işleme ayarları kaydedildi.',
     'ext.media.errors.not_found' => 'Medya öğesi bulunamadı.',
 ];
-

@@ -154,4 +154,3 @@ final class NotificationProvider implements ExtensionProviderInterface
         ));
     }
 }
-

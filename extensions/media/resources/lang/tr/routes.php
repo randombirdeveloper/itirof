@@ -9,4 +9,3 @@ return [
     'ext.media.route.admin_delete' => 'medya/sil',
     'ext.media.route.admin_settings' => 'medya/ayarlar',
 ];
-

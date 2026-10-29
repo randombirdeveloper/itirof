@@ -64,4 +64,3 @@ final class NotificationPreference extends BaseEntity
         return (is_numeric($val) ? (int) $val : 0) === 1;
     }
 }
-

@@ -16,4 +16,3 @@ enum MediaPermission: string
         return $this->value;
     }
 }
-

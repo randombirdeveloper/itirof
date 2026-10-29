@@ -16,4 +16,3 @@ enum MediaTable: string
         return $this->value;
     }
 }
-

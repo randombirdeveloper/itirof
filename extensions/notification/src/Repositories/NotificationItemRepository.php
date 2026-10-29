@@ -92,4 +92,3 @@ final class NotificationItemRepository extends BaseRepository
         return $item->save();
     }
 }
-

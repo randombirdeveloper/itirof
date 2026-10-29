@@ -64,4 +64,3 @@ final class MediaItemTranslation extends BaseEntity
         return is_string($val) ? $val : '';
     }
 }
-

@@ -38,4 +38,3 @@ final readonly class NotificationHeaderListener implements ActionListenerInterfa
         ]);
     }
 }
-

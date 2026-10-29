@@ -42,4 +42,3 @@ final class MediaItemRepository extends BaseRepository
         $this->query()->where(MediaColumn::ID, $id)->delete();
     }
 }
-

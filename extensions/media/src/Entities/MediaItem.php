@@ -92,4 +92,3 @@ final class MediaItem extends BaseEntity
         return is_string($val) ? $val : '';
     }
 }
-

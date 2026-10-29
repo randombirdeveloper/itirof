@@ -31,4 +31,3 @@ enum MediaColumn: string
         return $this->value;
     }
 }
-

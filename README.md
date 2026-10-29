@@ -1,10 +1,10 @@
 # 🎓 Campus Confessions & Community Platform
 
 [![PHP Version](https://img.shields.io/badge/PHP-8.4%2B%20%7C%208.5-777BB4?logo=php&logoColor=white)](https://www.php.net/)
-[![Version](https://img.shields.io/badge/Version-v1.11.0-blue.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/Version-v2.0.0-blue.svg)](CHANGELOG.md)
 [![Architecture](https://img.shields.io/badge/Architecture-Modular%20Extensions%20%2F%20Hexagonal-blue)](docs/ARCHITECTURE.md)
 [![Quality Gate](https://img.shields.io/badge/PHPStan-Level%20Max%20(0%20errors)-brightgreen)](phpstan.neon)
-[![Test Suite](https://img.shields.io/badge/Tests-146%20Passed%20(609k%2B%20assertions)-success)](tests/)
+[![Test Suite](https://img.shields.io/badge/Tests-156%20Passed%20(681k%2B%20assertions)-success)](tests/)
 [![Docker Ready](https://img.shields.io/badge/Docker-Ready-2496ED?logo=docker&logoColor=white)](docker-compose.yml)
 [![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![i18n](https://img.shields.io/badge/i18n-EN%20%7C%20TR-orange)](resources/lang/)
@@ -51,6 +51,10 @@ The platform is designed around a domain-agnostic micro-kernel extended by indep
 | **`extensions/auth`** | Membership portal, encrypted credential management, session security, and admin-gated registration toggles. |
 | **`extensions/announcement`** | Campus alerts, activity calendars, urgent system broadcasts, and administrative notices. |
 | **`extensions/report`** | Community reporting workflow, moderation review queues, and transparent content appeal tracking. |
+| **`extensions/media`** | Centralized media library with EXIF/GPS metadata stripping, background variant generation, and PageBuilder options source. |
+| **`extensions/notification`** | In-app notification center with ETag-aware unread polling, user mute preferences, and admin system broadcasts. |
+| **`extensions/two-factor`** | RFC 6238 TOTP two-factor authentication with Sodium-encrypted secrets at rest, replay protection, and Argon2id recovery codes. |
+| **`extensions/backup`** | Sodium-encrypted ORM NDJSON + manifest `ZipArchive` snapshots, cron-scheduled backups, and retention pruning. |
 
 ---
 
@@ -106,7 +110,7 @@ The platform is designed around a domain-agnostic micro-kernel extended by indep
 - **Cache & Session Store**: Redis 7.4+ (Caching, session persistence, distributed rate limiting)
 - **Web Server**: Nginx 1.27+ (Reverse Proxy & HTTP/2)
 - **Template Engine**: Twig 3.14+ / 3.30+ (Strict CSP, zero inline scripts/styles)
-- **Quality Gates**: PHPUnit 12.5 (146 tests, 609k+ assertions), PHPStan Level Max (Level 8)
+- **Quality Gates**: PHPUnit 12.5 (156 tests, 681k+ assertions), PHPStan Level Max (Level 8)
 
 ---
 
@@ -150,7 +154,7 @@ Once containers are healthy, open your browser to the following URLs:
 Standard developer commands for quality assurance, static analysis, and code styling:
 
 ```bash
-composer run test          # Execute PHPUnit test suite (149 tests, 616k+ assertions)
+composer run test          # Execute PHPUnit test suite (156 tests, 681k+ assertions)
 composer run analyse       # Run PHPStan static analysis (Level Max)
 composer run style         # Check coding style compliance (PER-CS2.0)
 composer run style:fix     # Automatically fix coding style violations
@@ -180,7 +184,7 @@ php bin/console optimize   # Pre-compile realpath, SRI digest, i18n, component m
 ├── config/                # Modular configuration files
 ├── database/              # Schema definitions, seeders, and migration scripts
 ├── docs/                  # Architecture, security, Docker, and memory indexes
-├── extensions/            # 11 pluggable domain extensions (confession, poll, ship, etc.)
+├── extensions/            # 16 pluggable domain & platform extensions (confession, poll, ship, media, notification, two-factor, backup, etc.)
 ├── public/                # Document root (index.php, compiled assets, static files)
 ├── resources/             # Language dictionaries (resources/lang/{en,tr}) and views
 ├── storage/               # Application cache, logs, and user upload directory

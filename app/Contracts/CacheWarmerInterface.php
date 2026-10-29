@@ -10,4 +10,3 @@ interface CacheWarmerInterface
 
     public function clear(): void;
 }
-

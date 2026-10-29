@@ -56,4 +56,3 @@ final class NotificationSettingRepository extends BaseRepository
         ]))->save();
     }
 }
-

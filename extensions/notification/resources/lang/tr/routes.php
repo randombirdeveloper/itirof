@@ -11,4 +11,3 @@ return [
     'ext.notification.route.admin_broadcast' => 'bildirimler/duyuru-gonder',
     'ext.notification.route.admin_settings' => 'bildirimler/ayarlar',
 ];
-

@@ -83,4 +83,3 @@ final class NotificationItem extends BaseEntity
         return is_string($val) ? $val : '';
     }
 }
-

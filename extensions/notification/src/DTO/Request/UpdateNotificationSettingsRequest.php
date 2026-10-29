@@ -17,4 +17,3 @@ final readonly class UpdateNotificationSettingsRequest
         public int $poll_interval_seconds = 30,
     ) {}
 }
-

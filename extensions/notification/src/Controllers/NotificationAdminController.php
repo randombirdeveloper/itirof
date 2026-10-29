@@ -109,4 +109,3 @@ final readonly class NotificationAdminController
         return $this->router->url($routeName, $params, $this->translator->locale());
     }
 }
-

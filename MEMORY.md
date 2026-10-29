@@ -3,8 +3,8 @@
 > Read this file first on every command. Update it after every command. Detailed split sections live in `docs/memory/inventory.md`, `docs/memory/testing.md`, and `docs/memory/decisions.md`.
 
 - **Last updated:** 2026-10-29
-- **Current roadmap phase:** Phase 82 complete (Backup & Recovery Extension)
-- **Last commit:** `a72a281`
+- **Current roadmap phase:** Phase 83 complete (`v2.0.0` Release — All 83 Phases Complete)
+- **Last commit:** `992718f`
 
 ## 1. Project Summary
 
@@ -16,7 +16,7 @@ Domain-agnostic PHP framework (`app/framework`, root namespace `App\`). No fixed
 |---|---|---|
 | PHP / MariaDB / Redis | PHP `8.5.11` CLI (`8.4.1-fpm-alpine3.20`), MariaDB `11.4.4`, Redis `7.4.1` | Strict PSR-4 (`App\`) + dynamic `Extensions\*` |
 | Twig / Composer | Twig `v3.30.0` (autoescape on), Composer `2.10.3` | Zero inline styles/scripts (`data-*` only) |
-| QA Suite | PHPUnit `12.5.40` (`146` tests, `587,397` assertions), PHPStan `2.3.1` (`level: max`), PHP-CS-Fixer `v3.75.0` (`@PER-CS2.0`) | Zero errors, zero warnings |
+| QA Suite | PHPUnit `12.5.40` (`156` tests, `681,118` assertions), PHPStan `2.3.1` (`level: max`), PHP-CS-Fixer `v3.75.0` (`@PER-CS2.0`) | Zero errors, zero warnings |
 
 ## 3. Directory Map
 
@@ -29,7 +29,7 @@ Domain-agnostic PHP framework (`app/framework`, root namespace `App\`). No fixed
 
 ## 4–7. Layer, Enum, Entity & Route Inventory
 
-See [`docs/memory/inventory.md`](docs/memory/inventory.md) for the full Layer Map (§4), Enum Inventory (§5), Entities and Tables (§6 — `39` tables), and Routes (§7).
+See [`docs/memory/inventory.md`](docs/memory/inventory.md) for the full Layer Map (§4), Enum Inventory (§5), Entities and Tables (§6 — `72` tables across core + 16 extensions), and Routes (§7).
 
 ## 8. Middleware
 
@@ -42,7 +42,7 @@ See [`docs/memory/inventory.md`](docs/memory/inventory.md) for the full Layer Ma
 | `themes/default` | Public Theme (`vendor/default-theme`) | active | 4-tab Appearance Widget (`partials/theme-widget.twig`): 4 surface modes (`light`, `dark`, `midnight`, `ocean`), 5 accents (`crimson`, `blue`, `emerald`, `cyan`, `amber`), 2 font styles (`dynamic` `Outfit` vs `handwriting` self-hosted `Caveat`), 2 navigation modes (`header` vs `sidebar`), and 3 column layouts (`single`, `double`, `triple`) with Cookie + `localStorage` persistence and reset button (`[data-theme-reset]`) |
 | `themes/admin-default` & `themes/admin-ocean` | Admin Themes (`vendor/admin-default-theme`, `vendor/admin-ocean-theme`) | active / available | Inherit `themes/default` tokens/base/icons/ui-controls/theme-variants + `ThemeToggle.js` for 100% color & style parity; Default Theme Appearance & Layout manager in `admin/themes.twig` (`RouteName::ADMIN_THEME_SETTINGS`) |
 | `extensions/auth` | Auth Portal (`vendor/auth`) | available | Public auth portal (`auth-card`) + `au_settings` (`AuthSetting`, `AuthSettingRepository`, `AuthAccessGateListener`) + Admin Portal (`/en/admin/auth-portal`, `/tr/yonetim/uyelik-sistemi`) to toggle member registration/login without blocking Admin Login |
-| `extensions/{example,menu,pagebuilder,confession,poll,announcement,wordfilter,aimoderation,report,ship,franchise}` | Domain & Platform Extensions | active / available | Full details in [`docs/memory/inventory.md`](docs/memory/inventory.md) |
+| `extensions/{example,menu,pagebuilder,confession,poll,announcement,wordfilter,aimoderation,report,ship,franchise,media,notification,two-factor,backup}` | Domain & Platform Extensions | active / available | Full details in [`docs/memory/inventory.md`](docs/memory/inventory.md) |
 
 ## 10. i18n & 11. FileConfig Constants
 
@@ -51,11 +51,11 @@ See [`docs/memory/inventory.md`](docs/memory/inventory.md) for the full Layer Ma
 
 ## 12. Test Inventory & 13. Architectural Decisions
 
-See [`docs/memory/decisions.md`](docs/memory/decisions.md) and [`docs/memory/testing.md`](docs/memory/testing.md) (`146` tests, `587,397` assertions).
+See [`docs/memory/decisions.md`](docs/memory/decisions.md) and [`docs/memory/testing.md`](docs/memory/testing.md) (`156` tests, `681,118` assertions).
 
 ## 14. Open Tasks & 15. Known Issues
 
-- **Open Tasks:** Phases 74–83 in progress (`docs/ROADMAP.md`).
+- **Open Tasks:** None — Phases 0–83 (`v2.0.0`) complete.
 - **Known Issues:** None.
 
 ## 16. Assumptions & Security Notes
@@ -104,4 +104,5 @@ See [`docs/memory/decisions.md`](docs/memory/decisions.md) and [`docs/memory/tes
 | 2026-10-28 | Phase 79: Add Media Library Extension (`extensions/media` — `vendor/media`, 4 `md_*` tables/entities/repositories, EXIF-stripping `MediaImageProcessor`, `GenerateMediaVariantsJob`, `MediaOptionsSource` (`media.items`), localized admin media manager `/en/admin/media` & `/tr/yonetim/medya`, and `MediaExtensionFeatureTest`) | `extensions/media/*`, `tests/Feature/Extensions/MediaExtensionFeatureTest.php`, `docs/ROADMAP.md`, `MEMORY.md` | `3327964` |
 | 2026-10-28 | Phase 80: Add Notification Center Extension (`extensions/notification` — `vendor/notification`, `HookName::NOTIFICATION_DISPATCH`, 3 `nt_*` tables/entities/repositories, ETag-aware unread feed, user preferences, `NotificationBell.js`, admin broadcast manager `/en/admin/notifications` & `/tr/yonetim/bildirimler`, and `NotificationExtensionFeatureTest`) | `extensions/notification/*`, `tests/Feature/Extensions/NotificationExtensionFeatureTest.php`, `docs/ROADMAP.md`, `MEMORY.md` | `e683f31` |
 | 2026-10-29 | Phase 81: Add Two-Factor Authentication Extension (`extensions/two-factor` — `vendor/two-factor`, `HookName::AUTH_CHALLENGE`, `SessionKey::AUTH_PENDING_USER`, 3 `tf_*` tables/entities/repositories, RFC 6238 `TotpCipher` with `sodium_crypto_secretbox` encrypted secrets & replay guard, Argon2id recovery codes, challenge UI, admin policy panel `/en/admin/two-factor` & `/tr/yonetim/iki-asamali-dogrulama`, and `TwoFactorExtensionFeatureTest`) | `app/Enums/SessionKey.php`, `app/Services/{AuthService,Admin/AdminAuthService}.php`, `extensions/two-factor/*`, `tests/Architecture/IsolationAndOrmArchitectureTest.php`, `tests/Feature/Extensions/TwoFactorExtensionFeatureTest.php`, `docs/ROADMAP.md`, `MEMORY.md` | `a72a281` |
-| 2026-10-29 | Phase 82: Add Backup & Recovery Extension (`extensions/backup` — `vendor/backup`, 2 `bk_*` tables/entities/repositories, Sodium-encrypted NDJSON + manifest `BackupService`, `ScheduledBackupTask` (`backup.scheduled`) with retention pruning, admin backup manager `/en/admin/backups` & `/tr/yonetim/yedekler`, and `BackupExtensionFeatureTest`) | `extensions/backup/*`, `tests/Feature/Extensions/BackupExtensionFeatureTest.php`, `docs/ROADMAP.md`, `MEMORY.md` | `HEAD` |
+| 2026-10-29 | Phase 82: Add Backup & Recovery Extension (`extensions/backup` — `vendor/backup`, 2 `bk_*` tables/entities/repositories, Sodium-encrypted NDJSON + manifest `BackupService`, `ScheduledBackupTask` (`backup.scheduled`) with retention pruning, admin backup manager `/en/admin/backups` & `/tr/yonetim/yedekler`, and `BackupExtensionFeatureTest`) | `extensions/backup/*`, `tests/Feature/Extensions/BackupExtensionFeatureTest.php`, `docs/ROADMAP.md`, `MEMORY.md` | `992718f` |
+| 2026-10-29 | Phase 83 (`v2.0.0`): Provision & attach all 4 new extensions (`media`, `notification`, `two-factor`, `backup`) in live container, publish assets, warm 6 platform caches (`bin/console optimize`), pass full QA gate (`156` PHPUnit tests / `681,118` assertions, PHPStan `level: max` `0` errors, PHP-CS-Fixer `921` files), and synchronize `CHANGELOG.md`, `README.md`, `docs/ROADMAP.md`, `docs/memory/*`, and `MEMORY.md` | `CHANGELOG.md`, `README.md`, `docs/ROADMAP.md`, `docs/memory/{inventory,testing}.md`, `MEMORY.md` | `HEAD` |

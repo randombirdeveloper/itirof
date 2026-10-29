@@ -48,4 +48,3 @@ final class NotificationSetting extends BaseEntity
         return is_string($val) ? $val : '';
     }
 }
-

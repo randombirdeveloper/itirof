@@ -48,4 +48,3 @@ enum NotificationLang: string
         return $this->value;
     }
 }
-

@@ -22,4 +22,3 @@ enum MediaRoute: string
         return 'fa-solid fa-photo-film';
     }
 }
-

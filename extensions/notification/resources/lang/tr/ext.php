@@ -33,4 +33,3 @@ return [
     'ext.notification.flash.settings_saved' => 'Bildirim ayarları kaydedildi.',
     'ext.notification.flash.updated' => 'Bildirim durumu güncellendi.',
 ];
-

@@ -54,4 +54,3 @@ return new class implements MigrationInterface {
         $schema->dropIfExists(NotificationTable::SETTINGS);
     }
 };
-

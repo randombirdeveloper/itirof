@@ -16,4 +16,3 @@ final readonly class MarkNotificationReadRequest
         public int $id,
     ) {}
 }
-

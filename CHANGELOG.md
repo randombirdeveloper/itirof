@@ -15,6 +15,30 @@ Rules for agents:
 
 ---
 
+## [2.0.0] - 2026-10-29
+
+### Added
+
+- Phase 73–74: Aligned fallback `resources/views/layout.twig` with CSRF meta tag, `asset_styles`/`asset_scripts` CSP nonces, dynamic locale, flash banner, and `#toastNotice`; added `docs/PLATFORM_SERVICES.md` and `docs/PLATFORM_EXTENSIONS.md` specifications; injected `fallbackView` in `ErrorHandlingMiddleware`; replaced hardcoded `'fa-*'` icon literals across PHP with backed `AdminIcon`, `ConfessionIcon`, and `*Route::icon()` enums enforced by `IsolationAndOrmArchitectureTest`.
+- Phase 75: Added Core Asynchronous Queue & Task Scheduler (`app/Queue/*`, `app/Scheduling/*` — `QueueInterface`, `JobHandlerInterface`, `JobRegistryInterface`, `DatabaseQueue`, `RedisQueue`, `SyncQueue`, `QueueWorker`, `SchedulerInterface`, `CronExpression`, `QueueJob`/`FailedJob` ORM entities & repositories, `2026_10_28_000001_create_queue_tables.php`, and CLI `queue:work`, `queue:retry`, `queue:failed`, `queue:prune`, and `schedule:run` commands).
+- Phase 76: Added Asynchronous AI Moderation execution mode (`AimoderationExecutionMode::{SYNC,ASYNC}`, `AimoderationScreenJob`, `HookName::CONTENT_SCREEN_RESOLVED` callback dispatch, and `ConfessionAdminService::applyScreenResolution()`).
+- Phase 77: Added Pre-Deployment Optimizer & Cache Warmup (`CacheWarmerInterface`, `CacheOptimizer`, and `OptimizeCommand` supporting `bin/console optimize`, `bin/console cache:warmup`, and `bin/console optimize:clear` across 6 cache artifacts).
+- Phase 78: Added Dynamic Admin Dashboard Widget Hook (`HookName::ADMIN_DASHBOARD_WIDGETS`, `DashboardWidget` DTO, RBAC-filtered widget aggregation in `AdminDashboardService`, `themes/admin-default/views/admin/dashboard.twig`, and KPI widget listeners across extensions).
+- Phase 79: Added Media Library Extension (`extensions/media` — `vendor/media`) with 4 `md_*` tables/entities/repositories, EXIF/APP1 metadata-stripping `MediaImageProcessor`, `GenerateMediaVariantsJob`, `MediaOptionsSource` (`media.items`), and localized Admin Panel (`/en/admin/media`, `/tr/yonetim/medya`).
+- Phase 80: Added Notification Center Extension (`extensions/notification` — `vendor/notification`) with `HookName::NOTIFICATION_DISPATCH`, 3 `nt_*` tables/entities/repositories, ETag-aware unread JSON feed (`/en/notifications/feed`), user mute preferences, `NotificationBell.js`, and localized Admin Broadcast Manager (`/en/admin/notifications`, `/tr/yonetim/bildirimler`).
+- Phase 81: Added Two-Factor Authentication Extension (`extensions/two-factor` — `vendor/two-factor`) with `HookName::AUTH_CHALLENGE`, `SessionKey::AUTH_PENDING_USER`, 3 `tf_*` tables/entities/repositories, RFC 6238 TOTP (`TotpCipher`) with `sodium_crypto_secretbox` encrypted secrets at rest and `last_used_window` replay protection, single-use Argon2id recovery codes, challenge UI (`/en/two-factor/challenge`), and Admin Policy & Reset Manager (`/en/admin/two-factor`, `/tr/yonetim/iki-asamali-dogrulama`).
+- Phase 82: Added Backup & Recovery Extension (`extensions/backup` — `vendor/backup`) with 2 `bk_*` tables/entities/repositories, Sodium-encrypted (`sodium_crypto_secretbox`) NDJSON + manifest `ZipArchive` exporter (`BackupService`), `ScheduledBackupTask` (`backup.scheduled`) with automatic retention pruning, and localized Admin Backup Manager (`/en/admin/backups`, `/tr/yonetim/yedekler`).
+
+---
+
+## [1.11.0] - 2026-10-28
+
+### Added
+
+- Phase 72: Expanded Appearance Widget (`theme-widget.twig`, `ThemeToggle.js`) to 4 tabs (`surface`, `accent`, `font`, `layout`) with self-hosted `Caveat` handwriting font (`caveat-latin.woff2`, `caveat-latin-ext.woff2`), `header`/`sidebar` navigation modes, `single`/`double`/`triple` column layouts, Cookie + `localStorage` persistence, admin default theme appearance manager (`ThemePreferenceService`, `UpdateThemeSettingsRequest`, `RouteName::ADMIN_THEME_SETTINGS`, `admin/themes.twig`), storage cache persistence (`storage/cache/*.json`), and CSRF slot tree caching (`pb_slot_tree:`).
+
+---
+
 ## [1.10.0] - 2026-10-26
 
 ### Added

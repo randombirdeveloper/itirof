@@ -60,4 +60,3 @@ final class MediaVariant extends BaseEntity
         return is_string($val) ? $val : '';
     }
 }
-
