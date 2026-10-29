@@ -58,6 +58,16 @@ final class LocalizedViewFeatureTest extends TestCase
         ]);
         self::assertStringNotContainsString('<script>alert(1)</script>', $escapedHtml);
         self::assertStringContainsString('&lt;script&gt;alert(1)&lt;/script&gt;', $escapedHtml);
+
+        $seo = $app->container()->get(\App\Contracts\SeoInterface::class);
+        self::assertInstanceOf(\App\Contracts\SeoInterface::class, $seo);
+        $seo->setDescription('Feature Test Description');
+
+        $htmlWithSeo = $renderer->render(ViewName::HOME, [
+            'status' => ['environment' => 'testing', 'status' => 'ok'],
+            'csp_nonce' => 'test-nonce-123',
+        ]);
+        self::assertStringContainsString('name="description" content="Feature Test Description"', $htmlWithSeo);
         self::assertStringContainsString('<meta name="csrf-token"', $escapedHtml);
         self::assertStringContainsString('nonce="test-nonce-123"', $escapedHtml);
 

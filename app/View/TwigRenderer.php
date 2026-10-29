@@ -42,6 +42,7 @@ final class TwigRenderer implements ViewRendererInterface
     private ?Closure $assetResolver = null;
     private ?Closure $stylesRenderer = null;
     private ?Closure $scriptsRenderer = null;
+    private ?Closure $seoRenderer = null;
     private ?Closure $adminSidebarRenderer = null;
     private ?Closure $flashProvider = null;
     private ?Closure $themeContextProvider = null;
@@ -95,6 +96,11 @@ final class TwigRenderer implements ViewRendererInterface
         $this->scriptsRenderer = $renderer;
     }
 
+    public function setSeoRenderer(Closure $renderer): void
+    {
+        $this->seoRenderer = $renderer;
+    }
+
     public function setAdminSidebarRenderer(Closure $renderer): void
     {
         $this->adminSidebarRenderer = $renderer;
@@ -112,11 +118,7 @@ final class TwigRenderer implements ViewRendererInterface
         } else {
             $coreDir = rtrim($this->fileConfig->path(FileConfig::VIEWS), '/\\');
             $coreIndex = array_search($coreDir, $this->paths, true);
-            if (is_int($coreIndex)) {
-                array_splice($this->paths, $coreIndex, 0, [$normalized]);
-            } else {
-                $this->paths[] = $normalized;
-            }
+            is_int($coreIndex) ? array_splice($this->paths, $coreIndex, 0, [$normalized]) : $this->paths[] = $normalized;
         }
 
         $this->twig = null;
@@ -135,10 +137,6 @@ final class TwigRenderer implements ViewRendererInterface
     public function render(ViewName|string $view, array $context = []): string
     {
         $templateName = $view instanceof ViewName ? $view->value : $view;
-        $normalizedContext = [];
-        foreach ($context as $key => $val) {
-            $normalizedContext[(string) $key] = $val;
-        }
         $siteUrl = rtrim($this->config->getString(ConfigKey::SITE_URL, $this->config->getString(ConfigKey::APP_URL, FileConfig::SITE_URL)), '/');
         $assetsUrl = rtrim($this->config->getString(ConfigKey::ASSETS_URL, FileConfig::ASSETS_URL), '/');
         if (str_starts_with($assetsUrl, '/')) {
@@ -148,17 +146,20 @@ final class TwigRenderer implements ViewRendererInterface
         $themeCtx = is_array($rawThemeCtx) ? $rawThemeCtx : [];
         $defaults = is_array($themeCtx['defaults'] ?? null) ? $themeCtx['defaults'] : [];
         $active = is_array($themeCtx['active'] ?? null) ? $themeCtx['active'] : $defaults;
-        $normalizedContext[ViewKey::LOCALE->value] ??= $this->translator->locale()->value;
-        $normalizedContext['site_url'] ??= $siteUrl;
-        $normalizedContext['assets_url'] ??= $assetsUrl;
-        $normalizedContext['theme_defaults'] ??= $defaults;
-        $normalizedContext['default_theme_mode'] ??= $defaults['mode'] ?? 'light';
-        $normalizedContext['default_theme_accent'] ??= $defaults['accent'] ?? 'crimson';
-        $normalizedContext['active_theme_mode'] ??= $active['mode'] ?? 'light';
-        $normalizedContext['active_theme_accent'] ??= $active['accent'] ?? 'crimson';
-        $normalizedContext['active_theme_font'] ??= $active['font'] ?? 'dynamic';
-        $normalizedContext['active_theme_nav'] ??= $active['nav'] ?? 'header';
-        $normalizedContext['active_theme_columns'] ??= $active['columns'] ?? 'double';
+
+        $normalizedContext = array_merge([
+            ViewKey::LOCALE->value => $this->translator->locale()->value,
+            'site_url' => $siteUrl,
+            'assets_url' => $assetsUrl,
+            'theme_defaults' => $defaults,
+            'default_theme_mode' => $defaults['mode'] ?? 'light',
+            'default_theme_accent' => $defaults['accent'] ?? 'crimson',
+            'active_theme_mode' => $active['mode'] ?? 'light',
+            'active_theme_accent' => $active['accent'] ?? 'crimson',
+            'active_theme_font' => $active['font'] ?? 'dynamic',
+            'active_theme_nav' => $active['nav'] ?? 'header',
+            'active_theme_columns' => $active['columns'] ?? 'double',
+        ], $context);
 
         return $this->environment()->render($templateName, $normalizedContext);
     }
@@ -255,6 +256,7 @@ final class TwigRenderer implements ViewRendererInterface
         $env->addFunction(new TwigFunction('asset', fn(string $path): string => $this->resolveAssetUrl($path)));
         $env->addFunction(new TwigFunction('asset_styles', fn(?string $nonce = null): Markup => $this->markup($this->stylesRenderer !== null ? ($this->stylesRenderer)($nonce) : '')));
         $env->addFunction(new TwigFunction('asset_scripts', fn(?string $nonce = null): Markup => $this->markup($this->scriptsRenderer !== null ? ($this->scriptsRenderer)($nonce) : '')));
+        $env->addFunction(new TwigFunction('seo_meta', fn(?string $nonce = null): Markup => $this->markup($this->seoRenderer !== null ? ($this->seoRenderer)($nonce) : '')));
         $env->addFunction(new TwigFunction('hook', fn(BackedEnum|string $hook, array $payload = []): Markup => $this->markup($this->hookRenderer !== null ? ($this->hookRenderer)($hook instanceof BackedEnum ? (string) $hook->value : $hook, $payload) : '')));
         $env->addFunction(new TwigFunction('localized_date', fn(DateTimeInterface|string $date): string => $this->localizedDate->format($date)));
         $env->addFunction(new TwigFunction('format_number', fn(int|float $number, int $decimals = 0): string => $this->formatter->number($number, $decimals)));

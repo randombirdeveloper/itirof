@@ -31,6 +31,8 @@ enum HookName: string
     case ADMIN_DASHBOARD_WIDGETS = 'admin.dashboard.widgets';
     case NOTIFICATION_DISPATCH = 'notification.dispatch';
     case AUTH_CHALLENGE = 'auth.challenge';
+    case SEO_META_BUILD = 'seo.meta_build';
+    case SEO_SITEMAP_ENTRIES = 'seo.sitemap_entries';
 
     public function label(): string
     {

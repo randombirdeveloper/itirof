@@ -41,14 +41,35 @@ final class SupportServicesAndSecurityTest extends TestCase
         $seo->setTitle('Platform')
             ->setDescription('Modular PHP Framework')
             ->setCanonical('https://example.com/en/home')
+            ->setRobots('index, follow')
+            ->setOpenGraph('website', 'https://example.com/cover.webp', 'MySite', 'en_US')
+            ->setTwitterCard('summary_large_image', 'https://example.com/tw.webp')
+            ->setPaginationLinks('https://example.com/page/1', 'https://example.com/page/3')
             ->setRouteAlternates(RouteName::HOME)
+            ->addSchemaGraph(['@type' => 'WebSite', 'name' => 'Platform'])
             ->addSitemapEntry('https://example.com/en/home', '2026-10-24');
 
         $metaHtml = $seo->renderMetaTags();
         self::assertStringContainsString('<title>Platform</title>', $metaHtml);
+        self::assertStringContainsString('name="description"', $metaHtml);
+        self::assertStringContainsString('name="robots" content="index, follow"', $metaHtml);
+        self::assertStringContainsString('property="og:image"', $metaHtml);
+        self::assertStringContainsString('name="twitter:card"', $metaHtml);
+        self::assertStringContainsString('rel="prev"', $metaHtml);
+        self::assertStringContainsString('rel="next"', $metaHtml);
         self::assertStringContainsString('hreflang="en"', $metaHtml);
         self::assertStringContainsString('hreflang="tr"', $metaHtml);
+        self::assertStringContainsString('hreflang="x-default"', $metaHtml);
         self::assertCount(1, $seo->sitemapEntries());
+
+        $jsonLd = $seo->renderJsonLd('test-nonce');
+        self::assertStringContainsString('application/ld+json', $jsonLd);
+        self::assertStringContainsString('nonce="test-nonce"', $jsonLd);
+        self::assertStringContainsString('"@type":"WebSite"', $jsonLd);
+
+        $allHtml = $seo->renderAll(null, false);
+        self::assertStringNotContainsString('<title>', $allHtml);
+        self::assertStringContainsString('application/ld+json', $allHtml);
     }
 
     public function test_uploader_enforces_size_magic_bytes_double_extension_and_random_storage_outside_web_root(): void

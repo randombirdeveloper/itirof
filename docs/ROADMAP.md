@@ -244,5 +244,35 @@ The core stays domain-agnostic. Domain products are built as separate extensions
 - [x] **Phase 83 — Full Security, Architecture, Query Budget & `v2.0.0` Release Hardening:**
   - [x] Full `docs/SECURITY.md` audit, 403/CSRF/IDOR matrix across all new extensions, E2E verification, and `MEMORY.md` / `README.md` / `CHANGELOG.md` sync.
 
+---
+
+## Performance, PageSpeed & SEO Optimization Phases (`v2.1.0` — Phases 84–95)
+
+- [x] **Phase 84 — Core `SeoInterface` & `App\Support\Seo` Enhancement and Theme `<head>` Integration:**
+  - [x] Add `setRobots`, `setOpenGraph`, `setTwitterCard`, `setPaginationLinks`, `addSchemaGraph`, JSON-LD schema builder with CSP nonce, `seo_meta()` Twig function, `SEO_META_BUILD`/`SEO_SITEMAP_ENTRIES` hook enums, and layout integration across `themes/default` and `resources/views`.
+- [ ] **Phase 85 — `AssetLoader` Minification, Bundle Pipeline, Preloads & Conditional Assets:**
+  - [ ] CSS/JS asset bundling & minification, gzip pre-compression, `<link rel="preload">` / `<link rel="modulepreload">`, and route/component scoped conditional assets.
+- [ ] **Phase 86 — Font Awesome Subsetting, Swap Mode & Core Web Vitals (CLS/INP):**
+  - [ ] `icons.css` `font-display: swap`, critical WOFF2 preload, `loader.js` `requestIdleCallback` / `IntersectionObserver` module scheduling.
+- [ ] **Phase 87 — Web Server, Nginx Tuning, PHP-FPM OPcache JIT/Preload & Lazy Session ETag:**
+  - [ ] Lazy anonymous session start, `ETag` / `304 Not Modified`, Nginx `gzip_static` + `open_file_cache`, `php.prod.ini` OPcache JIT.
+- [ ] **Phase 88 — SEO Extension (`extensions/seo` — `vendor/seo`):**
+  - [ ] `se_settings`, `se_meta_rules`, `se_redirects` tables, dynamic XML sitemap index, `/robots.txt`, JSON-LD Schema engine, 301/302 redirects, IndexNow ping job, and admin manager.
+- [ ] **Phase 89 — Performance Extension (`extensions/performance` — `vendor/performance`):**
+  - [ ] Full-page guest response microcache, Speculation Rules API, `WebVitalsCollector.js` RUM, and admin CWV telemetry panel.
+- [ ] **Phase 90 — Feed & Social Extension (`extensions/feed` — `vendor/feed`):**
+  - [ ] Multilingual RSS 2.0 / JSON feeds, dynamic 1200x630 WebP OpenGraph image generator.
+- [ ] **Phase 91 — Media Extension Responsive Variants & Picture Component (`extensions/media`):**
+  - [ ] GD WebP/AVIF multi-size resizing (`320w`, `640w`, `960w`, `1280w`), `<picture>` responsive component with `loading="lazy"` and `fetchpriority`.
+- [ ] **Phase 92 — Confession & Poll Extension Query, Cache & SEO Integration:**
+  - [ ] Eliminate `confession.card.poll` N+1 queries via batch preload, view cache for sidebar/widgets, and full `SeoInterface` + JSON-LD integration.
+- [ ] **Phase 93 — Platform Extensions Optimization (Pagebuilder, Menu, Ship, Announcement, Franchise):**
+  - [ ] Pagebuilder component fragment cache, menu tree cache, franchise community SEO and multisite sitemaps.
+- [ ] **Phase 94 — Pre-Deployment Optimizer Expansion (`bin/console optimize`):**
+  - [ ] Pre-compile asset bundles, sitemap cache, route/translation/component warmups.
+- [ ] **Phase 95 — Full Security, Architecture, Query Budget, Lighthouse & Release Verification:**
+  - [ ] Comprehensive test suite, PHPStan max, PHP-CS-Fixer, and final documentation sync.
+
+
 
 

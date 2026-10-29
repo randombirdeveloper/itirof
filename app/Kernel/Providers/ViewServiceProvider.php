@@ -20,6 +20,7 @@ use App\Contracts\LocaleResolverInterface;
 use App\Contracts\LocalizedDateInterface;
 use App\Contracts\LoggerFactoryInterface;
 use App\Contracts\RouterInterface;
+use App\Contracts\SeoInterface;
 use App\Contracts\ServiceProviderInterface;
 use App\Contracts\ThemeComponentRegistryInterface;
 use App\Contracts\ThemePreferenceServiceInterface;
@@ -29,6 +30,7 @@ use App\Controllers\SystemController;
 use App\Enums\AdminNavGroup;
 use App\Enums\AdminPageName;
 use App\Enums\ConfigKey;
+use App\Enums\HookName;
 use App\Enums\HttpMethod;
 use App\Enums\LangKey;
 use App\Enums\MiddlewareGroup;
@@ -143,6 +145,23 @@ final class ViewServiceProvider implements ServiceProviderInterface
                         );
                         $twig->setScriptsRenderer(
                             static fn(?string $nonce = null): string => $assets->renderScripts($nonce),
+                        );
+                    }
+                }
+                if ($container->has(SeoInterface::class)) {
+                    $seo = $container->get(SeoInterface::class);
+                    if ($seo instanceof SeoInterface) {
+                        $twig->setSeoRenderer(
+                            static function (?string $nonce = null) use ($seo, $container): string {
+                                if ($container->has(HookDispatcherInterface::class)) {
+                                    $hooks = $container->get(HookDispatcherInterface::class);
+                                    if ($hooks instanceof HookDispatcherInterface) {
+                                        $hooks->filter(HookName::SEO_META_BUILD->value, $seo);
+                                    }
+                                }
+
+                                return $seo->renderAll($nonce, false);
+                            },
                         );
                     }
                 }
