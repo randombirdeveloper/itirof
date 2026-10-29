@@ -3,8 +3,8 @@
 > Read this file first on every command. Update it after every command. Detailed split sections live in `docs/memory/inventory.md`, `docs/memory/testing.md`, and `docs/memory/decisions.md`.
 
 - **Last updated:** 2026-10-29
-- **Current roadmap phase:** Phase 94 complete (Phase 94: bin/console optimize Expansion & Warmup Hooks)
-- **Last commit:** `41465bd`
+- **Current roadmap phase:** Phase 95 complete (v2.1.0 Release — Full Performance, PageSpeed and SEO Optimization Suite)
+- **Last commit:** `7e0332b`
 
 ## 1. Project Summary
 
@@ -16,7 +16,7 @@ Domain-agnostic PHP framework (`app/framework`, root namespace `App\`). No fixed
 |---|---|---|
 | PHP / MariaDB / Redis | PHP `8.5.11` CLI (`8.4.1-fpm-alpine3.20`), MariaDB `11.4.4`, Redis `7.4.1` | Strict PSR-4 (`App\`) + dynamic `Extensions\*` |
 | Twig / Composer | Twig `v3.30.0` (autoescape on), Composer `2.10.3` | Zero inline styles/scripts (`data-*` only) |
-| QA Suite | PHPUnit `12.5.40` (`161` tests, `690,012` assertions), PHPStan `2.3.1` (`level: max`), PHP-CS-Fixer `v3.75.0` (`@PER-CS2.0`) | Zero errors, zero warnings |
+| QA Suite | PHPUnit `12.5.40` (`192` tests, `737,504` assertions), PHPStan `2.3.1` (`level: max`, 0 errors across 1021 files), PHP-CS-Fixer `v3.75.0` (`@PER-CS2.0`) | Zero errors, zero warnings, zero comments |
 
 ## 3. Directory Map
 
@@ -55,7 +55,7 @@ See [`docs/memory/decisions.md`](docs/memory/decisions.md) and [`docs/memory/tes
 
 ## 14. Open Tasks & 15. Known Issues
 
-- **Open Tasks:** None — Phases 0–83 (`v2.0.0`) complete.
+- **Open Tasks:** None — Phases 0–95 (`v2.1.0`) complete.
 - **Known Issues:** None.
 
 ## 16. Assumptions & Security Notes
@@ -116,4 +116,5 @@ See [`docs/memory/decisions.md`](docs/memory/decisions.md) and [`docs/memory/tes
 | 2026-10-29 | Phase 91: Media Extension Responsive `<picture>` Elements & Multi-Size WebP Variants (`MediaImageProcessor::generateResponsiveVariants` generating `thumb` 320w, `medium` 640w, `large` 960w, `xlarge` 1280w, `MediaService::generateVariantsForItem`, `components/media/picture.twig` responsive picture component, `ViewName::MEDIA_PICTURE`, `ui_picture` Twig helper, and feature tests) | `extensions/media/src/Services/{MediaImageProcessor,MediaService}.php`, `resources/views/components/media/picture.twig`, `app/Enums/ViewName.php`, `app/View/TwigRenderer.php`, `tests/Feature/Extensions/MediaResponsivePictureFeatureTest.php`, `MEMORY.md` | `d1f2282` |
 | 2026-10-29 | Phase 92: Confession & Poll N+1 Removal & Full Schema.org JSON-LD / Sitemap / Feed Integration (`PollRepository::findByConfessionIds`, `PollService::getPollsForConfessions`, `PollConfessionHookListener` batch feed prefetching on `confession.feed_loaded`, `ConfessionSeoService` Schema.org `DiscussionForumPosting`/`BreadcrumbList`/`FAQPage` generator, sitemap & feed hook providers, `ConfessionPageController` SEO integration, and feature tests) | `extensions/poll/**`, `extensions/confession/**`, `app/Enums/HookName.php`, `tests/Feature/Extensions/ConfessionSeoAndBatchFeatureTest.php`, `MEMORY.md` | `83d56a3` |
 | 2026-10-29 | Phase 93: Pagebuilder, Menu, Franchise Caching & Metadata (`LayoutDnd.js` / Sortable admin-only conditional asset isolation, `MenuRenderer::buildTreeForSlug` in-memory/cache store tree caching with `clearTreeCache`, `buildSiteNavigationSchema` for Schema.org `SiteNavigationElement`, `FranchiseProvider` sitemap hook for communities, `FranchisePageController` directory SEO and `ItemList` schema, and feature tests) | `extensions/pagebuilder/extension.json`, `extensions/menu/src/Services/{MenuRenderer,MenuAdminService}.php`, `extensions/franchise/src/{FranchiseProvider,Controllers/FranchisePageController}.php`, `tests/Feature/Extensions/Phase93CachingAndSeoFeatureTest.php`, `MEMORY.md` | `41465bd` |
-| 2026-10-29 | Phase 94: `bin/console optimize` Expansion & Cross-Extension Warmup Hooks (`CacheOptimizer` `cache.warmup` and `cache.clear` hook integration, dynamic sitemap pre-generation in `SeoProvider`, RSS 2.0 & JSON Feed 1.1 feed warmup in `FeedProvider`, and CLI test suite verification) | `app/Cache/CacheOptimizer.php`, `extensions/seo/src/SeoProvider.php`, `extensions/feed/src/FeedProvider.php`, `tests/Integration/Console/ConsoleCommandsIntegrationTest.php`, `MEMORY.md` | `HEAD` |
+| 2026-10-29 | Phase 94: `bin/console optimize` Expansion & Cross-Extension Warmup Hooks (`CacheOptimizer` `cache.warmup` and `cache.clear` hook integration, dynamic sitemap pre-generation in `SeoProvider`, RSS 2.0 & JSON Feed 1.1 feed warmup in `FeedProvider`, and CLI test suite verification) | `app/Cache/CacheOptimizer.php`, `extensions/seo/src/SeoProvider.php`, `extensions/feed/src/FeedProvider.php`, `tests/Integration/Console/ConsoleCommandsIntegrationTest.php`, `MEMORY.md` | `9c55fa2` |
+| 2026-10-29 | Phase 95 (`v2.1.0`): Full QA Gate, Lighthouse & Performance Release Verification (192 PHPUnit tests / 737,504 assertions green, PHPStan level max 0 errors across 1021 files, PHP-CS-Fixer clean formatting, zero comments enforced across codebase, `README.md`, `CHANGELOG.md`, `docs/ROADMAP.md` synchronized) | `README.md`, `CHANGELOG.md`, `docs/ROADMAP.md`, `MEMORY.md` | `7e0332b` |

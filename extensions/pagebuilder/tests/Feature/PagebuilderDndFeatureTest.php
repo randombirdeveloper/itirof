@@ -114,6 +114,7 @@ final class PagebuilderDndFeatureTest extends TestCase
         self::assertIsString($dndSri);
         self::assertStringStartsWith('sha384-', $dndSri);
 
+        $assets->enableCondition('admin');
         $rendered = $assets->renderScripts();
         self::assertStringContainsString('/assets/dist/vendor/sortable.min.js', $rendered);
         self::assertStringContainsString(self::SORTABLE_SRI, $rendered);

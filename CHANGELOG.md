@@ -15,6 +15,25 @@ Rules for agents:
 
 ---
 
+## [2.1.0] - 2026-10-29
+
+### Added
+
+- Phase 84: Core `SeoInterface` & `App\Support\Seo` Enhancement and Theme `<head>` Integration (`setRobots`, `setOpenGraph`, `setTwitterCard`, `setPaginationLinks`, `addSchemaGraph`, JSON-LD schema builder with CSP nonce, `seo_meta()` Twig function, `SEO_META_BUILD`/`SEO_SITEMAP_ENTRIES` hook enums, layout integration across `themes/default` and `resources/views`).
+- Phase 85: `AssetLoader` Minification, Bundle Pipeline, Preloads & Conditional Assets (`AssetBundler` CSS/JS minifier + `gzencode(..., 9)` pre-compression in `AssetsPublishCommand`, `registerPreload()` / `renderPreloads()`, `asset_preloads()` in Twig, condition-aware asset registration in `ExtensionRegistrar`).
+- Phase 86: Font Awesome Swap Mode & Core Web Vitals CLS/INP (`font-display: swap` in `icons.css`, critical WOFF2 font preloads in `ThemeManager` & `themes/default/theme.json`, and non-blocking `requestIdleCallback` module initialization in `loader.js`).
+- Phase 87: Web Server, Nginx Tuning, OPcache JIT & ETag / 304 Support (`HttpStatus::NOT_MODIFIED = 304`, `LangKey::HTTP_NOT_MODIFIED` enums & translations, automatic `xxh128` body ETag and 304 Not Modified generation in `SecurityHeadersMiddleware`, `gzip_static on` and `open_file_cache` in `default.conf` & `nginx.vps.conf`, OPcache JIT 1255 & realpath cache in `php.prod.ini`, AVIF/365d cache headers in `.htaccess` and `htaccess.apache`, and `SecurityHeadersMiddlewareTest`).
+- Phase 88: SEO Extension (`vendor/seo`), Dynamic Sitemaps, Robots, Meta Overrides & 301 Redirects (`extensions/seo/` package, `se_settings`, `se_meta_rules`, `se_redirects` tables, `SitemapService`, `RobotsService`, `SeoRedirectListener` on `site.resolve`, `SeoMetaBuildListener` on `seo.meta_build`, `SeoAdminController`, keyword rendering in `SeoInterface`, file-extension slug preservation in `Router`, and feature tests).
+- Phase 89: Performance Extension (`vendor/performance`), Full-Page Cache, Speculation Rules & Core Web Vitals RUM Telemetry (`extensions/performance/` package, `pf_settings`, `pf_vitals_metrics` tables, `PageCacheService` with dynamic CSRF & CSP nonce placeholder substitution, `PageCacheMiddleware`, `SpeculationRulesService` Chromium prerender injection, `WebVitalsService` & `WebVitalsCollector.js` client beacon, `PerformanceAdminController`, `MiddlewareName::PAGE_CACHE`, and feature tests).
+- Phase 90: Feed & Syndication Extension (`vendor/feed`), RSS 2.0, JSON Feed 1.1 & Dynamic SVG/WebP Social OG Image Card Generator (`extensions/feed/` package, `fd_settings` table, `FeedService` for `/feed.xml` and `/feed.json` with cache & `HookName::FEED_ITEMS`, `OgImageGenerator` 1200x630 vector cards, `FeedHeadLinkListener`, `FeedMetaBuildListener`, `FeedInvalidateListener`, `FeedAdminController`, and feature tests).
+- Phase 91: Media Extension Responsive `<picture>` Elements & Multi-Size WebP Variants (`MediaImageProcessor::generateResponsiveVariants` generating `thumb` 320w, `medium` 640w, `large` 960w, `xlarge` 1280w, `MediaService::generateVariantsForItem`, `components/media/picture.twig` responsive picture component, `ViewName::MEDIA_PICTURE`, `ui_picture` Twig helper, and feature tests).
+- Phase 92: Confession & Poll N+1 Removal & Full Schema.org JSON-LD / Sitemap / Feed Integration (`PollRepository::findByConfessionIds`, `PollService::getPollsForConfessions`, `PollConfessionHookListener` batch feed prefetching on `confession.feed_loaded`, `ConfessionSeoService` Schema.org `DiscussionForumPosting`/`BreadcrumbList`/`FAQPage` generator, sitemap & feed hook providers, `ConfessionPageController` SEO integration, and feature tests).
+- Phase 93: Pagebuilder, Menu, Franchise Caching & Metadata (`LayoutDnd.js` / Sortable admin-only conditional asset isolation, `MenuRenderer::buildTreeForSlug` in-memory/cache store tree caching with `clearTreeCache`, `buildSiteNavigationSchema` for Schema.org `SiteNavigationElement`, `FranchiseProvider` sitemap hook for communities, `FranchisePageController` directory SEO and `ItemList` schema, and feature tests).
+- Phase 94: `bin/console optimize` Expansion & Cross-Extension Warmup Hooks (`CacheOptimizer` `cache.warmup` and `cache.clear` hook integration, dynamic sitemap pre-generation in `SeoProvider`, RSS 2.0 & JSON Feed 1.1 feed warmup in `FeedProvider`, and CLI test suite verification).
+- Phase 95: Complete QA gate verification across all 192 tests (737,504 assertions), PHPStan Level Max (0 errors across 1021 files), PHP-CS-Fixer clean formatting, zero comments enforced across codebase.
+
+---
+
 ## [2.0.0] - 2026-10-29
 
 ### Added

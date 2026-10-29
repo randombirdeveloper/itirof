@@ -1,10 +1,10 @@
 # 🎓 Campus Confessions & Community Platform
 
 [![PHP Version](https://img.shields.io/badge/PHP-8.4%2B%20%7C%208.5-777BB4?logo=php&logoColor=white)](https://www.php.net/)
-[![Version](https://img.shields.io/badge/Version-v2.0.0-blue.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/Version-v2.1.0-blue.svg)](CHANGELOG.md)
 [![Architecture](https://img.shields.io/badge/Architecture-Modular%20Extensions%20%2F%20Hexagonal-blue)](docs/ARCHITECTURE.md)
 [![Quality Gate](https://img.shields.io/badge/PHPStan-Level%20Max%20(0%20errors)-brightgreen)](phpstan.neon)
-[![Test Suite](https://img.shields.io/badge/Tests-156%20Passed%20(681k%2B%20assertions)-success)](tests/)
+[![Test Suite](https://img.shields.io/badge/Tests-192%20Passed%20(737k%2B%20assertions)-success)](tests/)
 [![Docker Ready](https://img.shields.io/badge/Docker-Ready-2496ED?logo=docker&logoColor=white)](docker-compose.yml)
 [![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![i18n](https://img.shields.io/badge/i18n-EN%20%7C%20TR-orange)](resources/lang/)
@@ -55,6 +55,9 @@ The platform is designed around a domain-agnostic micro-kernel extended by indep
 | **`extensions/notification`** | In-app notification center with ETag-aware unread polling, user mute preferences, and admin system broadcasts. |
 | **`extensions/two-factor`** | RFC 6238 TOTP two-factor authentication with Sodium-encrypted secrets at rest, replay protection, and Argon2id recovery codes. |
 | **`extensions/backup`** | Sodium-encrypted ORM NDJSON + manifest `ZipArchive` snapshots, cron-scheduled backups, and retention pruning. |
+| **`extensions/seo`** | Dynamic XML sitemaps, robots.txt management, route-level meta overrides, 301/302 redirects, and OpenGraph/Twitter Card metadata. |
+| **`extensions/performance`** | Full-page micro-caching with CSRF/CSP nonce placeholder restoration, Chromium Speculation Rules prerendering, and Core Web Vitals RUM telemetry. |
+| **`extensions/feed`** | Syndication engine for RSS 2.0 and JSON Feed 1.1 feeds, paired with automated 1200x630 vector SVG & WebP social card generation. |
 
 ---
 
