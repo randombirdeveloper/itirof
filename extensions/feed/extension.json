@@ -1,0 +1,37 @@
+{
+  "name": "vendor/feed",
+  "version": "1.0.0",
+  "description_key": "ext.feed.title",
+  "type": "extension",
+  "scope": "platform",
+  "namespace": "Extensions\\Feed",
+  "provider": "Extensions\\Feed\\FeedProvider",
+  "requires": {
+    "php": "^8.4",
+    "core": "^1.0"
+  },
+  "dependencies": {},
+  "permissions": [
+    "feed.view",
+    "feed.manage",
+    "feed.settings"
+  ],
+  "hooks": {
+    "actions": {
+      "content.changed": [
+        "Extensions\\Feed\\Listeners\\FeedInvalidateListener"
+      ]
+    },
+    "filters": {
+      "head.end": [
+        "Extensions\\Feed\\Listeners\\FeedHeadLinkListener"
+      ],
+      "seo.meta_build": [
+        "Extensions\\Feed\\Listeners\\FeedMetaBuildListener"
+      ]
+    }
+  },
+  "migrations": "database/migrations",
+  "translations": "resources/lang",
+  "views": "resources/views"
+}

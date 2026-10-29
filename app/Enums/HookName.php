@@ -33,6 +33,7 @@ enum HookName: string
     case AUTH_CHALLENGE = 'auth.challenge';
     case SEO_META_BUILD = 'seo.meta_build';
     case SEO_SITEMAP_ENTRIES = 'seo.sitemap_entries';
+    case FEED_ITEMS = 'feed.items';
 
     public function label(): string
     {
