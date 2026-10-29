@@ -1,0 +1,33 @@
+{
+  "name": "vendor/media",
+  "version": "1.0.0",
+  "description_key": "ext.media.admin.title",
+  "type": "extension",
+  "namespace": "Extensions\\Media",
+  "provider": "Extensions\\Media\\MediaProvider",
+  "requires": {
+    "php": "^8.4",
+    "core": "^1.0"
+  },
+  "dependencies": {},
+  "permissions": [
+    "media.view",
+    "media.upload",
+    "media.delete",
+    "media.settings"
+  ],
+  "hooks": {
+    "actions": {},
+    "filters": {}
+  },
+  "migrations": "database/migrations",
+  "middleware": [],
+  "assets": {
+    "css": [],
+    "js": []
+  },
+  "translations": "resources/lang",
+  "views": "resources/views",
+  "components": []
+}
+

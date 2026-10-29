@@ -233,8 +233,8 @@ The core stays domain-agnostic. Domain products are built as separate extensions
   - [x] Add `CacheWarmerInterface`, `CacheOptimizer`, and CLI commands (`optimize`, `cache:warmup`, `optimize:clear`) to pre-compile realpath, SRI digest, i18n, component manifest, Twig template, and route caches.
 - [x] **Phase 78 — Dynamic Admin Dashboard Widget Hook (`HookName::ADMIN_DASHBOARD_WIDGETS`):**
   - [x] Add `DashboardWidget` DTO, RBAC-filtered widget aggregation in `AdminDashboardService`, `dashboard-widget-grid.twig`, and extension KPI widget listeners.
-- [ ] **Phase 79 — Media Library Extension (`extensions/media` — `vendor/media`):**
-  - [ ] 4 `md_*` tables, EXIF-stripping image sanitizer & variant generator, `MediaOptionsSource` (`media.items`), and localized admin media manager.
+- [x] **Phase 79 — Media Library Extension (`extensions/media` — `vendor/media`):**
+  - [x] 4 `md_*` tables, EXIF-stripping image sanitizer & variant generator, `MediaOptionsSource` (`media.items`), and localized admin media manager.
 - [ ] **Phase 80 — Notification Center Extension (`extensions/notification` — `vendor/notification`):**
   - [ ] `HookName::NOTIFICATION_DISPATCH`, 3 `nt_*` tables, header notification bell widget (`NotificationBell.js`), ETag unread feed endpoint, user preferences, and admin broadcast panel.
 - [ ] **Phase 81 — Two-Factor Authentication Extension (`extensions/two-factor` — `vendor/two-factor`):**
