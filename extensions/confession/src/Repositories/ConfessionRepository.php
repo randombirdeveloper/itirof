@@ -250,4 +250,23 @@ final class ConfessionRepository extends BaseRepository
 
         return $entity instanceof Confession ? $entity : null;
     }
+
+    public function findPublishedForFeed(int $limit = 50): EntityCollection
+    {
+        return $this->query()
+            ->whereIn(ConfessionColumn::STATUS, self::VISIBLE_STATUSES)
+            ->orderBy(ConfessionColumn::ID, SortDirection::DESC)
+            ->with([ConfessionRelation::CATEGORY, ConfessionRelation::AUTHOR_ROLE])
+            ->limit(max(1, $limit))
+            ->findAll();
+    }
+
+    public function findPublishedForSitemap(int $limit = 1000): EntityCollection
+    {
+        return $this->query()
+            ->whereIn(ConfessionColumn::STATUS, self::VISIBLE_STATUSES)
+            ->orderBy(ConfessionColumn::ID, SortDirection::DESC)
+            ->limit(max(1, $limit))
+            ->findAll();
+    }
 }

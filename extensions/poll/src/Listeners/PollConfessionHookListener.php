@@ -10,15 +10,17 @@ use App\Enums\Locale;
 use App\Hooks\HookContext;
 use Extensions\Poll\Services\PollService;
 
-final readonly class PollConfessionHookListener
+final class PollConfessionHookListener
 {
     public const string COMPOSER_FIELDS_VIEW = 'components/poll-composer-fields.twig';
     public const string INLINE_CARD_VIEW = 'components/poll-inline-card.twig';
 
+    private array $pollCache = [];
+
     public function __construct(
-        private PollService $polls,
-        private ViewRendererInterface $view,
-        private TranslatorInterface $translator,
+        private readonly PollService $polls,
+        private readonly ViewRendererInterface $view,
+        private readonly TranslatorInterface $translator,
     ) {}
 
     public function renderComposerFields(HookContext $context): string
@@ -39,7 +41,13 @@ final readonly class PollConfessionHookListener
         }
 
         $locale = $this->resolveLocale($context);
-        $poll = $this->polls->getPollForConfession($confessionId, $locale);
+        if (array_key_exists($confessionId, $this->pollCache)) {
+            $poll = $this->pollCache[$confessionId];
+        } else {
+            $poll = $this->polls->getPollForConfession($confessionId, $locale);
+            $this->pollCache[$confessionId] = $poll;
+        }
+
         if ($poll === null) {
             return '';
         }
@@ -48,6 +56,23 @@ final readonly class PollConfessionHookListener
             'poll' => $poll,
             'is_detail' => $isDetail,
         ]);
+    }
+
+    public function handleFeedLoaded(mixed $value, HookContext $context): mixed
+    {
+        $ids = $context->get('confession_ids', []);
+        if (is_array($ids) && $ids !== []) {
+            $locale = $this->resolveLocale($context);
+            $batch = $this->polls->getPollsForConfessions($ids, $locale);
+            foreach ($ids as $id) {
+                $intId = is_numeric($id) ? (int) $id : 0;
+                if ($intId > 0 && !array_key_exists($intId, $this->pollCache)) {
+                    $this->pollCache[$intId] = $batch[$intId] ?? null;
+                }
+            }
+        }
+
+        return $value;
     }
 
     public function handleConfessionCreated(mixed $value, HookContext $context): mixed

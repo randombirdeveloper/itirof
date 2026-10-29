@@ -54,6 +54,33 @@ final class PollRepository extends BaseRepository
         return $entity instanceof Poll ? $entity : null;
     }
 
+    public function findByConfessionIds(array $confessionIds): array
+    {
+        $validIds = array_values(array_filter(
+            array_map(static fn(mixed $id): int => is_numeric($id) ? (int) $id : 0, $confessionIds),
+            static fn(int $id): bool => $id > 0,
+        ));
+
+        if ($validIds === []) {
+            return [];
+        }
+
+        $polls = $this->query()
+            ->whereIn(PollColumn::CONFESSION_ID, $validIds)
+            ->where(PollColumn::STATUS, PollStatus::ACTIVE->value)
+            ->with([PollRelation::TRANSLATIONS, PollRelation::OPTIONS])
+            ->findAll();
+
+        $map = [];
+        foreach ($polls->all() as $poll) {
+            if ($poll instanceof Poll && $poll->confessionId() !== null) {
+                $map[$poll->confessionId()] = $poll;
+            }
+        }
+
+        return $map;
+    }
+
     public function findAllOrdered(): EntityCollection
     {
         return $this->query()

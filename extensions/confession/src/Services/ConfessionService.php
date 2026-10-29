@@ -74,14 +74,17 @@ final readonly class ConfessionService
 
         $paginated = $this->confessions->findPublishedFeed($categoryId, $limit, max(1, $page), $tagIds);
         $formatted = $this->formatCollection($paginated['items'] ?? null, $activeLocale);
+        $ids = array_column($formatted, 'id');
+        if ($ids !== []) {
+            $this->hooks?->dispatch('confession.feed_loaded', ['confession_ids' => $ids, 'locale' => $activeLocale->value]);
+        }
 
         return [
             'items' => $formatted,
             'total' => is_int($paginated['total'] ?? null) ? $paginated['total'] : count($formatted),
             'current_page' => is_int($paginated['current_page'] ?? null) ? $paginated['current_page'] : 1,
             'last_page' => is_int($paginated['last_page'] ?? null) ? $paginated['last_page'] : 1,
-            'active_category' => $cleanCat,
-            'active_tag' => $cleanTag,
+            'active_category' => $cleanCat, 'active_tag' => $cleanTag,
         ];
     }
 
@@ -198,13 +201,10 @@ final readonly class ConfessionService
             ConfessionColumn::IS_STORY->value => 0,
             ConfessionColumn::STORY_MOOD->value => StoryMood::WARM->value,
             ConfessionColumn::STORY_AVATAR_ICON->value => $role->iconClass(),
-            ConfessionColumn::IS_FEATURED->value => 0,
-            ConfessionColumn::IS_EDITOR_PICK->value => 0,
+            ConfessionColumn::IS_FEATURED->value => 0, ConfessionColumn::IS_EDITOR_PICK->value => 0,
             ConfessionColumn::POPULAR_PERIOD->value => PopularPeriod::TODAY->value,
-            ConfessionColumn::VIEW_COUNT->value => 1,
-            ConfessionColumn::UPVOTE_COUNT->value => 1,
-            ConfessionColumn::COMMENT_COUNT->value => 0,
-            ConfessionColumn::SHARE_COUNT->value => 0,
+            ConfessionColumn::VIEW_COUNT->value => 1, ConfessionColumn::UPVOTE_COUNT->value => 1,
+            ConfessionColumn::COMMENT_COUNT->value => 0, ConfessionColumn::SHARE_COUNT->value => 0,
             ConfessionColumn::STATUS->value => $initialStatus->value,
             ConfessionColumn::PUBLISHED_AT->value => $requiresApproval ? null : gmdate('c'),
             ConfessionColumn::VERSION->value => 1,

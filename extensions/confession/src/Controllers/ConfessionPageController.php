@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Extensions\Confession\Controllers;
 
 use App\Contracts\RouterInterface;
+use App\Contracts\SeoInterface;
 use App\Contracts\TranslatorInterface;
 use App\Contracts\ViewRendererInterface;
 use App\Enums\LangKey;
@@ -12,6 +13,8 @@ use App\Enums\Locale;
 use App\Exceptions\NotFoundException;
 use Extensions\Confession\Enums\ConfessionLang;
 use Extensions\Confession\Enums\ConfessionRoute;
+use Extensions\Confession\Enums\FaqGroup;
+use Extensions\Confession\Services\ConfessionSeoService;
 use Extensions\Confession\Services\ConfessionService;
 use Extensions\Confession\Services\SettingService;
 use Psr\Http\Message\ResponseInterface;
@@ -31,6 +34,8 @@ final readonly class ConfessionPageController
         private ViewRendererInterface $view,
         private TranslatorInterface $translator,
         private ?RouterInterface $router = null,
+        private ?SeoInterface $seo = null,
+        private ?ConfessionSeoService $seoService = null,
     ) {}
 
     public function home(?ServerRequestInterface $request = null): ResponseInterface
@@ -45,9 +50,22 @@ final readonly class ConfessionPageController
             : (isset($query['q']) && is_string($query['q']) ? $query['q'] : '');
         $tag = trim((string) preg_replace('/[^\p{L}\p{N}\s#_-]/u', '', trim($rawSearch)), "# \t\n\r\0\x0B");
 
+        $title = $this->translator->get(ConfessionLang::PAGE_HOME_TITLE->value);
+        $settings = $this->settings->all();
+        $siteDesc = is_string($settings['site.description'] ?? null) ? $settings['site.description'] : 'Campus confessions and stories';
+        $homeUrl = $this->url(ConfessionRoute::HOME->value);
+
+        if ($this->seo !== null) {
+            $this->seo->setTitle($title)
+                ->setDescription($siteDesc)
+                ->setCanonical($homeUrl)
+                ->setOpenGraph('website', null, null, $this->translator->locale()->value)
+                ->setTwitterCard('summary_large_image');
+        }
+
         return $this->view->renderResponse(
             self::HOME_VIEW,
-            array_merge($this->sharedViewData($this->translator->get(ConfessionLang::PAGE_HOME_TITLE->value), ConfessionRoute::HOME->value), [
+            array_merge($this->sharedViewData($title, ConfessionRoute::HOME->value), [
                 'feed_page' => $page,
                 'feed_category' => $category,
                 'feed_tag' => $tag,
@@ -58,9 +76,19 @@ final readonly class ConfessionPageController
 
     public function submit(): ResponseInterface
     {
+        $title = $this->translator->get(ConfessionLang::PAGE_SUBMIT_TITLE->value);
+        $submitUrl = $this->url(ConfessionRoute::SUBMIT->value);
+
+        if ($this->seo !== null) {
+            $this->seo->setTitle($title)
+                ->setDescription('Submit your anonymous confession')
+                ->setCanonical($submitUrl)
+                ->setRobots('noindex, nofollow');
+        }
+
         return $this->view->renderResponse(
             self::SUBMIT_VIEW,
-            array_merge($this->sharedViewData($this->translator->get(ConfessionLang::PAGE_SUBMIT_TITLE->value), ConfessionRoute::SUBMIT->value), [
+            array_merge($this->sharedViewData($title, ConfessionRoute::SUBMIT->value), [
                 'current_page' => 'submit',
             ]),
         );
@@ -78,6 +106,26 @@ final readonly class ConfessionPageController
         $title = is_string($confession['title'] ?? null) && $confession['title'] !== ''
             ? $confession['title']
             : $this->translator->get(ConfessionLang::PAGE_DETAIL_TITLE->value);
+        $excerpt = is_string($confession['content'] ?? null) ? mb_substr(strip_tags($confession['content']), 0, 160) : '';
+        $detailUrl = $this->url(ConfessionRoute::DETAIL->value, ['slug' => $slug]);
+
+        if ($this->seo !== null) {
+            $this->seo->setTitle($title)
+                ->setDescription($excerpt)
+                ->setCanonical($detailUrl)
+                ->setOpenGraph('article', null, null, $this->translator->locale()->value)
+                ->setTwitterCard('summary_large_image');
+
+            if ($this->seoService !== null) {
+                $this->seo->addSchemaGraph($this->seoService->buildDiscussionForumPosting($confession, $detailUrl));
+                $crumbs = [
+                    'Home' => $this->url(ConfessionRoute::HOME->value),
+                    'Confessions' => $this->url(ConfessionRoute::HOME->value),
+                    $title => $detailUrl,
+                ];
+                $this->seo->addSchemaGraph($this->seoService->buildBreadcrumbList($crumbs));
+            }
+        }
 
         return $this->view->renderResponse(
             self::DETAIL_VIEW,
@@ -100,9 +148,22 @@ final readonly class ConfessionPageController
             $prefillRef = '#' . $prefillRef;
         }
 
+        $title = $this->translator->get(ConfessionLang::PAGE_APPEAL_TITLE->value);
+        $appealUrl = $this->url(ConfessionRoute::APPEAL->value);
+
+        if ($this->seo !== null) {
+            $this->seo->setTitle($title)
+                ->setDescription('Confession moderation appeal and status check')
+                ->setCanonical($appealUrl)
+                ->setRobots('noindex, follow');
+            if ($this->seoService !== null) {
+                $this->seo->addSchemaGraph($this->seoService->buildFaqSchema(FaqGroup::APPEAL, $this->translator->locale()));
+            }
+        }
+
         return $this->view->renderResponse(
             self::APPEAL_VIEW,
-            array_merge($this->sharedViewData($this->translator->get(ConfessionLang::PAGE_APPEAL_TITLE->value), ConfessionRoute::APPEAL->value), [
+            array_merge($this->sharedViewData($title, ConfessionRoute::APPEAL->value), [
                 'tracking_code' => $trackingCode,
                 'prefill_ref' => $prefillRef,
                 'current_page' => 'appeal',
@@ -112,9 +173,21 @@ final readonly class ConfessionPageController
 
     public function kvkk(): ResponseInterface
     {
+        $title = $this->translator->get(ConfessionLang::PAGE_KVKK_TITLE->value);
+        $kvkkUrl = $this->url(ConfessionRoute::KVKK->value);
+
+        if ($this->seo !== null) {
+            $this->seo->setTitle($title)
+                ->setDescription('Privacy policy, legal notices and KVKK compliance')
+                ->setCanonical($kvkkUrl);
+            if ($this->seoService !== null) {
+                $this->seo->addSchemaGraph($this->seoService->buildFaqSchema(FaqGroup::KVKK, $this->translator->locale()));
+            }
+        }
+
         return $this->view->renderResponse(
             self::KVKK_VIEW,
-            array_merge($this->sharedViewData($this->translator->get(ConfessionLang::PAGE_KVKK_TITLE->value), ConfessionRoute::KVKK->value), [
+            array_merge($this->sharedViewData($title, ConfessionRoute::KVKK->value), [
                 'current_page' => 'kvkk',
             ]),
         );

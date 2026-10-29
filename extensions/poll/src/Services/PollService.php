@@ -96,6 +96,19 @@ final readonly class PollService
         return $this->formatPoll($poll, $locale, $voterFingerprint);
     }
 
+    public function getPollsForConfessions(array $confessionIds, Locale $locale, ?string $voterFingerprint = null): array
+    {
+        $pollMap = $this->polls->findByConfessionIds($confessionIds);
+        $result = [];
+        foreach ($pollMap as $cId => $poll) {
+            if ($poll instanceof Poll && $poll->status() !== PollStatus::DRAFT) {
+                $result[$cId] = $this->formatPoll($poll, $locale, $voterFingerprint);
+            }
+        }
+
+        return $result;
+    }
+
     public function vote(VotePollRequest $dto, string $voterFingerprint, ?int $userId = null, ?string $ip = null): array
     {
         $poll = $this->polls->findById($dto->poll_id);

@@ -108,6 +108,17 @@ final class PollProvider implements ExtensionProviderInterface
             20,
             self::EXTENSION_NAMESPACE,
         );
+        $hooks->addAction(
+            'confession.feed_loaded',
+            static function (HookContext $ctx) use ($container): void {
+                $listener = $container->get(PollConfessionHookListener::class);
+                if ($listener instanceof PollConfessionHookListener) {
+                    $listener->handleFeedLoaded(null, $ctx);
+                }
+            },
+            20,
+            self::EXTENSION_NAMESPACE,
+        );
 
         $router = $container->get(RouterInterface::class);
         if ($router instanceof RouterInterface) {

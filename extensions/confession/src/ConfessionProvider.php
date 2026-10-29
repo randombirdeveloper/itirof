@@ -50,6 +50,7 @@ use Extensions\Confession\Services\AppealService;
 use Extensions\Confession\Services\CategoryOptionsSource;
 use Extensions\Confession\Services\CommentService;
 use Extensions\Confession\Services\ConfessionAdminService;
+use Extensions\Confession\Services\ConfessionSeoService;
 use Extensions\Confession\Services\ConfessionService;
 use Extensions\Confession\Services\FaqGroupOptionsSource;
 use Extensions\Confession\Services\FaqService;
@@ -64,42 +65,27 @@ final class ConfessionProvider implements ExtensionProviderInterface
 
     public function register(ContainerInterface $container): void
     {
-        $container->singleton(SettingRepository::class);
-        $container->singleton(SettingTranslationRepository::class);
-        $container->singleton(CategoryRepository::class);
-        $container->singleton(CategoryTranslationRepository::class);
-        $container->singleton(AuthorRoleRepository::class);
-        $container->singleton(AuthorRoleTranslationRepository::class);
-        $container->singleton(TagRepository::class);
-        $container->singleton(ConfessionRepository::class);
-        $container->singleton(ConfessionTagRepository::class);
-        $container->singleton(CommentRepository::class);
-        $container->singleton(ReactionRepository::class);
-        $container->singleton(AppealRepository::class);
-        $container->singleton(FaqRepository::class);
-        $container->singleton(FaqTranslationRepository::class);
-        $container->singleton(KvkkMatrixRepository::class);
-        $container->singleton(KvkkMatrixTranslationRepository::class);
-        $container->singleton(SettingService::class);
-        $container->singleton(ConfessionService::class);
-        $container->singleton(ConfessionAdminService::class);
-        $container->singleton(StoryService::class);
-        $container->singleton(CommentService::class);
-        $container->singleton(ReactionService::class);
-        $container->singleton(AppealService::class);
-        $container->singleton(FaqService::class);
-        $container->singleton(CategoryOptionsSource::class);
-        $container->singleton(FaqGroupOptionsSource::class);
-        $container->singleton(ConfessionTaxonomySeeder::class);
-        $container->singleton(ConfessionContentSeeder::class);
-        $container->singleton(ConfessionFaqAndLegalSeeder::class);
-        $container->singleton(ConfessionMenuAndLayoutSeeder::class);
-        $container->singleton(ConfessionDatabaseSeeder::class);
-        $container->singleton(ConfessionComponentDataListener::class);
-        $container->singleton(\Extensions\Confession\Listeners\ConfessionReportTargetListener::class);
-        $container->singleton(ConfessionPageController::class);
-        $container->singleton(ConfessionActionController::class);
-        $container->singleton(ConfessionAdminController::class);
+        foreach ([
+            SettingRepository::class, SettingTranslationRepository::class,
+            CategoryRepository::class, CategoryTranslationRepository::class,
+            AuthorRoleRepository::class, AuthorRoleTranslationRepository::class,
+            TagRepository::class, ConfessionRepository::class, ConfessionTagRepository::class,
+            CommentRepository::class, ReactionRepository::class, AppealRepository::class,
+            FaqRepository::class, FaqTranslationRepository::class,
+            KvkkMatrixRepository::class, KvkkMatrixTranslationRepository::class,
+            SettingService::class, ConfessionService::class, ConfessionAdminService::class,
+            StoryService::class, CommentService::class, ReactionService::class,
+            AppealService::class, FaqService::class, ConfessionSeoService::class,
+            CategoryOptionsSource::class, FaqGroupOptionsSource::class,
+            ConfessionTaxonomySeeder::class, ConfessionContentSeeder::class,
+            ConfessionFaqAndLegalSeeder::class, ConfessionMenuAndLayoutSeeder::class,
+            ConfessionDatabaseSeeder::class, ConfessionComponentDataListener::class,
+            \Extensions\Confession\Listeners\ConfessionReportTargetListener::class,
+            ConfessionPageController::class, ConfessionActionController::class,
+            ConfessionAdminController::class,
+        ] as $class) {
+            $container->singleton($class);
+        }
 
         $container->tag(PropOptionsSourceInterface::class, [
             CategoryOptionsSource::class,
@@ -177,6 +163,26 @@ final class ConfessionProvider implements ExtensionProviderInterface
                 }
 
                 return $list;
+            },
+            20,
+            self::EXTENSION_NAMESPACE,
+        );
+        $hooks->addFilter(
+            \App\Enums\HookName::SEO_SITEMAP_ENTRIES,
+            static function (mixed $val) use ($container): mixed {
+                $service = $container->get(ConfessionSeoService::class);
+
+                return $service instanceof ConfessionSeoService ? $service->provideSitemapEntries($val) : $val;
+            },
+            20,
+            self::EXTENSION_NAMESPACE,
+        );
+        $hooks->addFilter(
+            \App\Enums\HookName::FEED_ITEMS,
+            static function (mixed $val) use ($container): mixed {
+                $service = $container->get(ConfessionSeoService::class);
+
+                return $service instanceof ConfessionSeoService ? $service->provideFeedItems($val) : $val;
             },
             20,
             self::EXTENSION_NAMESPACE,
