@@ -23,6 +23,7 @@ final class AssetLoader implements AssetLoaderInterface
     private static bool $diskDirty = false;
     private array $styles = [];
     private array $scripts = [];
+    private array $preloads = [];
     private array $activeConditions = [];
 
     public function __construct(
@@ -34,28 +35,28 @@ final class AssetLoader implements AssetLoaderInterface
     public function registerStyle(string $handle, string $path, array $dependencies = [], ?string $version = null, ?string $integrity = null, ?string $condition = null, ?string $extensionNamespace = null): void
     {
         $this->styles[$handle] = [
-            'handle' => $handle,
-            'path' => $path,
+            'handle' => $handle, 'path' => $path,
             'dependencies' => array_values(array_filter($dependencies, 'is_string')),
-            'version' => $version,
-            'integrity' => $integrity,
-            'condition' => $condition,
-            'extension' => $extensionNamespace,
+            'version' => $version, 'integrity' => $integrity,
+            'condition' => $condition, 'extension' => $extensionNamespace,
         ];
     }
 
     public function registerScript(string $handle, string $path, array $dependencies = [], ?string $version = null, ?string $integrity = null, bool $defer = true, bool $async = false, ?string $condition = null, ?string $extensionNamespace = null): void
     {
         $this->scripts[$handle] = [
-            'handle' => $handle,
-            'path' => $path,
+            'handle' => $handle, 'path' => $path,
             'dependencies' => array_values(array_filter($dependencies, 'is_string')),
-            'version' => $version,
-            'integrity' => $integrity,
-            'defer' => $defer,
-            'async' => $async,
-            'condition' => $condition,
-            'extension' => $extensionNamespace,
+            'version' => $version, 'integrity' => $integrity,
+            'defer' => $defer, 'async' => $async,
+            'condition' => $condition, 'extension' => $extensionNamespace,
+        ];
+    }
+
+    public function registerPreload(string $path, string $as = 'font', ?string $type = null, bool $crossorigin = true): void
+    {
+        $this->preloads[$path] = [
+            'path' => $path, 'as' => $as, 'type' => $type, 'crossorigin' => $crossorigin,
         ];
     }
 
@@ -96,6 +97,27 @@ final class AssetLoader implements AssetLoaderInterface
         $sri = $this->digestFor($relativeDistPath)['sri'] ?? null;
 
         return is_string($sri) ? $sri : null;
+    }
+
+    public function renderPreloads(?string $nonce = null): string
+    {
+        $tags = [];
+        foreach ($this->preloads as $item) {
+            if (!is_array($item)) {
+                continue;
+            }
+            $path = is_string($item['path'] ?? null) ? $item['path'] : '';
+            $as = is_string($item['as'] ?? null) ? $item['as'] : 'font';
+            $type = is_string($item['type'] ?? null) && $item['type'] !== '' ? ' type="' . htmlspecialchars($item['type'], ENT_QUOTES, 'UTF-8') . '"' : '';
+            $cross = ($item['crossorigin'] ?? false) === true ? ' crossorigin="anonymous"' : '';
+            $href = htmlspecialchars($this->url($path), ENT_QUOTES, 'UTF-8');
+            $rel = $as === 'script' ? 'modulepreload' : 'preload';
+            $asAttr = $as !== 'script' ? ' as="' . htmlspecialchars($as, ENT_QUOTES, 'UTF-8') . '"' : '';
+            $nonceAttr = $nonce !== null && $nonce !== '' ? ' nonce="' . htmlspecialchars($nonce, ENT_QUOTES, 'UTF-8') . '"' : '';
+            $tags[] = '<link rel="' . $rel . '" href="' . $href . '"' . $asAttr . $type . $cross . $nonceAttr . '>';
+        }
+
+        return implode("\n", $tags);
     }
 
     public function renderStyles(?string $nonce = null): string

@@ -229,11 +229,12 @@ final class ExtensionRegistrar
     private function registerManifestAssets(string $slug, array $manifest, string $namespace): void
     {
         $assets = is_array($manifest['assets'] ?? null) ? $manifest['assets'] : [];
+        $condition = is_string($assets['condition'] ?? null) && $assets['condition'] !== '' ? $assets['condition'] : null;
         $prevStyle = null;
         foreach (is_array($assets['css'] ?? null) ? $assets['css'] : [] as $idx => $cssPath) {
             if (is_string($cssPath) && $cssPath !== '') {
                 $handle = 'ext-' . $slug . '-css-' . $idx;
-                $this->assets->registerStyle($handle, $cssPath, $prevStyle !== null ? [$prevStyle] : [], extensionNamespace: $namespace);
+                $this->assets->registerStyle($handle, $cssPath, $prevStyle !== null ? [$prevStyle] : [], condition: $condition, extensionNamespace: $namespace);
                 $prevStyle = $handle;
             }
         }
@@ -241,7 +242,7 @@ final class ExtensionRegistrar
         foreach (is_array($assets['js'] ?? null) ? $assets['js'] : [] as $idx => $jsPath) {
             if (is_string($jsPath) && $jsPath !== '') {
                 $handle = 'ext-' . $slug . '-js-' . $idx;
-                $this->assets->registerScript($handle, $jsPath, $prevScript !== null ? [$prevScript] : [], extensionNamespace: $namespace);
+                $this->assets->registerScript($handle, $jsPath, $prevScript !== null ? [$prevScript] : [], condition: $condition, extensionNamespace: $namespace);
                 $prevScript = $handle;
             }
         }

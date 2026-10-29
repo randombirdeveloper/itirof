@@ -179,4 +179,34 @@ final class AssetLoaderTest extends TestCase
         $secondLoader->renderStyles();
         self::assertSame(1, $countingLoader->reads('cached'));
     }
+
+    public function testPreloadRegistrationAndRendering(): void
+    {
+        $loader = new AssetLoader();
+        $loader->registerPreload('webfonts/fa-solid-900.woff2', 'font', 'font/woff2', true);
+        $loader->registerPreload('loader.js', 'script');
+
+        $html = $loader->renderPreloads('test-nonce-99');
+        self::assertStringContainsString('rel="preload"', $html);
+        self::assertStringContainsString('as="font"', $html);
+        self::assertStringContainsString('type="font/woff2"', $html);
+        self::assertStringContainsString('crossorigin="anonymous"', $html);
+        self::assertStringContainsString('rel="modulepreload"', $html);
+        self::assertStringContainsString('nonce="test-nonce-99"', $html);
+    }
+
+    public function testAssetBundlerMinifiesCssAndJs(): void
+    {
+        $bundler = new \App\Assets\AssetBundler();
+        $css = "/* Comment */\n.header { color: red; \n margin: 0px; }";
+        $minCss = $bundler->minifyCss($css);
+        self::assertStringNotContainsString('Comment', $minCss);
+        self::assertSame('.header{color:red;margin:0px}', $minCss);
+
+        $js = "// single comment\n/* multi\ncomment */\nconst a = 1;\n\nconst b = 2;";
+        $minJs = $bundler->minifyJs($js);
+        self::assertStringNotContainsString('comment', $minJs);
+        self::assertStringContainsString('const a = 1;', $minJs);
+        self::assertStringContainsString('const b = 2;', $minJs);
+    }
 }

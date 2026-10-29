@@ -146,6 +146,9 @@ final class ViewServiceProvider implements ServiceProviderInterface
                         $twig->setScriptsRenderer(
                             static fn(?string $nonce = null): string => $assets->renderScripts($nonce),
                         );
+                        $twig->setPreloadsRenderer(
+                            static fn(?string $nonce = null): string => $assets->renderPreloads($nonce),
+                        );
                     }
                 }
                 if ($container->has(SeoInterface::class)) {

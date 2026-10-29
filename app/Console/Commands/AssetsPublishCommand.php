@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
+use App\Assets\AssetBundler;
 use App\Config\FileConfig;
 use App\Config\FileLoader;
 use App\Contracts\CommandInterface;
@@ -22,6 +23,7 @@ final readonly class AssetsPublishCommand implements CommandInterface
         private FileConfig $fileConfig = new FileConfig(),
         private FileLoaderInterface $fileLoader = new FileLoader(),
         private TranslatorInterface $translator = new Translator(),
+        private AssetBundler $bundler = new AssetBundler(),
     ) {}
 
     public function name(): CommandName
@@ -39,6 +41,16 @@ final readonly class AssetsPublishCommand implements CommandInterface
         foreach ($this->sourceDirectories() as $sourceDir) {
             if (is_string($sourceDir)) {
                 $this->copyDirectory($sourceDir, $targetRoot);
+            }
+        }
+
+        $defaultThemeJson = $this->fileConfig->path(FileConfig::THEMES, 'default/theme.json');
+        if ($this->fileLoader->exists($defaultThemeJson)) {
+            $manifest = $this->fileLoader->loadJson($defaultThemeJson);
+            $assets = is_array($manifest['assets'] ?? null) ? $manifest['assets'] : [];
+            $themeCss = is_array($assets['css'] ?? null) ? $assets['css'] : [];
+            if ($themeCss !== []) {
+                $this->bundler->bundleCss($themeCss, 'bundle-theme.min.css');
             }
         }
 

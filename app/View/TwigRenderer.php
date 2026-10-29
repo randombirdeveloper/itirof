@@ -42,6 +42,7 @@ final class TwigRenderer implements ViewRendererInterface
     private ?Closure $assetResolver = null;
     private ?Closure $stylesRenderer = null;
     private ?Closure $scriptsRenderer = null;
+    private ?Closure $preloadsRenderer = null;
     private ?Closure $seoRenderer = null;
     private ?Closure $adminSidebarRenderer = null;
     private ?Closure $flashProvider = null;
@@ -94,6 +95,11 @@ final class TwigRenderer implements ViewRendererInterface
     public function setScriptsRenderer(Closure $renderer): void
     {
         $this->scriptsRenderer = $renderer;
+    }
+
+    public function setPreloadsRenderer(Closure $renderer): void
+    {
+        $this->preloadsRenderer = $renderer;
     }
 
     public function setSeoRenderer(Closure $renderer): void
@@ -237,25 +243,13 @@ final class TwigRenderer implements ViewRendererInterface
     private function registerFunctions(Environment $env): void
     {
         $env->addFunction(new TwigFunction('t', fn(LangKey|string $key, array $params = [], ?string $namespace = null): string => $this->translator->get($key, $params, null, $namespace ?? 'core')));
-        $env->addFunction(new TwigFunction('route', function (RouteName|string $name, array $params = [], ?string $locale = null): string {
-            $routeTarget = $name instanceof RouteName ? $name : (RouteName::tryFrom($name) ?? $name);
-            $localeEnum = $locale !== null ? Locale::tryFrom($locale) : $this->translator->locale();
-
-            return $this->router->url($routeTarget, $params, $localeEnum);
-        }));
-        $env->addFunction(new TwigFunction('csrf_token', function (): string {
-            $token = $this->csrfTokenProvider !== null ? ($this->csrfTokenProvider)() : '';
-
-            return is_string($token) ? $token : '';
-        }));
-        $env->addFunction(new TwigFunction('csrf', function (): Markup {
-            $token = $this->csrfTokenProvider !== null ? ($this->csrfTokenProvider)() : '';
-
-            return new Markup(trim($this->render(ViewName::FORM_INPUT, ['type' => 'hidden', 'name' => '_csrf', 'value' => is_string($token) ? $token : ''])), 'UTF-8');
-        }));
+        $env->addFunction(new TwigFunction('route', fn(RouteName|string $name, array $params = [], ?string $locale = null): string => $this->router->url($name instanceof RouteName ? $name : (RouteName::tryFrom($name) ?? $name), $params, $locale !== null ? Locale::tryFrom($locale) : $this->translator->locale())));
+        $env->addFunction(new TwigFunction('csrf_token', fn(): string => $this->csrfTokenProvider !== null && is_string($t = ($this->csrfTokenProvider)()) ? $t : ''));
+        $env->addFunction(new TwigFunction('csrf', fn(): Markup => new Markup(trim($this->render(ViewName::FORM_INPUT, ['type' => 'hidden', 'name' => '_csrf', 'value' => $this->csrfTokenProvider !== null && is_string($t = ($this->csrfTokenProvider)()) ? $t : ''])), 'UTF-8')));
         $env->addFunction(new TwigFunction('asset', fn(string $path): string => $this->resolveAssetUrl($path)));
         $env->addFunction(new TwigFunction('asset_styles', fn(?string $nonce = null): Markup => $this->markup($this->stylesRenderer !== null ? ($this->stylesRenderer)($nonce) : '')));
         $env->addFunction(new TwigFunction('asset_scripts', fn(?string $nonce = null): Markup => $this->markup($this->scriptsRenderer !== null ? ($this->scriptsRenderer)($nonce) : '')));
+        $env->addFunction(new TwigFunction('asset_preloads', fn(?string $nonce = null): Markup => $this->markup($this->preloadsRenderer !== null ? ($this->preloadsRenderer)($nonce) : '')));
         $env->addFunction(new TwigFunction('seo_meta', fn(?string $nonce = null): Markup => $this->markup($this->seoRenderer !== null ? ($this->seoRenderer)($nonce) : '')));
         $env->addFunction(new TwigFunction('hook', fn(BackedEnum|string $hook, array $payload = []): Markup => $this->markup($this->hookRenderer !== null ? ($this->hookRenderer)($hook instanceof BackedEnum ? (string) $hook->value : $hook, $payload) : '')));
         $env->addFunction(new TwigFunction('localized_date', fn(DateTimeInterface|string $date): string => $this->localizedDate->format($date)));

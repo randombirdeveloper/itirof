@@ -28,6 +28,8 @@ interface AssetLoaderInterface
         ?string $extensionNamespace = null,
     ): void;
 
+    public function registerPreload(string $path, string $as = 'font', ?string $type = null, bool $crossorigin = true): void;
+
     public function enableCondition(string $condition, bool $enabled = true): void;
 
     public function removeByExtension(string $extensionNamespace): void;
@@ -35,6 +37,8 @@ interface AssetLoaderInterface
     public function url(string $path, ?string $version = null): string;
 
     public function computeSri(string $relativeDistPath): ?string;
+
+    public function renderPreloads(?string $nonce = null): string;
 
     public function renderStyles(?string $nonce = null): string;
 

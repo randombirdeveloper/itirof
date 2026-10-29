@@ -250,8 +250,8 @@ The core stays domain-agnostic. Domain products are built as separate extensions
 
 - [x] **Phase 84 — Core `SeoInterface` & `App\Support\Seo` Enhancement and Theme `<head>` Integration:**
   - [x] Add `setRobots`, `setOpenGraph`, `setTwitterCard`, `setPaginationLinks`, `addSchemaGraph`, JSON-LD schema builder with CSP nonce, `seo_meta()` Twig function, `SEO_META_BUILD`/`SEO_SITEMAP_ENTRIES` hook enums, and layout integration across `themes/default` and `resources/views`.
-- [ ] **Phase 85 — `AssetLoader` Minification, Bundle Pipeline, Preloads & Conditional Assets:**
-  - [ ] CSS/JS asset bundling & minification, gzip pre-compression, `<link rel="preload">` / `<link rel="modulepreload">`, and route/component scoped conditional assets.
+- [x] **Phase 85 — `AssetLoader` Minification, Bundle Pipeline, Preloads & Conditional Assets:**
+  - [x] Add `AssetBundler` (CSS/JS minification + `.gz` pre-compression), `registerPreload()`/`renderPreloads()`, `asset_preloads()` Twig function, and condition-aware manifest asset loading in `ExtensionRegistrar`.
 - [ ] **Phase 86 — Font Awesome Subsetting, Swap Mode & Core Web Vitals (CLS/INP):**
   - [ ] `icons.css` `font-display: swap`, critical WOFF2 preload, `loader.js` `requestIdleCallback` / `IntersectionObserver` module scheduling.
 - [ ] **Phase 87 — Web Server, Nginx Tuning, PHP-FPM OPcache JIT/Preload & Lazy Session ETag:**
