@@ -1,0 +1,33 @@
+{
+  "name": "vendor/notification",
+  "version": "1.0.0",
+  "description_key": "ext.notification.admin.title",
+  "type": "extension",
+  "namespace": "Extensions\\Notification",
+  "provider": "Extensions\\Notification\\NotificationProvider",
+  "requires": {
+    "php": "^8.4",
+    "core": "^1.0"
+  },
+  "dependencies": {},
+  "permissions": [
+    "notification.view",
+    "notification.manage"
+  ],
+  "hooks": {
+    "actions": {},
+    "filters": {}
+  },
+  "migrations": "database/migrations",
+  "middleware": [],
+  "assets": {
+    "css": [],
+    "js": [
+      "assets/dist/modules/NotificationBell.js"
+    ]
+  },
+  "translations": "resources/lang",
+  "views": "resources/views",
+  "components": []
+}
+

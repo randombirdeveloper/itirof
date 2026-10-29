@@ -1,0 +1,37 @@
+<div class="notification-bell-shell" data-module="NotificationBell" data-feed-url="{{ route('notification.feed') }}" data-read-all-url="{{ route('notification.read_all') }}" data-poll-interval="{{ poll_interval|default(30) }}">
+    {{ ui_button({
+        type: 'button',
+        variant: 'secondary',
+        size: 'sm',
+        icon: 'fa-solid fa-bell',
+        label: unread_count|default(0) ~ '',
+        aria_label: t('ext.notification.ui.bell_title', {}, 'vendor/notification'),
+        data: { 'notification-toggle': true }
+    }) }}
+    <div class="notification-dropdown" data-notification-panel hidden>
+        <div class="notification-dropdown-header">
+            <strong>{{ t('ext.notification.ui.bell_title', {}, 'vendor/notification') }}</strong>
+            <form method="post" action="{{ route('notification.read_all') }}" data-notification-read-all-form>
+                {{ csrf() }}
+                {{ ui_button({
+                    type: 'submit',
+                    variant: 'secondary',
+                    size: 'sm',
+                    icon: 'fa-solid fa-check-double',
+                    label: t('ext.notification.ui.mark_all_read', {}, 'vendor/notification')
+                }) }}
+            </form>
+        </div>
+        <ul class="notification-list" data-notification-list>
+            {% for item in notifications|default([]) %}
+                <li class="notification-item" data-notification-id="{{ item.id }}" data-read="{{ item.is_read ? '1' : '0' }}">
+                    <div class="notification-item-title">{{ item.title }}</div>
+                    <div class="notification-item-body">{{ item.body }}</div>
+                </li>
+            {% else %}
+                <li class="notification-empty">{{ t('ext.notification.ui.empty_text', {}, 'vendor/notification') }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+</div>
+

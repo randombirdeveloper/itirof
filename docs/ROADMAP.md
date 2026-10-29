@@ -235,8 +235,8 @@ The core stays domain-agnostic. Domain products are built as separate extensions
   - [x] Add `DashboardWidget` DTO, RBAC-filtered widget aggregation in `AdminDashboardService`, `dashboard-widget-grid.twig`, and extension KPI widget listeners.
 - [x] **Phase 79 — Media Library Extension (`extensions/media` — `vendor/media`):**
   - [x] 4 `md_*` tables, EXIF-stripping image sanitizer & variant generator, `MediaOptionsSource` (`media.items`), and localized admin media manager.
-- [ ] **Phase 80 — Notification Center Extension (`extensions/notification` — `vendor/notification`):**
-  - [ ] `HookName::NOTIFICATION_DISPATCH`, 3 `nt_*` tables, header notification bell widget (`NotificationBell.js`), ETag unread feed endpoint, user preferences, and admin broadcast panel.
+- [x] **Phase 80 — Notification Center Extension (`extensions/notification` — `vendor/notification`):**
+  - [x] `HookName::NOTIFICATION_DISPATCH`, 3 `nt_*` tables, header notification bell widget (`NotificationBell.js`), ETag unread feed endpoint, user preferences, and admin broadcast panel.
 - [ ] **Phase 81 — Two-Factor Authentication Extension (`extensions/two-factor` — `vendor/two-factor`):**
   - [ ] `HookName::AUTH_CHALLENGE`, 3 `tf_*` tables, RFC 6238 TOTP (`sodium_crypto_secretbox` encrypted secrets + replay guard), Argon2id recovery codes, challenge UI, and admin policy panel.
 - [ ] **Phase 82 — Backup & Recovery Extension (`extensions/backup` — `vendor/backup`):**

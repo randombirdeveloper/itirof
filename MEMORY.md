@@ -3,8 +3,8 @@
 > Read this file first on every command. Update it after every command. Detailed split sections live in `docs/memory/inventory.md`, `docs/memory/testing.md`, and `docs/memory/decisions.md`.
 
 - **Last updated:** 2026-10-28
-- **Current roadmap phase:** Phase 79 complete (Media Library Extension)
-- **Last commit:** `955e96b`
+- **Current roadmap phase:** Phase 80 complete (Notification Center Extension)
+- **Last commit:** `3327964`
 
 ## 1. Project Summary
 
@@ -25,7 +25,7 @@ Domain-agnostic PHP framework (`app/framework`, root namespace `App\`). No fixed
 | `app/Kernel`, `app/Console`, `app/Config`, `app/Contracts`, `app/Attributes`, `app/Exceptions`, `app/Logging` | Core container, providers, CLI, config, contracts, attributes, exceptions, PSR-3 logger | active |
 | `app/Http`, `app/Database`, `app/I18n`, `app/View`, `app/Assets`, `app/Hooks`, `app/Extensions`, `app/Cache`, `app/Support`, `app/Security`, `app/Queue`, `app/Scheduling` | PSR-7/17 router/middleware, fluent ORM/`SchemaBuilder`, i18n, Twig/`ui_*` components, assets, hooks, extension/theme managers, cache, security, async queue (`DatabaseQueue`, `RedisQueue`, `SyncQueue`, `QueueWorker`), cron scheduler | active |
 | `app/Controllers`, `app/Services`, `app/Repositories`, `app/Entities`, `app/DTO`, `app/Mappers`, `app/Enums`, `app/Middleware` | Core HTTP/ORM/Security/Admin pipeline (`AdminAuthController`, `AdminAuthService`, `AdminDashboardController`, `AdminExtensionController`, `AdminThemeController`, `AdminAccessController`, `ThemePreferenceService`) | active |
-| `extensions/`, `themes/`, `docs/memory/` | `extensions/{example,auth,menu,pagebuilder,confession,poll,announcement,wordfilter,aimoderation,report,ship,franchise,media}`, `themes/{default,admin-default,admin-ocean}`, split memory files | active |
+| `extensions/`, `themes/`, `docs/memory/` | `extensions/{example,auth,menu,pagebuilder,confession,poll,announcement,wordfilter,aimoderation,report,ship,franchise,media,notification}`, `themes/{default,admin-default,admin-ocean}`, split memory files | active |
 
 ## 4–7. Layer, Enum, Entity & Route Inventory
 
@@ -101,4 +101,5 @@ See [`docs/memory/decisions.md`](docs/memory/decisions.md) and [`docs/memory/tes
 | 2026-10-28 | Phase 76: Add Asynchronous AI Moderation mode (`AimoderationExecutionMode` `sync`/`async`, `AimoderationScreenJob`, `HookName::CONTENT_SCREEN_RESOLVED` callback dispatch, and `ConfessionAdminService::applyScreenResolution()`) | `extensions/aimoderation/*`, `extensions/confession/*`, `tests/Integration/Queue/QueueAndSchedulerIntegrationTest.php`, `docs/ROADMAP.md`, `MEMORY.md` | `af973e6` |
 | 2026-10-28 | Phase 77: Add Pre-Deployment Optimizer & Cache Warmup (`CacheWarmerInterface`, `CacheOptimizer`, `OptimizeCommand` for `optimize`, `cache:warmup`, and `optimize:clear`) | `app/Contracts/CacheWarmerInterface.php`, `app/Cache/CacheOptimizer.php`, `app/Console/Commands/OptimizeCommand.php`, `app/Console/ConsoleKernel.php`, `app/Kernel/Providers/SupportServiceProvider.php`, `tests/Integration/Console/ConsoleCommandsIntegrationTest.php`, `README.md`, `docs/ROADMAP.md`, `MEMORY.md` | `01779d3` |
 | 2026-10-28 | Phase 78: Add Dynamic Admin Dashboard Widget Hook (`HookName::ADMIN_DASHBOARD_WIDGETS`, `DashboardWidget` DTO, RBAC-filtered widget aggregation in `AdminDashboardService`, `themes/admin-default/views/admin/dashboard.twig`, and KPI widget listeners across `confession`, `report`, `aimoderation`, `wordfilter`, and `franchise`) | `app/DTO/Admin/DashboardWidget.php`, `app/Services/Admin/AdminDashboardService.php`, `themes/admin-default/views/admin/dashboard.twig`, `extensions/{confession,report,aimoderation,wordfilter,franchise}/*Provider.php`, `tests/Feature/Admin/AdminPanelCoreFeatureTest.php`, `docs/ROADMAP.md`, `MEMORY.md` | `955e96b` |
-| 2026-10-28 | Phase 79: Add Media Library Extension (`extensions/media` — `vendor/media`, 4 `md_*` tables/entities/repositories, EXIF-stripping `MediaImageProcessor`, `GenerateMediaVariantsJob`, `MediaOptionsSource` (`media.items`), localized admin media manager `/en/admin/media` & `/tr/yonetim/medya`, and `MediaExtensionFeatureTest`) | `extensions/media/*`, `tests/Feature/Extensions/MediaExtensionFeatureTest.php`, `docs/ROADMAP.md`, `MEMORY.md` | `HEAD` |
+| 2026-10-28 | Phase 79: Add Media Library Extension (`extensions/media` — `vendor/media`, 4 `md_*` tables/entities/repositories, EXIF-stripping `MediaImageProcessor`, `GenerateMediaVariantsJob`, `MediaOptionsSource` (`media.items`), localized admin media manager `/en/admin/media` & `/tr/yonetim/medya`, and `MediaExtensionFeatureTest`) | `extensions/media/*`, `tests/Feature/Extensions/MediaExtensionFeatureTest.php`, `docs/ROADMAP.md`, `MEMORY.md` | `3327964` |
+| 2026-10-28 | Phase 80: Add Notification Center Extension (`extensions/notification` — `vendor/notification`, `HookName::NOTIFICATION_DISPATCH`, 3 `nt_*` tables/entities/repositories, ETag-aware unread feed, user preferences, `NotificationBell.js`, admin broadcast manager `/en/admin/notifications` & `/tr/yonetim/bildirimler`, and `NotificationExtensionFeatureTest`) | `extensions/notification/*`, `tests/Feature/Extensions/NotificationExtensionFeatureTest.php`, `docs/ROADMAP.md`, `MEMORY.md` | `HEAD` |
