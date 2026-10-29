@@ -181,7 +181,7 @@ final class IsolationAndOrmArchitectureTest extends TestCase
     {
         $root = FileConfig::rootPath();
         foreach (glob($root . '/extensions/*', GLOB_ONLYDIR) ?: [] as $extDir) {
-            $extNs = ucfirst(basename($extDir));
+            $extNs = str_replace(' ', '', ucwords(str_replace('-', ' ', basename($extDir))));
             foreach ($this->filesInDirectory($extDir, '.php') as $file) {
                 if (is_string($file)) {
                     self::assertDoesNotMatchRegularExpression(

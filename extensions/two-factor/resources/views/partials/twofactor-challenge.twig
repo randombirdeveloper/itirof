@@ -1,0 +1,33 @@
+{% extends "layout.twig" %}
+
+{% block title %}{{ page_title }}{% endblock %}
+
+{% block content %}
+<section class="cf-container cf-section">
+    <div class="cf-card cf-auth-card">
+        <div class="cf-card__header">
+            <h1 class="cf-card__title"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> {{ trans('ext.twofactor.challenge_title') }}</h1>
+            <p class="cf-card__subtitle">{{ trans('ext.twofactor.challenge_subtitle') }}</p>
+        </div>
+        <div class="cf-card__body">
+            <form method="post" action="{{ verify_url }}" class="cf-form-stack">
+                {{ ui_input({ name: '_csrf', type: 'hidden', value: csrf_token() }) }}
+                {{ ui_input({
+                    name: 'code',
+                    id: 'tf-verify-code',
+                    label: trans('ext.twofactor.code_label'),
+                    required: true,
+                    autocomplete: 'one-time-code'
+                }) }}
+                {{ ui_button({
+                    type: 'submit',
+                    variant: 'primary',
+                    icon: 'fa-solid fa-check',
+                    label: trans('ext.twofactor.verify_submit')
+                }) }}
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock %}
+

@@ -6,12 +6,14 @@ namespace App\Services\Admin;
 
 use App\Contracts\AuthorizerInterface;
 use App\Contracts\AuthServiceInterface;
+use App\Contracts\HookDispatcherInterface;
 use App\Contracts\RouterInterface;
 use App\Contracts\TranslatorInterface;
 use App\DTO\Request\LoginRequest;
 use App\DTO\Response\AuthStatusResponse;
 use App\DTO\Response\UserResponse;
 use App\Enums\AdminPageName;
+use App\Enums\HookName;
 use App\Enums\LangKey;
 use App\Enums\Locale;
 use App\Enums\PermissionKey;
@@ -29,6 +31,7 @@ final readonly class AdminAuthService
         private TranslatorInterface $translator = new Translator(),
         private RouterInterface $router = new Router(),
         private UserMapper $mapper = new UserMapper(),
+        private ?HookDispatcherInterface $hooks = null,
     ) {}
 
     public function isAuthenticatedAdmin(): bool
@@ -75,6 +78,14 @@ final readonly class AdminAuthService
         if ($userId <= 0 || !$this->authorizer->can($userId, PermissionKey::ADMIN_ACCESS)) {
             $this->auth->logout($ipAddress);
             throw new AuthorizationException(LangKey::ERROR_FORBIDDEN);
+        }
+
+        if ($this->hooks !== null) {
+            $this->hooks->filter(HookName::AUTH_CHALLENGE, false, [
+                'user_id' => $userId,
+                'is_admin' => true,
+                'ip' => $ipAddress,
+            ]);
         }
 
         return $this->mapper->toResponse($user);

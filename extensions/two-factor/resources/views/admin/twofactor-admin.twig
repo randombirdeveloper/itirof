@@ -1,0 +1,102 @@
+{% extends 'components/admin/shell.twig' %}
+
+{% block admin_content %}
+    <div class="admin-grid-2">
+        {% embed 'components/admin/panel-card.twig' with {
+            title: t('ext.twofactor.settings_title', {}, 'vendor/two-factor'),
+            icon: 'fa-solid fa-sliders'
+        } %}
+            {% block panel_body %}
+                <form method="post" action="{{ route('twofactor.admin.settings') }}" class="admin-form-grid">
+                    {{ csrf() }}
+                    {{ ui_input({
+                        name: 'issuer',
+                        label: t('ext.twofactor.issuer_label', {}, 'vendor/two-factor'),
+                        value: settings.issuer|default('CampusConfess'),
+                        required: true
+                    }) }}
+                    {{ ui_select({
+                        name: 'require_for_admins',
+                        label: t('ext.twofactor.require_admins_label', {}, 'vendor/two-factor'),
+                        value: settings.require_for_admins|default('0'),
+                        options: [
+                            { value: '0', label: '0' },
+                            { value: '1', label: '1' }
+                        ]
+                    }) }}
+                    {{ ui_input({
+                        name: 'recovery_code_count',
+                        type: 'number',
+                        label: t('ext.twofactor.recovery_count_label', {}, 'vendor/two-factor'),
+                        value: settings.recovery_code_count|default('8'),
+                        min: 4,
+                        max: 16,
+                        required: true
+                    }) }}
+                    <div class="admin-form-actions">
+                        {{ ui_button({
+                            type: 'submit',
+                            variant: 'primary',
+                            size: 'sm',
+                            icon: 'fa-solid fa-floppy-disk',
+                            label: t('ext.twofactor.save_settings', {}, 'vendor/two-factor')
+                        }) }}
+                    </div>
+                </form>
+            {% endblock %}
+        {% endembed %}
+
+        {% embed 'components/admin/panel-card.twig' with {
+            title: t('ext.twofactor.reset_user_title', {}, 'vendor/two-factor'),
+            icon: 'fa-solid fa-user-shield'
+        } %}
+            {% block panel_body %}
+                <form method="post" action="{{ route('twofactor.admin.reset_user') }}" class="admin-form-grid">
+                    {{ csrf() }}
+                    {{ ui_input({
+                        name: 'user_id',
+                        type: 'number',
+                        label: t('ext.twofactor.user_id_label', {}, 'vendor/two-factor'),
+                        min: 1,
+                        required: true
+                    }) }}
+                    <div class="admin-form-actions">
+                        {{ ui_button({
+                            type: 'submit',
+                            variant: 'danger',
+                            size: 'sm',
+                            icon: 'fa-solid fa-rotate-left',
+                            label: t('ext.twofactor.reset_submit', {}, 'vendor/two-factor')
+                        }) }}
+                    </div>
+                </form>
+            {% endblock %}
+        {% endembed %}
+    </div>
+
+    {% embed 'components/admin/panel-card.twig' with {
+        title: t('ext.twofactor.enrolled_users_title', {}, 'vendor/two-factor'),
+        icon: 'fa-solid fa-shield-halved'
+    } %}
+        {% block panel_body %}
+            {% embed 'components/admin/data-table.twig' with {
+                headers: [
+                    '#',
+                    t('ext.twofactor.user_id_label', {}, 'vendor/two-factor'),
+                    t('ext.twofactor.recovery_count_label', {}, 'vendor/two-factor')
+                ],
+                rows: enrolled_users|default([])
+            } %}
+                {% block table_rows %}
+                    {% for item in enrolled_users|default([]) %}
+                        <tr>
+                            <td>#{{ item.id }}</td>
+                            <td>#{{ item.user_id }}</td>
+                            <td>{{ item.unused_recovery_codes }}</td>
+                        </tr>
+                    {% endfor %}
+                {% endblock %}
+            {% endembed %}
+        {% endblock %}
+    {% endembed %}
+{% endblock %}

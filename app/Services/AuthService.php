@@ -7,9 +7,11 @@ namespace App\Services;
 use App\Contracts\AuditLoggerInterface;
 use App\Contracts\AuthServiceInterface;
 use App\Contracts\CsrfGuardInterface;
+use App\Contracts\HookDispatcherInterface;
 use App\Contracts\SessionInterface;
 use App\Contracts\UserRepositoryInterface;
 use App\Entities\User;
+use App\Enums\HookName;
 use App\Enums\LangKey;
 use App\Enums\SecurityEvent;
 use App\Enums\SessionKey;
@@ -33,6 +35,7 @@ final readonly class AuthService implements AuthServiceInterface
         private CsrfGuardInterface $csrf,
         private UserRepositoryInterface $users = new UserRepository(),
         private AuditLoggerInterface $audit = new AuditLogger(),
+        private ?HookDispatcherInterface $hooks = null,
     ) {}
 
     public function hashPassword(string $plainPassword): string
@@ -71,7 +74,23 @@ final readonly class AuthService implements AuthServiceInterface
             ]));
         }
 
+        $challengeRequired = $this->hooks !== null
+            && $this->hooks->filter(HookName::AUTH_CHALLENGE, false, [
+                'user_id' => $user->id(),
+                'email' => $normalizedEmail,
+                'ip' => $ipAddress,
+            ]) === true;
+
         $this->session->regenerateId();
+        if ($challengeRequired) {
+            $this->session->set(SessionKey::AUTH_PENDING_USER, $user->id());
+            $this->session->set(SessionKey::LOCALE, $user->locale()->value);
+            $this->csrf->rotateToken();
+
+            return $user;
+        }
+
+        $this->session->remove(SessionKey::AUTH_PENDING_USER);
         $this->session->set(SessionKey::USER_ID, $user->id());
         $this->session->set(SessionKey::LOCALE, $user->locale()->value);
         $this->session->set('pwd_hash', hash('sha256', $user->passwordHash()));

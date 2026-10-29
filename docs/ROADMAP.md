@@ -237,8 +237,8 @@ The core stays domain-agnostic. Domain products are built as separate extensions
   - [x] 4 `md_*` tables, EXIF-stripping image sanitizer & variant generator, `MediaOptionsSource` (`media.items`), and localized admin media manager.
 - [x] **Phase 80 — Notification Center Extension (`extensions/notification` — `vendor/notification`):**
   - [x] `HookName::NOTIFICATION_DISPATCH`, 3 `nt_*` tables, header notification bell widget (`NotificationBell.js`), ETag unread feed endpoint, user preferences, and admin broadcast panel.
-- [ ] **Phase 81 — Two-Factor Authentication Extension (`extensions/two-factor` — `vendor/two-factor`):**
-  - [ ] `HookName::AUTH_CHALLENGE`, 3 `tf_*` tables, RFC 6238 TOTP (`sodium_crypto_secretbox` encrypted secrets + replay guard), Argon2id recovery codes, challenge UI, and admin policy panel.
+- [x] **Phase 81 — Two-Factor Authentication Extension (`extensions/two-factor` — `vendor/two-factor`):**
+  - [x] `HookName::AUTH_CHALLENGE`, 3 `tf_*` tables, RFC 6238 TOTP (`sodium_crypto_secretbox` encrypted secrets + replay guard), Argon2id recovery codes, challenge UI, and admin policy panel.
 - [ ] **Phase 82 — Backup & Recovery Extension (`extensions/backup` — `vendor/backup`):**
   - [ ] 2 `bk_*` tables, chunked ORM NDJSON + manifest encrypted `ZipArchive` exporter, scheduled retention pruning task, CLI restore command, and admin backup manager.
 - [ ] **Phase 83 — Full Security, Architecture, Query Budget & `v2.0.0` Release Hardening:**
