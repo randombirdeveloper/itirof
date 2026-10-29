@@ -21,6 +21,7 @@ Rules for agents:
 
 ### Changed
 
+- Phase 102: Streamlined header navigation density in both English and Turkish: replaced text label in the appearance trigger with an accessible palette icon button (`btn-icon`, `aria-label`, `title`), added compact search trigger label (`theme.shell.search_quick`), and enforced `white-space: nowrap` and `flex-wrap: nowrap` on `.desktop-nav .menu-link` to eliminate vertical multi-line text wrapping across all viewports.
 - Phase 99: Scaled PHP-FPM concurrency pool in `docker/php/php-fpm.conf` (`pm.max_children = 20`, `pm.start_servers = 4`, `pm.min_spare_servers = 2`, `pm.max_spare_servers = 6`, `pm.max_requests = 1000`) to eliminate request queueing under concurrent navigation.
 - Phase 99: Switched default Speculation Rules eagerness in `SpeculationRulesService` from `moderate` (hover-triggered) to `conservative` (pointerdown-triggered), preventing worker saturation from 5-10 concurrent speculative prefetch requests.
 

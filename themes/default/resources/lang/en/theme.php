@@ -43,6 +43,7 @@ return [
         'main_nav_aria' => 'Main Menu',
         'mobile_nav_aria' => 'Mobile Quick Navigation',
         'search_placeholder' => 'Search department, course, or #tag...',
+        'search_quick' => 'Search...',
         'search_shortcut' => 'Ctrl+K',
         'esc' => 'ESC',
         'search_hint' => 'Search keyword, faculty, lecture hall, or #tag...',

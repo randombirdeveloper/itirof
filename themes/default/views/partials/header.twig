@@ -10,14 +10,13 @@
             </nav>
         </div>
         <div class="header-actions">
-            <button type="button" class="btn btn-ghost" data-dialog-open="searchWidget" aria-label="{{ t('theme.shell.search_placeholder') }}" aria-expanded="false">
+            <button type="button" class="btn btn-ghost search-trigger-btn" data-dialog-open="searchWidget" aria-label="{{ t('theme.shell.search_placeholder') }}" title="{{ t('theme.shell.search_placeholder') }}" aria-expanded="false">
                 <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
-                <span class="search-trigger-label hide-mobile">{{ t('theme.shell.search_placeholder') }}</span>
+                <span class="search-trigger-label hide-mobile">{{ t('theme.shell.search_quick')|default(t('theme.shell.search_placeholder')) }}</span>
                 <kbd class="kbd-hint">{{ t('theme.shell.search_shortcut') }}</kbd>
             </button>
-            <button type="button" class="btn btn-ghost" data-dialog-open="themeWidget" aria-label="{{ t('theme.shell.appearance') }}" aria-expanded="false">
-                <span class="theme-dot" aria-hidden="true"></span>
-                <span class="hide-mobile">{{ t('theme.shell.appearance') }}</span>
+            <button type="button" class="btn btn-ghost btn-icon" data-dialog-open="themeWidget" aria-label="{{ t('theme.shell.appearance') }}" title="{{ t('theme.shell.appearance') }}" aria-expanded="false">
+                <i class="fa-solid fa-palette" aria-hidden="true"></i>
             </button>
             <a href="{{ switch_locale_url|default(locale == 'en' ? '/tr' : '/en') }}" class="btn btn-ghost btn-sm hide-mobile" aria-label="{{ switch_locale_label|default(locale == 'en' ? 'TR' : 'EN') }}">
                 <i class="fa-solid fa-globe" aria-hidden="true"></i>

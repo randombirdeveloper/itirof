@@ -61,6 +61,7 @@
   .desktop-nav,
   .desktop-nav .menu-list {
     display: flex;
+    flex-wrap: nowrap;
   }
 }
 
@@ -75,6 +76,8 @@
   font-weight: 500;
   color: var(--color-text-secondary);
   transition: background-color 0.15s ease, color 0.15s ease;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .nav-link:hover,
@@ -95,6 +98,26 @@
   align-items: center;
   gap: 6px;
   flex-shrink: 0;
+}
+
+.search-trigger-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.search-trigger-label {
+  display: inline-block;
+  max-width: 130px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (min-width: 1200px) {
+  .search-trigger-label {
+    max-width: 200px;
+  }
 }
 
 .widget-backdrop {

@@ -43,6 +43,7 @@ return [
         'main_nav_aria' => 'Ana Menü',
         'mobile_nav_aria' => 'Mobil Hızlı Yönlendirme',
         'search_placeholder' => 'Bölüm, ders veya #etiket ara...',
+        'search_quick' => 'Ara...',
         'search_shortcut' => 'Ctrl+K',
         'esc' => 'ESC',
         'search_hint' => 'Kelime, fakülte, amfi veya #etiket ara...',

@@ -3,8 +3,8 @@
 > Read this file first on every command. Update it after every command. Detailed split sections live in `docs/memory/inventory.md`, `docs/memory/testing.md`, and `docs/memory/decisions.md`.
 
 - **Last updated:** 2026-10-29
-- **Current roadmap phase:** Phase 101 complete (v2.1.6 — Provision Core Database Schema, Attach All 18 Extensions & Restore Homepage Feed)
-- **Last commit:** `ee60a47`
+- **Current roadmap phase:** Phase 102 complete (v2.1.7 — Streamline Header Density, Palette Icon Button & Prevent Menu Wrapping)
+- **Last commit:** `5d20760`
 
 ## 1. Project Summary
 
@@ -123,4 +123,5 @@ See [`docs/memory/decisions.md`](docs/memory/decisions.md) and [`docs/memory/tes
 | 2026-10-29 | Phase 98 (`v2.1.3`): Fix CSP Speculation Rules Blocking (`CspNonceInterface`, `CspNonce`, `setCspNonceProvider`), Rebase Webfont URLs in `AssetBundler::minifyCss()` (`webfonts/*`), Add Webfonts Publishing Fallback, and Fix Web Vitals Route Translation & API Group | `app/*`, `extensions/performance/*`, `themes/*`, `resources/*`, `tests/*`, `MEMORY.md`, `CHANGELOG.md` | `a6cb0f1` |
 | 2026-10-29 | Phase 99 (`v2.1.4`): Full-Stack High-Concurrency Performance Overhaul: Dynamic schema table & attached extension memoization in worker RAM, settings map caching across `franchise`/`feed`/`backup`/`performance`, Speculation Rules conservative mode (prevent worker flood), PHP-FPM pool scaled to 20 workers, and Service Worker query-agnostic asset matching | `app/*`, `extensions/*`, `public/sw.js`, `docker/*`, `deploy/*`, `MEMORY.md`, `CHANGELOG.md` | `baa5591` |
 | 2026-10-29 | Phase 100 (`v2.1.5`): Fix SRI Digest Mismatch via Service Worker Network-First Strategy, Purge Obsolete Caches on Install/Activate, Add Content-Hash Versioning to `CacheOptimizer::warmupAssets()`, and Match Font Preload URLs to CSS `@font-face` Rules | `app/Assets/AssetLoader.php`, `app/Cache/CacheOptimizer.php`, `public/sw.js`, `assets/dist/loader.js`, `assets/src/js/loader.js`, `MEMORY.md`, `CHANGELOG.md` | `98b8b5b` |
-| 2026-10-29 | Phase 101 (`v2.1.6`): Restore Public Homepage Feed & Stories by Provisioning Missing MariaDB Core Tables, Seeding Administrator Roles/Permissions, and Installing/Attaching All 18 Domain & Platform Extensions in Dependency Sequence | `MEMORY.md`, `CHANGELOG.md` | `ee60a47` |
+| 2026-10-29 | Phase 101 (`v2.1.6`): Restore Public Homepage Feed & Stories by Provisioning Missing MariaDB Core Tables, Seeding Administrator Roles/Permissions, and Installing/Attaching All 18 Domain & Platform Extensions in Dependency Sequence | `MEMORY.md`, `CHANGELOG.md` | `9ddf411` |
+| 2026-10-29 | Phase 102 (`v2.1.7`): Streamline Header Density, Palette Icon Button (`fa-solid fa-palette`, `btn-icon`, `title`/`aria-label`), Compact Search Trigger (`theme.shell.search_quick`), and Prevent Navigation Menu Wrapping (`white-space: nowrap`) | `themes/default/*`, `themes/admin-default/*`, `themes/admin-ocean/*`, `CHANGELOG.md`, `MEMORY.md` | `5d20760` |
