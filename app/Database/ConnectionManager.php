@@ -9,6 +9,7 @@ use App\Contracts\ConfigInterface;
 use App\Contracts\ConnectionInterface;
 use App\Contracts\SiteContextInterface;
 use App\Enums\ConfigKey;
+use App\Enums\Environment;
 use App\Enums\HttpStatus;
 use App\Enums\LangKey;
 use App\Enums\TableName;
@@ -132,6 +133,9 @@ final class ConnectionManager implements ConnectionInterface
             PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
             PDO::ATTR_EMULATE_PREPARES => false,
         ];
+        if ($driver !== 'sqlite' && $this->config->environment() !== Environment::TESTING) {
+            $options[PDO::ATTR_PERSISTENT] = true;
+        }
 
         try {
             if ($driver === 'sqlite') {

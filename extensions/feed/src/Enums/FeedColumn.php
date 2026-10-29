@@ -7,7 +7,7 @@ namespace Extensions\Feed\Enums;
 enum FeedColumn: string
 {
     case ID = 'id';
-    case KEY = 'key';
+    case SETTING_KEY = 'setting_key';
     case VALUE = 'value';
     case UPDATED_AT = 'updated_at';
 

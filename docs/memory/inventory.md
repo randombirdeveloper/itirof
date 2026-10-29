@@ -60,6 +60,9 @@
 | `NotificationItem`, `NotificationPreference`, `NotificationSetting` | `NotificationTable::*` (`3` `nt_*` tables) | — | Direct ORM via `NotificationItemRepository`, `NotificationPreferenceRepository`, `NotificationSettingRepository` |
 | `TwoFactorSecret`, `TwoFactorRecoveryCode`, `TwoFactorSetting` | `TwoFactorTable::*` (`3` `tf_*` tables) | — | Direct ORM via `TwoFactorSecretRepository`, `TwoFactorRecoveryCodeRepository`, `TwoFactorSettingRepository` |
 | `BackupArchive`, `BackupSetting` | `BackupTable::*` (`2` `bk_*` tables) | — | Direct ORM via `BackupArchiveRepository`, `BackupSettingRepository` |
+| `SeoSetting`, `SeoMetaRule`, `SeoRedirect` | `SeoTable::*` (`3` `se_*` tables) | — | Direct ORM via `SeoSettingRepository`, `SeoMetaRuleRepository`, `SeoRedirectRepository` |
+| `PerformanceSetting`, `PerformanceVitalsMetric` | `PerformanceTable::*` (`2` `pf_*` tables) | — | Direct ORM via `PerformanceSettingRepository`, `PerformanceVitalsMetricRepository` |
+| `FeedSetting` | `FeedTable::*` (`1` `fd_*` table) | — | Direct ORM via `FeedSettingRepository` |
 
 ---
 

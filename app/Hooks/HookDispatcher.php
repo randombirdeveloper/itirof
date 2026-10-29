@@ -121,9 +121,10 @@ final class HookDispatcher implements HookDispatcherInterface
 
     public function render(HookName|string $hook, array $context = []): string
     {
-        $parts = array_filter($this->dispatch($hook, $context), 'is_string');
+        $actionOutput = implode('', array_filter($this->dispatch($hook, $context), 'is_string'));
+        $filtered = $this->filter($hook, $actionOutput, $context);
 
-        return implode('', $parts);
+        return is_string($filtered) ? $filtered : $actionOutput;
     }
 
     public function removeByExtension(string $extensionNamespace): void

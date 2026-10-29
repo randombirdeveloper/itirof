@@ -13,7 +13,7 @@ use Extensions\Feed\Enums\FeedTable;
 
 #[Table(FeedTable::SETTINGS)]
 #[Fillable(
-    FeedColumn::KEY,
+    FeedColumn::SETTING_KEY,
     FeedColumn::VALUE,
 )]
 #[Hidden]
@@ -36,7 +36,7 @@ final class FeedSetting extends BaseEntity
 
     public function key(): string
     {
-        $val = $this->get(FeedColumn::KEY);
+        $val = $this->get(FeedColumn::SETTING_KEY);
 
         return is_string($val) ? $val : '';
     }

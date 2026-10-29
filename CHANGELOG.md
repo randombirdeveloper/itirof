@@ -15,6 +15,21 @@ Rules for agents:
 
 ---
 
+## [2.1.1] - 2026-10-29
+
+### Changed
+
+- Phase 96: Consolidated 22 separate stylesheet requests down to 1 single aggregated bundle (`bundle-app.min.css` / `bundle-admin.min.css`) via `AssetsPublishCommand` and `AssetLoader`, eliminating HTTP/1.1 waterfall latency and 6-connection browser head-of-line blocking.
+- Phase 96: Activated `vendor/performance` extension and full-page microcaching in `PageCacheMiddleware`, serving cached guest pages directly from Redis in ~1-2ms with dynamic CSRF token and CSP nonce placeholder substitution.
+- Phase 96: Prepend active locale to page cache keys in `PageCacheService::resolveCacheKey` to prevent cross-language cache collisions between English and Turkish users.
+- Phase 96: Enhanced `HookDispatcher::render()` to filter action output through registered template filter listeners, activating Chromium Speculation Rules prerendering (`<script type="speculationrules">`) and Web Vitals telemetry collector scripts.
+- Phase 96: Configured persistent MariaDB PDO connections (`PDO::ATTR_PERSISTENT => true`) in `ConnectionManager` for non-testing environments, eliminating per-request TCP connection overhead.
+- Phase 96: Tuned Nginx network stack with `sendfile on`, `tcp_nopush on`, `tcp_nodelay on`, `keepalive_timeout 65s`, and `keepalive_requests 1000` in `docker/nginx/default.conf` and `deploy/hosting/nginx.vps.conf`.
+- Phase 96: Renamed `FeedColumn::KEY` to `FeedColumn::SETTING_KEY = 'setting_key'` to prevent MariaDB reserved keyword collision during feed extension schema migrations.
+- Phase 96: Removed redundant legacy `<link rel="stylesheet">` tags from core and theme layout / error templates.
+
+---
+
 ## [2.1.0] - 2026-10-29
 
 ### Added

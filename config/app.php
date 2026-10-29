@@ -70,6 +70,7 @@ return [
         'csrf',
         'authentication',
         'authorization',
+        'page_cache',
         'logging',
     ],
     ConfigKey::ROUTES_LOCKED->value => [],
@@ -78,4 +79,5 @@ return [
     ConfigKey::QUEUE_DRIVER->value => $queueDriver->value,
     ConfigKey::QUEUE_MAX_ATTEMPTS->value => max(1, (int) $env->get('QUEUE_MAX_ATTEMPTS', '3')),
     ConfigKey::QUEUE_BACKOFF_SECONDS->value => max(1, (int) $env->get('QUEUE_BACKOFF_SECONDS', '5')),
+    ConfigKey::ASSETS_BUNDLE->value => $env->get('ASSETS_BUNDLE', 'true') === 'true',
 ];

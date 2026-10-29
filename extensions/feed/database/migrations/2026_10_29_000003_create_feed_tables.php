@@ -14,10 +14,10 @@ return new class implements MigrationInterface {
         if (!$schema->hasTable(FeedTable::SETTINGS)) {
             $schema->create(FeedTable::SETTINGS, static function (TableBlueprint $table): void {
                 $table->id();
-                $table->string(FeedColumn::KEY, 64);
+                $table->string(FeedColumn::SETTING_KEY, 64);
                 $table->longText(FeedColumn::VALUE, true);
                 $table->timestamps();
-                $table->unique(FeedColumn::KEY);
+                $table->unique(FeedColumn::SETTING_KEY);
             });
         }
     }

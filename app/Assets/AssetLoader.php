@@ -49,11 +49,7 @@ final class AssetLoader implements AssetLoaderInterface
 
     public function enableCondition(string $condition, bool $enabled = true): void
     {
-        if ($enabled) {
-            $this->activeConditions[$condition] = true;
-        } else {
-            unset($this->activeConditions[$condition]);
-        }
+        $this->activeConditions[$condition] = $enabled;
     }
 
     public function removeByExtension(string $extensionNamespace): void
@@ -69,17 +65,14 @@ final class AssetLoader implements AssetLoaderInterface
         $siteUrl = rtrim($this->config->getString(ConfigKey::SITE_URL, $this->config->getString(ConfigKey::APP_URL, FileConfig::SITE_URL)), '/');
         $assetsUrl = rtrim($this->config->getString(ConfigKey::ASSETS_URL, FileConfig::ASSETS_URL), '/');
         $assetsUrl = str_starts_with($assetsUrl, '/') ? ($siteUrl . $assetsUrl) : ($assetsUrl === $siteUrl ? ($assetsUrl . '/' . FileConfig::ASSETS_DIST) : $assetsUrl);
-        $base = $assetsUrl . '/' . $clean;
         $ver = $version ?? $this->versionHash($clean);
 
-        return $ver !== null && $ver !== '' ? $base . '?v=' . rawurlencode($ver) : $base;
+        return $ver !== null && $ver !== '' ? $assetsUrl . '/' . $clean . '?v=' . rawurlencode($ver) : $assetsUrl . '/' . $clean;
     }
 
     public function computeSri(string $relativeDistPath): ?string
     {
-        $sri = $this->digestFor($relativeDistPath)['sri'] ?? null;
-
-        return is_string($sri) ? $sri : null;
+        return is_string($sri = $this->digestFor($relativeDistPath)['sri'] ?? null) ? $sri : null;
     }
 
     public function renderPreloads(?string $nonce = null): string
@@ -89,14 +82,13 @@ final class AssetLoader implements AssetLoaderInterface
             if (!is_array($item)) {
                 continue;
             }
-            $path = is_string($item['path'] ?? null) ? $item['path'] : '';
             $as = is_string($item['as'] ?? null) ? $item['as'] : 'font';
             $type = is_string($item['type'] ?? null) && $item['type'] !== '' ? ' type="' . htmlspecialchars($item['type'], ENT_QUOTES, 'UTF-8') . '"' : '';
             $cross = ($item['crossorigin'] ?? false) === true ? ' crossorigin="anonymous"' : '';
             $rel = $as === 'script' ? 'modulepreload' : 'preload';
             $asAttr = $as !== 'script' ? ' as="' . htmlspecialchars($as, ENT_QUOTES, 'UTF-8') . '"' : '';
             $nonceAttr = $nonce !== null && $nonce !== '' ? ' nonce="' . htmlspecialchars($nonce, ENT_QUOTES, 'UTF-8') . '"' : '';
-            $tags[] = '<link rel="' . $rel . '" href="' . htmlspecialchars($this->url($path), ENT_QUOTES, 'UTF-8') . '"' . $asAttr . $type . $cross . $nonceAttr . '>';
+            $tags[] = '<link rel="' . $rel . '" href="' . htmlspecialchars($this->url(is_string($item['path'] ?? null) ? $item['path'] : ''), ENT_QUOTES, 'UTF-8') . '"' . $asAttr . $type . $cross . $nonceAttr . '>';
         }
 
         return implode("\n", $tags);
@@ -104,14 +96,19 @@ final class AssetLoader implements AssetLoaderInterface
 
     public function renderStyles(?string $nonce = null): string
     {
+        if ($this->shouldUseBundle()) {
+            $bundleTag = $this->renderBundleTag($nonce);
+            if ($bundleTag !== null) {
+                return $bundleTag;
+            }
+        }
+
         $tags = [];
         foreach ($this->resolveOrder($this->styles) as $item) {
-            if (!is_array($item) || !$this->matchesCondition($item['condition'] ?? null)) {
-                continue;
+            if (is_array($item) && $this->matchesCondition($item['condition'] ?? null)) {
+                $path = is_string($item['path'] ?? null) ? $item['path'] : '';
+                $tags[] = '<link rel="stylesheet" href="' . htmlspecialchars($this->url($path, is_string($item['version'] ?? null) ? $item['version'] : null), ENT_QUOTES, 'UTF-8') . '"' . $this->securityAttrs($item, $path, $nonce) . '>';
             }
-            $path = is_string($item['path'] ?? null) ? $item['path'] : '';
-            $ver = is_string($item['version'] ?? null) ? $item['version'] : null;
-            $tags[] = '<link rel="stylesheet" href="' . htmlspecialchars($this->url($path, $ver), ENT_QUOTES, 'UTF-8') . '"' . $this->securityAttrs($item, $path, $nonce) . '>';
         }
 
         return implode("\n", $tags);
@@ -121,13 +118,11 @@ final class AssetLoader implements AssetLoaderInterface
     {
         $tags = [];
         foreach ($this->resolveOrder($this->scripts) as $item) {
-            if (!is_array($item) || !$this->matchesCondition($item['condition'] ?? null)) {
-                continue;
+            if (is_array($item) && $this->matchesCondition($item['condition'] ?? null)) {
+                $path = is_string($item['path'] ?? null) ? $item['path'] : '';
+                $flags = (($item['defer'] ?? false) === true ? ' defer' : '') . (($item['async'] ?? false) === true ? ' async' : '');
+                $tags[] = '<script type="module" src="' . htmlspecialchars($this->url($path, is_string($item['version'] ?? null) ? $item['version'] : null), ENT_QUOTES, 'UTF-8') . '"' . $flags . $this->securityAttrs($item, $path, $nonce) . '></script>';
             }
-            $path = is_string($item['path'] ?? null) ? $item['path'] : '';
-            $ver = is_string($item['version'] ?? null) ? $item['version'] : null;
-            $flags = (($item['defer'] ?? false) === true ? ' defer' : '') . (($item['async'] ?? false) === true ? ' async' : '');
-            $tags[] = '<script type="module" src="' . htmlspecialchars($this->url($path, $ver), ENT_QUOTES, 'UTF-8') . '"' . $flags . $this->securityAttrs($item, $path, $nonce) . '></script>';
         }
 
         return implode("\n", $tags);
@@ -145,6 +140,24 @@ final class AssetLoader implements AssetLoaderInterface
         }
 
         return $out;
+    }
+
+    private function shouldUseBundle(): bool
+    {
+        return $this->config->environment() !== Environment::TESTING
+            && $this->config->getBool(ConfigKey::ASSETS_BUNDLE, true);
+    }
+
+    private function renderBundleTag(?string $nonce): ?string
+    {
+        $isAdmin = ($this->activeConditions['admin'] ?? false) === true;
+        $bundleFile = $isAdmin ? FileConfig::BUNDLE_ADMIN_CSS : FileConfig::BUNDLE_APP_CSS;
+        $target = $this->resolveAssetFile($bundleFile) !== null ? $bundleFile : ($isAdmin ? null : FileConfig::BUNDLE_THEME_CSS);
+        if ($target === null || $this->resolveAssetFile($target) === null) {
+            return null;
+        }
+
+        return '<link rel="stylesheet" href="' . htmlspecialchars($this->url($target), ENT_QUOTES, 'UTF-8') . '"' . $this->securityAttrs([], $target, $nonce) . '>';
     }
 
     private function matchesCondition(mixed $condition): bool
@@ -189,9 +202,7 @@ final class AssetLoader implements AssetLoaderInterface
 
     private function versionHash(string $cleanPath): ?string
     {
-        $ver = $this->digestFor($cleanPath)['ver'] ?? null;
-
-        return is_string($ver) ? $ver : null;
+        return is_string($ver = $this->digestFor($cleanPath)['ver'] ?? null) ? $ver : null;
     }
 
     private function digestFor(string $relativeDistPath): ?array
@@ -239,8 +250,8 @@ final class AssetLoader implements AssetLoaderInterface
         self::$diskDirty = true;
         $file = $this->fileConfig->path(FileConfig::STORAGE_CACHE, 'asset_digests.json');
         register_shutdown_function(static function () use ($file): void {
-            if (!is_dir(dirname($file))) {
-                mkdir(dirname($file), 0775, true);
+            if (!is_dir($dir = dirname($file))) {
+                mkdir($dir, 0775, true);
             }
             file_put_contents($file, (string) json_encode(['digests' => self::$digestCache, 'paths' => self::$resolvedPaths]), LOCK_EX);
         });
@@ -265,10 +276,10 @@ final class AssetLoader implements AssetLoaderInterface
                 return self::$resolvedPaths[$relativeDistPath] = $candidate;
             }
         }
-        $preferredThemes = ($this->activeConditions['admin'] ?? false) === true
-            ? [$this->config->getString(ConfigKey::VIEW_ADMIN_THEME, 'admin-default'), $this->config->getString(ConfigKey::VIEW_ACTIVE_THEME, 'default')]
-            : [$this->config->getString(ConfigKey::VIEW_ACTIVE_THEME, 'default'), $this->config->getString(ConfigKey::VIEW_ADMIN_THEME, 'admin-default')];
-        foreach ($preferredThemes as $themeSlug) {
+        $isAdmin = ($this->activeConditions['admin'] ?? false) === true;
+        $primary = $isAdmin ? $this->config->getString(ConfigKey::VIEW_ADMIN_THEME, 'admin-default') : $this->config->getString(ConfigKey::VIEW_ACTIVE_THEME, 'default');
+        $fallback = $isAdmin ? $this->config->getString(ConfigKey::VIEW_ACTIVE_THEME, 'default') : $this->config->getString(ConfigKey::VIEW_ADMIN_THEME, 'admin-default');
+        foreach ([$primary, $fallback] as $themeSlug) {
             $candidate = $this->fileConfig->path(FileConfig::THEMES, trim($themeSlug, '/') . '/' . FileConfig::ASSETS_DIST . '/' . $clean);
             if ($this->fileLoader->exists($candidate)) {
                 return self::$resolvedPaths[$relativeDistPath] = $candidate;

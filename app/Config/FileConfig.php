@@ -35,6 +35,9 @@ final class FileConfig
     public const string SITE_URL = 'http://localhost:8081';
     public const string ASSETS_URL = self::SITE_URL . '/' . self::ASSETS_DIST;
     public const string UPLOADS_URL = self::SITE_URL . '/uploads';
+    public const string BUNDLE_THEME_CSS = 'bundle-theme.min.css';
+    public const string BUNDLE_ADMIN_CSS = 'bundle-admin.min.css';
+    public const string BUNDLE_APP_CSS = 'bundle-app.min.css';
     public const string TESTS = 'tests';
     public const string DOCKER = 'docker';
     public const string DEPLOY = 'deploy';

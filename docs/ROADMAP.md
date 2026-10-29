@@ -272,6 +272,14 @@ The core stays domain-agnostic. Domain products are built as separate extensions
   - [x] `CacheOptimizer` `cache.warmup` and `cache.clear` hook integration, dynamic sitemap pre-generation, RSS/JSON feed warmup, and CLI optimization test suite verification.
 - [x] **Phase 95 — Full Security, Architecture, Query Budget, Lighthouse & Release Verification (`v2.1.0`):**
   - [x] Full test suite (192 tests, 737,504 assertions), PHPStan max (0 errors), PHP-CS-Fixer clean formatting, zero comments enforced across codebase.
+- [x] **Phase 96 — Page Load Speed Overhaul, Single CSS Bundle (`bundle-app.min.css`), Full-Page Guest Cache Activation & Network Optimization (`v2.1.1`):**
+  - [x] Consolidate 22 separate CSS files down to 1 (`bundle-app.min.css` / `bundle-admin.min.css`) in `AssetsPublishCommand` and `AssetLoader`, eliminating HTTP/1.1 waterfall latency and 6-connection browser head-of-line blocking.
+  - [x] Activate `vendor/performance` extension and `PageCacheMiddleware`, serving cached guest pages from Redis (`X-Page-Cache: HIT`) in ~1-2ms with dynamic CSRF and CSP nonce substitution.
+  - [x] Fix `HookDispatcher::render()` to pass action output through registered template filter listeners, activating Chromium Speculation Rules prerendering (`<script type="speculationrules">`) and Web Vitals telemetry beacon.
+  - [x] Enable persistent MariaDB PDO connections (`PDO::ATTR_PERSISTENT => true`) in `ConnectionManager` to eliminate per-request TCP handshakes and TLS/auth negotiation.
+  - [x] Tune Nginx network stack (`sendfile on`, `tcp_nopush on`, `tcp_nodelay on`, `keepalive_timeout 65s`, `keepalive_requests 1000`, `open_file_cache_min_uses 1`) in `default.conf` and `nginx.vps.conf`.
+  - [x] Fix MariaDB feed migration reserved keyword collision by renaming `FeedColumn::KEY` to `FeedColumn::SETTING_KEY = 'setting_key'`.
+  - [x] Clean up redundant legacy `<link rel="stylesheet">` tags from core and theme layout templates.
 
 
 

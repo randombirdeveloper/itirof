@@ -49,6 +49,7 @@ enum ConfigKey: string
     case QUEUE_DRIVER = 'queue.driver';
     case QUEUE_MAX_ATTEMPTS = 'queue.max_attempts';
     case QUEUE_BACKOFF_SECONDS = 'queue.backoff_seconds';
+    case ASSETS_BUNDLE = 'assets.bundle';
 
     public function label(): string
     {

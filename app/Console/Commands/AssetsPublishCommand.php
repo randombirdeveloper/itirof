@@ -44,13 +44,46 @@ final readonly class AssetsPublishCommand implements CommandInterface
             }
         }
 
+        $themeCss = [];
         $defaultThemeJson = $this->fileConfig->path(FileConfig::THEMES, 'default/theme.json');
         if ($this->fileLoader->exists($defaultThemeJson)) {
             $manifest = $this->fileLoader->loadJson($defaultThemeJson);
             $assets = is_array($manifest['assets'] ?? null) ? $manifest['assets'] : [];
             $themeCss = is_array($assets['css'] ?? null) ? $assets['css'] : [];
             if ($themeCss !== []) {
-                $this->bundler->bundleCss($themeCss, 'bundle-theme.min.css');
+                $this->bundler->bundleCss($themeCss, FileConfig::BUNDLE_THEME_CSS);
+            }
+        }
+
+        $extensionCss = [];
+        $extManifests = glob($this->fileConfig->path(FileConfig::EXTENSIONS) . '/*/extension.json');
+        if (is_array($extManifests)) {
+            foreach ($extManifests as $manifestFile) {
+                if ($this->fileLoader->exists($manifestFile)) {
+                    $extManifest = $this->fileLoader->loadJson($manifestFile);
+                    $extAssets = is_array($extManifest['assets'] ?? null) ? $extManifest['assets'] : [];
+                    foreach (is_array($extAssets['css'] ?? null) ? $extAssets['css'] : [] as $cssFile) {
+                        if (is_string($cssFile) && $cssFile !== '') {
+                            $extensionCss[] = $cssFile;
+                        }
+                    }
+                }
+            }
+        }
+
+        if ($themeCss !== []) {
+            $appCss = array_merge($themeCss, array_values(array_unique($extensionCss)));
+            $this->bundler->bundleCss($appCss, FileConfig::BUNDLE_APP_CSS);
+        }
+
+        $adminThemeJson = $this->fileConfig->path(FileConfig::THEMES, 'admin-default/theme.json');
+        if ($this->fileLoader->exists($adminThemeJson)) {
+            $adminManifest = $this->fileLoader->loadJson($adminThemeJson);
+            $adminAssets = is_array($adminManifest['assets'] ?? null) ? $adminManifest['assets'] : [];
+            $adminCss = is_array($adminAssets['css'] ?? null) ? $adminAssets['css'] : [];
+            if ($adminCss !== []) {
+                $bundledAdmin = array_merge($themeCss, $adminCss);
+                $this->bundler->bundleCss($bundledAdmin, FileConfig::BUNDLE_ADMIN_CSS);
             }
         }
 

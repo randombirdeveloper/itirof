@@ -61,7 +61,8 @@ final readonly class PageCacheService
     {
         $settings = $this->settingRepo->getMap();
         $version = $this->settingRepo->str($settings, PerformanceSettingKey::CACHE_VERSION->value, '1');
-        $raw = $request->getUri()->getPath() . '?' . $request->getUri()->getQuery();
+        $locale = is_string($request->getAttribute('locale')) ? (string) $request->getAttribute('locale') : '';
+        $raw = $locale . ':' . $request->getUri()->getPath() . '?' . $request->getUri()->getQuery();
         $hash = hash('xxh128', $raw);
 
         return 'pf_pc_v' . $version . '_' . $hash;

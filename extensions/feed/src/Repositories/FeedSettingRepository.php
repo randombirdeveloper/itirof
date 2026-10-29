@@ -30,7 +30,7 @@ final class FeedSettingRepository extends BaseRepository
 
     public function upsert(string $key, ?string $value): FeedSetting
     {
-        $existing = $this->query()->where(FeedColumn::KEY, $key)->first();
+        $existing = $this->query()->where(FeedColumn::SETTING_KEY, $key)->first();
         if ($existing instanceof FeedSetting) {
             $existing->set(FeedColumn::VALUE, $value);
 
@@ -38,7 +38,7 @@ final class FeedSettingRepository extends BaseRepository
         }
 
         $setting = new FeedSetting([
-            FeedColumn::KEY->value => $key,
+            FeedColumn::SETTING_KEY->value => $key,
             FeedColumn::VALUE->value => $value,
         ]);
 

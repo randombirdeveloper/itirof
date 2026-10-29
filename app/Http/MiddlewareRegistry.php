@@ -82,12 +82,18 @@ final class MiddlewareRegistry
             'class' => $className,
             'extension' => $extensionNamespace,
         ];
+        if ($extensionNamespace !== null) {
+            $this->activeOverrides[$meta->name->value] = true;
+        }
     }
 
     public function removeByExtension(string $extensionNamespace): void
     {
         foreach ($this->entries as $key => $entry) {
             if (is_array($entry) && ($entry['extension'] ?? null) === $extensionNamespace) {
+                if (isset($entry['name']) && $entry['name'] instanceof MiddlewareName) {
+                    unset($this->activeOverrides[$entry['name']->value]);
+                }
                 unset($this->entries[$key]);
             }
         }
