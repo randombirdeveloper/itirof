@@ -14,6 +14,7 @@ enum MiddlewareName: string
     case CSRF = 'csrf';
     case AUTHENTICATION = 'authentication';
     case AUTHORIZATION = 'authorization';
+    case PAGE_CACHE = 'page_cache';
     case LOGGING = 'logging';
 
     public function label(): string
