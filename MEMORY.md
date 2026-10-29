@@ -4,7 +4,7 @@
 
 - **Last updated:** 2026-10-29
 - **Current roadmap phase:** Phase 99 complete (v2.1.4 — Full-Stack High-Concurrency Performance Overhaul: Boot Query Memoization, Speculation Rules Conservative Mode, PHP-FPM Pool Scaling, Service Worker Cache Fix)
-- **Last commit:** `f08e297`
+- **Last commit:** `baa5591`
 
 ## 1. Project Summary
 
@@ -121,4 +121,4 @@ See [`docs/memory/decisions.md`](docs/memory/decisions.md) and [`docs/memory/tes
 | 2026-10-29 | Phase 96 (`v2.1.1`): Page Load Speed Overhaul, Single CSS Bundle (`bundle-app.min.css`), Full-Page Guest Cache Activation, Speculation Rules Filter Rendering, Persistent MariaDB Connections, and Nginx Network Tuning | `app/*`, `config/*`, `deploy/*`, `docker/*`, `extensions/*`, `resources/*`, `themes/*`, `MEMORY.md`, `CHANGELOG.md` | `4c5b1e5` |
 | 2026-10-29 | Phase 97 (`v2.1.2`): Complete Full-Stack Performance Suite: JavaScript Bundle Aggregation (`bundle-app.min.js`), HTML Minification (`HtmlMinifier`), PWA Service Worker (`sw.js`), HTTP/2 Protocol (`http2 on`), and PHP OPcache Preload (`preload.php`) | `app/*`, `assets/*`, `deploy/*`, `docker/*`, `extensions/*`, `public/*`, `MEMORY.md`, `CHANGELOG.md` | `07cbaa3` |
 | 2026-10-29 | Phase 98 (`v2.1.3`): Fix CSP Speculation Rules Blocking (`CspNonceInterface`, `CspNonce`, `setCspNonceProvider`), Rebase Webfont URLs in `AssetBundler::minifyCss()` (`webfonts/*`), Add Webfonts Publishing Fallback, and Fix Web Vitals Route Translation & API Group | `app/*`, `extensions/performance/*`, `themes/*`, `resources/*`, `tests/*`, `MEMORY.md`, `CHANGELOG.md` | `a6cb0f1` |
-| 2026-10-29 | Phase 99 (`v2.1.4`): Full-Stack High-Concurrency Performance Overhaul: Dynamic schema table & attached extension memoization in worker RAM, settings map caching across `franchise`/`feed`/`backup`/`performance`, Speculation Rules conservative mode (prevent worker flood), PHP-FPM pool scaled to 20 workers, and Service Worker query-agnostic asset matching | `app/*`, `extensions/*`, `public/sw.js`, `docker/*`, `deploy/*`, `MEMORY.md`, `CHANGELOG.md` | `pending` |
+| 2026-10-29 | Phase 99 (`v2.1.4`): Full-Stack High-Concurrency Performance Overhaul: Dynamic schema table & attached extension memoization in worker RAM, settings map caching across `franchise`/`feed`/`backup`/`performance`, Speculation Rules conservative mode (prevent worker flood), PHP-FPM pool scaled to 20 workers, and Service Worker query-agnostic asset matching | `app/*`, `extensions/*`, `public/sw.js`, `docker/*`, `deploy/*`, `MEMORY.md`, `CHANGELOG.md` | `baa5591` |
