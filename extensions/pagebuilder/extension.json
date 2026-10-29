@@ -28,6 +28,7 @@
   "migrations": "database/migrations",
   "middleware": [],
   "assets": {
+    "condition": "admin",
     "css": [],
     "js": [
       "vendor/sortable.min.js",

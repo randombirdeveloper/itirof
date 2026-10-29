@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Extensions\Menu\Services;
 
+use App\Contracts\CacheStoreInterface;
 use App\Contracts\ErrorHandlerInterface;
 use App\Contracts\RouterInterface;
 use App\Contracts\TranslatorInterface;
@@ -31,6 +32,7 @@ final readonly class MenuRenderer
         private TranslatorInterface $translator,
         private ViewRendererInterface $view,
         private ?ErrorHandlerInterface $errorHandler = null,
+        private ?CacheStoreInterface $cache = null,
     ) {}
 
     public function render(
@@ -43,21 +45,18 @@ final readonly class MenuRenderer
             return '';
         }
 
-        $menu = $this->menus->findBySlug($trimmedSlug);
-        if ($menu === null || $menu->id() === null) {
-            return '';
-        }
-
         $orientationEnum = $orientation instanceof MenuOrientation
             ? $orientation
             : (MenuOrientation::tryFrom($orientation) ?? MenuOrientation::HORIZONTAL);
         $activeLocale = $locale ?? $this->translator->locale();
+        $tree = $this->buildTreeForSlug($trimmedSlug, $activeLocale);
 
-        $collection = $this->items->findByMenuIdWithTranslations($menu->id());
-        $tree = $this->buildTree($collection, $activeLocale);
+        if ($tree === []) {
+            return '';
+        }
 
         return $this->view->render(self::VIEW_TEMPLATE, [
-            'menu_slug' => $menu->slug(),
+            'menu_slug' => $trimmedSlug,
             'orientation' => $orientationEnum->value,
             'items' => $tree,
         ]);
@@ -65,15 +64,85 @@ final readonly class MenuRenderer
 
     public function buildTreeForSlug(string $slug, ?Locale $locale = null): array
     {
-        $menu = $this->menus->findBySlug(trim($slug));
-        if ($menu === null || $menu->id() === null) {
+        $trimmedSlug = trim($slug);
+        if ($trimmedSlug === '') {
             return [];
         }
 
         $activeLocale = $locale ?? $this->translator->locale();
-        $collection = $this->items->findByMenuIdWithTranslations($menu->id());
+        $cacheKey = 'menu_tree_' . $trimmedSlug . '_' . $activeLocale->value;
 
-        return $this->buildTree($collection, $activeLocale);
+        if ($this->cache !== null) {
+            $cached = $this->cache->get($cacheKey);
+            if (is_array($cached)) {
+                return $cached;
+            }
+        }
+
+        $menu = $this->menus->findBySlug($trimmedSlug);
+        if ($menu === null || $menu->id() === null) {
+            return [];
+        }
+
+        $collection = $this->items->findByMenuIdWithTranslations($menu->id());
+        $tree = $this->buildTree($collection, $activeLocale);
+
+        if ($this->cache !== null && $tree !== []) {
+            $this->cache->set($cacheKey, $tree, 3600);
+        }
+
+        return $tree;
+    }
+
+    public function clearTreeCache(?string $slug = null): void
+    {
+        if ($this->cache === null) {
+            return;
+        }
+
+        $slugs = $slug !== null ? [$slug] : ['header-main', 'footer-nav', 'header-quick', 'sidebar-nav'];
+        foreach ($slugs as $s) {
+            foreach (Locale::cases() as $loc) {
+                $this->cache->delete('menu_tree_' . $s . '_' . $loc->value);
+            }
+        }
+    }
+
+    public function buildSiteNavigationSchema(string $slug, ?Locale $locale = null): array
+    {
+        $tree = $this->buildTreeForSlug($slug, $locale);
+        $elements = [];
+        $position = 1;
+        $this->flattenSiteNavigationElements($tree, $elements, $position);
+
+        return [
+            '@context' => 'https://schema.org',
+            '@type' => 'ItemList',
+            'itemListElement' => $elements,
+        ];
+    }
+
+    private function flattenSiteNavigationElements(array $items, array &$elements, int &$position): void
+    {
+        foreach ($items as $item) {
+            if (!is_array($item)) {
+                continue;
+            }
+            $url = is_string($item['url'] ?? null) ? $item['url'] : '';
+            $name = is_string($item['label'] ?? null) ? $item['label'] : '';
+            if ($url !== '' && $url !== '#' && $name !== '') {
+                $elements[] = [
+                    '@type' => 'SiteNavigationElement',
+                    'position' => $position++,
+                    'name' => $name,
+                    'url' => $url,
+                ];
+            }
+            $children = is_array($item['children'] ?? null) ? $item['children'] : [];
+            if ($children !== []) {
+                $this->flattenSiteNavigationElements($children, $elements, $position);
+            }
+        }
     }
 
     private function buildTree(EntityCollection $collection, Locale $locale): array

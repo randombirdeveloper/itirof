@@ -98,6 +98,50 @@ final class FranchiseProvider implements ExtensionProviderInterface
             self::EXTENSION_NAMESPACE,
         );
 
+        $hooks->addFilter(
+            \App\Enums\HookName::SEO_SITEMAP_ENTRIES,
+            static function (mixed $payload) use ($container): mixed {
+                if (!is_array($payload) || !class_exists(\Extensions\Seo\DTO\SitemapEntry::class)) {
+                    return $payload;
+                }
+                $siteUrl = is_string($payload['site_url'] ?? null) ? rtrim($payload['site_url'], '/') : '';
+                $entries = isset($payload['entries']) && is_array($payload['entries']) ? $payload['entries'] : [];
+                $service = $container->get(FranchiseService::class);
+                if ($service instanceof FranchiseService) {
+                    $sites = $service->listSites(activeOnly: true);
+                    foreach ($sites as $site) {
+                        if (!is_array($site)) {
+                            continue;
+                        }
+                        $url = is_string($site['url'] ?? null) ? $site['url'] : '';
+                        if ($url !== '') {
+                            $entries[] = new \Extensions\Seo\DTO\SitemapEntry(
+                                loc: $url,
+                                lastmod: date('Y-m-d'),
+                                changefreq: \Extensions\Seo\Enums\SeoChangeFreq::DAILY,
+                                priority: 0.9,
+                            );
+                        }
+                    }
+                    if ($siteUrl !== '') {
+                        foreach (\App\Enums\Locale::cases() as $loc) {
+                            $entries[] = new \Extensions\Seo\DTO\SitemapEntry(
+                                loc: $siteUrl . '/' . $loc->value . '/communities',
+                                lastmod: date('Y-m-d'),
+                                changefreq: \Extensions\Seo\Enums\SeoChangeFreq::WEEKLY,
+                                priority: 0.8,
+                            );
+                        }
+                    }
+                }
+                $payload['entries'] = $entries;
+
+                return $payload;
+            },
+            40,
+            self::EXTENSION_NAMESPACE,
+        );
+
         $router = $container->get(RouterInterface::class);
         if ($router instanceof RouterInterface) {
             $this->registerRoutes($router);

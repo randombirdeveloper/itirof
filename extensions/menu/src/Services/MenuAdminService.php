@@ -77,6 +77,7 @@ final readonly class MenuAdminService
     {
         $menu = $this->treeService->createMenu($dto->slug);
         $menuId = $menu->id() ?? 0;
+        $this->renderer->clearTreeCache($menu->slug());
         $this->audit('menu.create', ['menu_id' => $menuId, 'slug' => $menu->slug()], $ip);
 
         return new MenuAdminActionResponse('menu.create', $menuId, $menu->slug());
@@ -85,6 +86,7 @@ final readonly class MenuAdminService
     public function renameMenu(RenameMenuRequest $dto, ?string $ip = null): MenuAdminActionResponse
     {
         $menu = $this->treeService->renameMenu($dto->id, $dto->slug);
+        $this->renderer->clearTreeCache();
         $this->audit('menu.rename', ['menu_id' => $dto->id, 'slug' => $menu->slug()], $ip);
 
         return new MenuAdminActionResponse('menu.rename', $dto->id, $menu->slug());
@@ -93,6 +95,7 @@ final readonly class MenuAdminService
     public function deleteMenu(DeleteMenuRequest $dto, ?string $ip = null): MenuAdminActionResponse
     {
         $this->treeService->deleteMenu($dto->id);
+        $this->renderer->clearTreeCache();
         $this->audit('menu.delete', ['menu_id' => $dto->id], $ip);
 
         return new MenuAdminActionResponse('menu.delete', $dto->id);
@@ -102,6 +105,7 @@ final readonly class MenuAdminService
     {
         $item = $this->treeService->createItem($dto->id, $dto->parent_id, $dto->target_type, $dto->target_value, $dto->labels);
         $itemId = $item->id();
+        $this->renderer->clearTreeCache();
         $this->audit('menu.item.create', ['menu_id' => $dto->id, 'item_id' => $itemId], $ip);
 
         return new MenuAdminActionResponse('menu.item.create', $dto->id, '', $itemId);
@@ -110,6 +114,7 @@ final readonly class MenuAdminService
     public function updateItem(UpdateMenuItemRequest $dto, ?string $ip = null): MenuAdminActionResponse
     {
         $this->treeService->updateItem($dto->id, $dto->item_id, $dto->target_type, $dto->target_value, $dto->labels);
+        $this->renderer->clearTreeCache();
         $this->audit('menu.item.update', ['menu_id' => $dto->id, 'item_id' => $dto->item_id], $ip);
 
         return new MenuAdminActionResponse('menu.item.update', $dto->id, '', $dto->item_id);
@@ -118,6 +123,7 @@ final readonly class MenuAdminService
     public function moveItem(MoveMenuItemRequest $dto, ?string $ip = null): MenuAdminActionResponse
     {
         $this->treeService->moveDirection($dto->id, $dto->item_id, $dto->direction);
+        $this->renderer->clearTreeCache();
         $this->audit('menu.item.move', ['menu_id' => $dto->id, 'item_id' => $dto->item_id, 'direction' => $dto->direction->value], $ip);
 
         return new MenuAdminActionResponse('menu.item.move', $dto->id, '', $dto->item_id);
@@ -126,6 +132,7 @@ final readonly class MenuAdminService
     public function deleteItem(DeleteMenuItemRequest $dto, ?string $ip = null): MenuAdminActionResponse
     {
         $this->treeService->deleteSubtree($dto->id, $dto->item_id);
+        $this->renderer->clearTreeCache();
         $this->audit('menu.item.delete', ['menu_id' => $dto->id, 'item_id' => $dto->item_id], $ip);
 
         return new MenuAdminActionResponse('menu.item.delete', $dto->id, '', $dto->item_id);
