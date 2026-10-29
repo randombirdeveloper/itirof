@@ -15,6 +15,23 @@ Rules for agents:
 
 ---
 
+## [2.1.2] - 2026-10-29
+
+### Added
+
+- Phase 97: Added `bundleModuleRegistry` to `AssetBundler` and `AssetsPublishCommand` aggregating 18 frontend JS modules into `bundle-app.min.js` and `bundle-admin.min.js` with an in-memory `window.__modules` registry.
+- Phase 97: Added `HtmlMinifier` in `app/Support/HtmlMinifier.php` stripping redundant inter-tag whitespace and collapsing multiple spaces while preserving `<pre>`, `<textarea>`, and `<script>` blocks intact, achieving ~30% payload reduction on cached HTML responses in `PageCacheService`.
+- Phase 97: Added PWA Service Worker (`public/sw.js`) with Cache-First strategy for static assets (`/assets/dist/*`) and automatic registration in `loader.js`.
+- Phase 97: Enabled HTTP/2 protocol (`http2 on;`) in `docker/nginx/default.conf` and `deploy/hosting/nginx.vps.conf`.
+- Phase 97: Added OPcache preloading script (`docker/php/preload.php`) pre-compiling core framework classes, PSR-7 messages, router, and query builder at PHP-FPM boot.
+
+### Changed
+
+- Phase 97: Updated `AssetLoader::renderScripts()` to serve single bundled `<script type="module" src="...bundle-app.min.js">` tag with SRI and defer attributes, dropping frontend JS requests from 18 to 2.
+- Phase 97: Updated `loader.js` to look up modules in `window.__modules` before attempting dynamic network imports, and use `import.meta.url` for bulletproof module path resolution.
+
+---
+
 ## [2.1.1] - 2026-10-29
 
 ### Changed

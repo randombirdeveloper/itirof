@@ -45,17 +45,23 @@ final readonly class AssetsPublishCommand implements CommandInterface
         }
 
         $themeCss = [];
+        $themeJs = [];
         $defaultThemeJson = $this->fileConfig->path(FileConfig::THEMES, 'default/theme.json');
         if ($this->fileLoader->exists($defaultThemeJson)) {
             $manifest = $this->fileLoader->loadJson($defaultThemeJson);
             $assets = is_array($manifest['assets'] ?? null) ? $manifest['assets'] : [];
             $themeCss = is_array($assets['css'] ?? null) ? $assets['css'] : [];
+            $themeJs = is_array($assets['js'] ?? null) ? $assets['js'] : [];
             if ($themeCss !== []) {
                 $this->bundler->bundleCss($themeCss, FileConfig::BUNDLE_THEME_CSS);
+            }
+            if ($themeJs !== []) {
+                $this->bundler->bundleModuleRegistry(array_merge(['loader.js'], $themeJs), FileConfig::BUNDLE_THEME_JS);
             }
         }
 
         $extensionCss = [];
+        $extensionJs = [];
         $extManifests = glob($this->fileConfig->path(FileConfig::EXTENSIONS) . '/*/extension.json');
         if (is_array($extManifests)) {
             foreach ($extManifests as $manifestFile) {
@@ -67,6 +73,11 @@ final readonly class AssetsPublishCommand implements CommandInterface
                             $extensionCss[] = $cssFile;
                         }
                     }
+                    foreach (is_array($extAssets['js'] ?? null) ? $extAssets['js'] : [] as $jsFile) {
+                        if (is_string($jsFile) && $jsFile !== '') {
+                            $extensionJs[] = $jsFile;
+                        }
+                    }
                 }
             }
         }
@@ -74,6 +85,8 @@ final readonly class AssetsPublishCommand implements CommandInterface
         if ($themeCss !== []) {
             $appCss = array_merge($themeCss, array_values(array_unique($extensionCss)));
             $this->bundler->bundleCss($appCss, FileConfig::BUNDLE_APP_CSS);
+            $appJs = array_merge(['loader.js'], $themeJs, array_values(array_unique($extensionJs)));
+            $this->bundler->bundleModuleRegistry($appJs, FileConfig::BUNDLE_APP_JS);
         }
 
         $adminThemeJson = $this->fileConfig->path(FileConfig::THEMES, 'admin-default/theme.json');
@@ -81,9 +94,14 @@ final readonly class AssetsPublishCommand implements CommandInterface
             $adminManifest = $this->fileLoader->loadJson($adminThemeJson);
             $adminAssets = is_array($adminManifest['assets'] ?? null) ? $adminManifest['assets'] : [];
             $adminCss = is_array($adminAssets['css'] ?? null) ? $adminAssets['css'] : [];
+            $adminJs = is_array($adminAssets['js'] ?? null) ? $adminAssets['js'] : [];
             if ($adminCss !== []) {
                 $bundledAdmin = array_merge($themeCss, $adminCss);
                 $this->bundler->bundleCss($bundledAdmin, FileConfig::BUNDLE_ADMIN_CSS);
+            }
+            if ($adminJs !== []) {
+                $bundledAdminJs = array_merge(['loader.js'], $themeJs, $adminJs);
+                $this->bundler->bundleModuleRegistry($bundledAdminJs, FileConfig::BUNDLE_ADMIN_JS);
             }
         }
 
@@ -127,7 +145,7 @@ final readonly class AssetsPublishCommand implements CommandInterface
                 mkdir($destDir, 0775, true);
             }
             $content = $this->fileLoader->readFile($sourceFile);
-            file_put_contents($destFile, $content, LOCK_EX);
+            file_put_contents($destFile, $content);
         }
     }
 }

@@ -7,7 +7,11 @@ const resolveModuleUrl = (name) => {
       return src;
     }
   }
-  return `./modules/${name}.js`;
+  try {
+    return new URL(`modules/${name}.js`, import.meta.url).href;
+  } catch {
+    return `./modules/${name}.js`;
+  }
 };
 
 const scheduleInit = (fn) => {
@@ -25,7 +29,9 @@ const initNode = async (element) => {
   }
   element.dataset.moduleLoaded = "true";
   try {
-    const mod = await import(resolveModuleUrl(raw));
+    const mod = (typeof window !== "undefined" && window.__modules && window.__modules[raw])
+      ? window.__modules[raw]
+      : await import(resolveModuleUrl(raw));
     if (mod && typeof mod.init === "function") {
       mod.init(element);
     }
@@ -47,6 +53,12 @@ if (typeof document !== "undefined") {
   } else {
     mountModules(document);
   }
+}
+
+if (typeof navigator !== "undefined" && "serviceWorker" in navigator && typeof window !== "undefined") {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch(() => {});
+  }, { passive: true });
 }
 
 export { mountModules };

@@ -61,6 +61,49 @@ final readonly class AssetBundler
         ];
     }
 
+    public function bundleModuleRegistry(array $relativePaths, string $outputDistPath): array
+    {
+        $buffer = ["window.__modules = window.__modules || {};"];
+        $loaderCode = '';
+
+        foreach ($relativePaths as $rel) {
+            if (!is_string($rel) || $rel === '') {
+                continue;
+            }
+            $full = $this->resolveSourceFile($rel);
+            if ($full === null || !$this->fileLoader->exists($full)) {
+                continue;
+            }
+            $content = $this->fileLoader->readFile($full);
+            if ($rel === 'loader.js' || str_ends_with($rel, '/loader.js')) {
+                $loaderCode = $this->minifyJs($content);
+                continue;
+            }
+            $modName = basename($rel, '.js');
+            $c = preg_replace('/export\s+default\s+function\s+/', 'function defaultInit_', $content);
+            $c = preg_replace('/export\s+default\s+class\s+/', 'class DefaultClass_', is_string($c) ? $c : $content);
+            $c = preg_replace('/export\s+default\s+/', 'const __expDefault = ', is_string($c) ? $c : $content);
+            $c = preg_replace('/export\s+(function|const|let|var|class)\s+/', '$1 ', is_string($c) ? $c : $content);
+            $c = preg_replace('/export\s*\{[^}]*\};?/', '', is_string($c) ? $c : $content);
+            $min = $this->minifyJs(is_string($c) ? $c : $content);
+
+            $buffer[] = "window.__modules['{$modName}'] = (function() {\n{$min}\nif (typeof init === 'function') return { init: init };\nif (typeof defaultInit_ === 'function') return { init: defaultInit_ };\nif (typeof DefaultClass_ !== 'undefined' && typeof DefaultClass_.init === 'function') return { init: (el) => DefaultClass_.init(el) };\nreturn {};\n})();";
+        }
+
+        if ($loaderCode !== '') {
+            $buffer[] = $loaderCode;
+        }
+
+        $bundled = implode("\n;\n", $buffer);
+        $this->writeDistArtifacts($outputDistPath, $bundled);
+
+        return [
+            'output' => $outputDistPath,
+            'size' => strlen($bundled),
+            'files_count' => count($buffer),
+        ];
+    }
+
     public function minifyCss(string $css): string
     {
         $noComments = (string) preg_replace('!/\*[^*]*\*+([^/*][^*]*\*+)*/!', '', $css);
@@ -84,7 +127,11 @@ final readonly class AssetBundler
             $cleanLines[] = $trimmed;
         }
 
-        return implode("\n", $cleanLines);
+        $joined = implode("\n", $cleanLines);
+        $semi = (string) preg_replace('/;\s*\n\s*/', ';', $joined);
+        $openBrace = (string) preg_replace('/\{\s*\n\s*/', '{', $semi);
+
+        return (string) preg_replace('/\}\s*\n\s*/', '}', $openBrace);
     }
 
     private function resolveSourceFile(string $relativePath): ?string

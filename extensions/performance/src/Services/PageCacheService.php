@@ -7,6 +7,7 @@ namespace Extensions\Performance\Services;
 use App\Contracts\CacheStoreInterface;
 use App\Contracts\SessionInterface;
 use App\Enums\SessionKey;
+use App\Support\HtmlMinifier;
 use Extensions\Performance\Enums\PerformanceSettingKey;
 use Extensions\Performance\Repositories\PerformanceSettingRepository;
 use Psr\Http\Message\ServerRequestInterface;
@@ -96,7 +97,8 @@ final readonly class PageCacheService
 
     public function store(string $cacheKey, string $html, ?SessionInterface $session, ?string $nonce): void
     {
-        $sanitized = $html;
+        $minifier = new HtmlMinifier();
+        $sanitized = $minifier->minify($html);
         if ($session !== null) {
             $csrf = $session->get(SessionKey::CSRF_TOKEN);
             $token = is_string($csrf) ? $csrf : '';

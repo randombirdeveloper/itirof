@@ -96,11 +96,8 @@ final class AssetLoader implements AssetLoaderInterface
 
     public function renderStyles(?string $nonce = null): string
     {
-        if ($this->shouldUseBundle()) {
-            $bundleTag = $this->renderBundleTag($nonce);
-            if ($bundleTag !== null) {
-                return $bundleTag;
-            }
+        if ($this->shouldUseBundle() && ($file = $this->resolveBundleFile(FileConfig::BUNDLE_ADMIN_CSS, FileConfig::BUNDLE_APP_CSS, FileConfig::BUNDLE_THEME_CSS)) !== null) {
+            return '<link rel="stylesheet" href="' . htmlspecialchars($this->url($file), ENT_QUOTES, 'UTF-8') . '"' . $this->securityAttrs([], $file, $nonce) . '>';
         }
 
         $tags = [];
@@ -116,6 +113,10 @@ final class AssetLoader implements AssetLoaderInterface
 
     public function renderScripts(?string $nonce = null): string
     {
+        if ($this->shouldUseBundle() && ($file = $this->resolveBundleFile(FileConfig::BUNDLE_ADMIN_JS, FileConfig::BUNDLE_APP_JS, FileConfig::BUNDLE_THEME_JS)) !== null) {
+            return '<script type="module" src="' . htmlspecialchars($this->url($file), ENT_QUOTES, 'UTF-8') . '" defer' . $this->securityAttrs([], $file, $nonce) . '></script>';
+        }
+
         $tags = [];
         foreach ($this->resolveOrder($this->scripts) as $item) {
             if (is_array($item) && $this->matchesCondition($item['condition'] ?? null)) {
@@ -148,16 +149,15 @@ final class AssetLoader implements AssetLoaderInterface
             && $this->config->getBool(ConfigKey::ASSETS_BUNDLE, true);
     }
 
-    private function renderBundleTag(?string $nonce): ?string
+    private function resolveBundleFile(string $admin, string $app, ?string $fallback): ?string
     {
         $isAdmin = ($this->activeConditions['admin'] ?? false) === true;
-        $bundleFile = $isAdmin ? FileConfig::BUNDLE_ADMIN_CSS : FileConfig::BUNDLE_APP_CSS;
-        $target = $this->resolveAssetFile($bundleFile) !== null ? $bundleFile : ($isAdmin ? null : FileConfig::BUNDLE_THEME_CSS);
-        if ($target === null || $this->resolveAssetFile($target) === null) {
-            return null;
+        $file = $isAdmin ? $admin : $app;
+        if ($this->resolveAssetFile($file) !== null) {
+            return $file;
         }
 
-        return '<link rel="stylesheet" href="' . htmlspecialchars($this->url($target), ENT_QUOTES, 'UTF-8') . '"' . $this->securityAttrs([], $target, $nonce) . '>';
+        return !$isAdmin && $fallback !== null && $this->resolveAssetFile($fallback) !== null ? $fallback : null;
     }
 
     private function matchesCondition(mixed $condition): bool
