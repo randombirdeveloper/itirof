@@ -20,7 +20,7 @@ final readonly class HtmlMinifier
 
                 return $key;
             },
-            $html
+            $html,
         );
 
         if (!is_string($sanitized)) {

@@ -24,7 +24,7 @@ final readonly class SpeculationRulesService
     {
         $settings = $this->settingRepo->getMap();
 
-        return $this->settingRepo->str($settings, PerformanceSettingKey::SPECULATION_MODE->value, 'moderate');
+        return $this->settingRepo->str($settings, PerformanceSettingKey::SPECULATION_MODE->value, 'conservative');
     }
 
     public function renderScript(?string $nonce = null): string
@@ -35,11 +35,29 @@ final readonly class SpeculationRulesService
 
         $eagerness = match ($this->mode()) {
             'eager' => 'eager',
-            'conservative' => 'conservative',
-            default => 'moderate',
+            'moderate' => 'moderate',
+            default => 'conservative',
         };
 
         $rules = [
+            'prefetch' => [
+                [
+                    'source' => 'document',
+                    'where' => [
+                        'and' => [
+                            ['href_matches' => '/*'],
+                            ['not' => ['href_matches' => '/admin*']],
+                            ['not' => ['href_matches' => '/yonetim*']],
+                            ['not' => ['href_matches' => '/actions*']],
+                            ['not' => ['href_matches' => '/islemler*']],
+                            ['not' => ['href_matches' => '/api*']],
+                            ['not' => ['href_matches' => '/*logout*']],
+                            ['not' => ['href_matches' => '/*cikis*']],
+                        ],
+                    ],
+                    'eagerness' => $eagerness,
+                ],
+            ],
             'prerender' => [
                 [
                     'source' => 'document',
@@ -51,9 +69,11 @@ final readonly class SpeculationRulesService
                             ['not' => ['href_matches' => '/actions*']],
                             ['not' => ['href_matches' => '/islemler*']],
                             ['not' => ['href_matches' => '/api*']],
+                            ['not' => ['href_matches' => '/*logout*']],
+                            ['not' => ['href_matches' => '/*cikis*']],
                         ],
                     ],
-                    'eagerness' => $eagerness,
+                    'eagerness' => 'conservative',
                 ],
             ],
         ];

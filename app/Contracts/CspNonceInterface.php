@@ -12,4 +12,3 @@ interface CspNonceInterface
 
     public function reset(): void;
 }
-

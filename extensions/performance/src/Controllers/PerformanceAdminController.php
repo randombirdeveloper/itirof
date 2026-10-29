@@ -46,8 +46,8 @@ final readonly class PerformanceAdminController
         $vitalsSummary = $this->metricRepo->getSummary();
         $recentMetrics = $this->metricRepo->recent(20);
 
-        $hits = $this->settingRepo->num($settings, PerformanceSettingKey::CACHE_HITS->value, 0);
-        $misses = $this->settingRepo->num($settings, PerformanceSettingKey::CACHE_MISSES->value, 0);
+        $hits = $this->settingRepo->num($settings, PerformanceSettingKey::CACHE_HITS->value, 0) + $this->pageCache->liveHits();
+        $misses = $this->settingRepo->num($settings, PerformanceSettingKey::CACHE_MISSES->value, 0) + $this->pageCache->liveMisses();
         $total = $hits + $misses;
         $hitRatio = $total > 0 ? (int) round(($hits / $total) * 100) : 0;
 

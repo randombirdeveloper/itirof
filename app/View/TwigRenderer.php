@@ -48,6 +48,8 @@ final class TwigRenderer implements ViewRendererInterface
     private ?Closure $flashProvider = null;
     private ?Closure $themeContextProvider = null;
     private ?Closure $cspNonceProvider = null;
+    private ?string $memoSiteUrl = null;
+    private ?string $memoAssetsUrl = null;
 
     public function __construct(
         private readonly ConfigInterface $config = new ConfigRepository(),
@@ -63,17 +65,50 @@ final class TwigRenderer implements ViewRendererInterface
         }
     }
 
-    public function setCsrfTokenProvider(Closure $provider): void { $this->csrfTokenProvider = $provider; }
-    public function setFlashProvider(Closure $provider): void { $this->flashProvider = $provider; }
-    public function setThemeContextProvider(Closure $provider): void { $this->themeContextProvider = $provider; }
-    public function setHookRenderer(Closure $renderer): void { $this->hookRenderer = $renderer; }
-    public function setAssetResolver(Closure $resolver): void { $this->assetResolver = $resolver; }
-    public function setStylesRenderer(Closure $renderer): void { $this->stylesRenderer = $renderer; }
-    public function setScriptsRenderer(Closure $renderer): void { $this->scriptsRenderer = $renderer; }
-    public function setPreloadsRenderer(Closure $renderer): void { $this->preloadsRenderer = $renderer; }
-    public function setSeoRenderer(Closure $renderer): void { $this->seoRenderer = $renderer; }
-    public function setAdminSidebarRenderer(Closure $renderer): void { $this->adminSidebarRenderer = $renderer; }
-    public function setCspNonceProvider(Closure $provider): void { $this->cspNonceProvider = $provider; }
+    public function setCsrfTokenProvider(Closure $provider): void
+    {
+        $this->csrfTokenProvider = $provider;
+    }
+    public function setFlashProvider(Closure $provider): void
+    {
+        $this->flashProvider = $provider;
+    }
+    public function setThemeContextProvider(Closure $provider): void
+    {
+        $this->themeContextProvider = $provider;
+    }
+    public function setHookRenderer(Closure $renderer): void
+    {
+        $this->hookRenderer = $renderer;
+    }
+    public function setAssetResolver(Closure $resolver): void
+    {
+        $this->assetResolver = $resolver;
+    }
+    public function setStylesRenderer(Closure $renderer): void
+    {
+        $this->stylesRenderer = $renderer;
+    }
+    public function setScriptsRenderer(Closure $renderer): void
+    {
+        $this->scriptsRenderer = $renderer;
+    }
+    public function setPreloadsRenderer(Closure $renderer): void
+    {
+        $this->preloadsRenderer = $renderer;
+    }
+    public function setSeoRenderer(Closure $renderer): void
+    {
+        $this->seoRenderer = $renderer;
+    }
+    public function setAdminSidebarRenderer(Closure $renderer): void
+    {
+        $this->adminSidebarRenderer = $renderer;
+    }
+    public function setCspNonceProvider(Closure $provider): void
+    {
+        $this->cspNonceProvider = $provider;
+    }
 
     public function addPath(string $directory, bool $prepend = false): void
     {
@@ -85,8 +120,7 @@ final class TwigRenderer implements ViewRendererInterface
         if ($prepend) {
             array_unshift($this->paths, $normalized);
         } else {
-            $coreDir = rtrim($this->fileConfig->path(FileConfig::VIEWS), '/\\');
-            $coreIndex = array_search($coreDir, $this->paths, true);
+            $coreIndex = array_search(rtrim($this->fileConfig->path(FileConfig::VIEWS), '/\\'), $this->paths, true);
             is_int($coreIndex) ? array_splice($this->paths, $coreIndex, 0, [$normalized]) : $this->paths[] = $normalized;
         }
 
@@ -96,25 +130,18 @@ final class TwigRenderer implements ViewRendererInterface
     public function removePath(string $directory): void
     {
         $normalized = rtrim($directory, '/\\');
-        $this->paths = array_values(array_filter(
-            $this->paths,
-            static fn(mixed $p): bool => is_string($p) && $p !== $normalized,
-        ));
+        $this->paths = array_values(array_filter($this->paths, static fn(mixed $p): bool => is_string($p) && $p !== $normalized));
         $this->twig = null;
     }
 
     public function render(ViewName|string $view, array $context = []): string
     {
         $templateName = $view instanceof ViewName ? $view->value : $view;
-        $siteUrl = rtrim($this->config->getString(ConfigKey::SITE_URL, $this->config->getString(ConfigKey::APP_URL, FileConfig::SITE_URL)), '/');
-        $assetsUrl = rtrim($this->config->getString(ConfigKey::ASSETS_URL, FileConfig::ASSETS_URL), '/');
-        if (str_starts_with($assetsUrl, '/')) {
-            $assetsUrl = $siteUrl . $assetsUrl;
-        }
-        $rawThemeCtx = $this->themeContextProvider !== null ? ($this->themeContextProvider)() : [];
-        $themeCtx = is_array($rawThemeCtx) ? $rawThemeCtx : [];
-        $defaults = is_array($themeCtx['defaults'] ?? null) ? $themeCtx['defaults'] : [];
-        $active = is_array($themeCtx['active'] ?? null) ? $themeCtx['active'] : $defaults;
+        $siteUrl = $this->memoSiteUrl ??= rtrim($this->config->getString(ConfigKey::SITE_URL, $this->config->getString(ConfigKey::APP_URL, FileConfig::SITE_URL)), '/');
+        $assetsUrl = $this->memoAssetsUrl ??= (str_starts_with($b = rtrim($this->config->getString(ConfigKey::ASSETS_URL, FileConfig::ASSETS_URL), '/'), '/') ? $siteUrl . $b : $b);
+        $tCtx = $this->themeContextProvider !== null && is_array($raw = ($this->themeContextProvider)()) ? $raw : [];
+        $defaults = is_array($tCtx['defaults'] ?? null) ? $tCtx['defaults'] : [];
+        $active = is_array($tCtx['active'] ?? null) ? $tCtx['active'] : $defaults;
         $nonce = !isset($context['csp_nonce']) && $this->cspNonceProvider !== null ? ($this->cspNonceProvider)() : ($context['csp_nonce'] ?? '');
 
         $normalizedContext = array_merge([

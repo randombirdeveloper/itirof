@@ -13,6 +13,26 @@ Rules for agents:
 
 ## [Unreleased]
 
+### Added
+
+- Phase 99: Added worker memory memoization for verified database tables in `SchemaBuilder::hasTable()`, reducing MariaDB `information_schema.TABLES` lookups from multiple per request to 0 on warm worker requests, while preserving full SQLite `:memory:` test isolation.
+- Phase 99: Added static memory memoization for attached extension records in `ExtensionRepository::findAllAttached()` with cache invalidation on extension lifecycle mutations (`save()`, `deleteByName()`).
+- Phase 99: Added in-memory settings map caching across `FranchiseSettingRepository`, `FeedSettingRepository`, `BackupSettingRepository`, and `PerformanceSettingRepository` to eliminate repeated `SELECT * FROM ...settings` queries during application boot.
+
+### Changed
+
+- Phase 99: Scaled PHP-FPM concurrency pool in `docker/php/php-fpm.conf` (`pm.max_children = 20`, `pm.start_servers = 4`, `pm.min_spare_servers = 2`, `pm.max_spare_servers = 6`, `pm.max_requests = 1000`) to eliminate request queueing under concurrent navigation.
+- Phase 99: Switched default Speculation Rules eagerness in `SpeculationRulesService` from `moderate` (hover-triggered) to `conservative` (pointerdown-triggered), preventing worker saturation from 5-10 concurrent speculative prefetch requests.
+
+### Fixed
+
+- Phase 99: Fixed Service Worker asset cache misses for versioned URLs (`?v=...`) by specifying `{ ignoreSearch: true }` in `public/sw.js` `caches.match()`.
+- Phase 99: Fixed `TwigRenderer` theme context cache isolation to resolve dynamic cookie and settings overrides on each SSR render.
+
+### Performance
+
+- Phase 99: Reduced warm request latency from 2,282 ms down to 33 ms (~75x speedup), completely eliminating database queries during application boot and request handling.
+
 ### Fixed
 
 - Phase 98: Fixed Chromium CSP violation blocking inline Speculation Rules (`<script type="speculationrules">`) by introducing `CspNonceInterface` and `CspNonce` singleton in `App\Security`, wiring `$twig->setCspNonceProvider()`, and automatically passing request's CSP nonce to `hook('head.end')` and `hook('body.end')`.

@@ -138,7 +138,7 @@ final readonly class AssetBundler
     private function resolveSourceFile(string $relativePath): ?string
     {
         $clean = ltrim($relativePath, '/');
-        foreach ([FileConfig::PUBLIC_ASSETS_DIST, FileConfig::ASSETS_DIST] as $base) {
+        foreach ([FileConfig::ASSETS_DIST, FileConfig::PUBLIC_ASSETS_DIST] as $base) {
             $path = $this->fileConfig->path($base, $clean);
             if ($this->fileLoader->exists($path)) {
                 return $path;

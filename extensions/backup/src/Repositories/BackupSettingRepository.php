@@ -10,13 +10,24 @@ use Extensions\Backup\Enums\BackupColumn;
 
 final class BackupSettingRepository extends BaseRepository
 {
+    private static ?array $mapCache = null;
+
     protected function entityClass(): string
     {
         return BackupSetting::class;
     }
 
+    public static function clearCache(): void
+    {
+        self::$mapCache = null;
+    }
+
     public function allKeyValue(): array
     {
+        if (self::$mapCache !== null) {
+            return self::$mapCache;
+        }
+
         $map = [];
         foreach ($this->query()->findAll() as $row) {
             if ($row instanceof BackupSetting) {
@@ -24,11 +35,12 @@ final class BackupSettingRepository extends BaseRepository
             }
         }
 
-        return $map;
+        return self::$mapCache = $map;
     }
 
     public function upsert(string $key, string $value): BackupSetting
     {
+        self::clearCache();
         $existing = $this->query()
             ->where(BackupColumn::SETTING_KEY, $key)
             ->first();

@@ -29,4 +29,3 @@ final class CspNonce implements CspNonceInterface
         $this->nonce = null;
     }
 }
-

@@ -10,13 +10,24 @@ use Extensions\Feed\Enums\FeedColumn;
 
 final class FeedSettingRepository extends BaseRepository
 {
+    private static ?array $mapCache = null;
+
     protected function entityClass(): string
     {
         return FeedSetting::class;
     }
 
+    public static function clearCache(): void
+    {
+        self::$mapCache = null;
+    }
+
     public function getMap(): array
     {
+        if (self::$mapCache !== null) {
+            return self::$mapCache;
+        }
+
         $all = $this->query()->findAll();
         $map = [];
         foreach ($all->all() as $row) {
@@ -25,11 +36,12 @@ final class FeedSettingRepository extends BaseRepository
             }
         }
 
-        return $map;
+        return self::$mapCache = $map;
     }
 
     public function upsert(string $key, ?string $value): FeedSetting
     {
+        self::clearCache();
         $existing = $this->query()->where(FeedColumn::SETTING_KEY, $key)->first();
         if ($existing instanceof FeedSetting) {
             $existing->set(FeedColumn::VALUE, $value);

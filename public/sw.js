@@ -34,7 +34,7 @@ self.addEventListener("fetch", (event) => {
   }
   if (url.pathname.startsWith("/assets/dist/")) {
     event.respondWith(
-      caches.match(event.request).then((cached) => {
+      caches.match(event.request, { ignoreSearch: true }).then((cached) => {
         if (cached) {
           return cached;
         }

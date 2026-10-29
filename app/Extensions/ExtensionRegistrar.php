@@ -33,11 +33,11 @@ use Throwable;
 
 final class ExtensionRegistrar
 {
+    private static array $manifestCache = [];
+    private static array $slugCache = [];
     private array $registeredAutoloaders = [];
     private array $activeProviders = [];
     private array $attached = [];
-    private array $manifestCache = [];
-    private array $slugCache = [];
 
     public function __construct(
         private readonly ContainerInterface $container = new Container(),
@@ -58,10 +58,16 @@ final class ExtensionRegistrar
         private readonly SchedulerInterface $scheduler = new Scheduler(),
     ) {}
 
+    public static function clearCache(): void
+    {
+        self::$manifestCache = [];
+        self::$slugCache = [];
+    }
+
     public function loadManifest(string $slug): array
     {
-        if (isset($this->manifestCache[$slug]) && is_array($this->manifestCache[$slug])) {
-            return $this->manifestCache[$slug];
+        if (isset(self::$manifestCache[$slug]) && is_array(self::$manifestCache[$slug])) {
+            return self::$manifestCache[$slug];
         }
         if (preg_match('/^[a-z0-9_-]+$/', $slug) !== 1) {
             throw new ExtensionException(LangKey::ERROR_EXTENSION_INVALID, parameters: ['slug' => $slug]);
@@ -69,7 +75,7 @@ final class ExtensionRegistrar
         $manifest = $this->fileLoader->loadJson($this->fileConfig->path(FileConfig::EXTENSIONS, $slug . '/extension.json'));
         $this->validator->validateExtension($manifest);
 
-        return $this->manifestCache[$slug] = $manifest;
+        return self::$manifestCache[$slug] = $manifest;
     }
 
     public function isAttached(string $slug): bool
@@ -79,13 +85,13 @@ final class ExtensionRegistrar
 
     public function resolveSlug(string $nameOrSlug): string
     {
-        if (isset($this->slugCache[$nameOrSlug]) && is_string($this->slugCache[$nameOrSlug])) {
-            return $this->slugCache[$nameOrSlug];
+        if (isset(self::$slugCache[$nameOrSlug]) && is_string(self::$slugCache[$nameOrSlug])) {
+            return self::$slugCache[$nameOrSlug];
         }
         if (preg_match('/^[a-z0-9_-]+$/', $nameOrSlug) === 1) {
             $direct = $this->fileConfig->path(FileConfig::EXTENSIONS, $nameOrSlug . '/extension.json');
             if ($this->fileLoader->exists($direct)) {
-                return $this->slugCache[$nameOrSlug] = $nameOrSlug;
+                return self::$slugCache[$nameOrSlug] = $nameOrSlug;
             }
         }
 
@@ -95,18 +101,18 @@ final class ExtensionRegistrar
             if (preg_match('/^[a-z0-9_-]+$/', $candidate) === 1) {
                 $path = $this->fileConfig->path(FileConfig::EXTENSIONS, $candidate . '/extension.json');
                 if ($this->fileLoader->exists($path)) {
-                    return $this->slugCache[$nameOrSlug] = $candidate;
+                    return self::$slugCache[$nameOrSlug] = $candidate;
                 }
             }
         }
 
         foreach ($this->discoverManifests() as $slug => $manifest) {
             if (is_string($slug) && is_array($manifest) && ($manifest['name'] ?? null) === $nameOrSlug) {
-                return $this->slugCache[$nameOrSlug] = $slug;
+                return self::$slugCache[$nameOrSlug] = $slug;
             }
         }
 
-        return $this->slugCache[$nameOrSlug] = $nameOrSlug;
+        return self::$slugCache[$nameOrSlug] = $nameOrSlug;
     }
 
     public function discoverManifests(): array
@@ -217,9 +223,7 @@ final class ExtensionRegistrar
                 }
                 foreach ($listeners as $listenerClass) {
                     if (is_string($listenerClass)) {
-                        $isAction
-                            ? $this->hooks->addAction($hookName, $listenerClass, 50, $namespace)
-                            : $this->hooks->addFilter($hookName, $listenerClass, 50, $namespace);
+                        $isAction ? $this->hooks->addAction($hookName, $listenerClass, 50, $namespace) : $this->hooks->addFilter($hookName, $listenerClass, 50, $namespace);
                     }
                 }
             }
@@ -262,13 +266,7 @@ final class ExtensionRegistrar
                 }
             }
         }
-        $definitions = $this->componentValidator->validateComponents(
-            $rawComponents,
-            $viewDirectories,
-            $this->translator,
-            $needsKnown ? array_keys($this->components->all()) : [],
-            $namespace,
-        );
+        $definitions = $this->componentValidator->validateComponents($rawComponents, $viewDirectories, $this->translator, $needsKnown ? array_keys($this->components->all()) : [], $namespace);
         foreach ($definitions as $definition) {
             if ($definition instanceof ComponentDefinition) {
                 $this->components->registerExtension($namespace, $definition);
@@ -287,9 +285,7 @@ final class ExtensionRegistrar
         spl_autoload_register(static function (string $class) use ($prefix, $srcDir, $loader): void {
             if (str_starts_with($class, $prefix)) {
                 $file = $srcDir . '/' . str_replace('\\', '/', substr($class, strlen($prefix))) . '.php';
-                if ($loader->exists($file)) {
-                    $loader->loadPhpValue($file);
-                }
+                $loader->exists($file) ? $loader->loadPhpValue($file) : null;
             }
         });
         $this->registeredAutoloaders[$namespace] = true;

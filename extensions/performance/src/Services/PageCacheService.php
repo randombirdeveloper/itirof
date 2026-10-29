@@ -69,16 +69,30 @@ final readonly class PageCacheService
         return 'pf_pc_v' . $version . '_' . $hash;
     }
 
+    public function liveHits(): int
+    {
+        $val = $this->cache->get('pf_hits', 0);
+
+        return is_numeric($val) ? (int) $val : 0;
+    }
+
+    public function liveMisses(): int
+    {
+        $val = $this->cache->get('pf_misses', 0);
+
+        return is_numeric($val) ? (int) $val : 0;
+    }
+
     public function getCached(string $cacheKey, ?SessionInterface $session, ?string $nonce): ?string
     {
         $cached = $this->cache->get($cacheKey);
         if (!is_string($cached) || $cached === '') {
-            $this->settingRepo->increment(PerformanceSettingKey::CACHE_MISSES->value);
+            $this->recordMiss();
 
             return null;
         }
 
-        $this->settingRepo->increment(PerformanceSettingKey::CACHE_HITS->value);
+        $this->recordHit();
 
         $html = $cached;
         if ($session !== null) {
@@ -93,6 +107,18 @@ final readonly class PageCacheService
         }
 
         return $html;
+    }
+
+    private function recordHit(): void
+    {
+        $current = $this->cache->get('pf_hits', 0);
+        $this->cache->set('pf_hits', (is_numeric($current) ? (int) $current : 0) + 1, 86400);
+    }
+
+    private function recordMiss(): void
+    {
+        $current = $this->cache->get('pf_misses', 0);
+        $this->cache->set('pf_misses', (is_numeric($current) ? (int) $current : 0) + 1, 86400);
     }
 
     public function store(string $cacheKey, string $html, ?SessionInterface $session, ?string $nonce): void

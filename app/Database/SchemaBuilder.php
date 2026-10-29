@@ -8,12 +8,19 @@ use App\Contracts\ConnectionInterface;
 use App\Contracts\SiteContextInterface;
 use BackedEnum;
 
-final readonly class SchemaBuilder
+final class SchemaBuilder
 {
+    private static array $tableExistsCache = [];
+
     public function __construct(
-        private ConnectionInterface $connection = new ConnectionManager(),
-        private ?SiteContextInterface $siteContext = null,
+        private readonly ConnectionInterface $connection = new ConnectionManager(),
+        private readonly ?SiteContextInterface $siteContext = null,
     ) {}
+
+    public static function clearTableCache(): void
+    {
+        self::$tableExistsCache = [];
+    }
 
     public function create(BackedEnum|string $table, ?callable $callback = null): TableBlueprint
     {
@@ -38,6 +45,7 @@ final readonly class SchemaBuilder
     public function dropIfExists(BackedEnum|string $table): void
     {
         $tableName = $this->resolveTableName($table);
+        unset(self::$tableExistsCache[$tableName]);
         $this->connection->execute('DROP TABLE IF EXISTS ' . $tableName);
     }
 
@@ -52,11 +60,23 @@ final readonly class SchemaBuilder
                 ->first() !== null;
         }
 
-        return $this->connection->table('information_schema.TABLES')
+        $useCache = $this->connection instanceof ConnectionManager;
+        if ($useCache && isset(self::$tableExistsCache[$tableName])) {
+            return (bool) self::$tableExistsCache[$tableName];
+        }
+
+        $row = $this->connection->table('information_schema.TABLES')
             ->select('TABLE_NAME')
             ->whereCurrentDatabase('TABLE_SCHEMA')
             ->where('TABLE_NAME', $tableName)
-            ->first() !== null;
+            ->first();
+
+        $exists = $row !== null;
+        if ($useCache) {
+            self::$tableExistsCache[$tableName] = $exists;
+        }
+
+        return $exists;
     }
 
     private function executeCreate(string $tableName, TableBlueprint $blueprint): void

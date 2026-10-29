@@ -33,4 +33,3 @@ final class CspNonceTest extends TestCase
         self::assertSame(32, strlen($fresh));
     }
 }
-

@@ -49,6 +49,10 @@ final readonly class SessionMiddleware implements MiddlewareInterface
             return $response;
         }
 
+        if ($incomingId !== null && $incomingId === $this->session->id()) {
+            return $response;
+        }
+
         $isSecure = $this->config->environment() === Environment::PRODUCTION
             || $request->getUri()->getScheme() === 'https';
 

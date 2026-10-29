@@ -117,7 +117,7 @@ final class AssetLoader implements AssetLoaderInterface
             return '<script type="module" src="' . htmlspecialchars($this->url($file), ENT_QUOTES, 'UTF-8') . '" defer' . $this->securityAttrs([], $file, $nonce) . '></script>';
         }
 
-        $tags = [];
+        $tags = ['<script type="module" src="' . htmlspecialchars($this->url('loader.js'), ENT_QUOTES, 'UTF-8') . '" defer' . ($nonce !== null && $nonce !== '' ? ' nonce="' . htmlspecialchars($nonce, ENT_QUOTES, 'UTF-8') . '"' : '') . '></script>'];
         foreach ($this->resolveOrder($this->scripts) as $item) {
             if (is_array($item) && $this->matchesCondition($item['condition'] ?? null)) {
                 $path = is_string($item['path'] ?? null) ? $item['path'] : '';

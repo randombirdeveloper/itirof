@@ -4,12 +4,23 @@ declare(strict_types=1);
 
 namespace Extensions\Performance\Repositories;
 
+use App\Contracts\CacheStoreInterface;
+use App\Contracts\ConnectionInterface;
 use App\Repositories\BaseRepository;
 use Extensions\Performance\Entities\PerformanceSetting;
 use Extensions\Performance\Enums\PerformanceColumn;
 
 final class PerformanceSettingRepository extends BaseRepository
 {
+    private static ?array $mapCache = null;
+
+    public function __construct(
+        ?ConnectionInterface $connection = null,
+        private readonly ?CacheStoreInterface $cache = null,
+    ) {
+        parent::__construct($connection);
+    }
+
     protected function entityClass(): string
     {
         return PerformanceSetting::class;
@@ -17,6 +28,17 @@ final class PerformanceSettingRepository extends BaseRepository
 
     public function getMap(): array
     {
+        if (self::$mapCache !== null) {
+            return self::$mapCache;
+        }
+
+        if ($this->cache !== null) {
+            $cached = $this->cache->get('pf_settings_map');
+            if (is_array($cached)) {
+                return self::$mapCache = $cached;
+            }
+        }
+
         $all = $this->query()->findAll();
         $map = [];
         foreach ($all->all() as $row) {
@@ -25,11 +47,22 @@ final class PerformanceSettingRepository extends BaseRepository
             }
         }
 
-        return $map;
+        if ($this->cache !== null) {
+            $this->cache->set('pf_settings_map', $map, 3600);
+        }
+
+        return self::$mapCache = $map;
+    }
+
+    public function clearCache(): void
+    {
+        self::$mapCache = null;
+        $this->cache?->delete('pf_settings_map');
     }
 
     public function upsert(string $key, ?string $value): PerformanceSetting
     {
+        $this->clearCache();
         $existing = $this->query()->where(PerformanceColumn::SETTING_KEY, $key)->first();
         if ($existing instanceof PerformanceSetting) {
             $existing->set(PerformanceColumn::SETTING_VALUE, $value);
@@ -47,20 +80,8 @@ final class PerformanceSettingRepository extends BaseRepository
 
     public function increment(string $key): void
     {
-        $existing = $this->query()->where(PerformanceColumn::SETTING_KEY, $key)->first();
-        if ($existing instanceof PerformanceSetting) {
-            $current = is_numeric($existing->value()) ? (int) $existing->value() : 0;
-            $existing->set(PerformanceColumn::SETTING_VALUE, (string) ($current + 1));
-            $existing->save();
-
-            return;
-        }
-
-        $setting = new PerformanceSetting([
-            PerformanceColumn::SETTING_KEY->value => $key,
-            PerformanceColumn::SETTING_VALUE->value => '1',
-        ]);
-        $setting->save();
+        $this->clearCache();
+        $this->query()->where(PerformanceColumn::SETTING_KEY, $key)->increment(PerformanceColumn::SETTING_VALUE);
     }
 
     public function bool(array $map, string $key, bool $default = false): bool

@@ -29,15 +29,30 @@ final readonly class WebVitalsActionController
             }
         }
 
-        $metric = is_string($body['metric'] ?? null) ? $body['metric'] : '';
-        $rawVal = $body['value'] ?? null;
-        $value = is_scalar($rawVal) ? (string) $rawVal : '0';
-        $rating = is_string($body['rating'] ?? null) ? $body['rating'] : 'good';
-        $path = is_string($body['path'] ?? null) ? $body['path'] : '/';
         $userAgent = $request->getHeaderLine('User-Agent');
+        $path = is_string($body['path'] ?? null) ? $body['path'] : '/';
 
-        if ($metric !== '') {
-            $this->vitalsService->ingest($metric, $value, $rating, $path, $userAgent);
+        if (isset($body['metrics']) && is_array($body['metrics'])) {
+            foreach ($body['metrics'] as $item) {
+                if (!is_array($item)) {
+                    continue;
+                }
+                $metric = is_string($item['metric'] ?? null) ? $item['metric'] : '';
+                $rawVal = $item['value'] ?? null;
+                $value = is_scalar($rawVal) ? (string) $rawVal : '0';
+                $rating = is_string($item['rating'] ?? null) ? $item['rating'] : 'good';
+                if ($metric !== '') {
+                    $this->vitalsService->ingest($metric, $value, $rating, $path, $userAgent);
+                }
+            }
+        } else {
+            $metric = is_string($body['metric'] ?? null) ? $body['metric'] : '';
+            $rawVal = $body['value'] ?? null;
+            $value = is_scalar($rawVal) ? (string) $rawVal : '0';
+            $rating = is_string($body['rating'] ?? null) ? $body['rating'] : 'good';
+            if ($metric !== '') {
+                $this->vitalsService->ingest($metric, $value, $rating, $path, $userAgent);
+            }
         }
 
         $dto = new PerformanceActionResponse('record_metric', 'Metric recorded');

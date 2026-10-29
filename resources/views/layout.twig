@@ -37,7 +37,6 @@
     </footer>
     {{ hook('footer.after') }}
     <div id="toastNotice" class="toast-notice" role="status" aria-live="polite"></div>
-    <script type="module" src="{{ asset('loader.js') }}" defer{% if csp_nonce is defined and csp_nonce %} nonce="{{ csp_nonce }}"{% endif %}></script>
     {{ asset_scripts(csp_nonce|default(null)) }}
     {{ hook('body.end', {nonce: csp_nonce|default(null)}) }}
 </body>

@@ -33,13 +33,15 @@ final readonly class FeedHeadLinkListener implements FilterListenerInterface
 
         $siteUrl = rtrim($this->config->getString(ConfigKey::SITE_URL, $this->config->getString(ConfigKey::APP_URL, FileConfig::SITE_URL)), '/');
         $title = htmlspecialchars($this->settingRepo->string($settings, FeedSettingKey::FEED_TITLE->value, 'RSS Feed'), ENT_QUOTES, 'UTF-8');
+        $loc = $context->getString('locale', 'en');
+        $locStr = $loc !== '' ? $loc : 'en';
 
         $tags = '';
         if ($rssEnabled) {
-            $tags .= '<link rel="alternate" type="application/rss+xml" title="' . $title . '" href="' . $siteUrl . '/feed.xml">' . "\n";
+            $tags .= '<link rel="alternate" type="application/rss+xml" title="' . $title . '" href="' . $siteUrl . '/' . $locStr . '/feed.xml">' . "\n";
         }
         if ($jsonEnabled) {
-            $tags .= '<link rel="alternate" type="application/feed+json" title="' . $title . ' (JSON)" href="' . $siteUrl . '/feed.json">' . "\n";
+            $tags .= '<link rel="alternate" type="application/feed+json" title="' . $title . ' (JSON)" href="' . $siteUrl . '/' . $locStr . '/feed.json">' . "\n";
         }
 
         return $html . $tags;
