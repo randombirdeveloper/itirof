@@ -26,6 +26,7 @@ Rules for agents:
 
 ### Fixed
 
+- Phase 101: Resolved empty homepage rendering fallback scaffold ("About the Platform") by provisioning missing MariaDB core tables (`roles`, `permissions`, `extensions`, `user_roles`, `role_permissions`, `audit_logs`), running core seeders for administrator roles and permissions, and installing and attaching all 18 domain and platform extensions (`menu`, `pagebuilder`, `confession`, `poll`, `announcement`, `ship`, `auth`, `wordfilter`, `aimoderation`, `report`, `franchise`, `media`, `notification`, `two-factor`, `backup`, `seo`, `performance`, `feed`), restoring the community stories stage, confession feed, interactive polls, and navigation.
 - Phase 100: Fixed Subresource Integrity (SRI) digest mismatch on `bundle-app.min.css` and `bundle-app.min.js` caused by stale Service Worker cache (`public/sw.js` bumped to `v2.1.4`, switched CSS/JS bundles to Network-First with Cache fallback, purged obsolete caches on install and activate, and registered proactive `reg.update()` in `loader.js`).
 - Phase 100: Added `'ver'` content hash in `CacheOptimizer::warmupAssets()` for `asset_digests.json` so CSS and JS bundles get URL-versioned query parameters (`bundle-app.min.css?v=...`, `bundle-app.min.js?v=...`).
 - Phase 100: Fixed Chrome "font preloaded but not used" warning on `fa-solid-900.woff2` and `outfit-latin.woff2` by rendering font preloads with clean URLs matching CSS `@font-face` definitions without query strings.
