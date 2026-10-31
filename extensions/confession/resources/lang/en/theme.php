@@ -133,6 +133,8 @@ return [
         'appeals_heading' => 'Content Removal Appeals',
         'settings_heading' => 'Moderation & Platform Settings',
         'require_approval_label' => 'Require moderator approval before publishing new confessions and comments',
+        'option_no' => 'No',
+        'option_yes' => 'Yes',
         'update_button' => 'Update',
         'save_setting_button' => 'Save Setting',
         'setting_key_label' => 'Setting Key',

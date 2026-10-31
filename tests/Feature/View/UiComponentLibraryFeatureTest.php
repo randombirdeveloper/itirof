@@ -65,6 +65,17 @@ final class UiComponentLibraryFeatureTest extends TestCase
         self::assertStringContainsString('data-value="2" data-label="Option Two" aria-selected="true"', $selectHtml);
         self::assertStringContainsString('fa-solid fa-check ui-select-option-check', $selectHtml);
 
+        $selectByValueHtml = $view->render(ViewName::FORM_SELECT, [
+            'name' => 'require_for_admins',
+            'options' => [
+                ['value' => '0', 'label' => 'No'],
+                ['value' => '1', 'label' => 'Yes'],
+            ],
+            'value' => '1',
+        ]);
+        self::assertStringContainsString('<option value="1" selected>Yes</option>', $selectByValueHtml);
+        self::assertStringContainsString('data-value="1" data-label="Yes" aria-selected="true"', $selectByValueHtml);
+
         $pwdHtml = $view->render(ViewName::FORM_INPUT, ['type' => 'password', 'name' => 'secret']);
         self::assertStringContainsString('data-module="UiInput"', $pwdHtml);
         self::assertStringContainsString('fa-solid fa-lock', $pwdHtml);
@@ -91,6 +102,10 @@ final class UiComponentLibraryFeatureTest extends TestCase
         $switchHtml = $view->render(ViewName::FORM_CHECKBOX, ['name' => 'enabled', 'variant' => 'switch', 'checked' => true]);
         self::assertStringContainsString('ui-switch-track', $switchHtml);
         self::assertStringContainsString('ui-switch-thumb', $switchHtml);
+
+        $switchFlagHtml = $view->render(ViewName::FORM_CHECKBOX, ['name' => 'allow_applications', 'switch' => true, 'checked' => true]);
+        self::assertStringContainsString('ui-check-switch', $switchFlagHtml);
+        self::assertStringContainsString('ui-switch-track', $switchFlagHtml);
 
         $composerHtml = $view->render('components/confession-composer.twig', [
             'data' => [

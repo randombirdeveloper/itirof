@@ -30,6 +30,7 @@ enum AimoderationLang: string
     case ADMIN_TEST_TEXT = 'ext.aimoderation.admin.test_text';
     case ADMIN_TEST_BTN = 'ext.aimoderation.admin.test_btn';
     case ADMIN_VERDICTS_TITLE = 'ext.aimoderation.admin.verdicts_title';
+    case ADMIN_OVERRIDE_BTN = 'ext.aimoderation.admin.override_btn';
     case ADMIN_NONE = 'ext.aimoderation.admin.none';
     case PROVIDER_DEEPSEEK = 'ext.aimoderation.provider.deepseek';
     case PROVIDER_OPENAI = 'ext.aimoderation.provider.openai';

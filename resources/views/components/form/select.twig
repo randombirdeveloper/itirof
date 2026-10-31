@@ -1,3 +1,4 @@
+{% set selected_val = selected is defined ? selected : (value is defined ? value : null) %}
 {% set active_label = placeholder|default('') %}
 {% set has_match = false %}
 {% for key, opt in options|default([]) %}
@@ -14,7 +15,7 @@
     {% if not has_match and active_label == '' %}
         {% set active_label = check_label %}
     {% endif %}
-    {% if selected is defined and selected is not null and (selected ~ '') == (check_val ~ '') %}
+    {% if selected_val is not null and (selected_val ~ '') == (check_val ~ '') %}
         {% set active_label = check_label %}
         {% set has_match = true %}
     {% endif %}
@@ -36,7 +37,7 @@
                 {% set opt_val = key %}
                 {% set opt_label = opt %}
             {% endif %}
-            <option value="{{ opt_val }}"{% if selected is defined and selected is not null and (selected ~ '') == (opt_val ~ '') %} selected{% endif %}>{{ opt_label }}</option>
+            <option value="{{ opt_val }}"{% if selected_val is not null and (selected_val ~ '') == (opt_val ~ '') %} selected{% endif %}>{{ opt_label }}</option>
         {% endfor %}
     </select>
     <button type="button" class="ui-select-trigger" data-ui-select-trigger role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-label="{{ aria_label|default(label|default(placeholder|default(active_label|default(name)))) }}">
@@ -65,7 +66,7 @@
                     {% set opt_val = key %}
                     {% set opt_label = opt %}
                 {% endif %}
-                {% set is_sel = (selected is defined and selected is not null and (selected ~ '') == (opt_val ~ '')) or (not has_match and loop.first) %}
+                {% set is_sel = (selected_val is not null and (selected_val ~ '') == (opt_val ~ '')) or (not has_match and loop.first) %}
                 <button type="button" role="option" class="ui-select-option{% if is_sel %} is-selected{% endif %}" data-ui-select-option data-value="{{ opt_val }}" data-label="{{ opt_label }}" aria-selected="{{ is_sel ? 'true' : 'false' }}">
                     <span class="ui-select-option-text">{{ opt_label }}</span>
                     <i class="fa-solid fa-check ui-select-option-check" aria-hidden="true"></i>

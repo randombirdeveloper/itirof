@@ -6,7 +6,7 @@
     }
 
     const scriptEl = document.currentScript || document.querySelector('script[data-endpoint]');
-    const configuredEndpoint = scriptEl ? scriptEl.getAttribute('data-endpoint') : '';
+    const configuredEndpoint = scriptEl && scriptEl.dataset ? (scriptEl.dataset.endpoint || '') : '';
 
     const run = () => {
         const state = {
@@ -119,7 +119,8 @@
                 return;
             }
 
-            const endpoint = configuredEndpoint || (document.querySelector('script[data-endpoint]') ? document.querySelector('script[data-endpoint]').getAttribute('data-endpoint') : '');
+            const fallbackScript = document.querySelector('script[data-endpoint]');
+            const endpoint = configuredEndpoint || (fallbackScript && fallbackScript.dataset ? (fallbackScript.dataset.endpoint || '') : '');
             if (!endpoint) {
                 return;
             }

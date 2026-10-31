@@ -12,7 +12,6 @@ use App\Contracts\TranslatorInterface;
 use App\Hooks\HookContext;
 use Extensions\Performance\Enums\PerformanceRoute;
 use Extensions\Performance\Services\WebVitalsService;
-use Throwable;
 
 final readonly class PerformanceBeaconScriptListener implements FilterListenerInterface
 {
@@ -34,12 +33,8 @@ final readonly class PerformanceBeaconScriptListener implements FilterListenerIn
         $nonceAttr = $nonce !== null && $nonce !== '' ? ' nonce="' . htmlspecialchars($nonce, ENT_QUOTES, 'UTF-8') . '"' : '';
         $src = htmlspecialchars($this->assets->url('modules/WebVitalsCollector.js'), ENT_QUOTES, 'UTF-8');
         $endpoint = '';
-        if ($this->router !== null) {
-            try {
-                $endpoint = $this->router->url(PerformanceRoute::ACTIONS_BEACON->value, [], $this->translator?->locale());
-            } catch (Throwable) {
-                $endpoint = '';
-            }
+        if ($this->router !== null && isset($this->router->routes()[PerformanceRoute::ACTIONS_BEACON->value])) {
+            $endpoint = $this->router->url(PerformanceRoute::ACTIONS_BEACON->value, [], $this->translator?->locale());
         }
         $endpointAttr = $endpoint !== '' ? ' data-endpoint="' . htmlspecialchars($endpoint, ENT_QUOTES, 'UTF-8') . '"' : '';
         $tag = '<script src="' . $src . '" defer' . $endpointAttr . $nonceAttr . '></script>';

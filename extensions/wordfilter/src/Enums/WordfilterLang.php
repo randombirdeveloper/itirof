@@ -26,6 +26,10 @@ enum WordfilterLang: string
     case ADMIN_INACTIVE = 'ext.wordfilter.admin.inactive';
     case MODE_WORD = 'ext.wordfilter.mode.word';
     case MODE_CONTAINS = 'ext.wordfilter.mode.contains';
+    case ADMIN_ACTION_MODE = 'ext.wordfilter.admin.action_mode';
+    case ACTION_REJECT = 'ext.wordfilter.action.reject';
+    case ACTION_FLAG = 'ext.wordfilter.action.flag';
+    case ACTION_MASK = 'ext.wordfilter.action.mask';
     case MSG_CREATED = 'ext.wordfilter.msg.created';
     case MSG_UPDATED = 'ext.wordfilter.msg.updated';
     case MSG_DELETED = 'ext.wordfilter.msg.deleted';

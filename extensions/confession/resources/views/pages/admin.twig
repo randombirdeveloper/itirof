@@ -15,7 +15,7 @@
             {{ ui_input({type: 'hidden', name: 'group_key', value: 'moderation'}) }}
             <div class="form-row">
                 <label class="form-label" for="require-approval-select">{{ t('theme.admin.require_approval_label', {}, 'vendor/confession') }}</label>
-                {{ ui_select({id: 'require-approval-select', class: 'form-select', name: 'value_text', options: {'0': '0', '1': '1'}, selected: require_approval ? '1' : '0'}) }}
+                {{ ui_select({id: 'require-approval-select', class: 'form-select', name: 'value_text', options: {'0': t('theme.admin.option_no', {}, 'vendor/confession'), '1': t('theme.admin.option_yes', {}, 'vendor/confession')}, selected: require_approval ? '1' : '0'}) }}
                 {{ ui_button({type: 'submit', variant: 'btn-primary', label: t('theme.admin.save_setting_button', {}, 'vendor/confession'), icon: 'fa-solid fa-floppy-disk'}) }}
             </div>
         </form>

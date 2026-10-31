@@ -133,6 +133,8 @@ return [
         'appeals_heading' => 'İçerik Kaldırma Başvuruları',
         'settings_heading' => 'Moderasyon ve Platform Ayarları',
         'require_approval_label' => 'Yeni itiraf ve yorumları yayınlamadan önce moderatör onayı zorunlu olsun',
+        'option_no' => 'Hayır',
+        'option_yes' => 'Evet',
         'update_button' => 'Güncelle',
         'save_setting_button' => 'Ayarı Kaydet',
         'setting_key_label' => 'Ayar Anahtarı',
