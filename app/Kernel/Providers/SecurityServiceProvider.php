@@ -16,6 +16,7 @@ use App\Contracts\ConfigInterface;
 use App\Contracts\ContainerInterface;
 use App\Contracts\CspNonceInterface;
 use App\Contracts\CsrfGuardInterface;
+use App\Contracts\ProofOfWorkInterface;
 use App\Contracts\RateLimiterInterface;
 use App\Contracts\ServiceProviderInterface;
 use App\Contracts\SessionInterface;
@@ -25,6 +26,7 @@ use App\Enums\ConfigKey;
 use App\Enums\Environment;
 use App\Security\CspNonce;
 use App\Security\CsrfGuard;
+use App\Security\ProofOfWorkGuard;
 use App\Security\RateLimiter;
 use App\Security\SessionManager;
 use App\Services\Admin\AdminAccessService;
@@ -92,6 +94,9 @@ final class SecurityServiceProvider implements ServiceProviderInterface
 
         $container->singleton(RateLimiter::class);
         $container->singleton(RateLimiterInterface::class, RateLimiter::class);
+
+        $container->singleton(ProofOfWorkGuard::class);
+        $container->singleton(ProofOfWorkInterface::class, ProofOfWorkGuard::class);
 
         $container->singleton(AuditLogger::class);
         $container->singleton(AuditLoggerInterface::class, AuditLogger::class);

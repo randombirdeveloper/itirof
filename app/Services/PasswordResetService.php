@@ -6,9 +6,11 @@ namespace App\Services;
 
 use App\Contracts\AuditLoggerInterface;
 use App\Contracts\AuthServiceInterface;
+use App\Contracts\MailerInterface;
 use App\Contracts\PasswordResetRepositoryInterface;
 use App\Contracts\SessionInterface;
 use App\Contracts\UserRepositoryInterface;
+use App\DTO\MailMessage;
 use App\Entities\PasswordResetToken;
 use App\Enums\LangKey;
 use App\Enums\PasswordResetColumn;
@@ -30,6 +32,7 @@ final readonly class PasswordResetService
         private UserRepositoryInterface $users = new UserRepository(),
         private AuditLoggerInterface $audit = new AuditLogger(),
         private PasswordResetRepositoryInterface $resets = new PasswordResetRepository(),
+        private ?MailerInterface $mailer = null,
     ) {}
 
     public function issueToken(string $email, int $ttlSeconds = 1800, ?string $ipAddress = null): ?string
@@ -50,6 +53,7 @@ final readonly class PasswordResetService
             PasswordResetColumn::USED_AT->value => null,
         ]));
 
+        $this->mailer?->queue(new MailMessage($user->email(), LangKey::AUTH_PASSWORD_RESET_SENT->value, $plainToken));
         $this->audit->record(SecurityEvent::PASSWORD_RESET_REQUESTED, $user->id(), [], $ipAddress);
 
         return $plainToken;

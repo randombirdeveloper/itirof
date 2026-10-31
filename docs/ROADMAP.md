@@ -207,8 +207,8 @@ The core stays domain-agnostic. Domain products are built as separate extensions
 ## Platform v2.2 & v2.3 Expansion Phases (`Phases 105–120`)
 
 - [x] **Phase 105 — Cursor Pagination, Prefix Cache Invalidation & Screening Target ID (`app/`):** `EntityQuery::cursorPaginate()`, `CacheStoreTrait`, `CacheStoreInterface::deleteByPrefix()`, and `ContentScreeningSubject::$targetId`.
-- [ ] **Phase 106 — Campus NAT-Friendly Proof-of-Work Anti-Spam Guard (`app/Security/ProofOfWorkGuard`):** HMAC-signed SHA-256 challenge & `ProofOfWork.js` solver.
-- [ ] **Phase 107 — Queued Mailer Service (`App\Contracts\MailerInterface`, `SendMailJob`):** Async notification queue mailer wired into `PasswordResetService` & `EmailVerificationService`.
+- [x] **Phase 106 — Campus NAT-Friendly Proof-of-Work Anti-Spam Guard (`app/Security/ProofOfWorkGuard`):** HMAC-signed SHA-256 challenge & `ProofOfWork.js` solver.
+- [x] **Phase 107 — Queued Mailer Service (`App\Contracts\MailerInterface`, `SendMailJob`):** Async notification queue mailer wired into `PasswordResetService` & `EmailVerificationService`.
 - [ ] **Phase 108 — Confession v2.1:** Anonymous HMAC `OP` badge verification, `StoryMood` composer selection, multi-icon `ReactionType` counts, `/bookmarks` page, and feed sorting (`latest`, `popular`, `discussed`).
 - [ ] **Phase 109 — Confession v2.2:** `RefreshPopularConfessionsTask` cron task, exact `targetId` async AI moderation resolution (confessions & comments), comment sorting/spoilers, and admin bulk moderation.
 - [ ] **Phase 110 — Ship v2:** Weekly/Rising leaderboards, up/down compatibility voting, and fast name filtering.

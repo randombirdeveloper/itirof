@@ -11,6 +11,7 @@ use App\Contracts\ContainerInterface;
 use App\Contracts\ContentScreenerInterface;
 use App\Contracts\HttpClientInterface;
 use App\Contracts\JobRegistryInterface;
+use App\Contracts\MailerInterface;
 use App\Contracts\QueueInterface;
 use App\Contracts\RedirectGuardInterface;
 use App\Contracts\SanitizerInterface;
@@ -24,6 +25,7 @@ use App\Enums\ConfigKey;
 use App\Enums\QueueDriver;
 use App\Queue\DatabaseQueue;
 use App\Queue\JobRegistry;
+use App\Queue\Jobs\SendMailJob;
 use App\Queue\QueueWorker;
 use App\Queue\RedisQueue;
 use App\Queue\SyncQueue;
@@ -32,6 +34,7 @@ use App\Repositories\QueueJobRepository;
 use App\Scheduling\Scheduler;
 use App\Security\RedirectGuard;
 use App\Services\ContentScreener;
+use App\Services\MailerService;
 use App\Support\HttpClient;
 use App\Support\Sanitizer;
 use App\Support\Seo;
@@ -99,7 +102,19 @@ final class SupportServiceProvider implements ServiceProviderInterface
 
         $container->singleton(CacheOptimizer::class);
         $container->singleton(CacheWarmerInterface::class, CacheOptimizer::class);
+
+        $container->singleton(MailerService::class);
+        $container->singleton(MailerInterface::class, MailerService::class);
+        $container->singleton(SendMailJob::class);
     }
 
-    public function boot(ContainerInterface $container): void {}
+    public function boot(ContainerInterface $container): void
+    {
+        if ($container->has(JobRegistryInterface::class)) {
+            $registry = $container->get(JobRegistryInterface::class);
+            if ($registry instanceof JobRegistryInterface) {
+                $registry->register(SendMailJob::JOB_KEY, SendMailJob::class);
+            }
+        }
+    }
 }

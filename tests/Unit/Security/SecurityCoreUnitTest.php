@@ -17,7 +17,6 @@ use App\Entities\User;
 use App\Enums\CacheDriver;
 use App\Enums\CacheKey;
 use App\Enums\ConfigKey;
-use App\Enums\Environment;
 use App\Enums\LangKey;
 use App\Enums\Locale;
 use App\Enums\UserColumn;
@@ -233,7 +232,6 @@ final class SecurityCoreUnitTest extends TestCase
 
         $loggedInWithNew = $auth->attemptLogin('grace@example.com', 'NewStrongPassword!2', '127.0.0.1');
         self::assertSame($user->id(), $loggedInWithNew->id());
-
         self::assertGreaterThanOrEqual(5, AuditLog::count());
     }
 
@@ -249,6 +247,13 @@ final class SecurityCoreUnitTest extends TestCase
         } catch (RateLimitException $exception) {
             self::assertSame(LangKey::ERROR_TOO_MANY_REQUESTS, $exception->langKey);
         }
+
+        $pow = new \App\Security\ProofOfWorkGuard(new ConfigRepository(['app.key' => 'test-pow-signing-key-32-characters']));
+        $issued = $pow->issueChallenge(2, 300);
+        $challengeToken = is_string($issued['challenge'] ?? null) ? $issued['challenge'] : '';
+        $solution = $pow->solveChallenge($challengeToken);
+        self::assertTrue($pow->verifySolution($challengeToken, $solution));
+        self::assertFalse($pow->verifySolution($challengeToken, 'invalid_nonce'));
     }
 
     public function test_file_cache_ttl_atomic_increment_isolation_and_driver_binding(): void

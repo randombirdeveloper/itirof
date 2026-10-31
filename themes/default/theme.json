@@ -26,6 +26,7 @@
       "modules/UiSelect.js",
       "modules/UiInput.js",
       "modules/UiTextarea.js",
+      "modules/ProofOfWork.js",
       "theme.js"
     ],
     "preloads": [

@@ -283,5 +283,11 @@ final class QueueAndSchedulerIntegrationTest extends TestCase
         self::assertSame(1, $worker->workBatch(QueueName::MODERATION, 5));
         self::assertCount(1, $resolvedEvents);
         self::assertSame('allowed', $resolvedEvents[0]['decision'] ?? '');
+
+        $mailer = $this->app->container()->get(\App\Contracts\MailerInterface::class);
+        self::assertInstanceOf(\App\Contracts\MailerInterface::class, $mailer);
+        $mailer->queue(new \App\DTO\MailMessage('campus@example.com', 'Test Subject', 'Hello Body'));
+        self::assertSame(1, $worker->workBatch(QueueName::NOTIFICATIONS, 5));
+        self::assertCount(1, $mailer->sentMessages());
     }
 }

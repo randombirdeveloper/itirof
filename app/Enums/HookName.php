@@ -34,6 +34,7 @@ enum HookName: string
     case SEO_META_BUILD = 'seo.meta_build';
     case SEO_SITEMAP_ENTRIES = 'seo.sitemap_entries';
     case FEED_ITEMS = 'feed.items';
+    case MAIL_SEND = 'mail.send';
 
     public function label(): string
     {

@@ -8,7 +8,9 @@ use App\Config\ConfigRepository;
 use App\Config\EnvironmentLoader;
 use App\Contracts\AuditLoggerInterface;
 use App\Contracts\ConfigInterface;
+use App\Contracts\MailerInterface;
 use App\Contracts\UserRepositoryInterface;
+use App\DTO\MailMessage;
 use App\Entities\User;
 use App\Enums\ConfigKey;
 use App\Enums\LangKey;
@@ -27,6 +29,7 @@ final readonly class EmailVerificationService
         private UserRepositoryInterface $users = new UserRepository(),
         private ConfigInterface $config = new ConfigRepository(),
         private AuditLoggerInterface $audit = new AuditLogger(),
+        private ?MailerInterface $mailer = null,
     ) {}
 
     public function generateToken(User $user, int $ttlSeconds = 3600): string
@@ -40,8 +43,10 @@ final readonly class EmailVerificationService
             'exp' => $expiresAt,
         ], JSON_UNESCAPED_SLASHES);
         $signature = hash_hmac('sha256', $payload, $this->signingKey());
+        $token = base64_encode($payload . '.' . $signature);
+        $this->mailer?->queue(new MailMessage($user->email(), LangKey::AUTH_EMAIL_VERIFIED->value, $token));
 
-        return base64_encode($payload . '.' . $signature);
+        return $token;
     }
 
     public function verifyToken(string $token, ?string $ipAddress = null): User
