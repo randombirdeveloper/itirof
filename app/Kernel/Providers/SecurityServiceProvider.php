@@ -36,6 +36,7 @@ use App\Services\AuditLogger;
 use App\Services\Authorizer;
 use App\Services\AuthService;
 use App\Services\EmailVerificationService;
+use App\Services\InstallService;
 use App\Services\PasswordResetService;
 use App\Services\UserService;
 use App\View\TwigRenderer;
@@ -74,8 +75,9 @@ final class SecurityServiceProvider implements ServiceProviderInterface
                 ? $config->getString(ConfigKey::CACHE_DRIVER, CacheDriver::REDIS->value)
                 : CacheDriver::REDIS->value;
             $driver = CacheDriver::tryFrom($rawDriver) ?? CacheDriver::REDIS;
+            $isTesting = $config instanceof ConfigInterface && $config->environment() === Environment::TESTING;
 
-            $store = $driver === CacheDriver::FILE
+            $store = ($driver === CacheDriver::FILE || (!$isTesting && !class_exists(\Redis::class)))
                 ? $c->get(FileCache::class)
                 : $c->get(RedisCache::class);
 
@@ -113,6 +115,7 @@ final class SecurityServiceProvider implements ServiceProviderInterface
         $container->singleton(AdminDashboardService::class);
         $container->singleton(AdminAccessService::class);
         $container->singleton(AdminAuthService::class);
+        $container->singleton(InstallService::class);
     }
 
     public function boot(ContainerInterface $container): void

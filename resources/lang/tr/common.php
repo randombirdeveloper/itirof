@@ -36,4 +36,7 @@ return [
     'common.error.home' => 'Ana Sayfaya Dön',
     'common.error.login' => 'Giriş Yap',
     'common.error.appearance' => 'Görünüm Ayarları',
+    'common.install.title' => 'Platform Kurulum ve Yapılandırma Sihirbazı',
+    'common.install.open_wizard' => 'Kurulum Sihirbazını Başlat',
+    'common.install.completed' => 'Platform kurulumu, entity tablo oluşturma, eklenti etkinleştirme ve veritabanı tohumlama tamamlandı.',
 ];

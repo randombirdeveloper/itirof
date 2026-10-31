@@ -21,6 +21,8 @@ return [
     'routes.admin.logout' => 'oturum-kapat',
     'routes.about' => 'hakkimizda',
     'routes.health' => 'saglik',
+    'routes.install' => 'kurulum',
+    'routes.install.run' => 'kurulum/calistir',
     'routes.user.profile' => 'kullanicilar/{id}',
     'routes.auth.login' => 'giris',
     'routes.auth.register' => 'kayit',

@@ -5,5 +5,6 @@
     <h1>{{ t('common.about.title') }}</h1>
     <p>{{ t('common.welcome', { name: status.environment|default('User') }) }}</p>
     <p data-status="{{ status.status|default('ok') }}">{{ t('common.status.ok') }}</p>
+    <a href="{{ route('install') }}" class="btn btn-primary btn-sm">{{ t('common.install.open_wizard') }}</a>
 </section>
 {% endblock %}

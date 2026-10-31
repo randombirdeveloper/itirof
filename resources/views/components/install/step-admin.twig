@@ -1,0 +1,65 @@
+<div class="install-step-header">
+    <div class="install-step-title-row">
+        <span class="install-step-icon"><i class="fa-solid fa-user-shield" aria-hidden="true"></i></span>
+        <div>
+            <h2 class="install-step-title">{{ t('install.admin_title', {}, 'theme.default') }}</h2>
+            <p class="install-step-desc">{{ t('install.admin_desc', {}, 'theme.default') }}</p>
+        </div>
+    </div>
+    <span class="badge badge-accent">
+        <i class="fa-solid fa-key" aria-hidden="true"></i>
+        <span>Argon2id + RBAC</span>
+    </span>
+</div>
+
+<div class="install-form-grid">
+    <div class="form-group">
+        {{ ui_input({
+            type: 'text',
+            id: 'installAdminName',
+            name: 'admin_name',
+            label: t('install.admin_name', {}, 'theme.default'),
+            value: 'Platform Admin',
+            icon: 'fa-solid fa-user-tie',
+            minlength: 2,
+            maxlength: 100,
+            required: true
+        }) }}
+    </div>
+    <div class="form-group">
+        {{ ui_input({
+            type: 'email',
+            id: 'installAdminEmail',
+            name: 'admin_email',
+            label: t('install.admin_email', {}, 'theme.default'),
+            value: 'admin@itirof.local',
+            icon: 'fa-regular fa-envelope',
+            maxlength: 190,
+            required: true
+        }) }}
+    </div>
+    <div class="form-group">
+        {{ ui_input({
+            type: 'password',
+            id: 'installAdminPassword',
+            name: 'admin_password',
+            label: t('install.admin_password', {}, 'theme.default'),
+            value: 'Admin12345!',
+            icon: 'fa-solid fa-lock',
+            minlength: 10,
+            maxlength: 128,
+            required: true
+        }) }}
+    </div>
+    <div class="form-group">
+        {{ ui_select({
+            id: 'installAdminLocale',
+            name: 'admin_locale',
+            label: t('install.admin_locale', {}, 'theme.default'),
+            options: {'tr': 'Türkçe (TR)', 'en': 'English (EN)'},
+            selected: locale|default('tr'),
+            icon: 'fa-solid fa-globe',
+            searchable: false
+        }) }}
+    </div>
+</div>

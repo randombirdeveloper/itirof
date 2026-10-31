@@ -1,0 +1,145 @@
+<div class="install-step-header">
+    <div class="install-step-title-row">
+        <span class="install-step-icon"><i class="fa-solid fa-server" aria-hidden="true"></i></span>
+        <div>
+            <h2 class="install-step-title">{{ t('install.env_title', {}, 'theme.default') }}</h2>
+            <p class="install-step-desc">{{ t('install.env_desc', {}, 'theme.default') }}</p>
+        </div>
+    </div>
+    <span class="badge {% if passed_checks_count|default(0) == total_checks_count|default(0) %}badge-success{% else %}badge-warning{% endif %}">
+        <i class="fa-solid fa-shield-check" aria-hidden="true"></i>
+        <span>{{ passed_checks_count|default(0) }} / {{ total_checks_count|default(0) }}</span>
+    </span>
+</div>
+
+<div class="install-diagnostics-grid">
+    {% for check in checks|default([]) %}
+        <div class="install-check-card {% if check.ok %}is-ok{% else %}is-fail{% endif %}">
+            <span class="install-check-icon">
+                <i class="fa-solid {% if check.ok %}fa-circle-check{% else %}fa-triangle-exclamation{% endif %}" aria-hidden="true"></i>
+            </span>
+            <div class="install-check-meta">
+                <span class="install-check-label">{{ check.label }}</span>
+                <span class="install-check-status">{{ check.ok ? t('install.check_ok', {}, 'theme.default') : t('install.check_fail', {}, 'theme.default') }}</span>
+            </div>
+        </div>
+    {% endfor %}
+</div>
+
+<div class="install-form-grid">
+    <div class="form-group">
+        {{ ui_input({
+            type: 'url',
+            id: 'installSiteUrl',
+            name: 'site_url',
+            label: t('install.site_url', {}, 'theme.default'),
+            value: env_defaults.site_url|default(''),
+            icon: 'fa-solid fa-globe',
+            required: true
+        }) }}
+    </div>
+    <div class="form-group">
+        {{ ui_select({
+            id: 'installAppLocale',
+            name: 'app_locale',
+            label: t('install.app_locale', {}, 'theme.default'),
+            options: {'tr': 'Türkçe (TR)', 'en': 'English (EN)'},
+            selected: env_defaults.app_locale|default('tr'),
+            icon: 'fa-solid fa-language',
+            searchable: false
+        }) }}
+    </div>
+    <div class="form-group">
+        {{ ui_select({
+            id: 'installCacheDriver',
+            name: 'cache_driver',
+            label: t('install.cache_driver', {}, 'theme.default'),
+            options: {
+                'file': t('install.cache_file', {}, 'theme.default'),
+                'redis': t('install.cache_redis', {}, 'theme.default')
+            },
+            selected: env_defaults.cache_driver|default('file'),
+            icon: 'fa-solid fa-bolt',
+            searchable: false
+        }) }}
+    </div>
+    <div class="form-group">
+        {{ ui_select({
+            id: 'installDbDriver',
+            name: 'db_driver',
+            label: t('install.db_driver', {}, 'theme.default'),
+            options: {'mysql': 'MySQL / MariaDB (InnoDB)', 'sqlite': 'SQLite 3'},
+            selected: env_defaults.db_driver|default('mysql'),
+            icon: 'fa-solid fa-database',
+            searchable: false
+        }) }}
+    </div>
+    <div class="form-group">
+        {{ ui_input({
+            type: 'text',
+            id: 'installDbHost',
+            name: 'db_host',
+            label: t('install.db_host', {}, 'theme.default'),
+            value: env_defaults.db_host|default('127.0.0.1'),
+            icon: 'fa-solid fa-network-wired',
+            required: true
+        }) }}
+    </div>
+    <div class="form-group">
+        {{ ui_input({
+            type: 'number',
+            id: 'installDbPort',
+            name: 'db_port',
+            label: t('install.db_port', {}, 'theme.default'),
+            value: env_defaults.db_port|default(3306),
+            min: 1,
+            max: 65535,
+            required: true
+        }) }}
+    </div>
+    <div class="form-group">
+        {{ ui_input({
+            type: 'text',
+            id: 'installDbName',
+            name: 'db_name',
+            label: t('install.db_name', {}, 'theme.default'),
+            value: env_defaults.db_name|default('itirof'),
+            icon: 'fa-solid fa-table',
+            required: true
+        }) }}
+    </div>
+    <div class="form-group">
+        {{ ui_input({
+            type: 'text',
+            id: 'installDbUser',
+            name: 'db_user',
+            label: t('install.db_user', {}, 'theme.default'),
+            value: env_defaults.db_user|default('itirof_user'),
+            icon: 'fa-solid fa-user-gear',
+            required: true
+        }) }}
+    </div>
+    <div class="form-group install-col-full">
+        {{ ui_input({
+            type: 'password',
+            id: 'installDbPassword',
+            name: 'db_password',
+            label: t('install.db_password', {}, 'theme.default'),
+            value: '',
+            icon: 'fa-solid fa-key'
+        }) }}
+    </div>
+</div>
+
+<div class="install-switch-banner">
+    <label class="install-switch-row" for="installWriteEnv">
+        {{ ui_checkbox({
+            id: 'installWriteEnv',
+            name: 'write_env',
+            value: '1',
+            variant: 'switch',
+            checked: env_defaults.env_writable|default(false),
+            label: t('install.write_env', {}, 'theme.default')
+        }) }}
+    </label>
+</div>

@@ -1,0 +1,73 @@
+<div class="install-step-header">
+    <div class="install-step-title-row">
+        <span class="install-step-icon"><i class="fa-solid fa-puzzle-piece" aria-hidden="true"></i></span>
+        <div>
+            <h2 class="install-step-title">{{ t('install.extensions_title', {}, 'theme.default') }}</h2>
+            <p class="install-step-desc">{{ t('install.extensions_desc', {}, 'theme.default') }}</p>
+        </div>
+    </div>
+    <div class="cluster-row">
+        {{ ui_button({
+            type: 'button',
+            variant: 'secondary',
+            size: 'sm',
+            icon: 'fa-solid fa-check-double',
+            label: t('install.select_all_ext', {}, 'theme.default'),
+            data: {'install-ext-all': true}
+        }) }}
+        {{ ui_button({
+            type: 'button',
+            variant: 'ghost',
+            size: 'sm',
+            icon: 'fa-solid fa-xmark',
+            label: t('install.deselect_all_ext', {}, 'theme.default'),
+            data: {'install-ext-none': true}
+        }) }}
+    </div>
+</div>
+
+<div class="install-extensions-grid">
+    {% for ext in extensions|default([]) %}
+        <label class="install-ext-card{% if ext.recommended %} is-selected{% endif %}" for="installExt_{{ ext.slug }}" data-install-ext-card="{{ ext.slug }}">
+            <div class="install-ext-top">
+                <div class="install-ext-identity">
+                    <span class="install-ext-slug">{{ ext.slug }}</span>
+                    <span class="install-ext-pkg">{{ ext.name }}</span>
+                </div>
+                {{ ui_checkbox({
+                    id: 'installExt_' ~ ext.slug,
+                    name: 'extensions[]',
+                    value: ext.slug,
+                    variant: 'switch',
+                    checked: ext.recommended,
+                    aria_label: ext.slug,
+                    data: {
+                        'install-ext': ext.slug,
+                        'install-ext-deps': ext.deps_csv
+                    }
+                }) }}
+            </div>
+            <div class="install-ext-badges">
+                <span class="badge {% if ext.scope == 'platform' %}badge-accent{% else %}badge-muted{% endif %}">
+                    <i class="fa-solid {% if ext.scope == 'platform' %}fa-layer-group{% else %}fa-cube{% endif %}" aria-hidden="true"></i>
+                    <span>{{ ext.scope == 'platform' ? t('install.ext_scope_platform', {}, 'theme.default') : t('install.ext_scope_site', {}, 'theme.default') }}</span>
+                </span>
+                <span class="badge badge-muted">v{{ ext.version }}</span>
+                <span class="badge badge-muted">
+                    <i class="fa-solid fa-table" aria-hidden="true"></i>
+                    <span>{{ ext.table_count }} {{ t('install.ext_tables', {}, 'theme.default') }}</span>
+                </span>
+            </div>
+            <div class="install-ext-deps">
+                <span class="install-ext-deps-label">{{ t('install.ext_deps', {}, 'theme.default') }}:</span>
+                {% if ext.deps is not empty %}
+                    {% for dep in ext.deps %}
+                        <span class="tag-chip">{{ dep }}</span>
+                    {% endfor %}
+                {% else %}
+                    <span class="text-muted">{{ t('install.ext_no_deps', {}, 'theme.default') }}</span>
+                {% endif %}
+            </div>
+        </label>
+    {% endfor %}
+</div>

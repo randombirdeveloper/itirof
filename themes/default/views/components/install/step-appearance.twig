@@ -1,0 +1,132 @@
+{% set current_mode = active_theme_mode|default(theme_defaults.mode|default('light')) %}
+{% set current_accent = active_theme_accent|default(theme_defaults.accent|default('crimson')) %}
+<div class="install-step-header">
+    <div class="install-step-title-row">
+        <span class="install-step-icon"><i class="fa-solid fa-palette" aria-hidden="true"></i></span>
+        <div>
+            <h2 class="install-step-title">{{ t('install.appearance_title', {}, 'theme.default') }}</h2>
+            <p class="install-step-desc">{{ t('install.appearance_desc', {}, 'theme.default') }}</p>
+        </div>
+    </div>
+    <button type="button" class="btn btn-primary btn-sm" data-dialog-open="themeWidget">
+        <i class="fa-solid fa-sliders" aria-hidden="true"></i>
+        <span>{{ t('install.open_customizer', {}, 'theme.default') }}</span>
+    </button>
+</div>
+
+<div class="install-theme-preview-box">
+    <div class="install-preview-col">
+        <span class="widget-sublabel">{{ t('theme.shell.surface_mode') }}</span>
+        <div class="grid-2x2">
+            {% for mode_key in ['light', 'dark', 'midnight', 'ocean'] %}
+                <button type="button" class="theme-option-btn pv-{{ mode_key }}{% if current_mode == mode_key %} is-active{% endif %}" data-set-theme="{{ mode_key }}" data-install-theme-pick="mode:{{ mode_key }}">
+                    <span class="pv-window" aria-hidden="true"></span>
+                    <span class="pv-label-row">
+                        <span>{{ t('theme.shell.mode_' ~ mode_key) }}</span>
+                        <i class="fa-solid fa-check check-mark" aria-hidden="true"></i>
+                    </span>
+                </button>
+            {% endfor %}
+        </div>
+    </div>
+    <div class="install-preview-col">
+        <span class="widget-sublabel">{{ t('theme.shell.accent_palette') }}</span>
+        <div class="install-accent-strip">
+            {% for accent_key in ['crimson', 'blue', 'emerald', 'cyan', 'amber'] %}
+                <button type="button" class="accent-option-btn{% if current_accent == accent_key %} is-active{% endif %}" data-set-accent="{{ accent_key }}" data-install-theme-pick="accent:{{ accent_key }}">
+                    <span class="accent-swatch swatch-{{ accent_key }}" aria-hidden="true"></span>
+                    <span class="option-meta">
+                        <span class="option-title">{{ t('theme.shell.accent_' ~ accent_key) }}</span>
+                        <span class="option-desc">{{ t('theme.shell.accent_' ~ accent_key ~ '_desc') }}</span>
+                    </span>
+                    <i class="fa-solid fa-check check-mark" aria-hidden="true"></i>
+                </button>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<div class="install-form-grid">
+    <div class="form-group">
+        {{ ui_select({
+            id: 'installActiveTheme',
+            name: 'active_theme',
+            label: t('install.active_theme', {}, 'theme.default'),
+            options: public_themes|default({'default': 'default'}),
+            selected: active_theme|default('default'),
+            icon: 'fa-solid fa-paintbrush',
+            searchable: false
+        }) }}
+    </div>
+    <div class="form-group">
+        {{ ui_select({
+            id: 'installAdminTheme',
+            name: 'admin_theme',
+            label: t('install.admin_theme', {}, 'theme.default'),
+            options: admin_themes|default({'admin-default': 'admin-default'}),
+            selected: active_admin_theme|default('admin-default'),
+            icon: 'fa-solid fa-shield-halved',
+            searchable: false
+        }) }}
+    </div>
+    <div class="form-group">
+        {{ ui_select({
+            id: 'installThemeMode',
+            name: 'theme_mode',
+            label: t('install.theme_mode', {}, 'theme.default'),
+            options: theme_options.modes|default({}),
+            selected: theme_defaults.mode|default('light'),
+            icon: 'fa-solid fa-circle-half-stroke',
+            searchable: false,
+            data: {'install-theme-select': 'mode'}
+        }) }}
+    </div>
+    <div class="form-group">
+        {{ ui_select({
+            id: 'installThemeAccent',
+            name: 'theme_accent',
+            label: t('install.theme_accent', {}, 'theme.default'),
+            options: theme_options.accents|default({}),
+            selected: theme_defaults.accent|default('crimson'),
+            icon: 'fa-solid fa-droplet',
+            searchable: false,
+            data: {'install-theme-select': 'accent'}
+        }) }}
+    </div>
+    <div class="form-group">
+        {{ ui_select({
+            id: 'installThemeFont',
+            name: 'theme_font',
+            label: t('install.theme_font', {}, 'theme.default'),
+            options: theme_options.fonts|default({}),
+            selected: theme_defaults.font|default('dynamic'),
+            icon: 'fa-solid fa-font',
+            searchable: false,
+            data: {'install-theme-select': 'font'}
+        }) }}
+    </div>
+    <div class="form-group">
+        {{ ui_select({
+            id: 'installThemeNav',
+            name: 'theme_nav',
+            label: t('install.theme_nav', {}, 'theme.default'),
+            options: theme_options.navs|default({}),
+            selected: theme_defaults.nav|default('header'),
+            icon: 'fa-solid fa-compass',
+            searchable: false,
+            data: {'install-theme-select': 'nav'}
+        }) }}
+    </div>
+    <div class="form-group install-col-full">
+        {{ ui_select({
+            id: 'installThemeColumns',
+            name: 'theme_columns',
+            label: t('install.theme_columns', {}, 'theme.default'),
+            options: theme_options.columns|default({}),
+            selected: theme_defaults.columns|default('double'),
+            icon: 'fa-solid fa-table-columns',
+            searchable: false,
+            data: {'install-theme-select': 'columns'}
+        }) }}
+    </div>
+</div>

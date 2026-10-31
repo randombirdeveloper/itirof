@@ -17,6 +17,7 @@
       "css/legal-appeal.css",
       "css/utilities-responsive.css",
       "css/theme-variants.css",
+      "css/install-wizard.css",
       "theme.css"
     ],
     "js": [
@@ -28,6 +29,7 @@
       "modules/UiTextarea.js",
       "modules/ProofOfWork.js",
       "modules/InfiniteFeed.js",
+      "modules/InstallWizard.js",
       "theme.js"
     ],
     "preloads": [

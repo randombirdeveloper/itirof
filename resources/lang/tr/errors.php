@@ -38,4 +38,5 @@ return [
     'errors.hook.filter_failed' => 'Kanca filtre dinleyicisi başarısız oldu.',
     'errors.cache.invalid_key' => 'Geçersiz önbellek anahtarı.',
     'errors.content.rejected' => 'Gönderilen içerik topluluk kurallarına aykırı olduğu için reddedildi.',
+    'errors.install.locked' => 'Platform kurulumu zaten tamamlanmış. Yeniden yapılandırmak için yönetici hesabıyla oturum açın.',
 ];

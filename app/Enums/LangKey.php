@@ -40,6 +40,7 @@ enum LangKey: string
     case LOG_HOOK_FILTER_FAILED = 'errors.hook.filter_failed';
     case ERROR_CACHE_INVALID_KEY = 'errors.cache.invalid_key';
     case ERROR_CONTENT_REJECTED = 'errors.content.rejected';
+    case ERROR_INSTALL_LOCKED = 'errors.install.locked';
 
     case HTTP_OK = 'enums.http_status.ok';
     case HTTP_CREATED = 'enums.http_status.created';
@@ -129,6 +130,11 @@ enum LangKey: string
     case THEME_COLUMNS_SINGLE = 'enums.theme_column_layout.single';
     case THEME_COLUMNS_DOUBLE = 'enums.theme_column_layout.double';
     case THEME_COLUMNS_TRIPLE = 'enums.theme_column_layout.triple';
+    case INSTALL_STEP_ENVIRONMENT = 'enums.install_step.environment';
+    case INSTALL_STEP_APPEARANCE = 'enums.install_step.appearance';
+    case INSTALL_STEP_ADMIN = 'enums.install_step.admin';
+    case INSTALL_STEP_EXTENSIONS = 'enums.install_step.extensions';
+    case INSTALL_STEP_PROVISION = 'enums.install_step.provision';
 
     case AUTH_LOGIN_FAILED = 'auth.login.failed';
     case AUTH_LOGIN_LOCKED = 'auth.login.locked';
@@ -167,6 +173,8 @@ enum LangKey: string
     case ROUTE_ADMIN_LOGOUT = 'routes.admin.logout';
     case ROUTE_ABOUT = 'routes.about';
     case ROUTE_HEALTH = 'routes.health';
+    case ROUTE_INSTALL = 'routes.install';
+    case ROUTE_INSTALL_RUN = 'routes.install.run';
     case ROUTE_USER_PROFILE = 'routes.user.profile';
     case ROUTE_AUTH_LOGIN = 'routes.auth.login';
     case ROUTE_AUTH_REGISTER = 'routes.auth.register';
@@ -205,6 +213,9 @@ enum LangKey: string
     case COMMON_ERROR_HOME = 'common.error.home';
     case COMMON_ERROR_LOGIN = 'common.error.login';
     case COMMON_ERROR_APPEARANCE = 'common.error.appearance';
+    case INSTALL_TITLE = 'common.install.title';
+    case INSTALL_OPEN_WIZARD = 'common.install.open_wizard';
+    case INSTALL_COMPLETED = 'common.install.completed';
 
     case CLI_MIGRATE_DONE = 'cli.migrate.done';
     case CLI_ROLLBACK_DONE = 'cli.rollback.done';

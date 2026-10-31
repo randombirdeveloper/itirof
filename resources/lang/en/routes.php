@@ -21,6 +21,8 @@ return [
     'routes.admin.logout' => 'sign-out',
     'routes.about' => 'about',
     'routes.health' => 'health',
+    'routes.install' => 'install',
+    'routes.install.run' => 'install/run',
     'routes.user.profile' => 'users/{id}',
     'routes.auth.login' => 'login',
     'routes.auth.register' => 'register',

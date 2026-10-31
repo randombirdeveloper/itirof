@@ -1,0 +1,82 @@
+<div class="install-step-header">
+    <div class="install-step-title-row">
+        <span class="install-step-icon"><i class="fa-solid fa-database" aria-hidden="true"></i></span>
+        <div>
+            <h2 class="install-step-title">{{ t('install.provision_title', {}, 'theme.default') }}</h2>
+            <p class="install-step-desc">{{ t('install.provision_desc', {}, 'theme.default') }}</p>
+        </div>
+    </div>
+    <span class="badge badge-accent">
+        <i class="fa-solid fa-cubes" aria-hidden="true"></i>
+        <span>{{ ready_tables_count|default(0) }} / {{ entities_count|default(0) }}</span>
+    </span>
+</div>
+
+<div class="install-kpi-grid">
+    <div class="install-kpi-card">
+        <span class="install-kpi-value">{{ entities_count|default(0) }}</span>
+        <span class="install-kpi-label">{{ t('install.entity_col', {}, 'theme.default') }}</span>
+    </div>
+    <div class="install-kpi-card">
+        <span class="install-kpi-value">{{ ready_tables_count|default(0) }}</span>
+        <span class="install-kpi-label">{{ t('install.table_ready', {}, 'theme.default') }}</span>
+    </div>
+    <div class="install-kpi-card">
+        <span class="install-kpi-value" data-install-selected-ext-count>{{ extensions|length|default(0) }}</span>
+        <span class="install-kpi-label">{{ t('install.extensions_title', {}, 'theme.default') }}</span>
+    </div>
+</div>
+
+<div class="install-switch-banner">
+    <label class="install-switch-row" for="installSeedDatabase">
+        {{ ui_checkbox({
+            id: 'installSeedDatabase',
+            name: 'seed_database',
+            value: '1',
+            variant: 'switch',
+            checked: true,
+            label: t('install.seed_database', {}, 'theme.default')
+        }) }}
+    </label>
+</div>
+
+<div class="install-table-wrap">
+    <table class="install-entity-table">
+        <thead>
+            <tr>
+                <th>{{ t('install.entity_col', {}, 'theme.default') }}</th>
+                <th>{{ t('install.table_col', {}, 'theme.default') }}</th>
+                <th>{{ t('install.scope_col', {}, 'theme.default') }}</th>
+                <th>{{ t('install.columns_col', {}, 'theme.default') }}</th>
+                <th>{{ t('install.status_col', {}, 'theme.default') }}</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for entity in entities|default([]) %}
+                <tr data-install-entity-scope="{{ entity.scope }}">
+                    <td><strong>{{ entity.short_name }}</strong></td>
+                    <td><code>{{ entity.table }}</code></td>
+                    <td><span class="badge badge-muted">{{ entity.scope }}</span></td>
+                    <td class="install-cols-cell">{{ entity.columns|join(', ') }}</td>
+                    <td>
+                        <span class="install-table-badge {% if entity.exists %}is-ready{% else %}is-pending{% endif %}">
+                            <i class="fa-solid {% if entity.exists %}fa-check{% else %}fa-clock{% endif %}" aria-hidden="true"></i>
+                            <span>{{ entity.exists ? t('install.table_ready', {}, 'theme.default') : t('install.table_pending', {}, 'theme.default') }}</span>
+                        </span>
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="install-submit-box">
+    {{ ui_button({
+        type: 'submit',
+        variant: 'primary',
+        size: 'lg',
+        class: 'install-submit-btn',
+        icon: 'fa-solid fa-rocket',
+        label: t('install.run_submit', {}, 'theme.default')
+    }) }}
+</div>

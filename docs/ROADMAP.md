@@ -222,8 +222,6 @@ The core stays domain-agnostic. Domain products are built as separate extensions
 - [x] **Phase 118 — `extensions/socialstudio` (`vendor/socialstudio`):** 9:16 Story & 1:1 Post SVG/WebP card studio.
 - [x] **Phase 119 — `extensions/versus` (`vendor/versus`):** Campus Duel ("A vs B") interactive voting module.
 - [x] **Phase 120 — Full Provisioning, Cache Optimization & `v2.3.0` Release Verification.**
-
-
-
+- [x] **Phase 121 — Step-by-Step Default-Theme Installation & Provisioning Wizard (`v2.4.0`):** Localized 5-step setup wizard (`/en/install`, `/tr/kurulum`) with Default Theme layout & live Appearance Customizer (`ThemeToggle.js`), hosting/environment checks (`.env` persistence & `FileCache` fallback for shared hosting), Argon2id administrator provisioning, topological extension selection, `EntitySchemaSynchronizer` entity table builder, and `SeederRunner` integration.
 
 

@@ -144,6 +144,7 @@ Once containers are healthy, open your browser to the following URLs:
 
 | Destination | English Route | Turkish Route | Description |
 | :--- | :--- | :--- | :--- |
+| **Install Wizard** | [http://localhost:8081/en/install](http://localhost:8081/en/install) | [http://localhost:8081/tr/kurulum](http://localhost:8081/tr/kurulum) | 5-step Default-Theme setup wizard (env, theme customizer, admin, plugins, entity tables & seeding) |
 | **Home / Feed** | [http://localhost:8081/en/confessions](http://localhost:8081/en/confessions) | [http://localhost:8081/tr/itiraflar](http://localhost:8081/tr/itiraflar) | Campus homepage, story stage, and confession stream |
 | **Submit Post** | [http://localhost:8081/en/submit-confession](http://localhost:8081/en/submit-confession) | [http://localhost:8081/tr/itiraf-yaz](http://localhost:8081/tr/itiraf-yaz) | New confession creation with category selection |
 | **Ship Board** | [http://localhost:8081/en/ship](http://localhost:8081/en/ship) | [http://localhost:8081/tr/ship](http://localhost:8081/tr/ship) | Campus matchmaking and compatibility voting |

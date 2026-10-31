@@ -28,6 +28,13 @@ enum ViewName: string
     case ERROR_PAGE = 'errors/error.twig';
     case ERROR_STATE = 'components/error-state.twig';
     case MEDIA_PICTURE = 'components/media/picture.twig';
+    case INSTALL = 'install/index.twig';
+    case INSTALL_WIZARD = 'components/install/wizard-card.twig';
+    case INSTALL_STEP_ENV = 'components/install/step-environment.twig';
+    case INSTALL_STEP_APPEARANCE = 'components/install/step-appearance.twig';
+    case INSTALL_STEP_ADMIN = 'components/install/step-admin.twig';
+    case INSTALL_STEP_EXTENSIONS = 'components/install/step-extensions.twig';
+    case INSTALL_STEP_PROVISION = 'components/install/step-provision.twig';
 
     public function label(): string
     {

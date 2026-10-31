@@ -36,4 +36,7 @@ return [
     'common.error.home' => 'Back to Home',
     'common.error.login' => 'Sign In',
     'common.error.appearance' => 'Appearance Settings',
+    'common.install.title' => 'Platform Installation & Setup Wizard',
+    'common.install.open_wizard' => 'Launch Setup Wizard',
+    'common.install.completed' => 'Platform installation, entity table creation, plugin attachment, and database seeding completed.',
 ];

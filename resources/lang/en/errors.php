@@ -38,4 +38,5 @@ return [
     'errors.hook.filter_failed' => 'Hook filter listener failed.',
     'errors.cache.invalid_key' => 'Invalid cache key.',
     'errors.content.rejected' => 'The submitted content violates community guidelines and was rejected.',
+    'errors.install.locked' => 'Platform installation is already complete. Sign in with an administrator account to re-provision.',
 ];

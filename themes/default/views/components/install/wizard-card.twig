@@ -1,0 +1,87 @@
+<div class="install-wizard-shell card" data-module="InstallWizard" data-current-step="1" data-total-steps="{{ steps|length|default(5) }}">
+    <header class="install-wizard-hero">
+        <div class="install-hero-top">
+            <span class="badge badge-accent">
+                <i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i>
+                <span>{{ t('install.badge', {}, 'theme.default') }}</span>
+            </span>
+            <span class="install-status-pill {% if is_installed|default(false) %}is-installed{% else %}is-ready{% endif %}">
+                <i class="fa-solid {% if is_installed|default(false) %}fa-circle-check{% else %}fa-bolt{% endif %}" aria-hidden="true"></i>
+                <span>{{ is_installed|default(false) ? t('install.status_installed', {}, 'theme.default') : t('install.status_ready', {}, 'theme.default') }}</span>
+            </span>
+        </div>
+        <div class="install-hero-main">
+            <div class="install-hero-copy">
+                <h1 class="install-hero-title">{{ t('install.title', {}, 'theme.default') }}</h1>
+                <p class="install-hero-subtitle">{{ t('install.subtitle', {}, 'theme.default') }}</p>
+            </div>
+            <div class="install-hero-actions">
+                <button type="button" class="btn btn-secondary btn-sm" data-dialog-open="themeWidget">
+                    <i class="fa-solid fa-palette" aria-hidden="true"></i>
+                    <span>{{ t('install.open_customizer', {}, 'theme.default') }}</span>
+                </button>
+                <a href="{{ home_url|default(route('about')) }}" class="btn btn-ghost btn-sm">
+                    <i class="fa-solid fa-house" aria-hidden="true"></i>
+                    <span>{{ t('install.go_home', {}, 'theme.default') }}</span>
+                </a>
+                <a href="{{ route('admin.dashboard') }}" class="btn btn-ghost btn-sm">
+                    <i class="fa-solid fa-gauge-high" aria-hidden="true"></i>
+                    <span>{{ t('install.go_admin', {}, 'theme.default') }}</span>
+                </a>
+            </div>
+        </div>
+        <nav class="install-stepper" aria-label="{{ t('install.title', {}, 'theme.default') }}">
+            {% for step in steps|default([]) %}
+                <button type="button" class="install-step-tab{% if loop.first %} is-active{% endif %}" data-install-step-trigger="{{ step.number }}" aria-current="{{ loop.first ? 'step' : 'false' }}">
+                    <span class="install-step-num">{{ step.number }}</span>
+                    <span class="install-step-meta">
+                        <i class="{{ step.icon }}" aria-hidden="true"></i>
+                        <span class="install-step-label">{{ step.label }}</span>
+                    </span>
+                </button>
+            {% endfor %}
+        </nav>
+    </header>
+
+    <form action="{{ install_action_url|default(route('install.run')) }}" method="post" class="install-wizard-form" data-install-form>
+        {{ csrf() }}
+        <div class="install-step-panel is-active" data-install-step-panel="1">
+            {% include 'components/install/step-environment.twig' %}
+        </div>
+        <div class="install-step-panel" data-install-step-panel="2" hidden>
+            {% include 'components/install/step-appearance.twig' %}
+        </div>
+        <div class="install-step-panel" data-install-step-panel="3" hidden>
+            {% include 'components/install/step-admin.twig' %}
+        </div>
+        <div class="install-step-panel" data-install-step-panel="4" hidden>
+            {% include 'components/install/step-extensions.twig' %}
+        </div>
+        <div class="install-step-panel" data-install-step-panel="5" hidden>
+            {% include 'components/install/step-provision.twig' %}
+        </div>
+
+        <footer class="install-wizard-footer">
+            {{ ui_button({
+                type: 'button',
+                variant: 'secondary',
+                icon: 'fa-solid fa-arrow-left',
+                label: t('install.prev_step', {}, 'theme.default'),
+                disabled: true,
+                data: {'install-prev': true}
+            }) }}
+            <div class="install-step-indicator">
+                <span data-install-step-current>1</span>
+                <span>/</span>
+                <span>{{ steps|length|default(5) }}</span>
+            </div>
+            {{ ui_button({
+                type: 'button',
+                variant: 'primary',
+                icon: 'fa-solid fa-arrow-right',
+                label: t('install.next_step', {}, 'theme.default'),
+                data: {'install-next': true}
+            }) }}
+        </footer>
+    </form>
+</div>

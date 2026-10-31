@@ -1,0 +1,9 @@
+{% extends 'layout.twig' %}
+
+{% block title %}{{ t('install.title', {}, 'theme.default')|default(t('common.install.title')) }}{% endblock %}
+
+{% block content %}
+<section class="page-install">
+    {% include 'components/install/wizard-card.twig' %}
+</section>
+{% endblock %}

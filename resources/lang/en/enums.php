@@ -79,4 +79,9 @@ return [
     'enums.theme_column_layout.single' => 'Single Column (Focused)',
     'enums.theme_column_layout.double' => 'Two Columns (Feed + Sidebar)',
     'enums.theme_column_layout.triple' => 'Three Columns (Wide Grid)',
+    'enums.install_step.environment' => 'Environment & Hosting',
+    'enums.install_step.appearance' => 'Theme & Appearance',
+    'enums.install_step.admin' => 'Administrator Account',
+    'enums.install_step.extensions' => 'Active Extensions',
+    'enums.install_step.provision' => 'Entities & Seeding',
 ];

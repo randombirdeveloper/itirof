@@ -17,6 +17,7 @@ use App\Contracts\ServiceProviderInterface;
 use App\Contracts\SiteContextInterface;
 use App\Contracts\UserRepositoryInterface;
 use App\Database\ConnectionManager;
+use App\Database\EntitySchemaSynchronizer;
 use App\Database\MigrationRunner;
 use App\Database\SchemaBuilder;
 use App\Database\SeederRunner;
@@ -49,6 +50,7 @@ final class DatabaseServiceProvider implements ServiceProviderInterface
         $container->singleton(SchemaBuilder::class);
         $container->singleton(MigrationRepository::class);
         $container->singleton(MigrationRunner::class);
+        $container->singleton(EntitySchemaSynchronizer::class);
         $container->singleton(SeederRunner::class);
 
         $container->singleton(UserRoleRepository::class);

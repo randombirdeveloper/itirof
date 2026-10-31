@@ -1,0 +1,180 @@
+.page-install { padding: 1.5rem 0 3.5rem; }
+
+.install-wizard-shell {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+}
+
+.install-wizard-hero {
+  padding: 1.75rem 2rem 1.25rem;
+  background: linear-gradient(135deg, var(--color-primary-soft), var(--color-surface-elevated));
+  border-bottom: 1px solid var(--color-border);
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.install-hero-top,
+.install-hero-main,
+.install-step-header,
+.install-wizard-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+}
+
+.install-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 0.35rem 0.75rem;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
+}
+
+.install-status-pill.is-installed { color: var(--emerald-500); border-color: color-mix(in srgb, var(--emerald-500) 35%, transparent); }
+.install-status-pill.is-ready { color: var(--color-primary-text); border-color: var(--color-border-accent); }
+.install-hero-copy { max-width: 680px; }
+.install-hero-title { font-family: var(--font-display); font-size: clamp(1.5rem, 2.4vw, 2rem); line-height: 1.2; color: var(--color-text); margin: 0 0 0.4rem; }
+.install-hero-subtitle { color: var(--color-text-muted); font-size: 0.95rem; line-height: 1.55; margin: 0; }
+.install-hero-actions, .install-ext-badges, .install-ext-deps { display: flex; align-items: center; flex-wrap: wrap; gap: 0.45rem; }
+
+.install-stepper {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.6rem;
+  padding-top: 0.35rem;
+}
+
+.install-step-tab {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.7rem 0.85rem;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.18s ease, background-color 0.18s ease, color 0.18s ease;
+}
+
+.install-step-tab:hover { border-color: var(--color-border-strong); background: var(--color-surface-hover); }
+.install-step-tab.is-active { border-color: var(--color-primary); background: var(--color-primary-subtle); color: var(--color-text); }
+.install-step-tab.is-completed { border-color: var(--color-border-accent); }
+
+.install-step-num {
+  width: 1.7rem;
+  height: 1.7rem;
+  border-radius: var(--radius-full);
+  background: var(--color-surface-elevated);
+  border: 1px solid var(--color-border);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.78rem;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.install-step-tab.is-active .install-step-num { background: var(--color-primary); border-color: var(--color-primary); color: var(--color-primary-on); }
+.install-step-meta { display: flex; align-items: center; gap: 0.45rem; font-size: 0.84rem; font-weight: 600; min-width: 0; }
+.install-step-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.install-wizard-form { padding: 1.75rem 2rem; display: flex; flex-direction: column; gap: 1.5rem; }
+.install-step-panel { display: flex; flex-direction: column; gap: 1.35rem; }
+.install-step-panel[hidden] { display: none; }
+.install-step-header { padding-bottom: 1rem; border-bottom: 1px solid var(--color-border); }
+.install-step-title-row { display: flex; align-items: flex-start; gap: 0.85rem; }
+
+.install-step-icon {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: var(--radius-md);
+  background: var(--color-primary-subtle);
+  color: var(--color-primary-text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.05rem;
+  flex-shrink: 0;
+}
+
+.install-step-title { font-size: 1.18rem; font-weight: 700; color: var(--color-text); margin: 0 0 0.25rem; }
+.install-step-desc { font-size: 0.88rem; color: var(--color-text-muted); margin: 0; }
+.install-diagnostics-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 0.75rem; }
+
+.install-check-card {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 0.95rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-elevated);
+}
+
+.install-check-card.is-ok .install-check-icon { color: var(--emerald-500); }
+.install-check-card.is-fail .install-check-icon { color: var(--crimson-500); }
+.install-check-meta, .install-ext-identity { display: flex; flex-direction: column; min-width: 0; }
+.install-check-label, .install-ext-slug { font-size: 0.88rem; font-weight: 700; color: var(--color-text); }
+.install-check-status, .install-ext-pkg { font-size: 0.75rem; color: var(--color-text-dim); }
+.install-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 1.25rem; }
+.install-col-full { grid-column: 1 / -1; }
+
+.install-switch-banner,
+.install-theme-preview-box,
+.install-kpi-card {
+  padding: 1rem 1.1rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-elevated);
+}
+
+.install-switch-row { display: flex; align-items: center; cursor: pointer; }
+.install-theme-preview-box { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; }
+.install-preview-col, .install-accent-strip { display: flex; flex-direction: column; gap: 0.55rem; }
+.install-extensions-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 0.9rem; }
+
+.install-ext-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  padding: 1rem;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-elevated);
+  cursor: pointer;
+  transition: border-color 0.16s ease, background-color 0.16s ease;
+}
+
+.install-ext-card.is-selected { border-color: var(--color-primary); background: var(--color-primary-soft); }
+.install-ext-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.75rem; }
+.install-kpi-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.9rem; }
+.install-kpi-card { display: flex; flex-direction: column; gap: 0.25rem; }
+.install-kpi-value { font-size: 1.5rem; font-weight: 800; color: var(--color-primary-text); }
+.install-kpi-label { font-size: 0.8rem; color: var(--color-text-muted); }
+.install-table-wrap { overflow-x: auto; border: 1px solid var(--color-border); border-radius: var(--radius-md); }
+.install-entity-table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
+.install-entity-table th, .install-entity-table td { padding: 0.65rem 0.85rem; border-bottom: 1px solid var(--color-border); text-align: left; }
+.install-entity-table th { background: var(--color-surface-elevated); font-weight: 700; color: var(--color-text-secondary); }
+.install-cols-cell { color: var(--color-text-muted); font-family: var(--font-family-mono); font-size: 0.76rem; }
+.install-table-badge { display: inline-flex; align-items: center; gap: 0.35rem; font-weight: 600; font-size: 0.76rem; }
+.install-table-badge.is-ready { color: var(--emerald-500); }
+.install-table-badge.is-pending { color: var(--amber-500); }
+.install-submit-box { display: flex; justify-content: flex-end; padding-top: 0.5rem; }
+.install-wizard-footer { padding-top: 1.15rem; border-top: 1px solid var(--color-border); }
+.install-step-indicator { font-size: 0.85rem; font-weight: 700; color: var(--color-text-muted); }
+
+@media (max-width: 860px) {
+  .install-stepper, .install-form-grid, .install-theme-preview-box, .install-kpi-grid { grid-template-columns: 1fr; }
+}

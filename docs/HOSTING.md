@@ -114,11 +114,18 @@ SECURITY_TRUSTED_PROXIES=
 
 ---
 
-## 5. Database Setup (With or Without SSH)
+## 5. Database & Platform Setup (Web Wizard, SSH, or phpMyAdmin)
 
-> **Security Rule:** Never create or expose a web-accessible migration endpoint.
+### 5.1 Step-by-Step Web Installation Wizard (`/tr/kurulum` or `/en/install`)
 
-### 5.1 With SSH Access (VPS or SSH-enabled Hosting)
+Open `https://example.com/tr/kurulum` (or `https://example.com/en/install`) in your browser to run the 5-step Default-Theme Installation Wizard:
+1. **Environment & Hosting Diagnostics:** Verifies PHP extensions, writable `storage/` directories, `CACHE_DRIVER=file` / `redis`, and optionally persists `.env`.
+2. **Default Theme & Appearance Customizer:** Configures default surface mode, accent palette, font style, navigation layout, and column structure with live preview (`ThemeToggle.js`).
+3. **Administrator Account:** Creates the primary Argon2id Super Administrator account with full RBAC permissions.
+4. **Active Extensions Selection:** Installs and attaches selected plugins in topological dependency order.
+5. **Entity Schema & Seeding:** Synchronizes all `BaseEntity` tables via `EntitySchemaSynchronizer` and runs `SeederRunner`, then writes `storage/cache/installed.json` to lock unauthenticated re-runs (`PermissionKey::EXTENSION_MANAGE` required afterwards).
+
+### 5.2 With SSH Access (VPS or SSH-enabled Hosting)
 
 Run migrations (and optional seeders) from the application root:
 
@@ -127,7 +134,7 @@ php bin/console migrate
 php bin/console db:seed
 ```
 
-### 5.2 Without SSH Access (phpMyAdmin SQL Import)
+### 5.3 Without SSH Access (phpMyAdmin SQL Import)
 
 If your shared host does not provide SSH access:
 1. Either run `php bin/console migrate` locally against a local MariaDB database and export a `.sql` dump via `mysqldump` / phpMyAdmin, **or**

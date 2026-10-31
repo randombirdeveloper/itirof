@@ -79,4 +79,9 @@ return [
     'enums.theme_column_layout.single' => 'Tek Sütun (Odak)',
     'enums.theme_column_layout.double' => 'Çift Sütun (Akış + Yan Panel)',
     'enums.theme_column_layout.triple' => 'Üç Sütun (Geniş Izgara)',
+    'enums.install_step.environment' => 'Ortam ve Hosting',
+    'enums.install_step.appearance' => 'Tema ve Görünüm',
+    'enums.install_step.admin' => 'Yönetici Hesabı',
+    'enums.install_step.extensions' => 'Aktif Eklentiler',
+    'enums.install_step.provision' => 'Tablolar ve Tohumlama',
 ];
