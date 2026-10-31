@@ -21,5 +21,6 @@ return [
         'preview_rss' => 'RSS Beslemesini Görüntüle',
         'preview_json' => 'JSON Beslemesini Görüntüle',
         'preview_og' => 'Örnek OG Kartı Önizlemesi',
+        'og_description' => 'Etkinleştirildiğinde sosyal platformlar (Twitter, Discord, Facebook, Telegram) paylaşılan itiraf ve sayfalar için otomatik olarak 1200x630 boyutunda dinamik görsel kartlar alır.',
     ],
 ];

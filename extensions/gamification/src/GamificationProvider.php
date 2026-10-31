@@ -23,6 +23,7 @@ use Extensions\Gamification\Controllers\GamificationController;
 use Extensions\Gamification\Enums\GamificationLang;
 use Extensions\Gamification\Enums\GamificationPermission;
 use Extensions\Gamification\Enums\GamificationRoute;
+use Extensions\Gamification\Listeners\GamificationKarmaListener;
 use Extensions\Gamification\Repositories\GamificationBadgeRepository;
 use Extensions\Gamification\Repositories\GamificationProfileRepository;
 use Extensions\Gamification\Seeders\GamificationDatabaseSeeder;
@@ -38,6 +39,7 @@ final class GamificationProvider implements ExtensionProviderInterface
         $container->singleton(GamificationBadgeRepository::class);
         $container->singleton(GamificationProfileRepository::class);
         $container->singleton(GamificationService::class);
+        $container->singleton(GamificationKarmaListener::class);
         $container->singleton(GamificationController::class);
         $container->singleton(GamificationAdminController::class);
         $container->singleton(GamificationDatabaseSeeder::class);
@@ -47,6 +49,7 @@ final class GamificationProvider implements ExtensionProviderInterface
 
     public function boot(ContainerInterface $container, HookDispatcherInterface $hooks): void
     {
+        $hooks->addAction('confession.created', GamificationKarmaListener::class, 50, self::EXTENSION_NAMESPACE);
         $hooks->addFilter(
             HookName::ADMIN_DASHBOARD_WIDGETS,
             static function (mixed $widgets) use ($container): array {

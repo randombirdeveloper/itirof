@@ -156,14 +156,15 @@ final readonly class CommentService
             $userId,
         ));
         if ($screening !== null) {
+            if ($screening->isRejected()) {
+                throw new \App\Exceptions\ValidationException(['body' => [LangKey::ERROR_VALIDATION->value]]);
+            }
             $cleanBody = $screening->maskedField('body', $cleanBody);
             $cleanAlias = $screening->maskedField('author_alias', $cleanAlias);
         }
         $requiresApproval = ($this->settings?->isModerationRequired() ?? false) || ($screening?->isFlagged() ?? false);
         $initialStatus = $requiresApproval ? CommentStatus::PENDING : CommentStatus::PUBLISHED;
-        $isOp = $this->settings !== null
-            ? $this->settings->verifyOpToken($confessionId, $dto->op_token)
-            : ($dto->op_token !== '' && hash_equals(hash_hmac('sha256', 'cf_op:' . $confessionId, 'itirof-op-token-v1'), trim($dto->op_token)));
+        $isOp = $this->settings !== null && $this->settings->verifyOpToken($confessionId, $dto->op_token);
 
         $comment = $this->comments->save(new Comment([
             ConfessionColumn::CONFESSION_ID->value => $confessionId,

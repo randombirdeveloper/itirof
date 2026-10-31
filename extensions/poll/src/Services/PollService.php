@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Extensions\Poll\Services;
 
 use App\Contracts\AuditLoggerInterface;
+use App\Contracts\HookDispatcherInterface;
 use App\Contracts\RouterInterface;
 use App\Contracts\SanitizerInterface;
 use App\Contracts\SluggerInterface;
@@ -42,6 +43,7 @@ final readonly class PollService
         private TranslatorInterface $translator,
         private AuditLoggerInterface $audit,
         private ?RouterInterface $router = null,
+        private ?HookDispatcherInterface $hooks = null,
     ) {}
 
     public function getSidebarPoll(string $slug, string $currentPage, string $componentScope, Locale $locale, ?string $voterFingerprint = null): ?array
@@ -148,6 +150,7 @@ final readonly class PollService
             ['extension' => PollProvider::VENDOR_NAMESPACE, 'action' => 'poll.vote', 'poll_id' => $pollId, 'option_id' => $optionId],
             $ip,
         );
+        $this->hooks?->dispatch('poll.voted', ['poll_id' => $pollId, 'option_id' => $optionId]);
 
         $reloaded = $this->polls->findById($pollId) ?? $poll;
 

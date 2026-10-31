@@ -5,6 +5,9 @@
         return;
     }
 
+    const scriptEl = document.currentScript || document.querySelector('script[data-endpoint]');
+    const configuredEndpoint = scriptEl ? scriptEl.getAttribute('data-endpoint') : '';
+
     const run = () => {
         const state = {
             cls: 0,
@@ -116,7 +119,10 @@
                 return;
             }
 
-            const endpoint = getPath().startsWith('/tr') ? '/tr/islemler/web-vitals' : '/en/actions/web-vitals';
+            const endpoint = configuredEndpoint || (document.querySelector('script[data-endpoint]') ? document.querySelector('script[data-endpoint]').getAttribute('data-endpoint') : '');
+            if (!endpoint) {
+                return;
+            }
             const payload = JSON.stringify({ metrics, path: getPath() });
 
             if (navigator.sendBeacon) {

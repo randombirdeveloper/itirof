@@ -32,6 +32,10 @@
                     </label>
                 </div>
             </div>
+            <div class="form-field">
+                <label>{{ t('ext.wordfilter.admin.action_mode', {}, 'vendor/wordfilter') }}</label>
+                {{ ui_select({name: 'action_mode', options: action_modes|default([]), selected: settings.action_mode|default('reject')}) }}
+            </div>
             <div>
                 {{ ui_button({type: 'submit', variant: 'secondary', icon: 'fa-solid fa-floppy-disk', label: t('ext.wordfilter.admin.save_settings_btn', {}, 'vendor/wordfilter')}) }}
             </div>

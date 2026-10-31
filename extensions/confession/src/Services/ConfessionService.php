@@ -96,7 +96,7 @@ final readonly class ConfessionService
 
     public function generateOpToken(int $confessionId): string
     {
-        return $this->settings !== null ? $this->settings->generateOpToken($confessionId) : hash_hmac('sha256', 'cf_op:' . $confessionId, 'itirof-op-token-v1');
+        return $this->settings !== null ? $this->settings->generateOpToken($confessionId) : '';
     }
 
     public function findDetailBySlug(string $slug, ?Locale $locale = null, bool $incrementView = false): ?array
@@ -189,9 +189,10 @@ final readonly class ConfessionService
             $userId,
         ));
         if ($screening !== null) {
-            $cleanTitle = $screening->maskedField('title', $cleanTitle);
-            $cleanBody = $screening->maskedField('body', $cleanBody);
-            $cleanAlias = $screening->maskedField('author_alias', $cleanAlias);
+            if ($screening->isRejected()) {
+                throw new ValidationException(['body' => [ConfessionLang::ERROR_INVALID_CATEGORY->value]]);
+            }
+            [$cleanTitle, $cleanBody, $cleanAlias] = [$screening->maskedField('title', $cleanTitle), $screening->maskedField('body', $cleanBody), $screening->maskedField('author_alias', $cleanAlias)];
         }
         $nextNumber = $this->confessions->nextSerialNumber();
         $requiresApproval = ($this->settings?->isModerationRequired() ?? false) || ($screening?->isFlagged() ?? false);
@@ -204,24 +205,20 @@ final readonly class ConfessionService
             ConfessionColumn::CATEGORY_ID->value => $category->id() ?? 1, ConfessionColumn::AUTHOR_ROLE_ID->value => $role->id() ?? 1,
             ConfessionColumn::AUTHOR_ALIAS->value => $cleanAlias, ConfessionColumn::TITLE->value => $cleanTitle,
             ConfessionColumn::EXCERPT->value => mb_substr($cleanBody, 0, 220), ConfessionColumn::BODY->value => $cleanBody,
-            ConfessionColumn::IS_STORY->value => 0, ConfessionColumn::STORY_MOOD->value => $mood->value,
-            ConfessionColumn::STORY_AVATAR_ICON->value => $role->iconClass(),
-            ConfessionColumn::IS_FEATURED->value => 0, ConfessionColumn::IS_EDITOR_PICK->value => 0,
-            ConfessionColumn::POPULAR_PERIOD->value => PopularPeriod::TODAY->value,
-            ConfessionColumn::VIEW_COUNT->value => 1, ConfessionColumn::UPVOTE_COUNT->value => 1,
-            ConfessionColumn::COMMENT_COUNT->value => 0, ConfessionColumn::SHARE_COUNT->value => 0,
-            ConfessionColumn::STATUS->value => $initialStatus->value,
-            ConfessionColumn::PUBLISHED_AT->value => $requiresApproval ? null : gmdate('c'),
-            ConfessionColumn::VERSION->value => 1,
+            ConfessionColumn::IS_STORY->value => 0, ConfessionColumn::STORY_MOOD->value => $mood->value, ConfessionColumn::STORY_AVATAR_ICON->value => $role->iconClass(),
+            ConfessionColumn::IS_FEATURED->value => 0, ConfessionColumn::IS_EDITOR_PICK->value => 0, ConfessionColumn::POPULAR_PERIOD->value => PopularPeriod::TODAY->value,
+            ConfessionColumn::VIEW_COUNT->value => 1, ConfessionColumn::UPVOTE_COUNT->value => 1, ConfessionColumn::COMMENT_COUNT->value => 0, ConfessionColumn::SHARE_COUNT->value => 0,
+            ConfessionColumn::STATUS->value => $initialStatus->value, ConfessionColumn::PUBLISHED_AT->value => $requiresApproval ? null : gmdate('c'), ConfessionColumn::VERSION->value => 1,
         ]));
 
         $confessionId = $confession->id() ?? 0;
         $this->attachParsedTags($confessionId, $dto->tags);
-        $this->hooks?->filter(self::HOOK_CONFESSION_CREATED, $confessionId, [
-            'confession_id' => $confessionId, 'serial_code' => $confession->serialCode(), 'status' => $initialStatus->value,
-            'poll_question' => $dto->poll_question, 'poll_options' => [$dto->poll_option_1, $dto->poll_option_2, $dto->poll_option_3, $dto->poll_option_4],
-            'locale' => $this->translator->locale()->value,
-        ]);
+        $hookPayload = [
+            'confession_id' => $confessionId, 'serial_code' => $confession->serialCode(), 'status' => $initialStatus->value, 'author_alias' => $cleanAlias,
+            'poll_question' => $dto->poll_question, 'poll_options' => [$dto->poll_option_1, $dto->poll_option_2, $dto->poll_option_3, $dto->poll_option_4], 'locale' => $this->translator->locale()->value,
+        ];
+        $this->hooks?->filter(self::HOOK_CONFESSION_CREATED, $confessionId, $hookPayload);
+        $this->hooks?->dispatch(self::HOOK_CONFESSION_CREATED, $hookPayload);
         $this->settings?->flushViewCache();
         $this->audit->record(SecurityEvent::EXTENSION_ACTION, $userId, ['extension' => ConfessionProvider::VENDOR_NAMESPACE, 'action' => 'confession.create', 'id' => $confessionId], $ip);
 

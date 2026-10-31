@@ -46,5 +46,6 @@ return [
     'ext.aimoderation.policy.reject' => 'Reject Submission',
     'ext.aimoderation.msg.settings_saved' => 'AI moderation settings saved.',
     'ext.aimoderation.msg.test_completed' => 'AI moderation test completed.',
+    'ext.aimoderation.admin.override_btn' => 'Override Decision',
     'ext.aimoderation.error.rejected' => 'Your submission was automatically rejected by AI safety screening (:category).',
 ];

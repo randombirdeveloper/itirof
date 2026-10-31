@@ -25,19 +25,9 @@ final readonly class WebVitalsActionController
     {
         $resolved = $dto;
         if (!$resolved instanceof RecordWebVitalsRequest || ($resolved->metric === '' && $resolved->metrics === [])) {
-            $raw = (string) $request->getBody();
-            $decoded = $raw !== '' ? json_decode($raw, true) : null;
-            if (is_array($decoded)) {
-                $allowed = array_intersect_key($decoded, array_flip(['path', 'metric', 'value', 'rating', 'metrics']));
-                $fromJson = $this->dtoFactory->fromArray(RecordWebVitalsRequest::class, $allowed);
-                if ($fromJson instanceof RecordWebVitalsRequest) {
-                    $resolved = $fromJson;
-                }
-            } elseif (!$resolved instanceof RecordWebVitalsRequest) {
-                $fromReq = $this->dtoFactory->fromRequest(RecordWebVitalsRequest::class, $request);
-                if ($fromReq instanceof RecordWebVitalsRequest) {
-                    $resolved = $fromReq;
-                }
+            $fromReq = $this->dtoFactory->fromRequest(RecordWebVitalsRequest::class, $request);
+            if ($fromReq instanceof RecordWebVitalsRequest) {
+                $resolved = $fromReq;
             }
         }
 

@@ -3,42 +3,50 @@
 {% block admin_content %}
     <div class="admin-grid-2">
         {% embed 'components/admin/panel-card.twig' with {
-            title: 'Full-Page Cache & Status',
+            title: t('ext.performance.admin.cache_section_title', {}, 'vendor/performance'),
             icon: 'fa-solid fa-bolt'
         } %}
             {% block panel_body %}
-                <div class="admin-kpi-row" style="display:flex;gap:1.5rem;margin-bottom:1.5rem;">
-                    <div class="admin-kpi-card" style="flex:1;background:var(--color-surface-sunken, #f8fafc);padding:1rem;border-radius:0.5rem;text-align:center;">
-                        <div style="font-size:0.875rem;color:var(--color-text-muted, #64748b);">Cache Hits</div>
-                        <div style="font-size:1.75rem;font-weight:700;color:var(--color-primary, #0ea5e9);">{{ cache_hits }}</div>
-                    </div>
-                    <div class="admin-kpi-card" style="flex:1;background:var(--color-surface-sunken, #f8fafc);padding:1rem;border-radius:0.5rem;text-align:center;">
-                        <div style="font-size:0.875rem;color:var(--color-text-muted, #64748b);">Cache Misses</div>
-                        <div style="font-size:1.75rem;font-weight:700;color:var(--color-text-muted, #64748b);">{{ cache_misses }}</div>
-                    </div>
-                    <div class="admin-kpi-card" style="flex:1;background:var(--color-surface-sunken, #f8fafc);padding:1rem;border-radius:0.5rem;text-align:center;">
-                        <div style="font-size:0.875rem;color:var(--color-text-muted, #64748b);">Hit Ratio</div>
-                        <div style="font-size:1.75rem;font-weight:700;color:var(--color-success, #10b981);">{{ cache_hit_ratio }}%</div>
-                    </div>
+                <div class="admin-stats-grid">
+                    {% include 'components/admin/stat-card.twig' with {
+                        key: 'cache_hits',
+                        label: t('ext.performance.admin.cache_hits', {}, 'vendor/performance'),
+                        value: cache_hits,
+                        icon: 'fa-solid fa-circle-check'
+                    } only %}
+                    {% include 'components/admin/stat-card.twig' with {
+                        key: 'cache_misses',
+                        label: t('ext.performance.admin.cache_misses', {}, 'vendor/performance'),
+                        value: cache_misses,
+                        icon: 'fa-solid fa-rotate'
+                    } only %}
+                    {% include 'components/admin/stat-card.twig' with {
+                        key: 'cache_hit_ratio',
+                        label: t('ext.performance.admin.cache_hit_ratio', {}, 'vendor/performance'),
+                        value: cache_hit_ratio ~ '%',
+                        icon: 'fa-solid fa-bolt'
+                    } only %}
                 </div>
 
-                <form method="post" action="{{ route('admin.performance.purge') }}">
+                <form method="post" action="{{ route('admin.performance.purge') }}" class="admin-form-grid">
                     {{ csrf() }}
-                    <p style="font-size:0.875rem;color:var(--color-text-muted, #64748b);margin-bottom:1rem;">
-                        Purging the full-page cache increments the active cache version and forces all anonymous pages to re-render fresh content.
+                    <p class="text-muted">
+                        {{ t('ext.performance.admin.purge_help', {}, 'vendor/performance') }}
                     </p>
-                    {{ ui_button({
-                        label: 'Purge Entire Page Cache',
-                        variant: 'danger',
-                        type: 'submit',
-                        icon: 'fa-solid fa-broom'
-                    }) }}
+                    <div class="admin-form-actions">
+                        {{ ui_button({
+                            label: t('ext.performance.admin.purge_btn', {}, 'vendor/performance'),
+                            variant: 'danger',
+                            type: 'submit',
+                            icon: 'fa-solid fa-broom'
+                        }) }}
+                    </div>
                 </form>
             {% endblock %}
         {% endembed %}
 
         {% embed 'components/admin/panel-card.twig' with {
-            title: 'Performance Settings',
+            title: t('ext.performance.admin.settings_section_title', {}, 'vendor/performance'),
             icon: 'fa-solid fa-gears'
         } %}
             {% block panel_body %}
@@ -48,12 +56,12 @@
                         name: 'page_cache_enabled',
                         value: '1',
                         checked: settings.page_cache_enabled|default('1') == '1',
-                        label: 'Enable Anonymous Full-Page Cache'
+                        label: t('ext.performance.admin.page_cache_enabled', {}, 'vendor/performance')
                     }) }}
 
                     {{ ui_input({
                         name: 'page_cache_ttl',
-                        label: 'Cache TTL in Seconds (Default: 3600)',
+                        label: t('ext.performance.admin.page_cache_ttl', {}, 'vendor/performance'),
                         type: 'number',
                         value: settings.page_cache_ttl|default('3600'),
                         required: true
@@ -63,26 +71,30 @@
                         name: 'speculation_rules_enabled',
                         value: '1',
                         checked: settings.speculation_rules_enabled|default('1') == '1',
-                        label: 'Enable Speculation Rules API (Chromium Prerendering)'
+                        label: t('ext.performance.admin.speculation_rules_enabled', {}, 'vendor/performance')
                     }) }}
 
-                    {{ ui_input({
+                    {{ ui_select({
                         name: 'speculation_mode',
-                        label: 'Speculation Mode (moderate, eager, conservative)',
+                        label: t('ext.performance.admin.speculation_mode', {}, 'vendor/performance'),
                         value: settings.speculation_mode|default('moderate'),
-                        required: true
+                        options: [
+                            { value: 'moderate', label: t('ext.performance.admin.mode_moderate', {}, 'vendor/performance') },
+                            { value: 'eager', label: t('ext.performance.admin.mode_eager', {}, 'vendor/performance') },
+                            { value: 'conservative', label: t('ext.performance.admin.mode_conservative', {}, 'vendor/performance') }
+                        ]
                     }) }}
 
                     {{ ui_checkbox({
                         name: 'web_vitals_enabled',
                         value: '1',
                         checked: settings.web_vitals_enabled|default('1') == '1',
-                        label: 'Enable Core Web Vitals RUM Beaconing'
+                        label: t('ext.performance.admin.web_vitals_enabled', {}, 'vendor/performance')
                     }) }}
 
                     <div class="admin-form-actions">
                         {{ ui_button({
-                            label: 'Save Performance Settings',
+                            label: t('ext.performance.admin.save_settings_btn', {}, 'vendor/performance'),
                             variant: 'primary',
                             type: 'submit',
                             icon: 'fa-solid fa-check'
@@ -93,91 +105,75 @@
         {% endembed %}
     </div>
 
-    <div style="margin-top:2rem;">
-        {% embed 'components/admin/panel-card.twig' with {
-            title: 'Real User Monitoring (RUM) — Core Web Vitals (p75 Score)',
-            icon: 'fa-solid fa-chart-line'
-        } %}
-            {% block panel_body %}
-                <div class="admin-table-wrapper">
-                    <table class="admin-table">
-                        <thead>
-                            <tr>
-                                <th>Metric</th>
-                                <th>p75 Value</th>
-                                <th>Good Samples</th>
-                                <th>Needs Improvement</th>
-                                <th>Poor Samples</th>
-                                <th>Total Samples</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {% for name, metric in vitals_summary %}
-                                <tr>
-                                    <td><strong>{{ name }}</strong></td>
-                                    <td>
-                                        {% if name == 'CLS' %}
-                                            {{ metric.p75|number_format(3) }}
-                                        {% else %}
-                                            {{ metric.p75|number_format(0) }} ms
-                                        {% endif %}
-                                    </td>
-                                    <td style="color:var(--color-success, #10b981);">{{ metric.good }}</td>
-                                    <td style="color:var(--color-warning, #f59e0b);">{{ metric.needs_improvement }}</td>
-                                    <td style="color:var(--color-danger, #ef4444);">{{ metric.poor }}</td>
-                                    <td>{{ metric.count }}</td>
-                                </tr>
-                            {% else %}
-                                <tr>
-                                    <td colspan="6" style="text-align:center;padding:1.5rem;">No Web Vitals telemetry beacons collected yet.</td>
-                                </tr>
-                            {% endfor %}
-                        </tbody>
-                    </table>
-                </div>
-            {% endblock %}
-        {% endembed %}
-    </div>
+    {% embed 'components/admin/panel-card.twig' with {
+        title: t('ext.performance.admin.rum_section_title', {}, 'vendor/performance'),
+        icon: 'fa-solid fa-chart-line'
+    } %}
+        {% block panel_body %}
+            {% embed 'components/admin/data-table.twig' with {
+                headers: [
+                    t('ext.performance.admin.col_metric', {}, 'vendor/performance'),
+                    t('ext.performance.admin.col_p75', {}, 'vendor/performance'),
+                    t('ext.performance.admin.col_good', {}, 'vendor/performance'),
+                    t('ext.performance.admin.col_needs_improvement', {}, 'vendor/performance'),
+                    t('ext.performance.admin.col_poor', {}, 'vendor/performance'),
+                    t('ext.performance.admin.col_total', {}, 'vendor/performance')
+                ],
+                rows: vitals_summary|default([])
+            } %}
+                {% block table_rows %}
+                    {% for name, metric in vitals_summary|default([]) %}
+                        <tr>
+                            <td><strong>{{ name }}</strong></td>
+                            <td>
+                                {% if name == 'CLS' %}
+                                    {{ metric.p75|number_format(3) }}
+                                {% else %}
+                                    {{ metric.p75|number_format(0) }} ms
+                                {% endif %}
+                            </td>
+                            <td><span class="badge badge-success">{{ metric.good }}</span></td>
+                            <td><span class="badge badge-warning">{{ metric.needs_improvement }}</span></td>
+                            <td><span class="badge badge-danger">{{ metric.poor }}</span></td>
+                            <td>{{ metric.count }}</td>
+                        </tr>
+                    {% endfor %}
+                {% endblock %}
+            {% endembed %}
+        {% endblock %}
+    {% endembed %}
 
-    <div style="margin-top:2rem;">
-        {% embed 'components/admin/panel-card.twig' with {
-            title: 'Recent Telemetry Beacons',
-            icon: 'fa-solid fa-clock-rotate-left'
-        } %}
-            {% block panel_body %}
-                <div class="admin-table-wrapper">
-                    <table class="admin-table">
-                        <thead>
-                            <tr>
-                                <th>Metric</th>
-                                <th>Value</th>
-                                <th>Rating</th>
-                                <th>Path</th>
-                                <th>Device</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {% for m in recent_metrics %}
-                                <tr>
-                                    <td><strong>{{ m.metricName() }}</strong></td>
-                                    <td>{{ m.metricValue() }}</td>
-                                    <td>
-                                        <span class="badge badge-{{ m.rating() == 'good' ? 'success' : (m.rating() == 'poor' ? 'danger' : 'warning') }}">
-                                            {{ m.rating() }}
-                                        </span>
-                                    </td>
-                                    <td><code>{{ m.path() }}</code></td>
-                                    <td>{{ m.device() }}</td>
-                                </tr>
-                            {% else %}
-                                <tr>
-                                    <td colspan="5" style="text-align:center;padding:1.5rem;">No telemetry beacons received yet.</td>
-                                </tr>
-                            {% endfor %}
-                        </tbody>
-                    </table>
-                </div>
-            {% endblock %}
-        {% endembed %}
-    </div>
+    {% embed 'components/admin/panel-card.twig' with {
+        title: t('ext.performance.admin.beacons_section_title', {}, 'vendor/performance'),
+        icon: 'fa-solid fa-clock-rotate-left'
+    } %}
+        {% block panel_body %}
+            {% embed 'components/admin/data-table.twig' with {
+                headers: [
+                    t('ext.performance.admin.col_metric', {}, 'vendor/performance'),
+                    t('ext.performance.admin.col_value', {}, 'vendor/performance'),
+                    t('ext.performance.admin.col_rating', {}, 'vendor/performance'),
+                    t('ext.performance.admin.col_path', {}, 'vendor/performance'),
+                    t('ext.performance.admin.col_device', {}, 'vendor/performance')
+                ],
+                rows: recent_metrics|default([])
+            } %}
+                {% block table_rows %}
+                    {% for m in recent_metrics|default([]) %}
+                        <tr>
+                            <td><strong>{{ m.metricName() }}</strong></td>
+                            <td>{{ m.metricValue() }}</td>
+                            <td>
+                                <span class="badge badge-{{ m.rating() == 'good' ? 'success' : (m.rating() == 'poor' ? 'danger' : 'warning') }}">
+                                    {{ m.rating() }}
+                                </span>
+                            </td>
+                            <td><code>{{ m.path() }}</code></td>
+                            <td>{{ m.device() }}</td>
+                        </tr>
+                    {% endfor %}
+                {% endblock %}
+            {% endembed %}
+        {% endblock %}
+    {% endembed %}
 {% endblock %}

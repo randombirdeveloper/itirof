@@ -38,7 +38,7 @@ final readonly class WebVitalsService
     {
         $path = $dto->path !== '' ? $dto->path : '/';
         if ($dto->metrics !== []) {
-            foreach ($dto->metrics as $item) {
+            foreach (array_slice($dto->metrics, 0, 10) as $item) {
                 if (!is_array($item)) {
                     continue;
                 }

@@ -12,7 +12,7 @@
                 {{ csrf() }}
                 {{ ui_select({name: 'network_mode', label: t('ext.franchise.setup_prompt'), options: network_modes, selected: settings.network_mode}) }}
                 {{ ui_input({name: 'root_domain', label: t('ext.franchise.root_domain_label'), value: settings.root_domain, required: true}) }}
-                {{ ui_input({name: 'reserved_subdomains', label: 'Reserved Subdomains', value: settings.reserved_subdomains}) }}
+                {{ ui_input({name: 'reserved_subdomains', label: t('ext.franchise.reserved_subdomains_label'), value: settings.reserved_subdomains}) }}
                 {{ ui_checkbox({name: 'allow_applications', label: t('ext.franchise.allow_applications_label'), checked: settings.allow_applications, value: '1', switch: true}) }}
                 {{ ui_button({label: t('ext.franchise.save_setup'), type: 'submit', variant: 'primary', icon: 'fa-solid fa-floppy-disk'}) }}
             </form>
@@ -42,46 +42,44 @@
         <h2 class="admin-card-title">{{ t('ext.franchise.sites_list_title') }}</h2>
     </header>
     <div class="admin-card-body">
-        <div class="admin-table-wrap">
-            <table class="admin-table">
-                <thead>
-                    <tr>
-                        <th>ID</th>
-                        <th>{{ t('ext.franchise.subdomain_label') }}</th>
-                        <th>{{ t('ext.franchise.title_label') }}</th>
-                        <th>Prefix</th>
-                        <th>{{ t('ext.franchise.owner_email_label') }}</th>
-                        <th>Status</th>
-                        <th>Actions</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for site in sites %}
-                    <tr>
-                        <td>#{{ site.id }}</td>
-                        <td><code>{{ site.fqdn }}</code></td>
-                        <td>{{ site.title }}</td>
-                        <td><code>{{ site.table_prefix }}</code></td>
-                        <td>{{ site.owner_email }}</td>
-                        <td><span class="badge">{{ t(site.status_label) }}</span></td>
-                        <td class="franchise-admin-actions">
-                            <form method="post" action="{{ route('ext.franchise.admin.site_status') }}" class="inline-form">
-                                {{ csrf() }}
-                                {{ ui_input({type: 'hidden', name: 'site_id', value: site.id}) }}
-                                {{ ui_select({name: 'status', options: status_options, selected: site.status}) }}
-                                {{ ui_button({label: t('ext.franchise.update_btn'), type: 'submit', variant: 'ghost', size: 'sm'}) }}
-                            </form>
-                            <form method="post" action="{{ route('ext.franchise.admin.sso') }}" class="inline-form">
-                                {{ csrf() }}
-                                {{ ui_input({type: 'hidden', name: 'site_id', value: site.id}) }}
-                                {{ ui_button({label: t('ext.franchise.manage_sso'), type: 'submit', variant: 'primary', size: 'sm', icon: 'fa-solid fa-key'}) }}
-                            </form>
-                        </td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
+        {% embed 'components/admin/data-table.twig' with {
+            headers: [
+                t('ext.franchise.col_id'),
+                t('ext.franchise.subdomain_label'),
+                t('ext.franchise.title_label'),
+                t('ext.franchise.col_prefix'),
+                t('ext.franchise.owner_email_label'),
+                t('ext.franchise.col_status'),
+                t('ext.franchise.col_actions')
+            ],
+            rows: sites|default([])
+        } %}
+            {% block table_rows %}
+                {% for site in sites|default([]) %}
+                <tr>
+                    <td>#{{ site.id }}</td>
+                    <td><code>{{ site.fqdn }}</code></td>
+                    <td>{{ site.title }}</td>
+                    <td><code>{{ site.table_prefix }}</code></td>
+                    <td>{{ site.owner_email }}</td>
+                    <td><span class="badge">{{ t(site.status_label) }}</span></td>
+                    <td class="franchise-admin-actions">
+                        <form method="post" action="{{ route('ext.franchise.admin.site_status') }}" class="inline-form">
+                            {{ csrf() }}
+                            {{ ui_input({type: 'hidden', name: 'site_id', value: site.id}) }}
+                            {{ ui_select({name: 'status', options: status_options, selected: site.status}) }}
+                            {{ ui_button({label: t('ext.franchise.update_btn'), type: 'submit', variant: 'ghost', size: 'sm'}) }}
+                        </form>
+                        <form method="post" action="{{ route('ext.franchise.admin.sso') }}" class="inline-form">
+                            {{ csrf() }}
+                            {{ ui_input({type: 'hidden', name: 'site_id', value: site.id}) }}
+                            {{ ui_button({label: t('ext.franchise.manage_sso'), type: 'submit', variant: 'primary', size: 'sm', icon: 'fa-solid fa-key'}) }}
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            {% endblock %}
+        {% endembed %}
     </div>
 </section>
 
@@ -90,52 +88,50 @@
         <h2 class="admin-card-title">{{ t('ext.franchise.applications_title') }}</h2>
     </header>
     <div class="admin-card-body">
-        <div class="admin-table-wrap">
-            <table class="admin-table">
-                <thead>
-                    <tr>
-                        <th>ID</th>
-                        <th>{{ t('ext.franchise.subdomain_label') }}</th>
-                        <th>{{ t('ext.franchise.title_label') }}</th>
-                        <th>{{ t('ext.franchise.applicant_email_label') }}</th>
-                        <th>Status</th>
-                        <th>Actions</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for app in applications %}
-                    <tr>
-                        <td>#{{ app.id }}</td>
-                        <td><code>{{ app.subdomain }}</code></td>
-                        <td>
-                            <strong>{{ app.title }}</strong>
-                            {% if app.message|default('') != '' %}
-                                <div class="text-muted">{{ app.message }}</div>
-                            {% endif %}
-                        </td>
-                        <td>{{ app.applicant_name|default('') }} ({{ app.applicant_email }})</td>
-                        <td><span class="badge">{{ t(app.status_label) }}</span></td>
-                        <td class="franchise-admin-actions">
-                            {% if app.status == 'pending' %}
-                            <form method="post" action="{{ route('ext.franchise.admin.application_review') }}" class="inline-form">
-                                {{ csrf() }}
-                                {{ ui_input({type: 'hidden', name: 'application_id', value: app.id}) }}
-                                {{ ui_input({type: 'hidden', name: 'decision', value: 'approved'}) }}
-                                {{ ui_button({label: t('ext.franchise.approve_btn'), type: 'submit', variant: 'primary', size: 'sm'}) }}
-                            </form>
-                            <form method="post" action="{{ route('ext.franchise.admin.application_review') }}" class="inline-form">
-                                {{ csrf() }}
-                                {{ ui_input({type: 'hidden', name: 'application_id', value: app.id}) }}
-                                {{ ui_input({type: 'hidden', name: 'decision', value: 'rejected'}) }}
-                                {{ ui_button({label: t('ext.franchise.reject_btn'), type: 'submit', variant: 'ghost', size: 'sm'}) }}
-                            </form>
-                            {% endif %}
-                        </td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
+        {% embed 'components/admin/data-table.twig' with {
+            headers: [
+                t('ext.franchise.col_id'),
+                t('ext.franchise.subdomain_label'),
+                t('ext.franchise.title_label'),
+                t('ext.franchise.applicant_email_label'),
+                t('ext.franchise.col_status'),
+                t('ext.franchise.col_actions')
+            ],
+            rows: applications|default([])
+        } %}
+            {% block table_rows %}
+                {% for app in applications|default([]) %}
+                <tr>
+                    <td>#{{ app.id }}</td>
+                    <td><code>{{ app.subdomain }}</code></td>
+                    <td>
+                        <strong>{{ app.title }}</strong>
+                        {% if app.message|default('') != '' %}
+                            <div class="text-muted">{{ app.message }}</div>
+                        {% endif %}
+                    </td>
+                    <td>{{ app.applicant_name|default('') }} ({{ app.applicant_email }})</td>
+                    <td><span class="badge">{{ t(app.status_label) }}</span></td>
+                    <td class="franchise-admin-actions">
+                        {% if app.status == 'pending' %}
+                        <form method="post" action="{{ route('ext.franchise.admin.application_review') }}" class="inline-form">
+                            {{ csrf() }}
+                            {{ ui_input({type: 'hidden', name: 'application_id', value: app.id}) }}
+                            {{ ui_input({type: 'hidden', name: 'decision', value: 'approved'}) }}
+                            {{ ui_button({label: t('ext.franchise.approve_btn'), type: 'submit', variant: 'primary', size: 'sm'}) }}
+                        </form>
+                        <form method="post" action="{{ route('ext.franchise.admin.application_review') }}" class="inline-form">
+                            {{ csrf() }}
+                            {{ ui_input({type: 'hidden', name: 'application_id', value: app.id}) }}
+                            {{ ui_input({type: 'hidden', name: 'decision', value: 'rejected'}) }}
+                            {{ ui_button({label: t('ext.franchise.reject_btn'), type: 'submit', variant: 'ghost', size: 'sm'}) }}
+                        </form>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            {% endblock %}
+        {% endembed %}
     </div>
 </section>
 {% endblock %}

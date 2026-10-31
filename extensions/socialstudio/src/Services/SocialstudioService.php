@@ -28,14 +28,17 @@ final readonly class SocialstudioService
     {
         $cleanRatio = $ratio === '1:1' ? '1:1' : '9:16';
         $height = $cleanRatio === '1:1' ? 1080 : 1920;
-        $safeQuote = htmlspecialchars($quote !== '' ? $quote : 'itirof #' . max(1, $targetId), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+        $cleanQuote = $quote !== '' ? $this->sanitizer->cleanText($quote) : 'itirof #' . max(1, $targetId);
+        $truncatedQuote = mb_substr($cleanQuote !== '' ? $cleanQuote : 'itirof #' . max(1, $targetId), 0, 240);
 
         $this->exports->save(new SocialstudioExport([
             SocialstudioColumn::TARGET_ID->value => max(1, $targetId),
             SocialstudioColumn::ASPECT_RATIO->value => $cleanRatio,
-            SocialstudioColumn::QUOTE_TEXT->value => mb_substr($safeQuote, 0, 240),
+            SocialstudioColumn::QUOTE_TEXT->value => $truncatedQuote,
             SocialstudioColumn::EXPORT_COUNT->value => 1,
         ]));
+
+        $safeQuote = htmlspecialchars($truncatedQuote, ENT_QUOTES | ENT_XML1 | ENT_SUBSTITUTE, 'UTF-8');
 
         return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 ' . $height . '" width="1080" height="' . $height . '">'
             . '<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#111827"/><stop offset="100%" stop-color="#e11d48"/></linearGradient></defs>'
@@ -82,6 +85,18 @@ final readonly class SocialstudioService
             }
         }
 
-        return ['templates' => $tpls];
+        $recentExports = [];
+        foreach ($this->exports->findRecent(10) as $exp) {
+            if ($exp instanceof SocialstudioExport) {
+                $recentExports[] = [
+                    'id' => (int) ($exp->id() ?? 0),
+                    'target_id' => $exp->targetId(),
+                    'aspect_ratio' => $exp->aspectRatio(),
+                    'quote_text' => $exp->quoteText(),
+                ];
+            }
+        }
+
+        return ['templates' => $tpls, 'exports' => $recentExports];
     }
 }

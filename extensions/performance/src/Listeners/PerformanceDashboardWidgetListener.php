@@ -8,36 +8,34 @@ use App\Contracts\FilterListenerInterface;
 use App\Contracts\TranslatorInterface;
 use App\DTO\Admin\DashboardWidget;
 use App\Hooks\HookContext;
-use Extensions\Performance\Enums\PerformanceIcon;
+use Extensions\Performance\Enums\PerformanceLang;
 use Extensions\Performance\Enums\PerformancePermission;
-use Extensions\Performance\Enums\PerformanceSettingKey;
-use Extensions\Performance\Repositories\PerformanceSettingRepository;
+use Extensions\Performance\Enums\PerformanceRoute;
+use Extensions\Performance\PerformanceProvider;
+use Extensions\Performance\Services\PageCacheService;
 
 final readonly class PerformanceDashboardWidgetListener implements FilterListenerInterface
 {
     public function __construct(
-        private PerformanceSettingRepository $settingRepo = new PerformanceSettingRepository(),
-        private ?TranslatorInterface $translator = null,
+        private PageCacheService $pageCache,
+        private TranslatorInterface $translator,
     ) {}
 
     public function filter(mixed $value, HookContext $context): mixed
     {
         $widgets = is_array($value) ? $value : [];
-        $settings = $this->settingRepo->getMap();
-        $hits = $this->settingRepo->num($settings, PerformanceSettingKey::CACHE_HITS->value, 0);
-        $misses = $this->settingRepo->num($settings, PerformanceSettingKey::CACHE_MISSES->value, 0);
-        $total = $hits + $misses;
-        $ratio = $total > 0 ? (int) round(($hits / $total) * 100) : 0;
+        $stats = $this->pageCache->getCacheStats();
+        $ratio = is_int($stats['ratio'] ?? null) ? $stats['ratio'] : 0;
 
         $widgets[] = new DashboardWidget(
             key: 'performance_cache_ratio',
-            label: $this->translator?->get('ext.performance.admin.cache_hit_ratio') ?? 'Cache Hit Ratio',
+            label: $this->translator->get(PerformanceLang::ADMIN_NAV_LABEL->value, [], null, PerformanceProvider::VENDOR_NAMESPACE),
             value: $ratio . '%',
-            icon: PerformanceIcon::BOLT->value,
+            icon: PerformanceRoute::ADMIN_INDEX->icon(),
             tone: 'success',
             permission: PerformancePermission::VIEW->value,
             priority: 45,
-            extensionNamespace: 'Extensions\\Performance',
+            extensionNamespace: PerformanceProvider::EXTENSION_NAMESPACE,
         );
 
         return $widgets;

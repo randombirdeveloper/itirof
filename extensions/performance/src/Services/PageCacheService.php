@@ -8,7 +8,12 @@ use App\Contracts\CacheStoreInterface;
 use App\Contracts\SessionInterface;
 use App\Enums\CacheKey;
 use App\Enums\SessionKey;
+use App\Enums\ThemeAccentPalette;
+use App\Enums\ThemeColumnLayout;
 use App\Enums\ThemeCookieKey;
+use App\Enums\ThemeFontStyle;
+use App\Enums\ThemeNavigationStyle;
+use App\Enums\ThemeSurfaceMode;
 use App\Support\HtmlMinifier;
 use Extensions\Performance\DTO\Request\UpdatePerformanceSettingsRequest;
 use Extensions\Performance\Enums\PerformanceSettingKey;
@@ -17,7 +22,7 @@ use Psr\Http\Message\ServerRequestInterface;
 
 final readonly class PageCacheService
 {
-    public const string CSRF_PLACEHOLDER = '<!--__PF_CSRF_TOKEN__-->';
+    public const string CSRF_PLACEHOLDER = '__PF_CSRF_TOKEN__';
     public const string NONCE_PLACEHOLDER = '__PF_CSP_NONCE__';
 
     public function __construct(
@@ -82,7 +87,7 @@ final readonly class PageCacheService
         );
     }
 
-    public function shouldCache(ServerRequestInterface $request): bool
+    public function shouldCache(ServerRequestInterface $request, ?SessionInterface $session = null): bool
     {
         if (strtoupper($request->getMethod()) !== 'GET') {
             return false;
@@ -93,7 +98,23 @@ final readonly class PageCacheService
             return false;
         }
 
-        if ($request->getAttribute('user') !== null || is_numeric($request->getAttribute('user_id'))) {
+        if (
+            $request->getAttribute('user') !== null
+            || $request->getAttribute('auth_user') !== null
+            || is_numeric($request->getAttribute('user_id'))
+            || is_numeric($request->getAttribute('auth_user_id'))
+        ) {
+            return false;
+        }
+
+        if (
+            $session !== null
+            && (
+                $session->get(SessionKey::USER_ID) !== null
+                || $session->get(SessionKey::AUTH_PENDING_USER) !== null
+                || $session->get(SessionKey::FLASH_MESSAGE) !== null
+            )
+        ) {
             return false;
         }
 
@@ -105,16 +126,31 @@ final readonly class PageCacheService
         $settings = $this->settingRepo->getMap();
         $version = $this->settingRepo->str($settings, PerformanceSettingKey::CACHE_VERSION->value, '1');
         $locale = is_string($request->getAttribute('locale')) ? (string) $request->getAttribute('locale') : '';
+        $host = strtolower($request->getUri()->getHost() !== '' ? $request->getUri()->getHost() : $request->getHeaderLine('Host'));
         $cookies = $request->getCookieParams();
-        $themeParts = [];
-        foreach (ThemeCookieKey::cases() as $cookieKey) {
-            $val = $cookies[$cookieKey->value] ?? '';
-            $themeParts[] = $cookieKey->value . '=' . (is_scalar($val) ? (string) $val : '');
-        }
-        $raw = $locale . ':' . $request->getUri()->getPath() . '?' . $request->getUri()->getQuery() . '|' . implode('&', $themeParts);
+        $themeParts = [
+            ThemeCookieKey::MODE->value . '=' . $this->validCookie($cookies, ThemeCookieKey::MODE, ThemeSurfaceMode::class),
+            ThemeCookieKey::ACCENT->value . '=' . $this->validCookie($cookies, ThemeCookieKey::ACCENT, ThemeAccentPalette::class),
+            ThemeCookieKey::FONT->value . '=' . $this->validCookie($cookies, ThemeCookieKey::FONT, ThemeFontStyle::class),
+            ThemeCookieKey::NAV->value . '=' . $this->validCookie($cookies, ThemeCookieKey::NAV, ThemeNavigationStyle::class),
+            ThemeCookieKey::COLUMNS->value . '=' . $this->validCookie($cookies, ThemeCookieKey::COLUMNS, ThemeColumnLayout::class),
+        ];
+        $raw = $host . ':' . $locale . ':' . $request->getUri()->getPath() . '?' . $request->getUri()->getQuery() . '|' . implode('&', $themeParts);
         $hash = hash('xxh128', $raw);
 
         return 'pf_pc_v' . $version . '_' . $hash;
+    }
+
+    private function validCookie(array $cookies, ThemeCookieKey $key, string $enumClass): string
+    {
+        $val = $cookies[$key->value] ?? null;
+        if (!is_string($val) || !is_subclass_of($enumClass, \BackedEnum::class)) {
+            return '';
+        }
+
+        $matched = $enumClass::tryFrom($val);
+
+        return $matched !== null ? (string) $matched->value : '';
     }
 
     public function liveHits(): int

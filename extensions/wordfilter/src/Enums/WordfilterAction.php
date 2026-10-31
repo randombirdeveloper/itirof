@@ -12,6 +12,10 @@ enum WordfilterAction: string
 
     public function label(): string
     {
-        return $this->value;
+        return match ($this) {
+            self::REJECT => 'ext.wordfilter.action.reject',
+            self::FLAG => 'ext.wordfilter.action.flag',
+            self::MASK => 'ext.wordfilter.action.mask',
+        };
     }
 }

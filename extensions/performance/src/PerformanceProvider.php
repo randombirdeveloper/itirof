@@ -98,31 +98,7 @@ final class PerformanceProvider implements ExtensionProviderInterface
 
         $hooks->addFilter(
             HookName::ADMIN_DASHBOARD_WIDGETS,
-            static function (mixed $widgets) use ($container): array {
-                $list = is_array($widgets) ? $widgets : [];
-                $settingsRepo = $container->get(PerformanceSettingRepository::class);
-                $translator = $container->get(TranslatorInterface::class);
-
-                if ($settingsRepo instanceof PerformanceSettingRepository && $translator instanceof TranslatorInterface) {
-                    $settings = $settingsRepo->getMap();
-                    $hits = $settingsRepo->num($settings, PerformanceSettingKey::CACHE_HITS->value, 0);
-                    $misses = $settingsRepo->num($settings, PerformanceSettingKey::CACHE_MISSES->value, 0);
-                    $total = $hits + $misses;
-                    $ratio = $total > 0 ? (int) round(($hits / $total) * 100) : 0;
-
-                    $list[] = new DashboardWidget(
-                        key: 'performance_cache_ratio',
-                        label: $translator->get(PerformanceLang::ADMIN_NAV_LABEL->value, [], null, self::VENDOR_NAMESPACE),
-                        value: $ratio . '%',
-                        icon: PerformanceRoute::ADMIN_INDEX->icon(),
-                        permission: PerformancePermission::VIEW->value,
-                        priority: 45,
-                        extensionNamespace: self::EXTENSION_NAMESPACE,
-                    );
-                }
-
-                return $list;
-            },
+            PerformanceDashboardWidgetListener::class,
             45,
             self::EXTENSION_NAMESPACE,
         );

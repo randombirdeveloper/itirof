@@ -8,6 +8,7 @@ use App\Config\ConfigRepository;
 use App\Contracts\CacheStoreInterface;
 use App\Contracts\ConfigInterface;
 use App\Contracts\ErrorHandlerInterface;
+use App\Contracts\HookDispatcherInterface;
 use App\Contracts\TranslatorInterface;
 use App\Enums\CacheKey;
 use App\Enums\ConfigKey;
@@ -30,6 +31,7 @@ final readonly class SettingService
         private SettingTranslationRepository $translations = new SettingTranslationRepository(),
         private ?ErrorHandlerInterface $errorHandler = null,
         private ConfigInterface $config = new ConfigRepository(),
+        private ?HookDispatcherInterface $hooks = null,
     ) {}
 
     public function all(?Locale $locale = null): array
@@ -101,6 +103,7 @@ final readonly class SettingService
             $this->cache->deleteScoped(CacheKey::VIEW, self::CACHE_ID_PREFIX . $loc->value);
         }
         $this->cache->incrementScoped(CacheKey::VIEW, 'cf_data_epoch', 86400);
+        $this->hooks?->dispatch('content.changed');
     }
 
     public function generateOpToken(int $confessionId): string

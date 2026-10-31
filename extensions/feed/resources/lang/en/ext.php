@@ -21,5 +21,6 @@ return [
         'preview_rss' => 'View RSS Feed',
         'preview_json' => 'View JSON Feed',
         'preview_og' => 'Preview Sample OG Card',
+        'og_description' => 'When enabled, social platforms (Twitter, Discord, Facebook, Telegram) automatically receive dynamic 1200x630 branded image cards for shared confessions and pages.',
     ],
 ];

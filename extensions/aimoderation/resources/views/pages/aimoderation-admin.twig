@@ -118,6 +118,12 @@
                         <span class="status-badge">{{ v.top_category }}: {{ v.max_score }}</span>
                         <span class="status-badge">{{ v.latency_ms }} ms</span>
                     </div>
+                    <form method="post" action="{{ aimoderation_override_url|default('') }}" class="composer-meta-row">
+                        {{ csrf() }}
+                        {{ ui_input({type: 'hidden', name: 'verdict_id', value: v.id}) }}
+                        {{ ui_select({name: 'decision', options: policies, selected: v.decision}) }}
+                        {{ ui_button({type: 'submit', variant: 'ghost', size: 'sm', icon: 'fa-solid fa-gavel', label: t('ext.aimoderation.admin.override_btn', {}, 'vendor/aimoderation')}) }}
+                    </form>
                 </div>
             {% endfor %}
         </div>

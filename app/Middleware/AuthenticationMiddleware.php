@@ -34,6 +34,7 @@ final readonly class AuthenticationMiddleware implements MiddlewareInterface
             $request = $request
                 ->withAttribute('auth_user', $user)
                 ->withAttribute('user_id', $user->id())
+                ->withAttribute('auth_user_id', $user->id())
                 ->withAttribute('user_locale', $user->locale()->value);
             $locale = $this->localeResolver->resolve($request);
             $request = $request->withAttribute(RouteParam::LOCALE->value, $locale->value);
@@ -44,7 +45,8 @@ final readonly class AuthenticationMiddleware implements MiddlewareInterface
         } else {
             $request = $request
                 ->withoutAttribute('auth_user')
-                ->withoutAttribute('user_id');
+                ->withoutAttribute('user_id')
+                ->withoutAttribute('auth_user_id');
         }
 
         if ($request->getAttribute('require_auth', false) === true && $user === null) {

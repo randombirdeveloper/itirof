@@ -15,7 +15,11 @@
     "gamification.manage"
   ],
   "hooks": {
-    "actions": {},
+    "actions": {
+      "confession.created": [
+        "Extensions\\Gamification\\Listeners\\GamificationKarmaListener"
+      ]
+    },
     "filters": {}
   },
   "migrations": "database/migrations",

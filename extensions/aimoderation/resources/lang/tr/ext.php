@@ -46,5 +46,6 @@ return [
     'ext.aimoderation.policy.reject' => 'Gönderiyi Reddet',
     'ext.aimoderation.msg.settings_saved' => 'Yapay zeka moderasyon ayarları kaydedildi.',
     'ext.aimoderation.msg.test_completed' => 'Yapay zeka moderasyon testi tamamlandı.',
+    'ext.aimoderation.admin.override_btn' => 'Kararı Değiştir',
     'ext.aimoderation.error.rejected' => 'Gönderiniz yapay zeka güvenlik denetimi tarafından uygunsuz bulunduğu için otomatik olarak reddedildi (:category).',
 ];

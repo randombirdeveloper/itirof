@@ -124,4 +124,43 @@ final class CampusExpansionExtensionsFeatureTest extends TestCase
         $this->expectException(\App\Exceptions\NotFoundException::class);
         $versus->vote(new VoteVersusDuelRequest(999999, 'a'), 'voter-hash-missing');
     }
+
+    public function testCampusExpansionAdminTemplatesAndControllersRenderAndKarmaHookWorks(): void
+    {
+        (new GamificationDatabaseSeeder())->run();
+        $hooks = $this->app->container()->get(\App\Contracts\HookDispatcherInterface::class);
+        self::assertInstanceOf(\App\Contracts\HookDispatcherInterface::class, $hooks);
+        $hooks->dispatch('confession.created', ['author_alias' => 'KarmaTestUser']);
+
+        $gamificationAdmin = $this->app->container()->get(\Extensions\Gamification\Controllers\GamificationAdminController::class);
+        self::assertInstanceOf(\Extensions\Gamification\Controllers\GamificationAdminController::class, $gamificationAdmin);
+        $adminHtml = (string) $gamificationAdmin->index()->getBody();
+        self::assertStringContainsString('KarmaTestUser', $adminHtml);
+        self::assertStringContainsString('GeceBaykusu', $adminHtml);
+
+        $studioController = $this->app->container()->get(\Extensions\Socialstudio\Controllers\SocialstudioController::class);
+        self::assertInstanceOf(\Extensions\Socialstudio\Controllers\SocialstudioController::class, $studioController);
+        $cardReq = (new \App\Http\Message\ServerRequest('GET', 'http://localhost/en/social-studio/card/77?ratio=1:1&quote=A%27B', ['Host' => 'localhost']))
+            ->withQueryParams(['ratio' => '1:1', 'quote' => "A'B"])
+            ->withAttribute('route_params', ['id' => '77']);
+        $cardRes = $studioController->card($cardReq);
+        $svg = (string) $cardRes->getBody();
+        self::assertStringContainsString('itirof #77', $svg);
+
+        $studioService = $this->app->container()->get(SocialstudioService::class);
+        self::assertInstanceOf(SocialstudioService::class, $studioService);
+        $adminList = $studioService->listForAdmin();
+        $exports = is_array($adminList['exports'] ?? null) ? $adminList['exports'] : [];
+        self::assertNotEmpty($exports);
+        $firstExport = is_array($exports[0] ?? null) ? $exports[0] : [];
+        self::assertSame("A'B", $firstExport['quote_text'] ?? '');
+
+        $studioAdmin = $this->app->container()->get(\Extensions\Socialstudio\Controllers\SocialstudioAdminController::class);
+        self::assertInstanceOf(\Extensions\Socialstudio\Controllers\SocialstudioAdminController::class, $studioAdmin);
+        self::assertSame(200, $studioAdmin->index()->getStatusCode());
+
+        $versusAdmin = $this->app->container()->get(\Extensions\Versus\Controllers\VersusAdminController::class);
+        self::assertInstanceOf(\Extensions\Versus\Controllers\VersusAdminController::class, $versusAdmin);
+        self::assertSame(200, $versusAdmin->index()->getStatusCode());
+    }
 }

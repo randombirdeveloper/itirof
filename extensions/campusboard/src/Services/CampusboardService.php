@@ -58,6 +58,9 @@ final readonly class CampusboardService
             $this->translator?->locale() ?? Locale::EN,
         ));
         if ($screening !== null) {
+            if ($screening->isRejected()) {
+                throw new \App\Exceptions\ValidationException(['description' => [LangKey::ERROR_VALIDATION->value]]);
+            }
             $cleanTitle = $screening->maskedField('title', $cleanTitle);
             $cleanDesc = $screening->maskedField('description', $cleanDesc);
             $cleanLoc = $screening->maskedField('location', $cleanLoc);

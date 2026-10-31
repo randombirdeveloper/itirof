@@ -76,6 +76,9 @@ final readonly class AskboxService
             $this->translator?->locale() ?? Locale::EN,
         ));
         if ($screening !== null) {
+            if ($screening->isRejected()) {
+                throw new \App\Exceptions\ValidationException(['answer_text' => [LangKey::ERROR_VALIDATION->value]]);
+            }
             $cleanAlias = $screening->maskedField('author_alias', $cleanAlias);
             $cleanAnswer = $screening->maskedField('answer_text', $cleanAnswer);
         }
@@ -106,6 +109,9 @@ final readonly class AskboxService
             $this->translator?->locale() ?? Locale::EN,
         ));
         if ($screening !== null) {
+            if ($screening->isRejected()) {
+                throw new \App\Exceptions\ValidationException(['question_text' => [LangKey::ERROR_VALIDATION->value]]);
+            }
             $clean = $screening->maskedField('question_text', $clean);
         }
         $slug = 'ask-' . time() . '-' . $this->slugger->slugify(mb_substr($clean, 0, 50));

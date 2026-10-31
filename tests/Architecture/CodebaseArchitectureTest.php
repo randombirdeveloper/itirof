@@ -215,6 +215,7 @@ final class CodebaseArchitectureTest extends TestCase
                     self::assertStringNotContainsString('<?', $content, $file);
                     self::assertStringNotContainsString('{#', $content, $file);
                     self::assertStringNotContainsString('<!--', $content, $file);
+                    self::assertDoesNotMatchRegularExpression('/\bstyle\s*=|<style\b|\bon[a-z]+\s*=/i', $content, 'Inline style or event handler forbidden in ' . $file);
                     if (!str_starts_with($file, $formDir)) {
                         self::assertDoesNotMatchRegularExpression('/<(?:input|textarea|select)\b|<button[^>]*\btype=["\']submit["\']/i', $content, 'Raw form tag outside components/form in ' . $file);
                     }

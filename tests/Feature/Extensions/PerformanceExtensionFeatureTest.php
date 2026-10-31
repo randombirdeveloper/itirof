@@ -237,5 +237,39 @@ final class PerformanceExtensionFeatureTest extends TestCase
             ->withCookieParams([\App\Enums\ThemeCookieKey::MODE->value => 'light']);
 
         self::assertNotSame($cacheService->resolveCacheKey($darkReq), $cacheService->resolveCacheKey($lightReq));
+
+        $evil1 = (new ServerRequest('GET', 'http://localhost/en/explore', ['Host' => 'localhost']))
+            ->withCookieParams([\App\Enums\ThemeCookieKey::MODE->value => 'random-buster-1']);
+        $evil2 = (new ServerRequest('GET', 'http://localhost/en/explore', ['Host' => 'localhost']))
+            ->withCookieParams([\App\Enums\ThemeCookieKey::MODE->value => 'random-buster-2']);
+        self::assertSame($cacheService->resolveCacheKey($evil1), $cacheService->resolveCacheKey($evil2));
+
+        $hostA = new ServerRequest('GET', 'http://ege.localhost/en/explore', ['Host' => 'ege.localhost']);
+        $hostB = new ServerRequest('GET', 'http://itu.localhost/en/explore', ['Host' => 'itu.localhost']);
+        self::assertNotSame($cacheService->resolveCacheKey($hostA), $cacheService->resolveCacheKey($hostB));
+
+        $session = $this->app->container()->get(SessionInterface::class);
+        self::assertInstanceOf(SessionInterface::class, $session);
+        $session->set(SessionKey::FLASH_MESSAGE, 'Saved');
+        self::assertFalse($cacheService->shouldCache($hostA, $session));
+        $session->remove(SessionKey::FLASH_MESSAGE);
+        self::assertTrue($cacheService->shouldCache($hostA, $session));
+
+        $specService = $this->app->container()->get(\Extensions\Performance\Services\SpeculationRulesService::class);
+        self::assertInstanceOf(\Extensions\Performance\Services\SpeculationRulesService::class, $specService);
+        $specScript = $specService->renderScript('nonce-1');
+        self::assertStringContainsString('/*admin*', $specScript);
+        self::assertStringContainsString('/*yonetim*', $specScript);
+        self::assertStringContainsString('/*kurulum*', $specScript);
+
+        $controller = $this->app->container()->get(WebVitalsActionController::class);
+        self::assertInstanceOf(WebVitalsActionController::class, $controller);
+        $badReq = new ServerRequest('POST', 'http://localhost/en/actions/web-vitals', [
+            'Host' => 'localhost',
+            'Content-Type' => 'application/json',
+        ], new Stream('{"metric":"LCP","value":"100","unknown_evil_field":"1"}'));
+
+        $this->expectException(\App\Exceptions\ValidationException::class);
+        $controller->record($badReq);
     }
 }

@@ -74,6 +74,9 @@ final readonly class VersusService
             $this->translator?->locale() ?? Locale::EN,
         ));
         if ($screening !== null) {
+            if ($screening->isRejected()) {
+                throw new \App\Exceptions\ValidationException(['title' => [LangKey::ERROR_VALIDATION->value]]);
+            }
             $title = $screening->maskedField('title', $title);
             $optionA = $screening->maskedField('option_a', $optionA);
             $optionB = $screening->maskedField('option_b', $optionB);

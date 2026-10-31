@@ -54,10 +54,10 @@
                     t('ext.socialstudio.admin.preset_label', {}, 'vendor/socialstudio'),
                     t('ext.socialstudio.admin.preview_label', {}, 'vendor/socialstudio')
                 ],
-                items: templates|default([])
+                rows: templates|default([])
             } %}
                 {% block table_rows %}
-                    {% for tpl in items %}
+                    {% for tpl in rows %}
                         <tr>
                             <td>{{ tpl.id }}</td>
                             <td>{{ tpl.title }}</td>

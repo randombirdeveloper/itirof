@@ -25,6 +25,15 @@ final class GamificationProfileRepository extends BaseRepository
             ->findAll();
     }
 
+    public function findByAliasName(string $aliasName): ?GamificationProfile
+    {
+        $row = $this->query()
+            ->where(GamificationColumn::ALIAS_NAME, $aliasName)
+            ->first();
+
+        return $row instanceof GamificationProfile ? $row : null;
+    }
+
     public function save(GamificationProfile $profile): GamificationProfile
     {
         return $profile->save();

@@ -39,40 +39,31 @@ final readonly class SpeculationRulesService
             default => 'conservative',
         };
 
+        $conditions = [
+            ['href_matches' => '/*'],
+            ['not' => ['href_matches' => '/*admin*']],
+            ['not' => ['href_matches' => '/*yonetim*']],
+            ['not' => ['href_matches' => '/*install*']],
+            ['not' => ['href_matches' => '/*kurulum*']],
+            ['not' => ['href_matches' => '/*actions*']],
+            ['not' => ['href_matches' => '/*islemler*']],
+            ['not' => ['href_matches' => '/*api*']],
+            ['not' => ['href_matches' => '/*logout*']],
+            ['not' => ['href_matches' => '/*cikis*']],
+        ];
+
         $rules = [
             'prefetch' => [
                 [
                     'source' => 'document',
-                    'where' => [
-                        'and' => [
-                            ['href_matches' => '/*'],
-                            ['not' => ['href_matches' => '/admin*']],
-                            ['not' => ['href_matches' => '/yonetim*']],
-                            ['not' => ['href_matches' => '/actions*']],
-                            ['not' => ['href_matches' => '/islemler*']],
-                            ['not' => ['href_matches' => '/api*']],
-                            ['not' => ['href_matches' => '/*logout*']],
-                            ['not' => ['href_matches' => '/*cikis*']],
-                        ],
-                    ],
+                    'where' => ['and' => $conditions],
                     'eagerness' => $eagerness,
                 ],
             ],
             'prerender' => [
                 [
                     'source' => 'document',
-                    'where' => [
-                        'and' => [
-                            ['href_matches' => '/*'],
-                            ['not' => ['href_matches' => '/admin*']],
-                            ['not' => ['href_matches' => '/yonetim*']],
-                            ['not' => ['href_matches' => '/actions*']],
-                            ['not' => ['href_matches' => '/islemler*']],
-                            ['not' => ['href_matches' => '/api*']],
-                            ['not' => ['href_matches' => '/*logout*']],
-                            ['not' => ['href_matches' => '/*cikis*']],
-                        ],
-                    ],
+                    'where' => ['and' => $conditions],
                     'eagerness' => 'conservative',
                 ],
             ],

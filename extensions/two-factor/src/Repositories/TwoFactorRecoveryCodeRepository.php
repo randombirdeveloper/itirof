@@ -34,6 +34,28 @@ final class TwoFactorRecoveryCodeRepository extends BaseRepository
             ->count();
     }
 
+    public function countUnusedByUserIds(array $userIds): array
+    {
+        $ids = array_values(array_unique(array_filter($userIds, static fn(mixed $id): bool => is_int($id) && $id > 0)));
+        if ($ids === []) {
+            return [];
+        }
+
+        $counts = [];
+        $rows = $this->query()
+            ->whereIn(TwoFactorColumn::USER_ID, $ids)
+            ->where(TwoFactorColumn::IS_USED, 0)
+            ->findAll();
+        foreach ($rows as $row) {
+            if ($row instanceof TwoFactorRecoveryCode) {
+                $uid = $row->userId();
+                $counts[$uid] = ($counts[$uid] ?? 0) + 1;
+            }
+        }
+
+        return $counts;
+    }
+
     public function save(TwoFactorRecoveryCode $code): TwoFactorRecoveryCode
     {
         return $code->save();

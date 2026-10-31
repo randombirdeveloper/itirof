@@ -18,6 +18,7 @@ use Extensions\Wordfilter\DTO\Request\StoreWordfilterTermRequest;
 use Extensions\Wordfilter\DTO\Request\ToggleWordfilterTermRequest;
 use Extensions\Wordfilter\DTO\Request\UpdateWordfilterSettingsRequest;
 use Extensions\Wordfilter\DTO\Response\WordfilterActionResponse;
+use Extensions\Wordfilter\Enums\WordfilterAction;
 use Extensions\Wordfilter\Enums\WordfilterLang;
 use Extensions\Wordfilter\Enums\WordfilterMatchMode;
 use Extensions\Wordfilter\Enums\WordfilterRoute;
@@ -58,11 +59,15 @@ final readonly class WordfilterAdminController
                 'terms' => $data['terms'] ?? [],
                 'recent_hits' => $data['recent_hits'] ?? [],
                 'total_hits' => $data['total_hits'] ?? 0,
-                'settings' => $data['settings'] ?? ['enabled' => true, 'reveal_term' => true],
+                'settings' => $data['settings'] ?? ['enabled' => true, 'reveal_term' => true, 'action_mode' => 'reject'],
                 'match_modes' => array_map(fn(WordfilterMatchMode $m): array => [
                     'value' => $m->value,
                     'label' => $this->translator->get($m->label(), [], $locale, WordfilterProvider::VENDOR_NAMESPACE),
                 ], WordfilterMatchMode::cases()),
+                'action_modes' => array_map(fn(WordfilterAction $a): array => [
+                    'value' => $a->value,
+                    'label' => $this->translator->get($a->label(), [], $locale, WordfilterProvider::VENDOR_NAMESPACE),
+                ], WordfilterAction::cases()),
             ],
         );
     }

@@ -9,6 +9,7 @@ use App\Contracts\SessionInterface;
 use App\Enums\HttpStatus;
 use App\Enums\MiddlewareGroup;
 use App\Enums\MiddlewareName;
+use App\Enums\SessionKey;
 use App\Http\Message\Response;
 use App\Http\Message\Stream;
 use Extensions\Performance\Services\PageCacheService;
@@ -27,7 +28,7 @@ final readonly class PageCacheMiddleware implements MiddlewareInterface
 
     public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
     {
-        if (!$this->pageCache->shouldCache($request)) {
+        if (!$this->pageCache->shouldCache($request, $this->session)) {
             return $handler->handle($request);
         }
 
@@ -44,8 +45,11 @@ final readonly class PageCacheMiddleware implements MiddlewareInterface
 
         $response = $handler->handle($request);
 
-        if ($response->getStatusCode() === HttpStatus::OK->value
-            && str_contains($response->getHeaderLine('Content-Type'), 'text/html')) {
+        if (
+            $response->getStatusCode() === HttpStatus::OK->value
+            && str_contains($response->getHeaderLine('Content-Type'), 'text/html')
+            && $this->session?->get(SessionKey::FLASH_MESSAGE) === null
+        ) {
             $body = (string) $response->getBody();
             $this->pageCache->store($key, $body, $this->session, $nonce);
 

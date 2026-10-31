@@ -48,10 +48,10 @@
                     t('ext.versus.admin.option_a_label', {}, 'vendor/versus'),
                     t('ext.versus.admin.option_b_label', {}, 'vendor/versus')
                 ],
-                items: duels|default([])
+                rows: duels|default([])
             } %}
                 {% block table_rows %}
-                    {% for d in items %}
+                    {% for d in rows %}
                         <tr>
                             <td>{{ d.id }}</td>
                             <td>{{ d.title }}</td>

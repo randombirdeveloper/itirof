@@ -26,8 +26,22 @@ final readonly class RequestDtoFactory
     public function fromRequest(string $dtoClass, ServerRequestInterface $request): object
     {
         $query = $request->getQueryParams();
+        if ($query === [] && $request->getUri()->getQuery() !== '') {
+            $parsedQuery = [];
+            parse_str($request->getUri()->getQuery(), $parsedQuery);
+            $query = $parsedQuery;
+        }
         $parsed = $request->getParsedBody();
         $body = is_array($parsed) ? $parsed : [];
+        if ($body === []) {
+            $rawBody = trim((string) $request->getBody());
+            if (str_starts_with($rawBody, '{')) {
+                $decoded = json_decode($rawBody, true);
+                if (is_array($decoded)) {
+                    $body = $decoded;
+                }
+            }
+        }
         unset($body['_csrf']);
         $routeParams = $request->getAttribute('route_params');
         $params = is_array($routeParams) ? $routeParams : [];

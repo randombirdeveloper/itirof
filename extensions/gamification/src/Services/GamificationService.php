@@ -74,4 +74,38 @@ final readonly class GamificationService
             'min_karma' => $saved->minKarma(),
         ];
     }
+
+    public function awardKarma(string $aliasName, int $points = 10): ?GamificationProfile
+    {
+        $cleanAlias = $this->sanitizer->cleanText($aliasName);
+        if ($cleanAlias === '') {
+            return null;
+        }
+
+        $profile = $this->profiles->findByAliasName($cleanAlias);
+        $newKarma = ($profile instanceof GamificationProfile ? $profile->karmaPoints() : 0) + max(1, $points);
+        $bestBadge = $profile instanceof GamificationProfile ? $profile->badgeSlug() : 'newcomer';
+
+        foreach ($this->badges->findAllOrdered() as $badge) {
+            if ($badge instanceof GamificationBadge && $badge->minKarma() <= $newKarma) {
+                $bestBadge = $badge->slug();
+            }
+        }
+
+        if ($profile instanceof GamificationProfile) {
+            $profile->fill([
+                GamificationColumn::KARMA_POINTS->value => $newKarma,
+                GamificationColumn::BADGE_SLUG->value => $bestBadge,
+            ]);
+
+            return $this->profiles->save($profile);
+        }
+
+        return $this->profiles->save(new GamificationProfile([
+            GamificationColumn::ALIAS_NAME->value => $cleanAlias,
+            GamificationColumn::KARMA_POINTS->value => $newKarma,
+            GamificationColumn::STREAK_DAYS->value => 1,
+            GamificationColumn::BADGE_SLUG->value => $bestBadge,
+        ]));
+    }
 }

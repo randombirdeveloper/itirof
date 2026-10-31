@@ -162,15 +162,24 @@ final readonly class TwoFactorService
 
     public function adminSummary(): array
     {
+        $confirmed = $this->secrets->listConfirmed(50);
+        $userIds = [];
+        foreach ($confirmed as $row) {
+            if ($row instanceof TwoFactorSecret) {
+                $userIds[] = $row->userId();
+            }
+        }
+        $unusedCounts = $this->recoveryCodes->countUnusedByUserIds($userIds);
+
         $enrolled = [];
-        foreach ($this->secrets->listConfirmed(50) as $row) {
+        foreach ($confirmed as $row) {
             if ($row instanceof TwoFactorSecret) {
                 $uid = $row->userId();
                 $enrolled[] = [
                     'id' => (int) ($row->id() ?? 0),
                     'user_id' => $uid,
                     'confirmed_at' => $row->confirmedAt() ?? $row->createdAt(),
-                    'unused_recovery_codes' => $this->recoveryCodes->countUnusedForUser($uid),
+                    'unused_recovery_codes' => $unusedCounts[$uid] ?? 0,
                 ];
             }
         }
