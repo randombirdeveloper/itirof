@@ -14,20 +14,18 @@ use App\Enums\ConfigKey;
 use App\Enums\Environment;
 use App\Enums\HttpStatus;
 use App\Enums\LangKey;
-use App\Enums\Locale;
 use App\Exceptions\CacheException;
 use DateInterval;
-use DateTimeImmutable;
 use Redis;
 use Throwable;
 
 final class RedisCache implements CacheStoreInterface
 {
+    use CacheStoreTrait;
+
     private static array $sharedValues = [];
     private static array $sharedExpires = [];
     private ?object $connection = null;
-    private string $host = 'localhost';
-    private Locale $locale = Locale::EN;
 
     public function __construct(
         private readonly ConfigInterface $config = new ConfigRepository(),
@@ -36,28 +34,6 @@ final class RedisCache implements CacheStoreInterface
         private readonly ?SiteContextInterface $siteContext = null,
     ) {
         $this->connection = $client;
-    }
-
-    public function setContext(string $host, Locale $locale): void
-    {
-        $trimmed = strtolower(trim($host));
-        $this->host = $trimmed !== '' ? $trimmed : 'localhost';
-        $this->locale = $locale;
-    }
-
-    public function setScoped(CacheKey $prefix, string $identifier, mixed $value, ?int $ttlSeconds = null): bool
-    {
-        return $this->set($prefix->build($identifier, $this->host, $this->locale), $value, $ttlSeconds);
-    }
-
-    public function getScoped(CacheKey $prefix, string $identifier, mixed $default = null): mixed
-    {
-        return $this->get($prefix->build($identifier, $this->host, $this->locale), $default);
-    }
-
-    public function deleteScoped(CacheKey $prefix, string $identifier): bool
-    {
-        return $this->delete($prefix->build($identifier, $this->host, $this->locale));
     }
 
     public function incrementScoped(CacheKey $prefix, string $identifier, int $ttlSeconds = 60): int
@@ -98,11 +74,10 @@ final class RedisCache implements CacheStoreInterface
             return is_string($raw) ? $this->decode($raw, $default) : (is_int($raw) ? $raw : $default);
         }
         $slot = $this->slotKey($key);
-        if ($this->evictIfExpired($slot) || !isset(self::$sharedValues[$slot])) {
-            return $default;
-        }
 
-        return is_string(self::$sharedValues[$slot]) ? $this->decode(self::$sharedValues[$slot], $default) : $default;
+        return (!$this->evictIfExpired($slot) && isset(self::$sharedValues[$slot]) && is_string(self::$sharedValues[$slot]))
+            ? $this->decode(self::$sharedValues[$slot], $default)
+            : $default;
     }
 
     public function set(string $key, mixed $value, null|int|DateInterval $ttl = null): bool
@@ -143,10 +118,34 @@ final class RedisCache implements CacheStoreInterface
 
             return true;
         }
-        $slot = $this->slotKey($key);
-        unset(self::$sharedValues[$slot], self::$sharedExpires[$slot]);
+        self::evictSlot($this->slotKey($key));
 
         return true;
+    }
+
+    public function deleteByPrefix(string $prefix): int
+    {
+        $clean = trim($prefix);
+        if ($clean === '') {
+            return 0;
+        }
+        $client = $this->resolveClient();
+        if ($client !== null && method_exists($client, 'keys') && method_exists($client, 'del')) {
+            $keys = $client->keys($this->clientKey($clean) . '*');
+            is_array($keys) && $keys !== [] && $client->del($keys);
+
+            return is_array($keys) ? count($keys) : 0;
+        }
+        $fullPrefix = $this->slotKey($clean);
+        $removed = 0;
+        foreach (array_keys(self::$sharedValues) as $slot) {
+            if (is_string($slot) && str_starts_with($slot, $fullPrefix)) {
+                self::evictSlot($slot);
+                ++$removed;
+            }
+        }
+
+        return $removed;
     }
 
     public function clear(): bool
@@ -168,37 +167,7 @@ final class RedisCache implements CacheStoreInterface
         }
         $prefix = $this->namespacePrefix();
         foreach (array_keys(self::$sharedValues) as $slot) {
-            if (is_string($slot) && str_starts_with($slot, $prefix)) {
-                unset(self::$sharedValues[$slot], self::$sharedExpires[$slot]);
-            }
-        }
-
-        return true;
-    }
-
-    public function getMultiple(iterable $keys, mixed $default = null): iterable
-    {
-        $results = [];
-        foreach ($keys as $key) {
-            $results[$key] = $this->get($key, $default);
-        }
-
-        return $results;
-    }
-
-    public function setMultiple(iterable $values, null|int|DateInterval $ttl = null): bool
-    {
-        foreach ($values as $key => $value) {
-            is_string($key) && $this->set($key, $value, $ttl);
-        }
-
-        return true;
-    }
-
-    public function deleteMultiple(iterable $keys): bool
-    {
-        foreach ($keys as $key) {
-            $this->delete($key);
+            is_string($slot) && str_starts_with($slot, $prefix) && self::evictSlot($slot);
         }
 
         return true;
@@ -216,6 +185,11 @@ final class RedisCache implements CacheStoreInterface
         $slot = $this->slotKey($key);
 
         return !$this->evictIfExpired($slot) && isset(self::$sharedValues[$slot]);
+    }
+
+    private static function evictSlot(string $slot): void
+    {
+        unset(self::$sharedValues[$slot], self::$sharedExpires[$slot]);
     }
 
     private function resolveClient(): ?object
@@ -237,9 +211,7 @@ final class RedisCache implements CacheStoreInterface
 
             return $ok ? ($this->connection = $redis) : throw new CacheException(LangKey::ERROR_INTERNAL);
         } catch (Throwable $exception) {
-            if ($env === Environment::PRODUCTION) {
-                throw new CacheException(LangKey::ERROR_INTERNAL, HttpStatus::INTERNAL_SERVER_ERROR, [], $exception);
-            }
+            $env === Environment::PRODUCTION && throw new CacheException(LangKey::ERROR_INTERNAL, HttpStatus::INTERNAL_SERVER_ERROR, [], $exception);
             $this->errorHandler?->report($exception);
 
             return null;
@@ -267,7 +239,7 @@ final class RedisCache implements CacheStoreInterface
     {
         $expires = self::$sharedExpires[$slot] ?? null;
         if (is_int($expires) && time() >= $expires) {
-            unset(self::$sharedValues[$slot], self::$sharedExpires[$slot]);
+            self::evictSlot($slot);
 
             return true;
         }
@@ -283,17 +255,5 @@ final class RedisCache implements CacheStoreInterface
         $decoded = json_decode($raw, true, 512);
 
         return json_last_error() === JSON_ERROR_NONE && is_array($decoded) && array_key_exists('v', $decoded) ? $decoded['v'] : $default;
-    }
-
-    private function assertValidKey(string $key): void
-    {
-        if ($key === '' || preg_match('/[{}()\/\\\\@:]/', $key) === 1) {
-            throw new CacheException(LangKey::ERROR_CACHE_INVALID_KEY);
-        }
-    }
-
-    private function normalizeTtl(null|int|DateInterval $ttl): ?int
-    {
-        return ($ttl === null || is_int($ttl)) ? $ttl : (new DateTimeImmutable())->add($ttl)->getTimestamp() - (new DateTimeImmutable())->getTimestamp();
     }
 }

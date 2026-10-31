@@ -202,16 +202,34 @@ final class EntityQuery
         $safePerPage = max(1, min(100, $perPage));
         $safePage = max(1, min(1_000_000, $page));
         $total = $this->count();
-
         $this->builder->limit($safePerPage)->offset(($safePage - 1) * $safePerPage);
-        $items = $this->findAll();
 
         return [
-            'items' => $items,
+            'items' => $this->findAll(),
             'total' => $total,
             'per_page' => $safePerPage,
             'current_page' => $safePage,
             'last_page' => max(1, (int) ceil($total / $safePerPage)),
+        ];
+    }
+
+    public function cursorPaginate(int $limit = 10, ?int $cursorId = null, SortDirection $direction = SortDirection::DESC): array
+    {
+        $safeLimit = max(1, min(100, $limit));
+        if ($cursorId !== null && $cursorId > 0) {
+            $this->builder->where(EntityMetadataColumn::ID, $cursorId, $direction === SortDirection::DESC ? SqlOperator::LT : SqlOperator::GT);
+        }
+        $this->builder->orderBy(EntityMetadataColumn::ID, $direction)->limit($safeLimit + 1);
+        $fetched = $this->findAll()->all();
+        $hasMore = count($fetched) > $safeLimit;
+        $slice = array_slice($fetched, 0, $safeLimit);
+        $last = $slice !== [] ? end($slice) : null;
+
+        return [
+            'items' => new EntityCollection($slice),
+            'next_cursor' => $hasMore && $last instanceof BaseEntity ? $last->id() : null,
+            'has_more' => $hasMore,
+            'per_page' => $safeLimit,
         ];
     }
 
@@ -229,27 +247,19 @@ final class EntityQuery
     {
         $class = $this->entityClass;
         $entity = new $class();
-        if (!$entity instanceof BaseEntity) {
-            throw new DatabaseException();
-        }
+        !$entity instanceof BaseEntity && throw new DatabaseException();
 
         return $entity->hydrate($row);
     }
 
     private function eagerLoadRelations(array $models, array $relations): void
     {
-        if ($models === [] || $relations === []) {
-            return;
-        }
-
         $sample = $models[0] ?? null;
-        if (!$sample instanceof BaseEntity) {
+        if ($relations === [] || !$sample instanceof BaseEntity) {
             return;
         }
-
         $loadedRoots = [];
         $nestedByRoot = [];
-
         foreach ($relations as $relationPath) {
             if (!is_string($relationPath) || $relationPath === '') {
                 continue;
@@ -267,7 +277,6 @@ final class EntityQuery
                 $nestedByRoot[$root][] = $parts[1];
             }
         }
-
         foreach ($nestedByRoot as $root => $nestedPaths) {
             $children = [];
             foreach ($models as $model) {
@@ -279,15 +288,11 @@ final class EntityQuery
                     $children[] = $relVal;
                 } elseif ($relVal instanceof EntityCollection) {
                     foreach ($relVal->all() as $child) {
-                        if ($child instanceof BaseEntity) {
-                            $children[] = $child;
-                        }
+                        $child instanceof BaseEntity && ($children[] = $child);
                     }
                 }
             }
-            if ($children !== []) {
-                $this->eagerLoadRelations($children, $nestedPaths);
-            }
+            $children !== [] && $this->eagerLoadRelations($children, $nestedPaths);
         }
     }
 }

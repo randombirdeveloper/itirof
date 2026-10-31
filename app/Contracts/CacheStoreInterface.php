@@ -17,5 +17,7 @@ interface CacheStoreInterface extends CacheInterface
 
     public function incrementScoped(CacheKey $prefix, string $identifier, int $ttlSeconds = 60): int;
 
+    public function deleteByPrefix(string $prefix): int;
+
     public function setContext(string $host, \App\Enums\Locale $locale): void;
 }

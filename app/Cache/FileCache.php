@@ -8,46 +8,19 @@ use App\Config\FileConfig;
 use App\Contracts\CacheStoreInterface;
 use App\Contracts\SiteContextInterface;
 use App\Enums\CacheKey;
-use App\Enums\LangKey;
-use App\Enums\Locale;
-use App\Exceptions\CacheException;
 use Closure;
 use DateInterval;
-use DateTimeImmutable;
 use stdClass;
 
 final class FileCache implements CacheStoreInterface
 {
-    private string $host = 'localhost';
-    private Locale $locale = Locale::EN;
+    use CacheStoreTrait;
 
     public function __construct(
         private readonly FileConfig $fileConfig = new FileConfig(),
         private readonly ?Closure $clock = null,
         private readonly ?SiteContextInterface $siteContext = null,
     ) {}
-
-    public function setContext(string $host, Locale $locale): void
-    {
-        $trimmed = strtolower(trim($host));
-        $this->host = $trimmed !== '' ? $trimmed : 'localhost';
-        $this->locale = $locale;
-    }
-
-    public function setScoped(CacheKey $prefix, string $identifier, mixed $value, ?int $ttlSeconds = null): bool
-    {
-        return $this->set($prefix->build($identifier, $this->host, $this->locale), $value, $ttlSeconds);
-    }
-
-    public function getScoped(CacheKey $prefix, string $identifier, mixed $default = null): mixed
-    {
-        return $this->get($prefix->build($identifier, $this->host, $this->locale), $default);
-    }
-
-    public function deleteScoped(CacheKey $prefix, string $identifier): bool
-    {
-        return $this->delete($prefix->build($identifier, $this->host, $this->locale));
-    }
 
     public function incrementScoped(CacheKey $prefix, string $identifier, int $ttlSeconds = 60): int
     {
@@ -65,7 +38,6 @@ final class FileCache implements CacheStoreInterface
             if (!flock($handle, LOCK_EX)) {
                 return 1;
             }
-
             rewind($handle);
             $raw = stream_get_contents($handle);
             $now = $this->now();
@@ -77,14 +49,11 @@ final class FileCache implements CacheStoreInterface
                 if ($entry !== null && !$this->isExpired($entry['e'], $now)) {
                     $val = $entry['v'];
                     $current = is_int($val) ? $val : (is_numeric($val) ? (int) $val : 0);
-                    if (is_int($entry['e'])) {
-                        $expiresAt = $entry['e'];
-                    }
+                    $expiresAt = is_int($entry['e']) ? $entry['e'] : $expiresAt;
                 }
             }
-
             $next = $current + 1;
-            $payload = json_encode(['v' => $next, 'e' => $expiresAt], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);
+            $payload = json_encode(['k' => $key, 'v' => $next, 'e' => $expiresAt], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);
             ftruncate($handle, 0);
             rewind($handle);
             fwrite($handle, $payload);
@@ -104,12 +73,10 @@ final class FileCache implements CacheStoreInterface
         if (!is_file($filePath)) {
             return $default;
         }
-
         $handle = fopen($filePath, 'rb');
         if ($handle === false) {
             return $default;
         }
-
         try {
             if (!flock($handle, LOCK_SH)) {
                 return $default;
@@ -119,16 +86,10 @@ final class FileCache implements CacheStoreInterface
         } finally {
             fclose($handle);
         }
-
-        if (!is_string($raw) || $raw === '') {
-            return $default;
-        }
-
-        $entry = $this->decodeEntry($raw);
+        $entry = (is_string($raw) && $raw !== '') ? $this->decodeEntry($raw) : null;
         if ($entry === null) {
             return $default;
         }
-
         if ($this->isExpired($entry['e'], $this->now())) {
             $this->delete($key);
 
@@ -147,11 +108,9 @@ final class FileCache implements CacheStoreInterface
         }
 
         $this->ensureStoreDirectory();
-        if (random_int(1, 100) === 1) {
-            $this->pruneExpired();
-        }
+        random_int(1, 100) === 1 && $this->pruneExpired();
         $expiresAt = $seconds !== null ? $this->now() + $seconds : null;
-        $payload = json_encode(['v' => $value, 'e' => $expiresAt], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);
+        $payload = json_encode(['k' => $key, 'v' => $value, 'e' => $expiresAt], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);
 
         return file_put_contents($this->filePathForKey($key), $payload, LOCK_EX) !== false;
     }
@@ -182,11 +141,34 @@ final class FileCache implements CacheStoreInterface
     {
         $this->assertValidKey($key);
         $filePath = $this->filePathForKey($key);
-        if (is_file($filePath)) {
-            unlink($filePath);
-        }
+        is_file($filePath) && unlink($filePath);
 
         return true;
+    }
+
+    public function deleteByPrefix(string $prefix): int
+    {
+        $clean = trim($prefix);
+        if ($clean === '') {
+            return 0;
+        }
+        $dir = $this->storeDirectory();
+        $files = is_dir($dir) ? glob($dir . DIRECTORY_SEPARATOR . '*.cache') : false;
+        if (!is_array($files)) {
+            return 0;
+        }
+        $removed = 0;
+        foreach ($files as $file) {
+            if (!is_file($file)) {
+                continue;
+            }
+            $entry = $this->decodeEntry((string) file_get_contents($file));
+            if ($entry !== null && is_string($entry['k']) && str_starts_with($entry['k'], $clean) && unlink($file)) {
+                ++$removed;
+            }
+        }
+
+        return $removed;
     }
 
     public function clear(): bool
@@ -195,38 +177,8 @@ final class FileCache implements CacheStoreInterface
         $files = is_dir($dir) ? glob($dir . DIRECTORY_SEPARATOR . '*.cache') : false;
         if (is_array($files)) {
             foreach ($files as $file) {
-                if (is_file($file)) {
-                    unlink($file);
-                }
+                is_file($file) && unlink($file);
             }
-        }
-
-        return true;
-    }
-
-    public function getMultiple(iterable $keys, mixed $default = null): iterable
-    {
-        $results = [];
-        foreach ($keys as $key) {
-            $results[$key] = $this->get($key, $default);
-        }
-
-        return $results;
-    }
-
-    public function setMultiple(iterable $values, null|int|DateInterval $ttl = null): bool
-    {
-        foreach ($values as $key => $value) {
-            is_string($key) && $this->set($key, $value, $ttl);
-        }
-
-        return true;
-    }
-
-    public function deleteMultiple(iterable $keys): bool
-    {
-        foreach ($keys as $key) {
-            $this->delete($key);
         }
 
         return true;
@@ -251,9 +203,7 @@ final class FileCache implements CacheStoreInterface
     private function ensureStoreDirectory(): void
     {
         $dir = $this->storeDirectory();
-        if (!is_dir($dir)) {
-            mkdir($dir, 0775, true);
-        }
+        !is_dir($dir) && mkdir($dir, 0775, true);
     }
 
     private function filePathForKey(string $key): string
@@ -268,8 +218,9 @@ final class FileCache implements CacheStoreInterface
             return null;
         }
         $expires = $decoded['e'] ?? null;
+        $key = $decoded['k'] ?? null;
 
-        return ['v' => $decoded['v'], 'e' => is_int($expires) ? $expires : null];
+        return ['k' => is_string($key) ? $key : null, 'v' => $decoded['v'], 'e' => is_int($expires) ? $expires : null];
     }
 
     private function isExpired(mixed $expiresAt, int $now): bool
@@ -282,19 +233,5 @@ final class FileCache implements CacheStoreInterface
         $val = $this->clock !== null ? ($this->clock)() : null;
 
         return is_int($val) ? $val : time();
-    }
-
-    private function assertValidKey(string $key): void
-    {
-        if ($key === '' || preg_match('/[{}()\/\\\\@:]/', $key) === 1) {
-            throw new CacheException(LangKey::ERROR_CACHE_INVALID_KEY);
-        }
-    }
-
-    private function normalizeTtl(null|int|DateInterval $ttl): ?int
-    {
-        return ($ttl === null || is_int($ttl))
-            ? $ttl
-            : (new DateTimeImmutable())->add($ttl)->getTimestamp() - (new DateTimeImmutable())->getTimestamp();
     }
 }

@@ -13,5 +13,6 @@ final readonly class ContentScreeningSubject
         public array $fields,
         public Locale $locale = Locale::EN,
         public ?int $actorId = null,
+        public ?int $targetId = null,
     ) {}
 }

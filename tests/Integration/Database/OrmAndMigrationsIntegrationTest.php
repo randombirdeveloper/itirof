@@ -124,6 +124,9 @@ final class OrmAndMigrationsIntegrationTest extends TestCase
 
         $page = User::orderBy(UserColumn::ID, SortDirection::DESC)->paginate(10, 1);
         self::assertSame(1, $page['total']);
+        $cursorPage = User::query()->cursorPaginate(10);
+        self::assertFalse($cursorPage['has_more']);
+        self::assertNull($cursorPage['next_cursor']);
 
         $copyOne->delete();
         self::assertSame(0, User::count());

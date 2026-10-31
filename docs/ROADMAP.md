@@ -36,101 +36,10 @@ The core stays domain-agnostic. Domain products are built as separate extensions
 
 ---
 
-## Phase 20 — Core Fluent Schema, Theme Asset Pipeline & Component Data Hook
+## Completed Confession Domain & Isolation Phases (Phases 20–30 — `v1.2.0`..`v1.3.0`)
 
-- [x] Fluent chainable `SchemaBuilder::create($table)->id()->foreignId()->boolean()->index()->foreign()->build()` without raw SQL
-- [x] `ThemeManager` auto-registers active theme chain `assets.css` and `assets.js` into `AssetLoaderInterface`; `TwigRenderer` exposes `asset_styles()` and `asset_scripts()`
-- [x] `HookName::COMPONENT_DATA` filter hook in `LayoutRenderer` and `slotContext` forwarding in `LayoutSlotListener`
-- [x] Split `MEMORY.md` into `docs/memory/*.md` to obey the 300-line ceiling
-
-**Done when:** fluent `->create()->...->build()` migrations, theme asset rendering with SRI/nonce, and `COMPONENT_DATA` hook pass unit/integration/feature tests.
-
----
-
-## Phase 21 — Confession Domain Extension Schema, Entities, Repositories & Seeders (`extensions/confession`)
-
-- [x] `extensions/confession/extension.json` (`vendor/confession`, depends on `vendor/menu` and `vendor/pagebuilder`) and PSR-4 registration
-- [x] Extension-owned backed enums (`ConfessionTable`, `ConfessionColumn`, `ConfessionStatus`, `CommentStatus`, `AppealReason`, `ApplicantType`, `AppealStatus`, `FaqGroup`, `StoryMood`, `PopularPeriod`, `ReactionTargetType`, `ReactionType`, `ConfessionRoute`, `ConfessionPermission`, `ConfessionLang`)
-- [x] Fluent migration `2026_10_24_000001_create_confession_tables.php` creating all 16 tables (`cf_settings`, `cf_setting_translations`, `cf_categories`, `cf_category_translations`, `cf_author_roles`, `cf_author_role_translations`, `cf_tags`, `cf_confessions`, `cf_confession_tags`, `cf_comments`, `cf_reactions`, `cf_appeals`, `cf_faqs`, `cf_faq_translations`, `cf_kvkk_matrix_rows`, `cf_kvkk_matrix_translations`)
-- [x] Entities (`#[Table]`, `#[Fillable]`), Repositories (with eager loading), and `ConfessionDatabaseSeeder` (`tr` and `en`)
-
-**Done when:** all 16 tables migrate up/down via fluent `SchemaBuilder`, seeders populate `tr`/`en` records, and repository eager-loading tests pass.
-
----
-
-## Phase 22 — Confession Services, DTOs, Option Sources & Component Data Listener
-
-- [x] Validated Request/Response DTOs (`CreateConfessionRequest`, `CreateCommentRequest`, `ToggleReactionRequest`, `CreateAppealRequest`, `ConfessionActionResponse`)
-- [x] Domain services (`ConfessionService`, `StoryService`, `CommentService`, `ReactionService`, `AppealService`, `FaqService`, `SettingService`)
-- [x] `CategoryOptionsSource` (`confession.categories`) and `FaqGroupOptionsSource` (`confession.faq_groups`)
-- [x] `ConfessionComponentDataListener` on `HookName::COMPONENT_DATA` hydrating component `data`
-
-**Done when:** services, DTO validation, option sources, and `ConfessionComponentDataListener` pass unit and integration tests.
-
----
-
-## Phase 23 — Default Theme Modular CSS, Self-Hosted Icons & ES Modules (`themes/default`)
-
-- [x] 11 modular CSS files (`<= 250` lines each, zero comments, zero external CDNs) in `themes/default/assets/dist/css/`
-- [x] 6 ES module JS files (`ThemeToggle`, `StoryCarousel`, `WidgetTabs`, `ConfessionActions`, `DialogModal`, `FaqAccordion`) in `themes/default/assets/dist/modules/` (`export function init(element)`, zero `innerHTML`, zero comments)
-- [x] `bin/console assets:publish` copies theme/extension assets to `public/assets/dist/` with SRI hashes
-
-**Done when:** all CSS and JS files pass `CodebaseArchitectureTest` and `AssetLoader` renders them with SRI and CSP nonces.
-
----
-
-## Phase 24 — Default Theme Layout Shell, 18 Pagebuilder Components & `en`/`tr` Localization
-
-- [x] `themes/default/views/layout.twig` and partials (`header.twig`, `footer.twig`, `confession-card.twig`, `comment-item.twig`)
-- [x] 18 modular component Twig templates (`views/components/*.twig`) registered in `themes/default/theme.json`
-- [x] Complete `en` and `tr` translation parity in `themes/default/resources/lang/{en,tr}/theme.php` and `extensions/confession/resources/lang/{en,tr}/ext.php`
-
-**Done when:** all 22 theme components validate in `ComponentManifestValidator` and pass `en`/`tr` translation parity tests.
-
----
-
-## Phase 25 — Page Controllers, Localized Routes, Seeded Pagebuilder Layouts & Menus
-
-- [x] `ConfessionPageController` (`home`, `detail`, `appeal`, `kvkk`) and `ConfessionActionController` (confession, comment, reaction, appeal POST endpoints)
-- [x] Seeded localized menus (`header-main`, `footer-sections`, `footer-legal`, `footer-contact`) and published Pagebuilder slot trees (`home.*`, `detail.*`, `appeal.*`, `kvkk.*`)
-- [x] Feature tests for all 4 pages in `en` and `tr` and all POST actions
-
-**Done when:** all 4 pages render dynamically through Pagebuilder slots in `en` and `tr` and all form/JSON actions pass feature tests.
-
----
-
-## Phase 26 — Final Security, Query Budget & Architecture Audit
-
-- [x] Full `composer test`, `composer analyse`, `composer style`, query budget verification, and `CHANGELOG.md` / `MEMORY.md` sync
-
-**Done when:** all quality gates are 100% green and `MEMORY.md` matches the repository state.
-
----
-
-## Phase 27 — Strict Core & Default Theme Isolation + 100% ORM & Repository Enforcement (`v1.2.1`)
-
-- [x] Move all confession domain CSS/JS and components into `extensions/confession` and enforce zero extension references in `app/`, `database/`, `resources/`, `themes/default/`, and `composer.json`
-- [x] Enforce 1:1 `TableEnum` -> `BaseEntity` -> `BaseRepository` discipline across all 31 tables and `IsolationAndOrmArchitectureTest`
-
----
-
-## Phase 28 — Confession Data Consistency, Dynamic Feed Filtering & Appeal Lookup (`extensions/confession`)
-
-- [x] Collision-safe `serial_code`/`slug` generation across soft-deleted confessions (`ConfessionRepository::nextSerialNumber()`), view counter increment on detail page, and `CacheKey::VIEW` invalidation on mutations
-- [x] Dynamic feed query filtering (`?category=`, `?tag=`, `?page=`) and appeal status lookup (`TRK-YYYY-XXXXXX` via GET query and `POST /appeal-removal/status`)
-
----
-
-## Phase 29 — Confession Moderation & Admin Panel (`extensions/confession`)
-
-- [x] `ConfessionAdminService`, `ConfessionAdminController`, `pages/admin.twig`, and 5 localized routes gated by `ConfessionPermission` (`confession.view`, `confession.moderate`, `confession.settings`)
-- [x] Support `moderation.require_approval` setting for confession/comment moderation queues and `SecurityEvent::EXTENSION_ACTION` audit logging
-
----
-
-## Phase 30 — Ready-to-Attach Auth Portal Plugin (`extensions/auth` — `vendor/auth`, `v1.3.0`)
-
-- [x] Self-contained `extensions/auth` (`vendor/auth`) plugin kept `available` (inactive by default) with `AuthExtensionProvider`, `AuthPortalService`, `AuthPortalController`, localized `en`/`tr` views (`login`, `register`, `forgot-password`, `auth-card`), and `AuthExtensionFeatureTest`
+- [x] **Phases 20–26 (`v1.2.0`):** Fluent `SchemaBuilder::create()->...->build()`, `ThemeManager` asset auto-registration, `HookName::COMPONENT_DATA`, `extensions/confession` (16 `cf_*` tables, entities, repositories, services, DTOs, seeders), `themes/default` modular CSS/JS & 18 Pagebuilder components, localized controllers/routes, and full security/query-budget audit.
+- [x] **Phases 27–30 (`v1.2.1`..`v1.3.0`):** Strict core & default-theme isolation (`IsolationAndOrmArchitectureTest`), 1:1 Table-Entity-Repository ORM enforcement, dynamic confession feed filtering (`?category=`, `?tag=`, `?page=`), appeal tracking lookup, Confession Admin & Moderation Panel, and ready-to-attach `extensions/auth` (`vendor/auth`) portal plugin.
 
 ---
 
@@ -291,6 +200,29 @@ The core stays domain-agnostic. Domain products are built as separate extensions
   - [x] Rebase font relative paths in `AssetBundler::minifyCss()` from `../webfonts/` to `webfonts/` to align with `/assets/dist/bundle-app.min.css` location, eliminating 404 font errors and preload mismatch warnings.
   - [x] Add fallback font publishing in `AssetsPublishCommand` to `public/assets/webfonts/`.
   - [x] Fix `vendor/performance` route translation keys (`ext.performance.routes.*`) and assign `PerformanceRoute::ACTIONS_BEACON` to `MiddlewareGroup::API` to allow CSRF-free browser telemetry beacons.
+- [x] **Phases 99–104 (`v2.1.4`..`v2.1.9`):** High-concurrency worker memoization, Service Worker Network-First & SRI sync, header density & brand unification (`itirof`), and cold-boot pre-warming.
+
+---
+
+## Platform v2.2 & v2.3 Expansion Phases (`Phases 105–120`)
+
+- [x] **Phase 105 — Cursor Pagination, Prefix Cache Invalidation & Screening Target ID (`app/`):** `EntityQuery::cursorPaginate()`, `CacheStoreTrait`, `CacheStoreInterface::deleteByPrefix()`, and `ContentScreeningSubject::$targetId`.
+- [ ] **Phase 106 — Campus NAT-Friendly Proof-of-Work Anti-Spam Guard (`app/Security/ProofOfWorkGuard`):** HMAC-signed SHA-256 challenge & `ProofOfWork.js` solver.
+- [ ] **Phase 107 — Queued Mailer Service (`App\Contracts\MailerInterface`, `SendMailJob`):** Async notification queue mailer wired into `PasswordResetService` & `EmailVerificationService`.
+- [ ] **Phase 108 — Confession v2.1:** Anonymous HMAC `OP` badge verification, `StoryMood` composer selection, multi-icon `ReactionType` counts, `/bookmarks` page, and feed sorting (`latest`, `popular`, `discussed`).
+- [ ] **Phase 109 — Confession v2.2:** `RefreshPopularConfessionsTask` cron task, exact `targetId` async AI moderation resolution (confessions & comments), comment sorting/spoilers, and admin bulk moderation.
+- [ ] **Phase 110 — Ship v2:** Weekly/Rising leaderboards, up/down compatibility voting, and fast name filtering.
+- [ ] **Phase 111 — Poll v2:** Timed polls (`expires_at`), `hide_results_until_voted`, and `CloseExpiredPollsTask`.
+- [ ] **Phase 112 — Wordfilter & AI Moderation v2:** `WordfilterAction::MASK` (`***` masking) and admin AI verdict override.
+- [ ] **Phase 113 — Notification & Franchise v2:** Queued `BroadcastNotificationJob`, automatic event notifications, Cross-Campus Pulse hub, and privacy-preserving `.edu.tr` student badge verification.
+- [ ] **Phase 114 — Theme, UI/UX & PWA Suite:** `InfiniteFeed.js`, live `Ctrl+K` command search, `manifest.webmanifest`, and Admin Dashboard SVG trend chart.
+- [ ] **Phase 115 — `extensions/askbox` (`vendor/askbox`):** Daily Campus Question & Q&A stream.
+- [ ] **Phase 116 — `extensions/gamification` (`vendor/gamification`):** Anonymous Karma, Badges & Streak engine.
+- [ ] **Phase 117 — `extensions/campusboard` (`vendor/campusboard`):** Lost & Found, Roommate & Course Notes board.
+- [ ] **Phase 118 — `extensions/socialstudio` (`vendor/socialstudio`):** 9:16 Story & 1:1 Post SVG/WebP card studio.
+- [ ] **Phase 119 — `extensions/versus` (`vendor/versus`):** Campus Duel ("A vs B") interactive voting module.
+- [ ] **Phase 120 — Full Provisioning, Cache Optimization & `v2.3.0` Release Verification.**
+
 
 
 

@@ -57,6 +57,8 @@ final class SecurityCoreUnitTest extends TestCase
         self::assertSame('EN_CONTENT', $instanceB->getScoped(CacheKey::VIEW, 'homepage'));
         self::assertSame(1, $instanceA->incrementScoped(CacheKey::RATE_LIMIT, 'ip_1', 60));
         self::assertSame(2, $instanceB->incrementScoped(CacheKey::RATE_LIMIT, 'ip_1', 60));
+        self::assertSame(1, $instanceA->deleteByPrefix('site-a.example.com.en.view.'));
+        self::assertNull($instanceB->getScoped(CacheKey::VIEW, 'homepage'));
 
         $driver = new class {
             public array $data = [];
@@ -266,6 +268,9 @@ final class SecurityCoreUnitTest extends TestCase
         self::assertNull($storeB->getScoped(CacheKey::VIEW, 'landing'));
         $storeB->setContext('alpha.example.com', Locale::EN);
         self::assertSame('ALPHA_EN', $storeB->getScoped(CacheKey::VIEW, 'landing'));
+        $storeA->set('prefix.test.one', 'v1', 60);
+        self::assertSame(1, $storeA->deleteByPrefix('prefix.test.'));
+        self::assertNull($storeB->get('prefix.test.one'));
         self::assertSame(1, $storeA->incrementScoped(CacheKey::RATE_LIMIT, 'burst', 30));
         self::assertSame(2, $storeB->incrementScoped(CacheKey::RATE_LIMIT, 'burst', 30));
         self::assertSame(3, $storeA->incrementScoped(CacheKey::RATE_LIMIT, 'burst', 30));
@@ -285,14 +290,5 @@ final class SecurityCoreUnitTest extends TestCase
         $app->providers()->bootAll($app->container());
         self::assertInstanceOf(FileCache::class, $app->container()->get(CacheStoreInterface::class));
         self::assertSame(LangKey::CACHE_DRIVER_FILE->value, CacheDriver::FILE->label());
-
-        $prodFileConfig = new ConfigRepository([
-            ConfigKey::APP_ENV->value => Environment::PRODUCTION->value,
-            ConfigKey::APP_KEY->value => 'real-production-signing-key-at-least-32-bytes',
-            ConfigKey::DB_PASSWORD->value => 'prod-db-secret',
-            ConfigKey::CACHE_DRIVER->value => CacheDriver::FILE->value,
-            ConfigKey::REDIS_PASSWORD->value => '',
-        ]);
-        self::assertSame(CacheDriver::FILE->value, $prodFileConfig->getString(ConfigKey::CACHE_DRIVER));
     }
 }
