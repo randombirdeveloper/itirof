@@ -155,5 +155,70 @@ final class ConfessionSeoAndBatchFeatureTest extends TestCase
 
         $kvkkRes = $controller->kvkk();
         self::assertSame(200, $kvkkRes->getStatusCode());
+
+        $bookmarksRes = $controller->bookmarks($homeReq);
+        self::assertSame(200, $bookmarksRes->getStatusCode());
+    }
+
+    public function test_confession_v2_op_token_story_mood_multi_reactions_bookmarks_sorting_and_bulk_moderation(): void
+    {
+        $seeder = $this->app->container()->get(\Extensions\Confession\Seeders\ConfessionDatabaseSeeder::class);
+        if ($seeder instanceof \Extensions\Confession\Seeders\ConfessionDatabaseSeeder) {
+            $seeder->run();
+        }
+
+        $confessionService = $this->app->container()->get(\Extensions\Confession\Services\ConfessionService::class);
+        $commentService = $this->app->container()->get(\Extensions\Confession\Services\CommentService::class);
+        $reactionService = $this->app->container()->get(\Extensions\Confession\Services\ReactionService::class);
+        $adminService = $this->app->container()->get(\Extensions\Confession\Services\ConfessionAdminService::class);
+        $refreshTask = $this->app->container()->get(\Extensions\Confession\Scheduling\RefreshPopularConfessionsTask::class);
+        self::assertInstanceOf(\Extensions\Confession\Services\ConfessionService::class, $confessionService);
+        self::assertInstanceOf(\Extensions\Confession\Services\CommentService::class, $commentService);
+        self::assertInstanceOf(\Extensions\Confession\Services\ReactionService::class, $reactionService);
+        self::assertInstanceOf(\Extensions\Confession\Services\ConfessionAdminService::class, $adminService);
+        self::assertInstanceOf(\Extensions\Confession\Scheduling\RefreshPopularConfessionsTask::class, $refreshTask);
+
+        $created = $confessionService->create(new \Extensions\Confession\DTO\Request\CreateConfessionRequest(
+            category_id: 1,
+            author_role_id: 1,
+            author_alias: 'year 3 med',
+            title: 'Library late night confession',
+            body: 'We studied until 4 AM in the central reading room.',
+            story_mood: 'lavender',
+        ));
+        $cid = $created->id() ?? 0;
+        self::assertGreaterThan(0, $cid);
+        self::assertSame('lavender', $created->storyMood());
+
+        $opToken = $confessionService->generateOpToken($cid);
+        $opComment = $commentService->create($cid, new \Extensions\Confession\DTO\Request\CreateCommentRequest(
+            author_alias: 'year 3 med',
+            body: 'Update: [spoiler]passed the exam[/spoiler] today!',
+            op_token: $opToken,
+        ));
+        self::assertTrue($opComment->isOpReply());
+        self::assertSame('OP', $opComment->authorBadge());
+
+        $thread = $commentService->getThreadForConfession($cid, 'popular');
+        $firstComment = is_array($thread[0] ?? null) ? $thread[0] : [];
+        self::assertTrue($firstComment['is_spoiler'] ?? false);
+
+        $funnyToggle = $reactionService->toggle(new \Extensions\Confession\DTO\Request\ToggleReactionRequest('confession', $cid, 'funny'), '10.0.0.5');
+        $breakdown = is_array($funnyToggle['breakdown'] ?? null) ? $funnyToggle['breakdown'] : [];
+        self::assertTrue($funnyToggle['active'] ?? false);
+        self::assertSame(1, $breakdown['funny'] ?? 0);
+
+        $bookmarkToggle = $reactionService->toggle(new \Extensions\Confession\DTO\Request\ToggleReactionRequest('confession', $cid, 'bookmark'), '10.0.0.5');
+        self::assertTrue($bookmarkToggle['active'] ?? false);
+        $bookmarked = $reactionService->getBookmarkedConfessions('10.0.0.5', Locale::EN);
+        self::assertNotEmpty($bookmarked);
+
+        $popularFeed = $confessionService->getFeed('all', 5, 1, Locale::EN, null, 'popular');
+        self::assertSame('popular', $popularFeed['active_sort'] ?? '');
+
+        $bulkCount = $adminService->bulkModerate(new \Extensions\Confession\DTO\Request\BulkModerateRequest('confession', (string) $cid, 'featured'));
+        self::assertSame(1, $bulkCount);
+
+        $refreshTask->run();
     }
 }

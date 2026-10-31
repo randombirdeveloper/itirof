@@ -12,6 +12,7 @@ enum ConfessionLang: string
     case ROUTE_DETAIL = 'ext.confession.route.detail';
     case ROUTE_APPEAL = 'ext.confession.route.appeal';
     case ROUTE_KVKK = 'ext.confession.route.kvkk';
+    case ROUTE_BOOKMARKS = 'ext.confession.route.bookmarks';
     case ROUTE_ACTION_STORE = 'ext.confession.route.action_store';
     case ROUTE_ACTION_COMMENT = 'ext.confession.route.action_comment';
     case ROUTE_ACTION_REACT = 'ext.confession.route.action_react';
@@ -22,11 +23,13 @@ enum ConfessionLang: string
     case ROUTE_ADMIN_COMMENT_STATUS = 'ext.confession.route.admin_comment_status';
     case ROUTE_ADMIN_APPEAL_STATUS = 'ext.confession.route.admin_appeal_status';
     case ROUTE_ADMIN_SETTINGS_UPDATE = 'ext.confession.route.admin_settings_update';
+    case ROUTE_ADMIN_BULK_MODERATE = 'ext.confession.route.admin_bulk_moderate';
     case PAGE_HOME_TITLE = 'ext.confession.page.home_title';
     case PAGE_SUBMIT_TITLE = 'ext.confession.page.submit_title';
     case PAGE_DETAIL_TITLE = 'ext.confession.page.detail_title';
     case PAGE_APPEAL_TITLE = 'ext.confession.page.appeal_title';
     case PAGE_KVKK_TITLE = 'ext.confession.page.kvkk_title';
+    case PAGE_BOOKMARKS_TITLE = 'ext.confession.page.bookmarks_title';
     case PAGE_ADMIN_TITLE = 'ext.confession.page.admin_title';
     case STATUS_PENDING = 'ext.confession.status.pending';
     case STATUS_PUBLISHED = 'ext.confession.status.published';
@@ -73,6 +76,7 @@ enum ConfessionLang: string
     case MSG_COMMENT_MODERATED = 'ext.confession.msg.comment_moderated';
     case MSG_APPEAL_MODERATED = 'ext.confession.msg.appeal_moderated';
     case MSG_SETTING_UPDATED = 'ext.confession.msg.setting_updated';
+    case MSG_BULK_MODERATED = 'ext.confession.msg.bulk_moderated';
     case ERROR_NOT_FOUND = 'ext.confession.error.not_found';
     case ERROR_INVALID_CATEGORY = 'ext.confession.error.invalid_category';
     case ERROR_INVALID_ROLE = 'ext.confession.error.invalid_role';

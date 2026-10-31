@@ -15,16 +15,17 @@ final readonly class ContentScreeningResult
         public ?string $source = null,
         public array $params = [],
         public ?string $translationNamespace = null,
+        public array $maskedFields = [],
     ) {}
 
-    public static function allowed(): self
+    public static function allowed(array $maskedFields = []): self
     {
-        return new self(ScreeningDecision::ALLOWED);
+        return new self(ScreeningDecision::ALLOWED, maskedFields: $maskedFields);
     }
 
-    public static function flagged(string $source, ?string $field = null): self
+    public static function flagged(string $source, ?string $field = null, array $maskedFields = []): self
     {
-        return new self(ScreeningDecision::FLAGGED, $field, null, $source);
+        return new self(ScreeningDecision::FLAGGED, $field, null, $source, maskedFields: $maskedFields);
     }
 
     public static function rejected(
@@ -45,5 +46,12 @@ final readonly class ContentScreeningResult
     public function isFlagged(): bool
     {
         return $this->decision === ScreeningDecision::FLAGGED;
+    }
+
+    public function maskedField(string $key, string $fallback): string
+    {
+        $val = $this->maskedFields[$key] ?? null;
+
+        return is_string($val) ? $val : $fallback;
     }
 }

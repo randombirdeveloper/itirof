@@ -10,6 +10,7 @@ use App\Contracts\TranslatorInterface;
 use App\Contracts\ViewRendererInterface;
 use App\Enums\HttpStatus;
 use App\Http\JsonResponder;
+use Extensions\Confession\DTO\Request\BulkModerateRequest;
 use Extensions\Confession\DTO\Request\ModerateCommentRequest;
 use Extensions\Confession\DTO\Request\ModerateConfessionRequest;
 use Extensions\Confession\DTO\Request\ResolveAppealRequest;
@@ -54,7 +55,28 @@ final readonly class ConfessionAdminController
                 'comment_status_url' => $this->url(ConfessionRoute::ADMIN_COMMENT_STATUS->value),
                 'appeal_status_url' => $this->url(ConfessionRoute::ADMIN_APPEAL_STATUS->value),
                 'settings_update_url' => $this->url(ConfessionRoute::ADMIN_SETTINGS_UPDATE->value),
+                'bulk_moderate_url' => $this->url(ConfessionRoute::ADMIN_BULK_MODERATE->value),
             ]),
+        );
+    }
+
+    public function bulkModerate(BulkModerateRequest $request, ServerRequestInterface $httpRequest): ResponseInterface
+    {
+        $count = $this->admin->bulkModerate($request, $this->clientIp($httpRequest));
+        $message = $this->translator->get(ConfessionLang::MSG_BULK_MODERATED->value);
+        $dto = new ConfessionActionResponse(
+            action: 'confession.bulk_moderate',
+            message: $message,
+            payload: ['count' => $count, 'target_type' => $request->target_type, 'status' => $request->status],
+        );
+
+        return $this->responder->respondOrRedirect(
+            $httpRequest,
+            $dto,
+            HttpStatus::OK,
+            $this->url(ConfessionRoute::ADMIN_INDEX->value),
+            $this->session,
+            $message,
         );
     }
 

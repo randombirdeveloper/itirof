@@ -9,7 +9,7 @@
     </div>
     <div class="content-grid">
         <div class="feed-col-stack">
-            {{ hook('layout.slot', {'slot': 'confession.home.main', 'current_page': 'home', 'page': feed_page|default(1), 'category': feed_category|default('all'), 'tag': feed_tag|default('')}) }}
+            {{ hook('layout.slot', {'slot': 'confession.home.main', 'current_page': 'home', 'page': feed_page|default(1), 'category': feed_category|default('all'), 'tag': feed_tag|default(''), 'sort': feed_sort|default('latest')}) }}
         </div>
         <div class="sidebar-stack">
             {{ hook('layout.slot', {'slot': 'confession.home.sidebar', 'current_page': 'home'}) }}

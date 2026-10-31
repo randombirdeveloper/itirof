@@ -19,6 +19,7 @@ use Extensions\Confession\Enums\AppealTargetType;
 use Extensions\Confession\Enums\AppealUrgency;
 use Extensions\Confession\Enums\ApplicantType;
 use Extensions\Confession\Enums\ConfessionRoute;
+use Extensions\Confession\Enums\StoryMood;
 use Extensions\Confession\Services\AppealService;
 use Extensions\Confession\Services\CommentService;
 use Extensions\Confession\Services\ConfessionService;
@@ -63,6 +64,7 @@ final readonly class ConfessionComponentDataListener implements FilterListenerIn
     {
         $activeCat = $this->strProp($slotContext, 'category', $this->strProp($props, 'category_slug', 'all'));
         $activeTag = $this->strProp($slotContext, 'tag', '');
+        $activeSort = $this->strProp($slotContext, 'sort', 'latest');
         $activePage = $this->intProp($slotContext, 'page', 1);
         $trackingCode = $this->strProp($slotContext, 'tracking_code', '');
 
@@ -80,17 +82,21 @@ final readonly class ConfessionComponentDataListener implements FilterListenerIn
                     $activePage,
                     $locale,
                     $activeTag !== '' ? $activeTag : null,
+                    $activeSort,
                 ),
                 'categories' => $this->confessions->getCategoriesWithCounts($locale),
                 'roles' => $this->confessions->getAuthorRoles($locale),
                 'appeal_url' => $this->safeUrl(ConfessionRoute::APPEAL, [], $locale),
                 'home_url' => $this->safeUrl(ConfessionRoute::HOME, [], $locale),
+                'bookmarks_url' => $this->safeUrl(ConfessionRoute::BOOKMARKS, [], $locale),
                 'active_category' => $activeCat,
                 'active_tag' => $activeTag,
+                'active_sort' => $activeSort,
             ],
             'confession-composer' => [
                 'categories' => $this->confessions->getCategoriesWithCounts($locale),
                 'roles' => $this->confessions->getAuthorRoles($locale),
+                'story_moods' => $this->resolveEnumOptions(StoryMood::cases(), $locale),
                 'confession_store_url' => $this->safeUrl(ConfessionRoute::ACTION_STORE, [], $locale),
                 'submit_url' => $this->safeUrl(ConfessionRoute::SUBMIT, [], $locale),
             ],
@@ -165,10 +171,12 @@ final readonly class ConfessionComponentDataListener implements FilterListenerIn
     {
         $detail = $this->resolveDetailConfession($slotContext, $locale);
         $confessionId = is_array($detail) && is_int($detail['id'] ?? null) ? $detail['id'] : 0;
+        $commentSort = $this->strProp($slotContext, 'comment_sort', 'oldest');
 
         return [
             'confession' => $detail,
-            'comments' => $confessionId > 0 ? $this->comments->getThreadForConfession($confessionId) : [],
+            'comments' => $confessionId > 0 ? $this->comments->getThreadForConfession($confessionId, $commentSort) : [],
+            'comment_sort' => $commentSort,
             'comment_store_url' => $confessionId > 0
                 ? $this->safeUrl(ConfessionRoute::ACTION_COMMENT, ['id' => (string) $confessionId], $locale)
                 : '#',

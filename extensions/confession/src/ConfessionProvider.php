@@ -10,21 +10,28 @@ use App\Contracts\ExtensionProviderInterface;
 use App\Contracts\HookDispatcherInterface;
 use App\Contracts\PropOptionsSourceInterface;
 use App\Contracts\RouterInterface;
+use App\Contracts\SchedulerInterface;
 use App\Contracts\SeederInterface;
 use App\Contracts\ThemeComponentRegistryInterface;
+use App\Contracts\TranslatorInterface;
+use App\DTO\Admin\DashboardWidget;
 use App\Enums\AdminNavGroup;
+use App\Enums\HookName;
 use App\Enums\HttpMethod;
 use App\Enums\MiddlewareGroup;
 use App\Extensions\AdminNavItem;
+use App\Hooks\HookContext;
 use App\Http\Routing\RouteDefinition;
 use Extensions\Confession\Controllers\ConfessionActionController;
 use Extensions\Confession\Controllers\ConfessionAdminController;
 use Extensions\Confession\Controllers\ConfessionPageController;
+use Extensions\Confession\Enums\ConfessionHook;
 use Extensions\Confession\Enums\ConfessionIcon;
 use Extensions\Confession\Enums\ConfessionLang;
 use Extensions\Confession\Enums\ConfessionPermission;
 use Extensions\Confession\Enums\ConfessionRoute;
 use Extensions\Confession\Listeners\ConfessionComponentDataListener;
+use Extensions\Confession\Listeners\ConfessionReportTargetListener;
 use Extensions\Confession\Repositories\AppealRepository;
 use Extensions\Confession\Repositories\AuthorRoleRepository;
 use Extensions\Confession\Repositories\AuthorRoleTranslationRepository;
@@ -41,6 +48,7 @@ use Extensions\Confession\Repositories\ReactionRepository;
 use Extensions\Confession\Repositories\SettingRepository;
 use Extensions\Confession\Repositories\SettingTranslationRepository;
 use Extensions\Confession\Repositories\TagRepository;
+use Extensions\Confession\Scheduling\RefreshPopularConfessionsTask;
 use Extensions\Confession\Seeders\ConfessionContentSeeder;
 use Extensions\Confession\Seeders\ConfessionDatabaseSeeder;
 use Extensions\Confession\Seeders\ConfessionFaqAndLegalSeeder;
@@ -80,17 +88,14 @@ final class ConfessionProvider implements ExtensionProviderInterface
             ConfessionTaxonomySeeder::class, ConfessionContentSeeder::class,
             ConfessionFaqAndLegalSeeder::class, ConfessionMenuAndLayoutSeeder::class,
             ConfessionDatabaseSeeder::class, ConfessionComponentDataListener::class,
-            \Extensions\Confession\Listeners\ConfessionReportTargetListener::class,
+            ConfessionReportTargetListener::class, RefreshPopularConfessionsTask::class,
             ConfessionPageController::class, ConfessionActionController::class,
             ConfessionAdminController::class,
         ] as $class) {
             $container->singleton($class);
         }
 
-        $container->tag(PropOptionsSourceInterface::class, [
-            CategoryOptionsSource::class,
-            FaqGroupOptionsSource::class,
-        ]);
+        $container->tag(PropOptionsSourceInterface::class, [CategoryOptionsSource::class, FaqGroupOptionsSource::class]);
         $container->tag(SeederInterface::class, [ConfessionDatabaseSeeder::class]);
     }
 
@@ -109,35 +114,39 @@ final class ConfessionProvider implements ExtensionProviderInterface
             }
         }
 
-        $hooks->addFilter(
-            \Extensions\Confession\Enums\ConfessionHook::REPORT_TARGET_RESOLVE->value,
-            static function (mixed $val, \App\Hooks\HookContext $ctx) use ($container): mixed {
-                $listener = $container->get(\Extensions\Confession\Listeners\ConfessionReportTargetListener::class);
+        if ($container->has(SchedulerInterface::class)) {
+            $scheduler = $container->get(SchedulerInterface::class);
+            $task = $container->get(RefreshPopularConfessionsTask::class);
+            if ($scheduler instanceof SchedulerInterface && $task instanceof RefreshPopularConfessionsTask) {
+                $scheduler->register($task);
+            }
+        }
 
-                return $listener instanceof \Extensions\Confession\Listeners\ConfessionReportTargetListener
-                    ? $listener->resolveTarget($val, $ctx)
-                    : $val;
+        $hooks->addFilter(
+            ConfessionHook::REPORT_TARGET_RESOLVE->value,
+            static function (mixed $val, HookContext $ctx) use ($container): mixed {
+                $listener = $container->get(ConfessionReportTargetListener::class);
+
+                return $listener instanceof ConfessionReportTargetListener ? $listener->resolveTarget($val, $ctx) : $val;
             },
             20,
             self::EXTENSION_NAMESPACE,
         );
         $hooks->addFilter(
-            \Extensions\Confession\Enums\ConfessionHook::REPORT_TARGET_MODERATE->value,
-            static function (mixed $val, \App\Hooks\HookContext $ctx) use ($container): mixed {
-                $listener = $container->get(\Extensions\Confession\Listeners\ConfessionReportTargetListener::class);
+            ConfessionHook::REPORT_TARGET_MODERATE->value,
+            static function (mixed $val, HookContext $ctx) use ($container): mixed {
+                $listener = $container->get(ConfessionReportTargetListener::class);
 
-                return $listener instanceof \Extensions\Confession\Listeners\ConfessionReportTargetListener
-                    ? $listener->moderateTarget($val, $ctx)
-                    : $val;
+                return $listener instanceof ConfessionReportTargetListener ? $listener->moderateTarget($val, $ctx) : $val;
             },
             20,
             self::EXTENSION_NAMESPACE,
         );
         $hooks->addAction(
-            \App\Enums\HookName::CONTENT_SCREEN_RESOLVED,
-            static function (\App\Hooks\HookContext $ctx) use ($container): void {
-                $listener = $container->get(\Extensions\Confession\Listeners\ConfessionReportTargetListener::class);
-                if ($listener instanceof \Extensions\Confession\Listeners\ConfessionReportTargetListener) {
+            HookName::CONTENT_SCREEN_RESOLVED,
+            static function (HookContext $ctx) use ($container): void {
+                $listener = $container->get(ConfessionReportTargetListener::class);
+                if ($listener instanceof ConfessionReportTargetListener) {
                     $listener->onScreenResolved($ctx);
                 }
             },
@@ -145,13 +154,13 @@ final class ConfessionProvider implements ExtensionProviderInterface
             self::EXTENSION_NAMESPACE,
         );
         $hooks->addFilter(
-            \App\Enums\HookName::ADMIN_DASHBOARD_WIDGETS,
+            HookName::ADMIN_DASHBOARD_WIDGETS,
             static function (mixed $widgets) use ($container): array {
                 $list = is_array($widgets) ? $widgets : [];
                 $repo = $container->get(ConfessionRepository::class);
-                $translator = $container->get(\App\Contracts\TranslatorInterface::class);
-                if ($repo instanceof ConfessionRepository && $translator instanceof \App\Contracts\TranslatorInterface) {
-                    $list[] = new \App\DTO\Admin\DashboardWidget(
+                $translator = $container->get(TranslatorInterface::class);
+                if ($repo instanceof ConfessionRepository && $translator instanceof TranslatorInterface) {
+                    $list[] = new DashboardWidget(
                         key: 'confessions',
                         label: $translator->get(ConfessionLang::UI_TITLE->value, [], null, self::VENDOR_NAMESPACE),
                         value: $repo->count(),
@@ -168,7 +177,7 @@ final class ConfessionProvider implements ExtensionProviderInterface
             self::EXTENSION_NAMESPACE,
         );
         $hooks->addFilter(
-            \App\Enums\HookName::SEO_SITEMAP_ENTRIES,
+            HookName::SEO_SITEMAP_ENTRIES,
             static function (mixed $val) use ($container): mixed {
                 $service = $container->get(ConfessionSeoService::class);
 
@@ -178,7 +187,7 @@ final class ConfessionProvider implements ExtensionProviderInterface
             self::EXTENSION_NAMESPACE,
         );
         $hooks->addFilter(
-            \App\Enums\HookName::FEED_ITEMS,
+            HookName::FEED_ITEMS,
             static function (mixed $val) use ($container): mixed {
                 $service = $container->get(ConfessionSeoService::class);
 
@@ -216,29 +225,12 @@ final class ConfessionProvider implements ExtensionProviderInterface
 
     private function registerRoutes(RouterInterface $router): void
     {
-        $router->add(new RouteDefinition(
-            name: ConfessionRoute::ROOT->value,
-            method: HttpMethod::GET,
-            slugKey: '',
-            controller: ConfessionPageController::class,
-            action: 'home',
-            group: MiddlewareGroup::WEB,
-            localized: false,
-            extensionNamespace: self::EXTENSION_NAMESPACE,
-        ));
-        $router->add(new RouteDefinition(
-            name: ConfessionRoute::LOCALE_ROOT->value,
-            method: HttpMethod::GET,
-            slugKey: '',
-            controller: ConfessionPageController::class,
-            action: 'home',
-            group: MiddlewareGroup::WEB,
-            localized: true,
-            extensionNamespace: self::EXTENSION_NAMESPACE,
-        ));
+        $router->add(new RouteDefinition(name: ConfessionRoute::ROOT->value, method: HttpMethod::GET, slugKey: '', controller: ConfessionPageController::class, action: 'home', group: MiddlewareGroup::WEB, localized: false, extensionNamespace: self::EXTENSION_NAMESPACE));
+        $router->add(new RouteDefinition(name: ConfessionRoute::LOCALE_ROOT->value, method: HttpMethod::GET, slugKey: '', controller: ConfessionPageController::class, action: 'home', group: MiddlewareGroup::WEB, localized: true, extensionNamespace: self::EXTENSION_NAMESPACE));
         $this->addRoute($router, ConfessionRoute::HOME, HttpMethod::GET, ConfessionLang::ROUTE_HOME, ConfessionPageController::class, 'home');
         $this->addRoute($router, ConfessionRoute::SUBMIT, HttpMethod::GET, ConfessionLang::ROUTE_SUBMIT, ConfessionPageController::class, 'submit');
         $this->addRoute($router, ConfessionRoute::DETAIL, HttpMethod::GET, ConfessionLang::ROUTE_DETAIL, ConfessionPageController::class, 'detail', ['slug' => '[a-z0-9-]+']);
+        $this->addRoute($router, ConfessionRoute::BOOKMARKS, HttpMethod::GET, ConfessionLang::ROUTE_BOOKMARKS, ConfessionPageController::class, 'bookmarks');
         $this->addRoute($router, ConfessionRoute::APPEAL, HttpMethod::GET, ConfessionLang::ROUTE_APPEAL, ConfessionPageController::class, 'appeal');
         $this->addRoute($router, ConfessionRoute::KVKK, HttpMethod::GET, ConfessionLang::ROUTE_KVKK, ConfessionPageController::class, 'kvkk');
         $this->addRoute($router, ConfessionRoute::ACTION_STORE, HttpMethod::POST, ConfessionLang::ROUTE_ACTION_STORE, ConfessionActionController::class, 'storeConfession');
@@ -251,6 +243,7 @@ final class ConfessionProvider implements ExtensionProviderInterface
         $this->addRoute($router, ConfessionRoute::ADMIN_COMMENT_STATUS, HttpMethod::POST, ConfessionLang::ROUTE_ADMIN_COMMENT_STATUS, ConfessionAdminController::class, 'updateCommentStatus', [], ConfessionPermission::MODERATE);
         $this->addRoute($router, ConfessionRoute::ADMIN_APPEAL_STATUS, HttpMethod::POST, ConfessionLang::ROUTE_ADMIN_APPEAL_STATUS, ConfessionAdminController::class, 'updateAppealStatus', [], ConfessionPermission::MODERATE);
         $this->addRoute($router, ConfessionRoute::ADMIN_SETTINGS_UPDATE, HttpMethod::POST, ConfessionLang::ROUTE_ADMIN_SETTINGS_UPDATE, ConfessionAdminController::class, 'updateSettings', [], ConfessionPermission::SETTINGS);
+        $this->addRoute($router, ConfessionRoute::ADMIN_BULK_MODERATE, HttpMethod::POST, ConfessionLang::ROUTE_ADMIN_BULK_MODERATE, ConfessionAdminController::class, 'bulkModerate', [], ConfessionPermission::MODERATE);
     }
 
     private function addRoute(

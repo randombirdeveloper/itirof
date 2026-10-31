@@ -1,5 +1,6 @@
 {% set categories = data.categories|default([]) %}
 {% set roles = data.roles|default([]) %}
+{% set story_moods = data.story_moods|default([]) %}
 {% set submit_page_url = data.submit_url|default(submit_url|default('')) %}
 <section id="confession-composer" class="composer-card">
     <div class="composer-intro">
@@ -27,6 +28,9 @@
         <div class="composer-meta-row">
             {{ ui_input({name: 'title', required: true, minlength: 5, maxlength: 255, placeholder: t('theme.confession.title_placeholder')}) }}
             {{ ui_input({name: 'tags', maxlength: 255, placeholder: t('theme.confession.tags_placeholder')}) }}
+            {% if story_moods is not empty %}
+                {{ ui_select({name: 'story_mood', options: story_moods, selected: 'warm', aria_label: t('theme.confession.story_mood_label')}) }}
+            {% endif %}
         </div>
         {{ ui_textarea({name: 'body', required: true, minlength: 15, maxlength: 5000, placeholder: props.placeholder|default(t('theme.confession.body_placeholder'))}) }}
         {{ hook('confession.composer.fields', {'locale': locale|default('en')}) }}

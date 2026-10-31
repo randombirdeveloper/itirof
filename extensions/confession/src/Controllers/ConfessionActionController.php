@@ -42,15 +42,17 @@ final readonly class ConfessionActionController
     public function storeConfession(CreateConfessionRequest $request, ServerRequestInterface $httpRequest): ResponseInterface
     {
         $confession = $this->confessions->create($request, $this->actorId($httpRequest), $this->clientIp($httpRequest));
+        $confessionId = $confession->id() ?? 0;
         $message = $this->translator->get(ConfessionLang::MSG_CONFESSION_CREATED->value);
         $dto = new ConfessionActionResponse(
             action: 'confession.store',
             message: $message,
             payload: [
-                'id' => $confession->id() ?? 0,
+                'id' => $confessionId,
                 'serial_code' => $confession->serialCode(),
                 'slug' => $confession->slug(),
                 'status' => $confession->status()->value,
+                'op_token' => $this->confessions->generateOpToken($confessionId),
             ],
         );
 

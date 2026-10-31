@@ -36,6 +36,15 @@
             <i class="fa-solid fa-heart" aria-hidden="true"></i>
             <span data-reaction-count>{{ item.upvote_count|default(0) }}</span>
         </button>
+        <button type="button" class="ig-action-btn" data-reaction-btn data-target-type="confession" data-target-id="{{ item.id }}" data-reaction-type="funny" aria-pressed="false">
+            <i class="fa-solid fa-face-laugh-squint" aria-hidden="true"></i>
+        </button>
+        <button type="button" class="ig-action-btn" data-reaction-btn data-target-type="confession" data-target-id="{{ item.id }}" data-reaction-type="empathy" aria-pressed="false">
+            <i class="fa-solid fa-hand-holding-heart" aria-hidden="true"></i>
+        </button>
+        <button type="button" class="ig-action-btn" data-reaction-btn data-target-type="confession" data-target-id="{{ item.id }}" data-reaction-type="surprised" aria-pressed="false">
+            <i class="fa-solid fa-bolt" aria-hidden="true"></i>
+        </button>
         <a href="{{ item.detail_url|default('#') }}#comments" class="ig-action-btn">
             <i class="fa-solid fa-comment" aria-hidden="true"></i>
             <span>{{ item.comment_count|default(0) }} {{ t('theme.confession.comments_label') }}</span>

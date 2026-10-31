@@ -8,6 +8,7 @@ return [
     'ext.confession.route.detail' => 'itiraf/{slug}',
     'ext.confession.route.appeal' => 'itiraz-kaldirma',
     'ext.confession.route.kvkk' => 'kvkk-aydinlatma',
+    'ext.confession.route.bookmarks' => 'kaydedilenler',
     'ext.confession.route.action_store' => 'itiraflar/gonder',
     'ext.confession.route.action_comment' => 'itiraflar/{id}/yorumlar',
     'ext.confession.route.action_react' => 'itiraflar/reaksiyon/degistir',
@@ -18,4 +19,5 @@ return [
     'ext.confession.route.admin_comment_status' => 'itiraflar/yorumlar/durum',
     'ext.confession.route.admin_appeal_status' => 'itiraflar/itirazlar/durum',
     'ext.confession.route.admin_settings_update' => 'itiraflar/ayarlar',
+    'ext.confession.route.admin_bulk_moderate' => 'itiraflar/toplu-moderasyon',
 ];

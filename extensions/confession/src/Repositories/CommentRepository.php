@@ -80,4 +80,15 @@ final class CommentRepository extends BaseRepository
     {
         return $comment->save();
     }
+
+    public function findLatestPendingByBody(string $body): ?Comment
+    {
+        $entity = $this->query()
+            ->where(ConfessionColumn::STATUS, CommentStatus::PENDING->value)
+            ->where(ConfessionColumn::BODY, $body)
+            ->orderBy(ConfessionColumn::ID, SortDirection::DESC)
+            ->first();
+
+        return $entity instanceof Comment ? $entity : null;
+    }
 }

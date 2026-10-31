@@ -42,5 +42,7 @@ final readonly class CreateConfessionRequest
         public string $poll_option_3 = '',
         #[Rule(RuleName::MAX_LENGTH, '160')]
         public string $poll_option_4 = '',
+        #[Rule(RuleName::MAX_LENGTH, '32')]
+        public string $story_mood = 'warm',
     ) {}
 }

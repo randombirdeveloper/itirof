@@ -49,9 +49,11 @@ final readonly class ConfessionReportTargetListener
         $screenContext = $context->getString('context', '');
         $fields = $context->get('fields', []);
         $decision = $context->getString('decision', '');
+        $rawId = $context->get('target_id');
+        $targetId = is_int($rawId) ? $rawId : (is_numeric($rawId) ? (int) $rawId : null);
 
         if ($screenContext !== '' && is_array($fields) && $decision !== '') {
-            $this->adminService->applyScreenResolution($screenContext, $fields, $decision);
+            $this->adminService->applyScreenResolution($screenContext, $fields, $decision, $targetId);
         }
     }
 }

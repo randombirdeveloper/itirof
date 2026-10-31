@@ -13,6 +13,7 @@ enum ConfessionRoute: string
     case DETAIL = 'confession.detail';
     case APPEAL = 'confession.appeal';
     case KVKK = 'confession.kvkk';
+    case BOOKMARKS = 'confession.bookmarks';
     case ACTION_STORE = 'confession.action.store';
     case ACTION_COMMENT = 'confession.action.comment';
     case ACTION_REACT = 'confession.action.react';
@@ -23,6 +24,7 @@ enum ConfessionRoute: string
     case ADMIN_COMMENT_STATUS = 'confession.admin.comment_status';
     case ADMIN_APPEAL_STATUS = 'confession.admin.appeal_status';
     case ADMIN_SETTINGS_UPDATE = 'confession.admin.settings_update';
+    case ADMIN_BULK_MODERATE = 'confession.admin.bulk_moderate';
 
     public function label(): string
     {

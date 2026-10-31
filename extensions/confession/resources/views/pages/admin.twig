@@ -22,7 +22,18 @@
     </section>
 
     <section class="card">
-        <h2 class="section-title">{{ t('theme.admin.confessions_heading', {}, 'vendor/confession') }}</h2>
+        <div class="section-header">
+            <h2 class="section-title">{{ t('theme.admin.confessions_heading', {}, 'vendor/confession') }}</h2>
+            {% if bulk_moderate_url is defined and bulk_moderate_url %}
+                <form method="post" action="{{ bulk_moderate_url }}" class="form-row" data-confession-admin-form="bulk">
+                    {{ csrf() }}
+                    {{ ui_input({type: 'hidden', name: 'target_type', value: 'confession'}) }}
+                    {{ ui_input({name: 'ids', placeholder: '1,2,3', required: true}) }}
+                    {{ ui_select({class: 'form-select', name: 'status', options: confession_statuses}) }}
+                    {{ ui_button({type: 'submit', variant: 'btn-secondary', label: t('theme.admin.update_button', {}, 'vendor/confession'), icon: 'fa-solid fa-check-double'}) }}
+                </form>
+            {% endif %}
+        </div>
         {% if confessions is empty %}
             <p class="section-subtitle">{{ t('theme.admin.empty_queue', {}, 'vendor/confession') }}</p>
         {% else %}

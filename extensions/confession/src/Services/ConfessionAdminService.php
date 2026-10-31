@@ -12,6 +12,7 @@ use App\Enums\Locale;
 use App\Enums\SecurityEvent;
 use App\Exceptions\NotFoundException;
 use App\Exceptions\ValidationException;
+use Extensions\Confession\DTO\Request\BulkModerateRequest;
 use Extensions\Confession\DTO\Request\ModerateCommentRequest;
 use Extensions\Confession\DTO\Request\ModerateConfessionRequest;
 use Extensions\Confession\DTO\Request\ResolveAppealRequest;
@@ -29,6 +30,7 @@ use Extensions\Confession\Enums\ConfessionStatus;
 use Extensions\Confession\Repositories\AppealRepository;
 use Extensions\Confession\Repositories\CommentRepository;
 use Extensions\Confession\Repositories\ConfessionRepository;
+use Throwable;
 
 final readonly class ConfessionAdminService
 {
@@ -139,6 +141,27 @@ final readonly class ConfessionAdminService
         return $saved;
     }
 
+    public function bulkModerate(BulkModerateRequest $dto, ?string $ipAddress = null): int
+    {
+        $rawIds = array_filter(array_map('trim', explode(',', $dto->ids)), 'ctype_digit');
+        $count = 0;
+        foreach (array_slice($rawIds, 0, 50) as $rawId) {
+            $id = (int) $rawId;
+            try {
+                if ($dto->target_type === 'comment') {
+                    $this->moderateComment(new ModerateCommentRequest($id, $dto->status), $ipAddress);
+                } else {
+                    $this->moderateConfession(new ModerateConfessionRequest($id, $dto->status), $ipAddress);
+                }
+                $count++;
+            } catch (Throwable) {
+                continue;
+            }
+        }
+
+        return $count;
+    }
+
     public function resolveAppeal(ResolveAppealRequest $dto, ?string $ipAddress = null): Appeal
     {
         $status = AppealStatus::tryFrom(strtolower(trim($dto->status)))
@@ -231,26 +254,32 @@ final readonly class ConfessionAdminService
         return false;
     }
 
-    public function applyScreenResolution(string $context, array $fields, string $decision): bool
+    public function applyScreenResolution(string $context, array $fields, string $decision, ?int $targetId = null): bool
     {
-        if ($context !== 'confession.create') {
-            return false;
-        }
-        $title = is_string($fields['title'] ?? null) ? trim($fields['title']) : '';
-        $body = is_string($fields['body'] ?? null) ? trim($fields['body']) : '';
-        if ($title === '' || $body === '') {
-            return false;
-        }
-        $pending = $this->confessions->findLatestPendingByTitleAndBody($title, $body);
-        if (!$pending instanceof Confession || $pending->id() === null) {
+        $action = $decision === 'rejected' ? 'remove' : ($decision === 'allowed' && !$this->settings->isModerationRequired() ? 'publish' : '');
+        if ($action === '') {
             return false;
         }
 
-        if ($decision === 'rejected') {
-            return $this->moderateReportTarget('confession', $pending->id(), 'remove');
+        if ($context === 'confession.create') {
+            $resolvedId = $targetId !== null && $targetId > 0 ? $targetId : null;
+            if ($resolvedId === null) {
+                $title = is_string($fields['title'] ?? null) ? trim($fields['title']) : '';
+                $body = is_string($fields['body'] ?? null) ? trim($fields['body']) : '';
+                $resolvedId = ($title !== '' && $body !== '') ? $this->confessions->findLatestPendingByTitleAndBody($title, $body)?->id() : null;
+            }
+
+            return $resolvedId !== null ? $this->moderateReportTarget('confession', $resolvedId, $action) : false;
         }
-        if ($decision === 'allowed' && !$this->settings->isModerationRequired()) {
-            return $this->moderateReportTarget('confession', $pending->id(), 'publish');
+
+        if ($context === 'comment.create') {
+            $resolvedId = $targetId !== null && $targetId > 0 ? $targetId : null;
+            if ($resolvedId === null) {
+                $body = is_string($fields['body'] ?? null) ? trim($fields['body']) : '';
+                $resolvedId = $body !== '' ? $this->comments->findLatestPendingByBody($body)?->id() : null;
+            }
+
+            return $resolvedId !== null ? $this->moderateReportTarget('comment', $resolvedId, $action) : false;
         }
 
         return false;

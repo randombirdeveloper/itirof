@@ -15,6 +15,7 @@ Rules for agents:
 
 ### Added
 
+- Phases 108–109: Upgraded `extensions/confession` to v2.2 with anonymous HMAC `OP` badge verification (`op_token`), `StoryMood` composer selection, multi-icon Font Awesome reactions (`funny`, `empathy`, `surprised`), `/bookmarks` (`/kaydedilenler`) page, feed sorting (`latest`, `popular`, `discussed`), `RefreshPopularConfessionsTask` (`confession.refresh_popular`), comment sorting & `[spoiler]` tags, admin bulk moderation (`ConfessionRoute::ADMIN_BULK_MODERATE`), and `ContentScreeningResult::$maskedFields`.
 - Phase 107: Added `MailerInterface`, `MailMessage` DTO, `MailerService` (`HookName::MAIL_SEND`), and `SendMailJob` (`mail.send` queue handler), wired into `PasswordResetService` and `EmailVerificationService`.
 - Phase 106: Added campus NAT-friendly `ProofOfWorkInterface` and `ProofOfWorkGuard` (HMAC-signed SHA-256 zero-prefix challenge/verification) and client `ProofOfWork.js` solver module.
 - Phase 105: Added `EntityQuery::cursorPaginate()` keyset pagination, shared `CacheStoreTrait`, prefix-scoped cache eviction (`CacheStoreInterface::deleteByPrefix()` in `RedisCache` and `FileCache`), and `$targetId` support on `ContentScreeningSubject`.

@@ -1,30 +1,41 @@
 const STORAGE_KEY = "cf_reactions_v1";
+const OP_TOKEN_KEY = "cf_op_tokens_v1";
 
-const loadReactionStore = () => {
+const loadStore = (key) => {
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
+    const raw = window.localStorage.getItem(key);
     return raw ? JSON.parse(raw) || {} : {};
-  } catch {
-    return {};
-  }
+  } catch { return {}; }
 };
 
-const saveReactionStore = (store) => {
-  try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
-  } catch {
-    return;
-  }
+const saveStore = (key, store) => {
+  try { window.localStorage.setItem(key, JSON.stringify(store)); } catch { return; }
 };
 
 export function init(element) {
-  if (!element) {
-    return;
-  }
+  if (!element) { return; }
   const activeClass = element.dataset.activeClass || "is-liked";
   const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute("content") || element.dataset.csrfToken || "";
   const reactionEndpoint = element.dataset.reactionEndpoint || "";
-  const store = loadReactionStore();
+  const store = loadStore(STORAGE_KEY);
+  const opStore = loadStore(OP_TOKEN_KEY);
+
+  element.querySelectorAll("[data-spoiler-btn]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const body = btn.closest("[data-spoiler-wrap]")?.querySelector("[data-spoiler-body]");
+      if (body) { body.hidden = !body.hidden; }
+    });
+  });
+
+  element.querySelectorAll("form[data-confession-id]").forEach((form) => {
+    const token = opStore[form.dataset.confessionId || ""] || "";
+    if (token) {
+      const opInput = form.querySelector('input[name="op_token"]');
+      const flagInput = form.querySelector('input[name="is_op_reply"]');
+      if (opInput) { opInput.value = token; }
+      if (flagInput) { flagInput.value = "1"; }
+    }
+  });
 
   element.querySelectorAll("[data-char-input]").forEach((textarea) => {
     const counterId = textarea.dataset.charCounter || "";
@@ -95,8 +106,7 @@ export function init(element) {
       }
       const labelEl = btn.querySelector("[data-share-label]");
       const prevText = labelEl ? labelEl.textContent : "";
-      const isEn = document.documentElement.lang === "en";
-      const copiedMsg = isEn ? "Copied" : "Kopyalandı";
+      const copiedMsg = document.documentElement.lang === "en" ? "Copied" : "Kopyalandi";
       btn.classList.add(activeClass);
       showToast(copiedMsg);
       if (labelEl) {
@@ -118,7 +128,7 @@ export function init(element) {
     } else {
       delete store[key];
     }
-    saveReactionStore(store);
+    saveStore(STORAGE_KEY, store);
 
     const selector = `[data-reaction-btn][data-target-type="${targetType}"][data-target-id="${targetId}"][data-reaction-type="${reactionType}"]`;
     element.querySelectorAll(selector).forEach((matchingBtn) => {
@@ -180,17 +190,8 @@ export function init(element) {
         const response = await window.fetch(reactionEndpoint, {
           method: "POST",
           credentials: "same-origin",
-          headers: {
-            "Content-Type": "application/json",
-            "Accept": "application/json",
-            "X-CSRF-Token": csrfToken
-          },
-          body: JSON.stringify({
-            target_type: targetType,
-            target_id: targetId,
-            reaction_type: reactionType,
-            _csrf: csrfToken
-          })
+          headers: { "Content-Type": "application/json", "Accept": "application/json", "X-CSRF-Token": csrfToken },
+          body: JSON.stringify({ target_type: targetType, target_id: targetId, reaction_type: reactionType, _csrf: csrfToken })
         });
         if (!response.ok) {
           return;
@@ -221,12 +222,10 @@ export function init(element) {
         return;
       }
       event.preventDefault();
-
       const submitBtn = form.querySelector('button[type="submit"]');
       if (submitBtn) {
         submitBtn.disabled = true;
       }
-
       let banner = form.querySelector("[data-form-feedback]");
       if (!banner) {
         banner = document.createElement("div");
@@ -234,7 +233,6 @@ export function init(element) {
         banner.setAttribute("role", "status");
         form.prepend(banner);
       }
-
       try {
         const formData = new FormData(form);
         if (csrfToken) {
@@ -243,20 +241,19 @@ export function init(element) {
         const response = await window.fetch(action, {
           method: "POST",
           credentials: "same-origin",
-          headers: {
-            "Accept": "application/json",
-            "X-CSRF-Token": csrfToken
-          },
+          headers: { "Accept": "application/json", "X-CSRF-Token": csrfToken },
           body: formData
         });
         const payload = await response.json();
         const data = payload && payload.data ? payload.data : {};
         const msg = (payload && payload.message) || "";
-
         if (response.ok) {
           banner.className = "callout-banner variant-emerald";
           banner.textContent = msg;
-
+          if (data && data.id && data.op_token) {
+            opStore[String(data.id)] = data.op_token;
+            saveStore(OP_TOKEN_KEY, opStore);
+          }
           if (data && data.tracking_code) {
             const lookupInput = element.querySelector('[data-appeal-lookup] input[name="tracking_code"]');
             if (lookupInput) {
@@ -266,9 +263,7 @@ export function init(element) {
             form.reset();
           } else {
             form.reset();
-            window.setTimeout(() => {
-              window.location.reload();
-            }, 600);
+            window.setTimeout(() => { window.location.reload(); }, 600);
           }
         } else {
           let errText = msg;
@@ -283,7 +278,7 @@ export function init(element) {
         }
       } catch {
         banner.className = "callout-banner variant-crimson";
-        banner.textContent = document.documentElement.lang === "en" ? "Request failed." : "İşlem sırasında bir hata oluştu.";
+        banner.textContent = document.documentElement.lang === "en" ? "Request failed." : "Islem sirasinda bir hata olustu.";
       } finally {
         if (submitBtn) {
           submitBtn.disabled = false;

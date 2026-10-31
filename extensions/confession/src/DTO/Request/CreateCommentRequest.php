@@ -24,5 +24,7 @@ final readonly class CreateCommentRequest
         public int $parent_id = 0,
         #[Rule(RuleName::INTEGER)]
         public int $is_op_reply = 0,
+        #[Rule(RuleName::MAX_LENGTH, '128')]
+        public string $op_token = '',
     ) {}
 }

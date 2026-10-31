@@ -13,7 +13,7 @@
     </nav>
     <div class="content-grid">
         <div class="feed-col-stack">
-            {{ hook('layout.slot', {'slot': 'confession.detail.main', 'current_page': 'detail', 'confession': confession, 'slug': slug}) }}
+            {{ hook('layout.slot', {'slot': 'confession.detail.main', 'current_page': 'detail', 'confession': confession, 'slug': slug, 'comment_sort': comment_sort|default('oldest')}) }}
         </div>
         <div class="sidebar-stack">
             {{ hook('layout.slot', {'slot': 'confession.detail.sidebar', 'current_page': 'detail', 'confession': confession, 'slug': slug}) }}

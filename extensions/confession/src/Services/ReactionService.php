@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Extensions\Confession\Services;
 
+use App\Enums\Locale;
 use App\Exceptions\ValidationException;
 use Extensions\Confession\DTO\Request\ToggleReactionRequest;
 use Extensions\Confession\Entities\Reaction;
@@ -22,6 +23,7 @@ final readonly class ReactionService
         private ConfessionRepository $confessions,
         private CommentRepository $comments,
         private ?SettingService $settings = null,
+        private ?ConfessionService $confessionService = null,
     ) {}
 
     public function toggle(ToggleReactionRequest $dto, string $actorSeed): array
@@ -32,7 +34,7 @@ final readonly class ReactionService
             throw new ValidationException(['target_type' => [ConfessionLang::ERROR_INVALID_TARGET->value]]);
         }
 
-        $actorHash = hash_hmac('sha256', 'cf_actor:' . $actorSeed, 'confession-reaction-v1');
+        $actorHash = $this->actorHash($actorSeed);
 
         $result = $this->reactions->transaction(function () use ($targetType, $dto, $reactionType, $actorHash): array {
             $existing = $this->reactions->findExisting($targetType, $dto->target_id, $reactionType, $actorHash);
@@ -52,8 +54,11 @@ final readonly class ReactionService
                 ]));
             }
 
-            $effectiveDelta = $reactionType === ReactionType::UPVOTE ? $delta : 0;
+            $effectiveDelta = $reactionType !== ReactionType::BOOKMARK ? $delta : 0;
             $newCount = $this->applyCountDelta($targetType, $dto->target_id, $effectiveDelta);
+            $breakdown = $targetType === ReactionTargetType::CONFESSION
+                ? $this->reactions->countBreakdownForTarget($targetType, $dto->target_id)
+                : [];
 
             return [
                 'target_type' => $targetType->value,
@@ -61,12 +66,30 @@ final readonly class ReactionService
                 'reaction_type' => $reactionType->value,
                 'active' => $active,
                 'count' => $newCount,
+                'breakdown' => $breakdown,
             ];
         });
 
         $this->settings?->flushViewCache();
 
         return is_array($result) ? $result : [];
+    }
+
+    public function getBookmarkedConfessions(string $actorSeed, ?Locale $locale = null): array
+    {
+        $ids = $this->reactions->findBookmarkedConfessionIds($this->actorHash($actorSeed));
+        if ($ids === [] || $this->confessionService === null) {
+            return [];
+        }
+
+        $feed = $this->confessionService->getFeedByIds($ids, $locale);
+
+        return is_array($feed['items'] ?? null) ? $feed['items'] : [];
+    }
+
+    public function actorHash(string $actorSeed): string
+    {
+        return hash_hmac('sha256', 'cf_actor:' . $actorSeed, 'confession-reaction-v1');
     }
 
     private function applyCountDelta(ReactionTargetType $targetType, int $targetId, int $delta): int

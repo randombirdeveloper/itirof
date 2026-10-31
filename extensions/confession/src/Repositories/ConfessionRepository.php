@@ -11,6 +11,7 @@ use App\Repositories\BaseRepository;
 use Extensions\Confession\Entities\Confession;
 use Extensions\Confession\Enums\ConfessionColumn;
 use Extensions\Confession\Enums\ConfessionRelation;
+use Extensions\Confession\Enums\ConfessionSort;
 use Extensions\Confession\Enums\ConfessionStatus;
 use Extensions\Confession\Enums\PopularPeriod;
 
@@ -50,6 +51,7 @@ final class ConfessionRepository extends BaseRepository
         int $limit = 10,
         int $page = 1,
         ?array $confessionIds = null,
+        ?ConfessionSort $sort = null,
     ): array {
         if ($confessionIds === []) {
             return [
@@ -63,9 +65,13 @@ final class ConfessionRepository extends BaseRepository
 
         $query = $this->query()
             ->whereIn(ConfessionColumn::STATUS, self::VISIBLE_STATUSES)
-            ->orderBy(ConfessionColumn::IS_FEATURED, SortDirection::DESC)
-            ->orderBy(ConfessionColumn::ID, SortDirection::DESC)
             ->with([ConfessionRelation::CATEGORY, ConfessionRelation::AUTHOR_ROLE, ConfessionRelation::TAGS]);
+
+        match ($sort ?? ConfessionSort::LATEST) {
+            ConfessionSort::POPULAR => $query->orderBy(ConfessionColumn::UPVOTE_COUNT, SortDirection::DESC)->orderBy(ConfessionColumn::ID, SortDirection::DESC),
+            ConfessionSort::DISCUSSED => $query->orderBy(ConfessionColumn::COMMENT_COUNT, SortDirection::DESC)->orderBy(ConfessionColumn::ID, SortDirection::DESC),
+            ConfessionSort::LATEST => $query->orderBy(ConfessionColumn::IS_FEATURED, SortDirection::DESC)->orderBy(ConfessionColumn::ID, SortDirection::DESC),
+        };
 
         if ($categoryId !== null && $categoryId > 0) {
             $query->where(ConfessionColumn::CATEGORY_ID, $categoryId);

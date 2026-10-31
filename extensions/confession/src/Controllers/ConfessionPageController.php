@@ -16,6 +16,7 @@ use Extensions\Confession\Enums\ConfessionRoute;
 use Extensions\Confession\Enums\FaqGroup;
 use Extensions\Confession\Services\ConfessionSeoService;
 use Extensions\Confession\Services\ConfessionService;
+use Extensions\Confession\Services\ReactionService;
 use Extensions\Confession\Services\SettingService;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
@@ -27,6 +28,7 @@ final readonly class ConfessionPageController
     public const string DETAIL_VIEW = 'pages/detail.twig';
     public const string APPEAL_VIEW = 'pages/appeal.twig';
     public const string KVKK_VIEW = 'pages/kvkk.twig';
+    public const string BOOKMARKS_VIEW = 'pages/bookmarks.twig';
 
     public function __construct(
         private ConfessionService $confessions,
@@ -36,6 +38,7 @@ final readonly class ConfessionPageController
         private ?RouterInterface $router = null,
         private ?SeoInterface $seo = null,
         private ?ConfessionSeoService $seoService = null,
+        private ?ReactionService $reactions = null,
     ) {}
 
     public function home(?ServerRequestInterface $request = null): ResponseInterface
@@ -45,6 +48,9 @@ final readonly class ConfessionPageController
         $category = isset($query['category']) && is_string($query['category'])
             ? (preg_replace('/[^a-z0-9-]/', '', strtolower(trim($query['category']))) ?: 'all')
             : 'all';
+        $sort = isset($query['sort']) && is_string($query['sort'])
+            ? (preg_replace('/[^a-z]/', '', strtolower(trim($query['sort']))) ?: 'latest')
+            : 'latest';
         $rawSearch = isset($query['tag']) && is_string($query['tag'])
             ? $query['tag']
             : (isset($query['q']) && is_string($query['q']) ? $query['q'] : '');
@@ -69,6 +75,7 @@ final readonly class ConfessionPageController
                 'feed_page' => $page,
                 'feed_category' => $category,
                 'feed_tag' => $tag,
+                'feed_sort' => $sort,
                 'current_page' => 'home',
             ]),
         );
@@ -98,6 +105,10 @@ final readonly class ConfessionPageController
     {
         $params = $request->getAttribute('route_params');
         $slug = is_array($params) && is_string($params['slug'] ?? null) ? $params['slug'] : '';
+        $query = $request->getQueryParams();
+        $commentSort = isset($query['comment_sort']) && is_string($query['comment_sort'])
+            ? (preg_replace('/[^a-z]/', '', strtolower(trim($query['comment_sort']))) ?: 'oldest')
+            : 'oldest';
         $confession = $this->confessions->findDetailBySlug($slug, incrementView: true);
         if ($confession === null) {
             throw new NotFoundException(LangKey::ERROR_NOT_FOUND, ['confession' => ConfessionLang::ERROR_NOT_FOUND->value]);
@@ -132,7 +143,33 @@ final readonly class ConfessionPageController
             array_merge($this->sharedViewData($title, ConfessionRoute::DETAIL->value, ['slug' => $slug]), [
                 'confession' => $confession,
                 'slug' => $slug,
+                'comment_sort' => $commentSort,
                 'current_page' => 'detail',
+            ]),
+        );
+    }
+
+    public function bookmarks(?ServerRequestInterface $request = null): ResponseInterface
+    {
+        $title = $this->translator->get(ConfessionLang::PAGE_BOOKMARKS_TITLE->value);
+        $bookmarksUrl = $this->url(ConfessionRoute::BOOKMARKS->value);
+        $seed = $this->clientIp($request) ?? '127.0.0.1';
+        $items = $this->reactions !== null
+            ? $this->reactions->getBookmarkedConfessions($seed, $this->translator->locale())
+            : [];
+
+        if ($this->seo !== null) {
+            $this->seo->setTitle($title)
+                ->setDescription('Saved campus confessions')
+                ->setCanonical($bookmarksUrl)
+                ->setRobots('noindex, nofollow');
+        }
+
+        return $this->view->renderResponse(
+            self::BOOKMARKS_VIEW,
+            array_merge($this->sharedViewData($title, ConfessionRoute::BOOKMARKS->value), [
+                'bookmarked_items' => $items,
+                'current_page' => 'bookmarks',
             ]),
         );
     }
@@ -214,6 +251,7 @@ final readonly class ConfessionPageController
             'home_url' => $homeUrl,
             'search_action_url' => $homeUrl . '#confession-feed',
             'submit_url' => $submitUrl,
+            'bookmarks_url' => $this->url(ConfessionRoute::BOOKMARKS->value),
             'reaction_url' => $this->url(ConfessionRoute::ACTION_REACT->value),
             'switch_locale_url' => $switchUrl,
             'switch_locale_label' => $isEn ? 'TR' : 'EN',
@@ -227,5 +265,20 @@ final readonly class ConfessionPageController
         }
 
         return $this->router->url($routeName, $params, $this->translator->locale());
+    }
+
+    private function clientIp(?ServerRequestInterface $request): ?string
+    {
+        if ($request === null) {
+            return null;
+        }
+        $attrIp = $request->getAttribute('client_ip');
+        if (is_string($attrIp) && $attrIp !== '') {
+            return $attrIp;
+        }
+        $server = $request->getServerParams();
+        $ip = $server['REMOTE_ADDR'] ?? null;
+
+        return is_string($ip) ? $ip : null;
     }
 }

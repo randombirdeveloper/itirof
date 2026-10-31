@@ -28,6 +28,7 @@ use Extensions\Confession\Enums\ConfessionIcon;
 use Extensions\Confession\Enums\ConfessionLang;
 use Extensions\Confession\Enums\ConfessionRelation;
 use Extensions\Confession\Enums\ConfessionRoute;
+use Extensions\Confession\Enums\ConfessionSort;
 use Extensions\Confession\Enums\ConfessionStatus;
 use Extensions\Confession\Enums\PopularPeriod;
 use Extensions\Confession\Enums\StoryMood;
@@ -57,12 +58,13 @@ final readonly class ConfessionService
         private ?ContentScreenerInterface $screener = null,
     ) {}
 
-    public function getFeed(?string $categorySlug = null, int $limit = 10, int $page = 1, ?Locale $locale = null, ?string $tagSlug = null): array
+    public function getFeed(?string $categorySlug = null, int $limit = 10, int $page = 1, ?Locale $locale = null, ?string $tagSlug = null, ?string $sort = null): array
     {
         $activeLocale = $locale ?? $this->translator->locale();
         $cleanCat = is_string($categorySlug) && $categorySlug !== '' ? $categorySlug : 'all';
         $categoryId = $cleanCat !== 'all' ? $this->categories->findBySlug($cleanCat)?->id() : null;
         $cleanTag = is_string($tagSlug) ? trim($tagSlug, "# \t\n\r\0\x0B") : '';
+        $sortEnum = ConfessionSort::tryFrom(strtolower(trim((string) $sort))) ?? ConfessionSort::LATEST;
         $tagIds = null;
         if ($cleanTag !== '') {
             $sluggedTag = $this->slugger->slugify($cleanTag);
@@ -72,7 +74,7 @@ final readonly class ConfessionService
             $tagIds = array_values(array_unique(array_filter(array_merge($byTag, $byKeyword), 'is_int')));
         }
 
-        $paginated = $this->confessions->findPublishedFeed($categoryId, $limit, max(1, $page), $tagIds);
+        $paginated = $this->confessions->findPublishedFeed($categoryId, $limit, max(1, $page), $tagIds, $sortEnum);
         $formatted = $this->formatCollection($paginated['items'] ?? null, $activeLocale);
         $ids = array_column($formatted, 'id');
         if ($ids !== []) {
@@ -84,8 +86,21 @@ final readonly class ConfessionService
             'total' => is_int($paginated['total'] ?? null) ? $paginated['total'] : count($formatted),
             'current_page' => is_int($paginated['current_page'] ?? null) ? $paginated['current_page'] : 1,
             'last_page' => is_int($paginated['last_page'] ?? null) ? $paginated['last_page'] : 1,
-            'active_category' => $cleanCat, 'active_tag' => $cleanTag,
+            'active_category' => $cleanCat, 'active_tag' => $cleanTag, 'active_sort' => $sortEnum->value,
         ];
+    }
+
+    public function getFeedByIds(array $ids, ?Locale $locale = null): array
+    {
+        $activeLocale = $locale ?? $this->translator->locale();
+        $paginated = $this->confessions->findPublishedFeed(null, max(1, count($ids)), 1, $ids);
+
+        return ['items' => $this->formatCollection($paginated['items'] ?? null, $activeLocale)];
+    }
+
+    public function generateOpToken(int $confessionId): string
+    {
+        return hash_hmac('sha256', 'cf_op:' . $confessionId, 'itirof-op-token-v1');
     }
 
     public function findDetailBySlug(string $slug, ?Locale $locale = null, bool $incrementView = false): ?array
@@ -185,9 +200,15 @@ final readonly class ConfessionService
             $this->translator->locale(),
             $userId,
         ));
+        if ($screening !== null) {
+            $cleanTitle = $screening->maskedField('title', $cleanTitle);
+            $cleanBody = $screening->maskedField('body', $cleanBody);
+            $cleanAlias = $screening->maskedField('author_alias', $cleanAlias);
+        }
         $nextNumber = $this->confessions->nextSerialNumber();
         $requiresApproval = ($this->settings?->isModerationRequired() ?? false) || ($screening?->isFlagged() ?? false);
         $initialStatus = $requiresApproval ? ConfessionStatus::PENDING : ConfessionStatus::PUBLISHED;
+        $mood = StoryMood::tryFrom(strtolower(trim($dto->story_mood))) ?? StoryMood::WARM;
 
         $confession = $this->confessions->save(new Confession([
             ConfessionColumn::SERIAL_CODE->value => '#' . $nextNumber,
@@ -199,7 +220,7 @@ final readonly class ConfessionService
             ConfessionColumn::EXCERPT->value => mb_substr($cleanBody, 0, 220),
             ConfessionColumn::BODY->value => $cleanBody,
             ConfessionColumn::IS_STORY->value => 0,
-            ConfessionColumn::STORY_MOOD->value => StoryMood::WARM->value,
+            ConfessionColumn::STORY_MOOD->value => $mood->value,
             ConfessionColumn::STORY_AVATAR_ICON->value => $role->iconClass(),
             ConfessionColumn::IS_FEATURED->value => 0, ConfessionColumn::IS_EDITOR_PICK->value => 0,
             ConfessionColumn::POPULAR_PERIOD->value => PopularPeriod::TODAY->value,

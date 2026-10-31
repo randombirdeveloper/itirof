@@ -2,12 +2,22 @@
 {% set categories = data.categories|default([]) %}
 {% set active_category = data.active_category|default('all') %}
 {% set active_tag = data.active_tag|default('') %}
+{% set active_sort = data.active_sort|default(feed.active_sort|default('latest')) %}
 {% set home_url = data.home_url|default('') %}
-<section id="confession-feed" class="confession-feed-section" data-module="WidgetTabs" data-active-category="{{ active_category }}" data-active-tag="{{ active_tag }}">
+{% set bookmarks_url = data.bookmarks_url|default('') %}
+<section id="confession-feed" class="confession-feed-section" data-module="WidgetTabs" data-active-category="{{ active_category }}" data-active-tag="{{ active_tag }}" data-active-sort="{{ active_sort }}">
     <div class="feed-filter-bar">
         <div class="feed-filter-head">
             <h2 class="section-title">{{ props.title|default(t('theme.component.confession_feed')) }}</h2>
             <span class="section-subtitle" data-feed-count>({{ feed.total|default(feed.items|default([])|length) }})</span>
+            <div class="filter-group">
+                <a href="{{ home_url }}?sort=latest{% if active_category != 'all' %}&amp;category={{ active_category }}{% endif %}" class="btn btn-ghost btn-sm{% if active_sort == 'latest' %} is-active{% endif %}">{{ t('theme.confession.sort_latest') }}</a>
+                <a href="{{ home_url }}?sort=popular{% if active_category != 'all' %}&amp;category={{ active_category }}{% endif %}" class="btn btn-ghost btn-sm{% if active_sort == 'popular' %} is-active{% endif %}">{{ t('theme.confession.sort_popular') }}</a>
+                <a href="{{ home_url }}?sort=discussed{% if active_category != 'all' %}&amp;category={{ active_category }}{% endif %}" class="btn btn-ghost btn-sm{% if active_sort == 'discussed' %} is-active{% endif %}">{{ t('theme.confession.sort_discussed') }}</a>
+                {% if bookmarks_url and bookmarks_url != '#' %}
+                    <a href="{{ bookmarks_url }}" class="btn btn-ghost btn-sm"><i class="fa-solid fa-bookmark" aria-hidden="true"></i></a>
+                {% endif %}
+            </div>
         </div>
         <div class="filter-group" role="toolbar" aria-label="{{ t('theme.confession.filter_aria') }}">
             <button type="button" class="btn btn-ghost btn-sm{% if active_category == 'all' %} is-active{% endif %}" data-filter-category="all" aria-pressed="{{ active_category == 'all' ? 'true' : 'false' }}">

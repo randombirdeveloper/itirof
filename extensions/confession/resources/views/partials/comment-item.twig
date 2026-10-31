@@ -8,7 +8,14 @@
         </span>
         <time class="section-subtitle" datetime="{{ comment.created_at }}">{{ comment.created_at ? localized_date(comment.created_at) : '' }}</time>
     </div>
-    <p class="comment-body-text">{{ comment.body }}</p>
+    {% if comment.is_spoiler|default(false) %}
+        <div class="spoiler-wrap" data-spoiler-wrap>
+            <button type="button" class="btn btn-ghost btn-sm" data-spoiler-btn><i class="fa-solid fa-eye" aria-hidden="true"></i> {{ t('theme.confession.spoiler_reveal') }}</button>
+            <p class="comment-body-text" data-spoiler-body hidden>{{ comment.body }}</p>
+        </div>
+    {% else %}
+        <p class="comment-body-text">{{ comment.body }}</p>
+    {% endif %}
     <div class="comment-foot-actions">
         <button type="button" class="ig-action-btn" data-reaction-btn data-target-type="comment" data-target-id="{{ comment.id }}" data-reaction-type="upvote" aria-pressed="false">
             <i class="fa-solid fa-heart" aria-hidden="true"></i>
