@@ -53,6 +53,7 @@ enum AimoderationLang: string
     case ROUTE_ADMIN_INDEX = 'ext.aimoderation.route.admin_index';
     case ROUTE_ADMIN_SETTINGS = 'ext.aimoderation.route.admin_settings';
     case ROUTE_ADMIN_TEST = 'ext.aimoderation.route.admin_test';
+    case ROUTE_ADMIN_OVERRIDE = 'ext.aimoderation.route.admin_override';
 
     public function label(): string
     {

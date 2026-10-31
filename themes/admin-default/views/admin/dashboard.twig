@@ -59,6 +59,7 @@
                         icon: 'fa-solid fa-circle-check'
                     } only %}
                 </div>
+                {% include 'components/admin/trend-chart.twig' with {label: t('theme.admin.system_overview')} only %}
             {% endblock %}
         {% endembed %}
 

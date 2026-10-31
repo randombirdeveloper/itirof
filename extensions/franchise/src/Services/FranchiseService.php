@@ -271,6 +271,28 @@ final readonly class FranchiseService
         return $tenantOwnerId;
     }
 
+    public function getCrossCampusPulse(int $limit = 6): array
+    {
+        $sites = $this->listSites(true, max(1, $limit));
+
+        return ['active_campuses' => count($sites), 'campuses' => $sites];
+    }
+
+    public function verifyCampusStudentEmail(string $email): ?array
+    {
+        $clean = strtolower(trim($email));
+        if (!filter_var($clean, FILTER_VALIDATE_EMAIL) || (!str_ends_with($clean, '.edu.tr') && !str_ends_with($clean, '.edu'))) {
+            return null;
+        }
+        $domain = substr(strrchr($clean, '@') ?: '', 1);
+
+        return [
+            'verified' => true,
+            'campus_domain' => $domain,
+            'email_hash' => hash_hmac('sha256', $clean, 'itirof-edu-badge-v1'),
+        ];
+    }
+
     private function recordAudit(?int $actorId, string $action, array $meta): void
     {
         $this->audit?->record(SecurityEvent::EXTENSION_ACTION, $actorId, array_merge(['extension' => 'vendor/franchise', 'action' => $action], $meta));

@@ -78,7 +78,7 @@ final readonly class AimoderationService
         $mode = AimoderationExecutionMode::tryFrom($this->settings->str($map, 'execution_mode', 'sync')) ?? AimoderationExecutionMode::SYNC;
         if (!$forceSync && $mode === AimoderationExecutionMode::ASYNC && $this->queue !== null) {
             $this->queue->push(AimoderationScreenJob::JOB_KEY, [
-                'context' => $subject->context, 'fields' => $subject->fields,
+                'context' => $subject->context, 'fields' => $subject->fields, 'target_id' => $subject->targetId,
                 'locale' => $subject->locale->value, 'actor_id' => $subject->actorId, 'content_hash' => $contentHash,
             ], QueueName::MODERATION);
 
@@ -133,14 +133,23 @@ final readonly class AimoderationService
         $fields = is_array($payload['fields'] ?? null) ? $payload['fields'] : [];
         $locale = Locale::tryFrom(is_string($payload['locale'] ?? null) ? $payload['locale'] : '') ?? Locale::EN;
         $actorId = is_int($payload['actor_id'] ?? null) ? $payload['actor_id'] : null;
+        $targetId = is_int($payload['target_id'] ?? null) ? $payload['target_id'] : null;
 
-        $result = $this->screen(ContentScreeningResult::allowed(), new ContentScreeningSubject($context, $fields, $locale, $actorId), forceSync: true);
+        $result = $this->screen(ContentScreeningResult::allowed(), new ContentScreeningSubject($context, $fields, $locale, $actorId, $targetId), forceSync: true);
         $this->hooks?->dispatch(HookName::CONTENT_SCREEN_RESOLVED, [
-            'context' => $context, 'fields' => $fields, 'decision' => $result->decision->value,
+            'context' => $context, 'fields' => $fields, 'decision' => $result->decision->value, 'target_id' => $targetId,
             'content_hash' => is_string($payload['content_hash'] ?? null) ? $payload['content_hash'] : '', 'actor_id' => $actorId,
         ]);
 
         return $result;
+    }
+
+    public function overrideVerdict(int $verdictId, string $decisionRaw): ?array
+    {
+        $decision = ScreeningDecision::tryFrom(strtolower(trim($decisionRaw))) ?? ScreeningDecision::ALLOWED;
+        $updated = $this->verdicts->overrideDecision($verdictId, $decision->value);
+
+        return $updated instanceof AimoderationVerdict ? ['id' => (int) ($updated->id() ?? 0), 'decision' => $updated->decision()] : null;
     }
 
     public function testSample(TestAimoderationSampleRequest $request): array
@@ -179,12 +188,9 @@ final readonly class AimoderationService
 
         return [
             'enabled' => $this->settings->str($map, 'enabled', '1') === '1', 'primary_provider' => $primary->value,
-            'fallback_provider' => $this->settings->str($map, 'fallback_provider', ''),
-            'model' => $model !== '' ? $model : $primary->defaultModel(),
-            'reject_threshold' => $rejectThreshold, 'review_threshold' => $reviewThreshold,
-            'daily_cap' => max(10, $this->settings->num($map, 'daily_cap', 2000)),
-            'timeout_seconds' => max(1, min(5, $this->settings->num($map, 'timeout_seconds', 3))),
-            'failure_policy' => $policy->value, 'execution_mode' => $mode->value,
+            'fallback_provider' => $this->settings->str($map, 'fallback_provider', ''), 'model' => $model !== '' ? $model : $primary->defaultModel(),
+            'reject_threshold' => $rejectThreshold, 'review_threshold' => $reviewThreshold, 'daily_cap' => max(10, $this->settings->num($map, 'daily_cap', 2000)),
+            'timeout_seconds' => max(1, min(5, $this->settings->num($map, 'timeout_seconds', 3))), 'failure_policy' => $policy->value, 'execution_mode' => $mode->value,
         ];
     }
 
@@ -200,10 +206,9 @@ final readonly class AimoderationService
 
         foreach ([
             'enabled' => $request->enabled === 1 ? '1' : '0', 'primary_provider' => $primary->value,
-            'fallback_provider' => $fallback instanceof AiProvider ? $fallback->value : '',
-            'model' => substr($model, 0, 64), 'reject_threshold' => (string) $rejectThreshold,
-            'review_threshold' => (string) $reviewThreshold, 'daily_cap' => (string) max(10, $request->daily_cap),
-            'timeout_seconds' => (string) max(1, min(5, $request->timeout_seconds)),
+            'fallback_provider' => $fallback instanceof AiProvider ? $fallback->value : '', 'model' => substr($model, 0, 64),
+            'reject_threshold' => (string) $rejectThreshold, 'review_threshold' => (string) $reviewThreshold,
+            'daily_cap' => (string) max(10, $request->daily_cap), 'timeout_seconds' => (string) max(1, min(5, $request->timeout_seconds)),
             'failure_policy' => $policy->value, 'execution_mode' => $mode->value,
         ] as $key => $val) {
             $this->settings->upsert($key, $val);
@@ -260,18 +265,12 @@ final readonly class AimoderationService
 
     private function minorsTriggered(array $scores): bool
     {
-        $val = $scores[ModerationCategory::SEXUAL_MINORS->value] ?? 0;
-
-        return (is_numeric($val) ? (int) $val : 0) >= self::SEXUAL_MINORS_CEILING;
+        return (is_numeric($scores[ModerationCategory::SEXUAL_MINORS->value] ?? 0) ? (int) ($scores[ModerationCategory::SEXUAL_MINORS->value] ?? 0) : 0) >= self::SEXUAL_MINORS_CEILING;
     }
 
     private function decide(array $scores, int $maxScore, int $rejectThreshold, int $reviewThreshold): ScreeningDecision
     {
-        if ($this->minorsTriggered($scores) || $maxScore >= $rejectThreshold) {
-            return ScreeningDecision::REJECTED;
-        }
-
-        return $maxScore >= $reviewThreshold ? ScreeningDecision::FLAGGED : ScreeningDecision::ALLOWED;
+        return ($this->minorsTriggered($scores) || $maxScore >= $rejectThreshold) ? ScreeningDecision::REJECTED : ($maxScore >= $reviewThreshold ? ScreeningDecision::FLAGGED : ScreeningDecision::ALLOWED);
     }
 
     private function resultFromDecision(string $decisionRaw, string $topCategory, string $field, Locale $locale, ContentScreeningResult $current): ContentScreeningResult

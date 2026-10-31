@@ -14,5 +14,7 @@ final readonly class UpdateWordfilterSettingsRequest
         public int $enabled = 0,
         #[Rule(RuleName::INTEGER)]
         public int $reveal_term = 0,
+        #[Rule(RuleName::MAX_LENGTH, '16')]
+        public string $action_mode = 'reject',
     ) {}
 }

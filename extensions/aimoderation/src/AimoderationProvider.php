@@ -115,6 +115,7 @@ final class AimoderationProvider implements ExtensionProviderInterface
         $this->addAdminRoute($router, AimoderationRoute::ADMIN_INDEX, HttpMethod::GET, AimoderationLang::ROUTE_ADMIN_INDEX, 'index', AimoderationPermission::VIEW);
         $this->addAdminRoute($router, AimoderationRoute::ADMIN_SETTINGS, HttpMethod::POST, AimoderationLang::ROUTE_ADMIN_SETTINGS, 'updateSettings', AimoderationPermission::SETTINGS);
         $this->addAdminRoute($router, AimoderationRoute::ADMIN_TEST, HttpMethod::POST, AimoderationLang::ROUTE_ADMIN_TEST, 'testSample', AimoderationPermission::SETTINGS);
+        $this->addAdminRoute($router, AimoderationRoute::ADMIN_OVERRIDE, HttpMethod::POST, AimoderationLang::ROUTE_ADMIN_OVERRIDE, 'overrideVerdict', AimoderationPermission::SETTINGS);
     }
 
     private function addAdminRoute(

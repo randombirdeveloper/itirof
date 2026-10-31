@@ -35,14 +35,18 @@ final class ShipPairRepository extends BaseRepository
         return $row instanceof ShipPair ? $row : null;
     }
 
-    public function findApprovedLeaderboard(int $limit = 30): EntityCollection
+    public function findApprovedLeaderboard(int $limit = 30, string $tab = 'top'): EntityCollection
     {
-        return $this->query()
-            ->where(ShipColumn::STATUS, ShipStatus::APPROVED->value)
-            ->orderBy(ShipColumn::VOTE_COUNT, SortDirection::DESC)
-            ->orderBy(ShipColumn::COMPATIBILITY_SCORE, SortDirection::DESC)
-            ->limit(max(1, min(100, $limit)))
-            ->findAll();
+        $query = $this->query()->where(ShipColumn::STATUS, ShipStatus::APPROVED->value);
+        if ($tab === 'rising') {
+            $query->orderBy(ShipColumn::ID, SortDirection::DESC)->orderBy(ShipColumn::VOTE_COUNT, SortDirection::DESC);
+        } elseif ($tab === 'weekly') {
+            $query->orderBy(ShipColumn::COMPATIBILITY_SCORE, SortDirection::DESC)->orderBy(ShipColumn::VOTE_COUNT, SortDirection::DESC);
+        } else {
+            $query->orderBy(ShipColumn::VOTE_COUNT, SortDirection::DESC)->orderBy(ShipColumn::COMPATIBILITY_SCORE, SortDirection::DESC);
+        }
+
+        return $query->limit(max(1, min(100, $limit)))->findAll();
     }
 
     public function findAllForAdmin(int $limit = 100): EntityCollection

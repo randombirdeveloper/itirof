@@ -135,8 +135,9 @@ final readonly class ShipService
 
         $result = $this->pairs->transaction(function () use ($request, $voterHash, $pair): array {
             $existing = $this->votes->findExisting($request->ship_id, $voterHash);
+            $isDown = strtolower(trim($request->direction)) === 'down';
             $voted = true;
-            $delta = 1;
+            $delta = $isDown ? -1 : 1;
             if ($existing instanceof ShipVote) {
                 $this->votes->delete($existing);
                 $voted = false;
@@ -151,20 +152,17 @@ final readonly class ShipService
 
             $saved = $this->pairs->incrementVoteCount($request->ship_id, $delta) ?? $pair;
 
-            return [
-                'ship_id' => (int) ($saved->id() ?? 0),
-                'voted' => $voted,
-                'vote_count' => $saved->voteCount(),
-            ];
+            return ['ship_id' => (int) ($saved->id() ?? 0), 'voted' => $voted, 'vote_count' => max(0, $saved->voteCount())];
         });
 
         return is_array($result) ? $result : [];
     }
 
-    public function listPublic(int $limit = 24): array
+    public function listPublic(int $limit = 24, string $tab = 'top'): array
     {
+        $cleanTab = in_array($tab, ['top', 'weekly', 'rising'], true) ? $tab : 'top';
         $pairs = [];
-        foreach ($this->pairs->findApprovedLeaderboard($limit) as $row) {
+        foreach ($this->pairs->findApprovedLeaderboard($limit, $cleanTab) as $row) {
             if ($row instanceof ShipPair) {
                 $pairs[] = $this->formatPair($row);
             }
@@ -185,9 +183,8 @@ final readonly class ShipService
         }
 
         return [
-            'ships' => $pairs,
-            'male_options' => $maleOptions,
-            'female_options' => $femaleOptions,
+            'ships' => $pairs, 'active_tab' => $cleanTab,
+            'male_options' => $maleOptions, 'female_options' => $femaleOptions,
             'male_total' => $this->names->countByGender(ShipGender::MALE),
             'female_total' => $this->names->countByGender(ShipGender::FEMALE),
             'settings' => $this->getSettings(),

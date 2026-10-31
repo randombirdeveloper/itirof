@@ -210,19 +210,20 @@ final readonly class PollService
         return $poll;
     }
 
-    public function formatPoll(Poll $poll, Locale $locale, ?string $voterFingerprint = null): array
+    public function formatPoll(Poll $poll, Locale $locale, ?string $voterFingerprint = null, bool $hideResultsUntilVoted = false): array
     {
         $pollId = $poll->id() ?? 0;
         $totalVotes = max(0, $poll->totalVotes());
         $votedOptionId = $voterFingerprint !== null && $voterFingerprint !== ''
             ? $this->votes->findVotedOptionId($pollId, $voterFingerprint)
             : null;
+        $resultsHidden = $hideResultsUntilVoted && $votedOptionId === null && $poll->status() === PollStatus::ACTIVE;
 
         $optionItems = [];
         foreach ($this->options->findByPollIdOrdered($pollId) as $option) {
             if ($option instanceof PollOption) {
-                $votes = $option->voteCount();
-                $percent = $totalVotes > 0 ? (int) round(($votes / $totalVotes) * 100) : 0;
+                $votes = $resultsHidden ? 0 : $option->voteCount();
+                $percent = (!$resultsHidden && $totalVotes > 0) ? (int) round(($votes / $totalVotes) * 100) : 0;
                 $optionItems[] = [
                     'id' => $option->id() ?? 0,
                     'label' => $this->options->resolveLabel($option, $locale),
@@ -246,7 +247,8 @@ final readonly class PollService
             'id' => $pollId, 'slug' => $poll->slug(), 'confession_id' => $poll->confessionId(),
             'placement' => $poll->placement()->value, 'page_scope' => $poll->pageScope()->value,
             'status' => $poll->status()->value, 'allow_multiple' => $poll->allowMultiple(),
-            'is_pinned' => $poll->isPinned(), 'total_votes' => $totalVotes,
+            'is_pinned' => $poll->isPinned(), 'total_votes' => $resultsHidden ? 0 : $totalVotes,
+            'results_hidden' => $resultsHidden,
             'question' => $this->polls->resolveQuestion($poll, $locale),
             'description' => $this->polls->resolveDescription($poll, $locale),
             'badge_label' => $this->polls->resolveBadgeLabel($poll, $locale),

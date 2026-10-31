@@ -13,6 +13,7 @@ use Extensions\Wordfilter\DTO\Request\ToggleWordfilterTermRequest;
 use Extensions\Wordfilter\DTO\Request\UpdateWordfilterSettingsRequest;
 use Extensions\Wordfilter\Entities\WordfilterHit;
 use Extensions\Wordfilter\Entities\WordfilterTerm;
+use Extensions\Wordfilter\Enums\WordfilterAction;
 use Extensions\Wordfilter\Enums\WordfilterColumn;
 use Extensions\Wordfilter\Enums\WordfilterLang;
 use Extensions\Wordfilter\Enums\WordfilterMatchMode;
@@ -41,10 +42,14 @@ final readonly class WordfilterService
         }
 
         $activeTerms = $this->terms->findActive();
+        $actionMode = WordfilterAction::tryFrom(is_string($config['action_mode'] ?? null) ? $config['action_mode'] : '') ?? WordfilterAction::REJECT;
+        $maskedFields = $current->maskedFields;
+
         foreach ($subject->fields as $field => $value) {
             if (!is_string($field) || !is_string($value) || trim($value) === '') {
                 continue;
             }
+            $workingValue = $value;
             foreach ($activeTerms as $termEntity) {
                 if (!$termEntity instanceof WordfilterTerm) {
                     continue;
@@ -52,12 +57,22 @@ final readonly class WordfilterService
                 $normalized = $termEntity->normalizedTerm();
                 $mode = WordfilterMatchMode::tryFrom($termEntity->matchMode()) ?? WordfilterMatchMode::WORD;
 
-                if ($this->normalizer->matches($value, $normalized, $mode)) {
+                if ($this->normalizer->matches($workingValue, $normalized, $mode)) {
                     $termId = (int) ($termEntity->id() ?? 0);
                     if ($termId > 0) {
                         $this->terms->incrementHitCount($termId, 1);
                     }
                     $this->hits->record($termId, $subject->context, $field, hash('sha256', $value));
+
+                    if ($actionMode === WordfilterAction::MASK) {
+                        $rawTerm = preg_quote($termEntity->term(), '/');
+                        $workingValue = (string) preg_replace('/' . $rawTerm . '/iu', '***', $workingValue);
+                        $maskedFields[$field] = $workingValue;
+                        continue;
+                    }
+                    if ($actionMode === WordfilterAction::FLAG) {
+                        return ContentScreeningResult::flagged(WordfilterProvider::VENDOR_NAMESPACE, $field, $maskedFields);
+                    }
 
                     if ($config['reveal_term']) {
                         return ContentScreeningResult::rejected(
@@ -79,23 +94,28 @@ final readonly class WordfilterService
             }
         }
 
-        return $current;
+        return $maskedFields !== [] ? ContentScreeningResult::allowed($maskedFields) : $current;
     }
 
     public function getSettings(): array
     {
         $map = $this->settings->getMap();
+        $rawMode = is_string($map['action_mode'] ?? null) ? $map['action_mode'] : '';
+        $actionMode = WordfilterAction::tryFrom($rawMode) ?? WordfilterAction::REJECT;
 
         return [
             'enabled' => ($map['enabled'] ?? '1') === '1',
             'reveal_term' => ($map['reveal_term'] ?? '1') === '1',
+            'action_mode' => $actionMode->value,
         ];
     }
 
     public function updateSettings(UpdateWordfilterSettingsRequest $request): array
     {
+        $actionMode = WordfilterAction::tryFrom(strtolower(trim($request->action_mode))) ?? WordfilterAction::REJECT;
         $this->settings->upsert('enabled', $request->enabled === 1 ? '1' : '0');
         $this->settings->upsert('reveal_term', $request->reveal_term === 1 ? '1' : '0');
+        $this->settings->upsert('action_mode', $actionMode->value);
 
         return $this->getSettings();
     }

@@ -70,12 +70,28 @@ export function init(element) {
   }
 
   document.addEventListener("keydown", (event) => {
+    const tag = (event.target && event.target.tagName) ? event.target.tagName.toLowerCase() : "";
+    const isTyping = tag === "input" || tag === "textarea" || tag === "select";
     if (event.key === "Escape") {
       closeAll();
-    } else if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+    } else if (((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") || (!isTyping && event.key === "/")) {
       event.preventDefault();
       const searchTrigger = triggers.find((t) => t.dataset.dialogOpen === "searchWidget");
       openPanel("searchWidget", searchTrigger || null);
+    }
+  });
+
+  panels.forEach((panel) => {
+    const searchInput = panel.querySelector('input[type="search"], input[name="q"], input[name="tag"]');
+    const quickItems = Array.from(panel.querySelectorAll("[data-command-item], .tag-chip, .pill-link"));
+    if (searchInput && quickItems.length > 0) {
+      searchInput.addEventListener("input", () => {
+        const needle = (searchInput.value || "").trim().toLowerCase();
+        quickItems.forEach((item) => {
+          const text = (item.textContent || "").toLowerCase();
+          item.hidden = needle !== "" && !text.includes(needle);
+        });
+      });
     }
   });
 }

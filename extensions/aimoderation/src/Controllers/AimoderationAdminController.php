@@ -14,6 +14,7 @@ use App\Enums\RouteName;
 use App\Enums\SecurityEvent;
 use App\Http\JsonResponder;
 use Extensions\Aimoderation\AimoderationProvider;
+use Extensions\Aimoderation\DTO\Request\OverrideAimoderationVerdictRequest;
 use Extensions\Aimoderation\DTO\Request\TestAimoderationSampleRequest;
 use Extensions\Aimoderation\DTO\Request\UpdateAimoderationSettingsRequest;
 use Extensions\Aimoderation\DTO\Response\AimoderationActionResponse;
@@ -72,6 +73,7 @@ final readonly class AimoderationAdminController
                 'home_url' => $this->url(RouteName::HOME->value),
                 'aimoderation_settings_url' => $this->url(AimoderationRoute::ADMIN_SETTINGS->value),
                 'aimoderation_test_url' => $this->url(AimoderationRoute::ADMIN_TEST->value),
+                'aimoderation_override_url' => $this->url(AimoderationRoute::ADMIN_OVERRIDE->value),
                 'settings' => $data['settings'] ?? [],
                 'key_statuses' => $data['key_statuses'] ?? [],
                 'verdicts' => $data['verdicts'] ?? [],
@@ -143,6 +145,22 @@ final readonly class AimoderationAdminController
             $this->session,
             $flashMsg,
         );
+    }
+
+    public function overrideVerdict(OverrideAimoderationVerdictRequest $request, ServerRequestInterface $httpRequest): ResponseInterface
+    {
+        $locale = $this->translator->locale();
+        $updated = $this->service->overrideVerdict($request->verdict_id, $request->decision) ?? [];
+        $this->audit?->record(
+            SecurityEvent::EXTENSION_ACTION,
+            $this->actorId($httpRequest),
+            ['extension' => AimoderationProvider::VENDOR_NAMESPACE, 'action' => AimoderationRoute::ADMIN_OVERRIDE->value, 'verdict_id' => $request->verdict_id],
+            $this->clientIp($httpRequest),
+        );
+        $message = $this->translator->get(AimoderationLang::MSG_SETTINGS_SAVED->value, [], $locale, AimoderationProvider::VENDOR_NAMESPACE);
+        $dto = new AimoderationActionResponse(action: AimoderationRoute::ADMIN_OVERRIDE->value, message: $message, payload: $updated);
+
+        return $this->responder->respondOrRedirect($httpRequest, $dto, HttpStatus::OK, $this->url(AimoderationRoute::ADMIN_INDEX->value), $this->session, $message);
     }
 
     private function actorId(ServerRequestInterface $request): ?int

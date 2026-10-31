@@ -14,5 +14,7 @@ final readonly class ToggleShipVoteRequest
         #[Rule(RuleName::INTEGER)]
         #[Rule(RuleName::POSITIVE)]
         public int $ship_id,
+        #[Rule(RuleName::MAX_LENGTH, '16')]
+        public string $direction = 'up',
     ) {}
 }

@@ -46,6 +46,7 @@ final class NotificationProvider implements ExtensionProviderInterface
         $container->singleton(NotificationController::class);
         $container->singleton(NotificationAdminController::class);
         $container->singleton(NotificationDatabaseSeeder::class);
+        $container->singleton(\Extensions\Notification\Jobs\BroadcastNotificationJob::class);
 
         $container->tag(SeederInterface::class, [NotificationDatabaseSeeder::class]);
     }
@@ -54,6 +55,13 @@ final class NotificationProvider implements ExtensionProviderInterface
     {
         $hooks->addAction(HookName::NOTIFICATION_DISPATCH, NotificationDispatchListener::class, 20, self::EXTENSION_NAMESPACE);
         $hooks->addAction(HookName::HEADER_AFTER, NotificationHeaderListener::class, 20, self::EXTENSION_NAMESPACE);
+
+        if ($container->has(\App\Contracts\JobRegistryInterface::class)) {
+            $jobs = $container->get(\App\Contracts\JobRegistryInterface::class);
+            if ($jobs instanceof \App\Contracts\JobRegistryInterface) {
+                $jobs->register(\Extensions\Notification\Jobs\BroadcastNotificationJob::class::JOB_KEY, \Extensions\Notification\Jobs\BroadcastNotificationJob::class, self::EXTENSION_NAMESPACE);
+            }
+        }
 
         $hooks->addFilter(
             HookName::ADMIN_DASHBOARD_WIDGETS,

@@ -211,11 +211,11 @@ The core stays domain-agnostic. Domain products are built as separate extensions
 - [x] **Phase 107 — Queued Mailer Service (`App\Contracts\MailerInterface`, `SendMailJob`):** Async notification queue mailer wired into `PasswordResetService` & `EmailVerificationService`.
 - [x] **Phase 108 — Confession v2.1:** Anonymous HMAC `OP` badge verification, `StoryMood` composer selection, multi-icon `ReactionType` counts, `/bookmarks` page, and feed sorting (`latest`, `popular`, `discussed`).
 - [x] **Phase 109 — Confession v2.2:** `RefreshPopularConfessionsTask` cron task, exact `targetId` async AI moderation resolution (confessions & comments), comment sorting/spoilers, and admin bulk moderation.
-- [ ] **Phase 110 — Ship v2:** Weekly/Rising leaderboards, up/down compatibility voting, and fast name filtering.
-- [ ] **Phase 111 — Poll v2:** Timed polls (`expires_at`), `hide_results_until_voted`, and `CloseExpiredPollsTask`.
-- [ ] **Phase 112 — Wordfilter & AI Moderation v2:** `WordfilterAction::MASK` (`***` masking) and admin AI verdict override.
-- [ ] **Phase 113 — Notification & Franchise v2:** Queued `BroadcastNotificationJob`, automatic event notifications, Cross-Campus Pulse hub, and privacy-preserving `.edu.tr` student badge verification.
-- [ ] **Phase 114 — Theme, UI/UX & PWA Suite:** `InfiniteFeed.js`, live `Ctrl+K` command search, `manifest.webmanifest`, and Admin Dashboard SVG trend chart.
+- [x] **Phase 110 — Ship v2:** Weekly/Rising leaderboards, up/down compatibility voting, and fast name filtering.
+- [x] **Phase 111 — Poll v2:** Timed polls (`expires_at`), `hide_results_until_voted`, and `CloseExpiredPollsTask`.
+- [x] **Phase 112 — Wordfilter & AI Moderation v2:** `WordfilterAction::MASK` (`***` masking) and admin AI verdict override.
+- [x] **Phase 113 — Notification & Franchise v2:** Queued `BroadcastNotificationJob`, automatic event notifications, Cross-Campus Pulse hub, and privacy-preserving `.edu.tr` student badge verification.
+- [x] **Phase 114 — Theme, UI/UX & PWA Suite:** `InfiniteFeed.js`, live `Ctrl+K` command search, `manifest.webmanifest`, and Admin Dashboard SVG trend chart.
 - [ ] **Phase 115 — `extensions/askbox` (`vendor/askbox`):** Daily Campus Question & Q&A stream.
 - [ ] **Phase 116 — `extensions/gamification` (`vendor/gamification`):** Anonymous Karma, Badges & Streak engine.
 - [ ] **Phase 117 — `extensions/campusboard` (`vendor/campusboard`):** Lost & Found, Roommate & Course Notes board.

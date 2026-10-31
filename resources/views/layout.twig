@@ -4,6 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <link rel="manifest" href="/manifest.webmanifest">
     <title>{% block title %}{{ title|default(page_title|default(t('common.about.title'))) }}{% endblock %}</title>
     {{ seo_meta(csp_nonce|default(null)) }}
     {{ asset_preloads(csp_nonce|default(null)) }}

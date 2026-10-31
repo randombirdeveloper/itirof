@@ -74,4 +74,15 @@ final class AimoderationVerdictRepository extends BaseRepository
             ->limit(max(1, $limit))
             ->findAll();
     }
+
+    public function overrideDecision(int $id, string $decision): ?AimoderationVerdict
+    {
+        $entity = $this->query()->find($id);
+        if (!$entity instanceof AimoderationVerdict) {
+            return null;
+        }
+        $entity->fill([AimoderationColumn::DECISION->value => substr($decision, 0, 16)]);
+
+        return $entity->save();
+    }
 }

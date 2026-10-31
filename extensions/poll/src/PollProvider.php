@@ -55,6 +55,7 @@ final class PollProvider implements ExtensionProviderInterface
         $container->singleton(PollActionController::class);
         $container->singleton(PollAdminController::class);
         $container->singleton(PollDatabaseSeeder::class);
+        $container->singleton(\Extensions\Poll\Scheduling\CloseExpiredPollsTask::class);
 
         $container->tag(PropOptionsSourceInterface::class, [PollOptionsSource::class]);
         $container->tag(\App\Contracts\SeederInterface::class, [PollDatabaseSeeder::class]);
@@ -66,6 +67,14 @@ final class PollProvider implements ExtensionProviderInterface
         $optionsSource = $container->get(PollOptionsSource::class);
         if ($registry instanceof ThemeComponentRegistryInterface && $optionsSource instanceof PollOptionsSource) {
             $registry->registerOptionsSource(self::EXTENSION_NAMESPACE, $optionsSource);
+        }
+
+        if ($container->has(\App\Contracts\SchedulerInterface::class)) {
+            $scheduler = $container->get(\App\Contracts\SchedulerInterface::class);
+            $task = $container->get(\Extensions\Poll\Scheduling\CloseExpiredPollsTask::class);
+            if ($scheduler instanceof \App\Contracts\SchedulerInterface && $task instanceof \Extensions\Poll\Scheduling\CloseExpiredPollsTask) {
+                $scheduler->register($task);
+            }
         }
 
         $hooks->addAction(
