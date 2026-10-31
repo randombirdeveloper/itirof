@@ -82,7 +82,7 @@ jobs:
       - name: Build hosting release archive
         run: sh deploy/hosting/build.sh
       - name: Upload hosting release artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: hosting-release
           path: storage/cache/hosting-release.zip
