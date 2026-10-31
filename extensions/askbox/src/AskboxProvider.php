@@ -10,7 +10,10 @@ use App\Contracts\ExtensionProviderInterface;
 use App\Contracts\HookDispatcherInterface;
 use App\Contracts\RouterInterface;
 use App\Contracts\SeederInterface;
+use App\Contracts\TranslatorInterface;
+use App\DTO\Admin\DashboardWidget;
 use App\Enums\AdminNavGroup;
+use App\Enums\HookName;
 use App\Enums\HttpMethod;
 use App\Enums\MiddlewareGroup;
 use App\Extensions\AdminNavItem;
@@ -44,6 +47,31 @@ final class AskboxProvider implements ExtensionProviderInterface
 
     public function boot(ContainerInterface $container, HookDispatcherInterface $hooks): void
     {
+        $hooks->addFilter(
+            HookName::ADMIN_DASHBOARD_WIDGETS,
+            static function (mixed $widgets) use ($container): array {
+                $list = is_array($widgets) ? $widgets : [];
+                $questions = $container->get(AskboxQuestionRepository::class);
+                $answers = $container->get(AskboxAnswerRepository::class);
+                $translator = $container->get(TranslatorInterface::class);
+                if ($questions instanceof AskboxQuestionRepository && $answers instanceof AskboxAnswerRepository && $translator instanceof TranslatorInterface) {
+                    $list[] = new DashboardWidget(
+                        key: 'askbox_answers',
+                        label: $translator->get(AskboxLang::ADMIN_NAV_LABEL->value, [], null, self::VENDOR_NAMESPACE),
+                        value: $questions->count() + $answers->count(),
+                        icon: AskboxRoute::ADMIN_INDEX->icon(),
+                        permission: AskboxPermission::VIEW->value,
+                        priority: 28,
+                        extensionNamespace: self::EXTENSION_NAMESPACE,
+                    );
+                }
+
+                return $list;
+            },
+            28,
+            self::EXTENSION_NAMESPACE,
+        );
+
         $router = $container->get(RouterInterface::class);
         if ($router instanceof RouterInterface) {
             $this->registerRoutes($router);

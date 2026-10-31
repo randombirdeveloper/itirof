@@ -170,30 +170,28 @@ final class CodebaseArchitectureTest extends TestCase
             if (!str_ends_with($file, 'SecurityServiceProvider.php')) {
                 self::assertDoesNotMatchRegularExpression('/new\s+\\\\?(?:App\\\\Cache\\\\)?RedisCache\s*\(/', $code, $file);
             }
-            if (str_contains($file, '/Controllers/')) {
-                self::assertDoesNotMatchRegularExpression('/use\s+App\\\\(Repositories|Entities)\\\\/', $code, $file);
-            }
             if (str_contains($file, '/Services/')) {
                 self::assertDoesNotMatchRegularExpression('/use\s+(App\\\\Controllers|Twig)\\\\/', $code, $file);
             }
             if (str_contains($file, '/Repositories/') || str_contains($file, '/Entities/')) {
                 self::assertDoesNotMatchRegularExpression('/use\s+App\\\\(Controllers|Services)\\\\/', $code, $file);
             }
-            if (str_contains($file, '/Enums/')) {
-                $className = $this->classNameFromFile($file);
-                if ($className !== null && enum_exists($className)) {
-                    $reflection = new ReflectionEnum($className);
-                    self::assertTrue($reflection->isBacked(), 'Enum must be backed: ' . $className);
+            if (str_contains($file, '/Enums/') && ($className = $this->classNameFromFile($file)) !== null && enum_exists($className)) {
+                self::assertTrue((new ReflectionEnum($className))->isBacked(), 'Enum must be backed: ' . $className);
+            }
+            if (str_contains($file, '/Middleware/') && ($className = $this->classNameFromFile($file)) !== null && class_exists($className)) {
+                $reflection = new ReflectionClass($className);
+                if ($reflection->implementsInterface('Psr\\Http\\Server\\MiddlewareInterface')) {
+                    self::assertNotEmpty($reflection->getAttributes('App\\Attributes\\MiddlewareMeta'), 'Missing MiddlewareMeta on ' . $className);
                 }
             }
-            if (str_contains($file, '/Middleware/')) {
-                $className = $this->classNameFromFile($file);
-                if ($className !== null && class_exists($className)) {
-                    $reflection = new ReflectionClass($className);
-                    if ($reflection->implementsInterface('Psr\\Http\\Server\\MiddlewareInterface')) {
-                        self::assertNotEmpty($reflection->getAttributes('App\\Attributes\\MiddlewareMeta'), 'Missing MiddlewareMeta on ' . $className);
-                    }
-                }
+        }
+
+        foreach ($this->phpFiles() as $file) {
+            if (is_string($file) && str_contains($file, '/Controllers/')) {
+                $code = (string) file_get_contents($file);
+                self::assertDoesNotMatchRegularExpression('/use\s+(?:App|Extensions\\\\[A-Za-z0-9_]+)\\\\(?:Repositories|Entities)\\\\/', $code, 'Controller must not import Repository or Entity in ' . $file);
+                self::assertStringNotContainsString('getParsedBody(', $code, 'Controller must use Request DTO instead of getParsedBody in ' . $file);
             }
         }
     }

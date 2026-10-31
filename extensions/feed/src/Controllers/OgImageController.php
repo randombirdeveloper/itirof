@@ -6,8 +6,6 @@ namespace Extensions\Feed\Controllers;
 
 use App\Contracts\HookDispatcherInterface;
 use App\Http\Message\Response;
-use Extensions\Feed\Enums\FeedSettingKey;
-use Extensions\Feed\Repositories\FeedSettingRepository;
 use Extensions\Feed\Services\OgImageGenerator;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
@@ -16,17 +14,13 @@ final readonly class OgImageController
 {
     public function __construct(
         private OgImageGenerator $generator,
-        private FeedSettingRepository $settingRepo,
         private HookDispatcherInterface $hooks,
     ) {}
 
     public function render(ServerRequestInterface $request, array $vars = []): ResponseInterface
     {
-        $settings = $this->settingRepo->getMap();
-        $enabled = $this->settingRepo->bool($settings, FeedSettingKey::OG_IMAGE_ENABLED->value, true);
-
-        if (!$enabled) {
-            return new Response(404, ['Content-Type' => 'text/plain'], 'OG Image Disabled');
+        if (!$this->generator->isEnabled()) {
+            return new Response(404, ['Content-Type' => 'text/plain'], '');
         }
 
         $type = is_string($vars['type'] ?? null) ? $vars['type'] : 'share';

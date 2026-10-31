@@ -4,7 +4,13 @@ declare(strict_types=1);
 
 namespace Extensions\Versus\Services;
 
+use App\Contracts\ContentScreenerInterface;
 use App\Contracts\SanitizerInterface;
+use App\Contracts\TranslatorInterface;
+use App\DTO\ContentScreeningSubject;
+use App\Enums\LangKey;
+use App\Enums\Locale;
+use App\Exceptions\NotFoundException;
 use App\Support\Sanitizer;
 use Extensions\Versus\DTO\Request\StoreVersusDuelRequest;
 use Extensions\Versus\DTO\Request\VoteVersusDuelRequest;
@@ -20,6 +26,8 @@ final readonly class VersusService
         private VersusDuelRepository $duels = new VersusDuelRepository(),
         private VersusVoteRepository $votes = new VersusVoteRepository(),
         private SanitizerInterface $sanitizer = new Sanitizer(),
+        private ?ContentScreenerInterface $screener = null,
+        private ?TranslatorInterface $translator = null,
     ) {}
 
     public function listDuels(): array
@@ -38,7 +46,7 @@ final readonly class VersusService
     {
         $duel = $this->duels->findById($request->duel_id);
         if (!$duel instanceof VersusDuel || !$duel->isActive()) {
-            return [];
+            throw new NotFoundException(LangKey::ERROR_NOT_FOUND);
         }
         $side = strtolower(trim($request->side)) === 'b' ? 'b' : 'a';
         $did = (int) ($duel->id() ?? 0);
@@ -57,10 +65,23 @@ final readonly class VersusService
 
     public function storeDuel(StoreVersusDuelRequest $request): array
     {
+        $title = $this->sanitizer->cleanText($request->title);
+        $optionA = $this->sanitizer->cleanText($request->option_a);
+        $optionB = $this->sanitizer->cleanText($request->option_b);
+        $screening = $this->screener?->screen(new ContentScreeningSubject(
+            'versus.duel',
+            ['title' => $title, 'option_a' => $optionA, 'option_b' => $optionB],
+            $this->translator?->locale() ?? Locale::EN,
+        ));
+        if ($screening !== null) {
+            $title = $screening->maskedField('title', $title);
+            $optionA = $screening->maskedField('option_a', $optionA);
+            $optionB = $screening->maskedField('option_b', $optionB);
+        }
         $saved = $this->duels->save(new VersusDuel([
-            VersusColumn::TITLE->value => $this->sanitizer->cleanText($request->title),
-            VersusColumn::OPTION_A->value => $this->sanitizer->cleanText($request->option_a),
-            VersusColumn::OPTION_B->value => $this->sanitizer->cleanText($request->option_b),
+            VersusColumn::TITLE->value => $title,
+            VersusColumn::OPTION_A->value => $optionA,
+            VersusColumn::OPTION_B->value => $optionB,
             VersusColumn::VOTES_A->value => 0,
             VersusColumn::VOTES_B->value => 0,
             VersusColumn::IS_ACTIVE->value => 1,

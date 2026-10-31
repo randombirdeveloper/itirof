@@ -45,4 +45,22 @@ final class SeoMetaRuleRepository extends BaseRepository
 
         return null;
     }
+
+    public function save(SeoMetaRule $rule): SeoMetaRule
+    {
+        $rule->save();
+
+        return $rule;
+    }
+
+    public function deleteById(int $id): bool
+    {
+        $rule = $this->find($id);
+        if (!$rule instanceof SeoMetaRule) {
+            return false;
+        }
+        $rule->delete();
+
+        return true;
+    }
 }

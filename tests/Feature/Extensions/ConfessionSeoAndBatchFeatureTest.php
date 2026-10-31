@@ -203,6 +203,15 @@ final class ConfessionSeoAndBatchFeatureTest extends TestCase
         $firstComment = is_array($thread[0] ?? null) ? $thread[0] : [];
         self::assertTrue($firstComment['is_spoiler'] ?? false);
 
+        $spoofedComment = $commentService->create($cid, new \Extensions\Confession\DTO\Request\CreateCommentRequest(
+            author_alias: 'impersonator',
+            body: 'Trying to spoof OP badge without valid token.',
+            is_op_reply: 1,
+            op_token: 'forged-op-token',
+        ), 99);
+        self::assertFalse($spoofedComment->isOpReply());
+        self::assertNotSame('OP', $spoofedComment->authorBadge());
+
         $funnyToggle = $reactionService->toggle(new \Extensions\Confession\DTO\Request\ToggleReactionRequest('confession', $cid, 'funny'), '10.0.0.5');
         $breakdown = is_array($funnyToggle['breakdown'] ?? null) ? $funnyToggle['breakdown'] : [];
         self::assertTrue($funnyToggle['active'] ?? false);

@@ -217,4 +217,25 @@ final class PerformanceExtensionFeatureTest extends TestCase
         self::assertSame(HttpStatus::OK->value, $response->getStatusCode());
         self::assertStringContainsString('record_metric', (string) $response->getBody());
     }
+
+    public function test_page_cache_blocks_localized_admin_paths_and_varies_by_theme_cookies(): void
+    {
+        $cacheService = $this->app->container()->get(PageCacheService::class);
+        self::assertInstanceOf(PageCacheService::class, $cacheService);
+
+        $enAdmin = new ServerRequest('GET', 'http://localhost/en/admin/dashboard', ['Host' => 'localhost']);
+        $trAdmin = new ServerRequest('GET', 'http://localhost/tr/yonetim/panel', ['Host' => 'localhost']);
+        $trInstall = new ServerRequest('GET', 'http://localhost/tr/kurulum', ['Host' => 'localhost']);
+
+        self::assertFalse($cacheService->shouldCache($enAdmin));
+        self::assertFalse($cacheService->shouldCache($trAdmin));
+        self::assertFalse($cacheService->shouldCache($trInstall));
+
+        $darkReq = (new ServerRequest('GET', 'http://localhost/en/explore', ['Host' => 'localhost']))
+            ->withCookieParams([\App\Enums\ThemeCookieKey::MODE->value => 'dark']);
+        $lightReq = (new ServerRequest('GET', 'http://localhost/en/explore', ['Host' => 'localhost']))
+            ->withCookieParams([\App\Enums\ThemeCookieKey::MODE->value => 'light']);
+
+        self::assertNotSame($cacheService->resolveCacheKey($darkReq), $cacheService->resolveCacheKey($lightReq));
+    }
 }

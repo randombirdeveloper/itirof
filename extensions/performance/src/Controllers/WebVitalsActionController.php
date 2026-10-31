@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Extensions\Performance\Controllers;
 
+use App\DTO\Request\RequestDtoFactory;
 use App\Enums\HttpStatus;
 use App\Http\JsonResponder;
 use Extensions\Performance\DTO\PerformanceActionResponse;
+use Extensions\Performance\DTO\Request\RecordWebVitalsRequest;
 use Extensions\Performance\Services\WebVitalsService;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
@@ -16,47 +18,35 @@ final readonly class WebVitalsActionController
     public function __construct(
         private WebVitalsService $vitalsService,
         private JsonResponder $responder = new JsonResponder(),
+        private RequestDtoFactory $dtoFactory = new RequestDtoFactory(),
     ) {}
 
-    public function record(ServerRequestInterface $request): ResponseInterface
+    public function record(ServerRequestInterface $request, ?RecordWebVitalsRequest $dto = null): ResponseInterface
     {
-        $body = is_array($request->getParsedBody()) ? $request->getParsedBody() : [];
-        if ($body === []) {
+        $resolved = $dto;
+        if (!$resolved instanceof RecordWebVitalsRequest || ($resolved->metric === '' && $resolved->metrics === [])) {
             $raw = (string) $request->getBody();
-            $decoded = json_decode($raw, true);
+            $decoded = $raw !== '' ? json_decode($raw, true) : null;
             if (is_array($decoded)) {
-                $body = $decoded;
+                $allowed = array_intersect_key($decoded, array_flip(['path', 'metric', 'value', 'rating', 'metrics']));
+                $fromJson = $this->dtoFactory->fromArray(RecordWebVitalsRequest::class, $allowed);
+                if ($fromJson instanceof RecordWebVitalsRequest) {
+                    $resolved = $fromJson;
+                }
+            } elseif (!$resolved instanceof RecordWebVitalsRequest) {
+                $fromReq = $this->dtoFactory->fromRequest(RecordWebVitalsRequest::class, $request);
+                if ($fromReq instanceof RecordWebVitalsRequest) {
+                    $resolved = $fromReq;
+                }
             }
         }
 
-        $userAgent = $request->getHeaderLine('User-Agent');
-        $path = is_string($body['path'] ?? null) ? $body['path'] : '/';
-
-        if (isset($body['metrics']) && is_array($body['metrics'])) {
-            foreach ($body['metrics'] as $item) {
-                if (!is_array($item)) {
-                    continue;
-                }
-                $metric = is_string($item['metric'] ?? null) ? $item['metric'] : '';
-                $rawVal = $item['value'] ?? null;
-                $value = is_scalar($rawVal) ? (string) $rawVal : '0';
-                $rating = is_string($item['rating'] ?? null) ? $item['rating'] : 'good';
-                if ($metric !== '') {
-                    $this->vitalsService->ingest($metric, $value, $rating, $path, $userAgent);
-                }
-            }
-        } else {
-            $metric = is_string($body['metric'] ?? null) ? $body['metric'] : '';
-            $rawVal = $body['value'] ?? null;
-            $value = is_scalar($rawVal) ? (string) $rawVal : '0';
-            $rating = is_string($body['rating'] ?? null) ? $body['rating'] : 'good';
-            if ($metric !== '') {
-                $this->vitalsService->ingest($metric, $value, $rating, $path, $userAgent);
-            }
+        if ($resolved instanceof RecordWebVitalsRequest) {
+            $this->vitalsService->ingestBeacon($resolved, $request->getHeaderLine('User-Agent'));
         }
 
-        $dto = new PerformanceActionResponse('record_metric', 'Metric recorded');
+        $responseDto = new PerformanceActionResponse('record_metric', 'Metric recorded');
 
-        return $this->responder->respond($dto, HttpStatus::OK);
+        return $this->responder->respond($responseDto, HttpStatus::OK);
     }
 }

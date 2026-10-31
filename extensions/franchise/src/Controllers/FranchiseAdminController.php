@@ -9,7 +9,6 @@ use App\Contracts\SessionInterface;
 use App\Contracts\SiteContextInterface;
 use App\Contracts\TranslatorInterface;
 use App\Contracts\ViewRendererInterface;
-use App\Entities\User;
 use App\Enums\AdminSidebarState;
 use App\Enums\HttpStatus;
 use App\Enums\LangKey;
@@ -200,9 +199,13 @@ final readonly class FranchiseAdminController
 
     private function actorId(ServerRequestInterface $request): ?int
     {
+        $attrId = $request->getAttribute('auth_user_id');
+        if (is_int($attrId) && $attrId > 0) {
+            return $attrId;
+        }
         $user = $request->getAttribute('auth_user');
 
-        return $user instanceof User ? $user->id() : null;
+        return is_object($user) && method_exists($user, 'id') && is_int($user->id()) ? $user->id() : null;
     }
 
     private function respondOrRedirect(ServerRequestInterface $request, bool $ok, string $message, array $data = []): ResponseInterface

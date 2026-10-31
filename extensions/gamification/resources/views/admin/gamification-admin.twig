@@ -33,4 +33,58 @@
             </form>
         {% endblock %}
     {% endembed %}
+
+    {% embed 'components/admin/panel-card.twig' with {
+        title: t('ext.gamification.ui.badges_title', {}, 'vendor/gamification'),
+        icon: 'fa-solid fa-award'
+    } %}
+        {% block panel_body %}
+            {% embed 'components/admin/data-table.twig' with {
+                headers: [
+                    '#',
+                    t('ext.gamification.admin.title_label', {}, 'vendor/gamification'),
+                    t('ext.gamification.admin.karma_label', {}, 'vendor/gamification')
+                ],
+                rows: badges|default([])
+            } %}
+                {% block table_rows %}
+                    {% for b in badges|default([]) %}
+                        <tr>
+                            <td>#{{ b.id }}</td>
+                            <td><i class="{{ b.icon_class }}" aria-hidden="true"></i> {{ b.title }}</td>
+                            <td>{{ b.min_karma }}</td>
+                        </tr>
+                    {% endfor %}
+                {% endblock %}
+            {% endembed %}
+        {% endblock %}
+    {% endembed %}
+
+    {% embed 'components/admin/panel-card.twig' with {
+        title: t('ext.gamification.ui.leaderboard_title', {}, 'vendor/gamification'),
+        icon: 'fa-solid fa-ranking-star'
+    } %}
+        {% block panel_body %}
+            {% embed 'components/admin/data-table.twig' with {
+                headers: [
+                    '#',
+                    t('ext.gamification.admin.col_alias', {}, 'vendor/gamification'),
+                    t('ext.gamification.admin.karma_label', {}, 'vendor/gamification'),
+                    t('ext.gamification.admin.col_streak', {}, 'vendor/gamification')
+                ],
+                rows: profiles|default([])
+            } %}
+                {% block table_rows %}
+                    {% for p in profiles|default([]) %}
+                        <tr>
+                            <td>#{{ p.id }}</td>
+                            <td>{{ p.author_alias }}</td>
+                            <td>{{ p.karma_points }}</td>
+                            <td>{{ p.streak_days }}</td>
+                        </tr>
+                    {% endfor %}
+                {% endblock %}
+            {% endembed %}
+        {% endblock %}
+    {% endembed %}
 {% endblock %}

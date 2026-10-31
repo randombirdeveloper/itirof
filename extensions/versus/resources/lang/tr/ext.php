@@ -12,6 +12,7 @@ return [
     'ext.versus.admin.option_a_label' => 'Secenek A',
     'ext.versus.admin.option_b_label' => 'Secenek B',
     'ext.versus.admin.save_btn' => 'Duello Olustur',
+    'ext.versus.admin.duels_title' => 'Aktif Duellolar',
     'ext.versus.flash.voted' => 'Duello oyunuz kaydedildi.',
     'ext.versus.flash.duel_saved' => 'Kampus duellosu olusturuldu.',
 ];

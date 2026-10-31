@@ -11,6 +11,8 @@ use App\Contracts\HookDispatcherInterface;
 use App\Enums\ConfigKey;
 use App\Enums\HookName;
 use Extensions\Feed\DTO\FeedItem;
+use Extensions\Feed\DTO\FeedSettingsDto;
+use Extensions\Feed\DTO\Request\UpdateFeedSettingsRequest;
 use Extensions\Feed\Enums\FeedSettingKey;
 use Extensions\Feed\Repositories\FeedSettingRepository;
 
@@ -25,6 +27,56 @@ final readonly class FeedService
         private CacheStoreInterface $cache,
         private FeedSettingRepository $settingRepo,
     ) {}
+
+    public function isRssEnabled(): bool
+    {
+        $settings = $this->settingRepo->getMap();
+
+        return $this->settingRepo->bool($settings, FeedSettingKey::RSS_ENABLED->value, true);
+    }
+
+    public function isJsonFeedEnabled(): bool
+    {
+        $settings = $this->settingRepo->getMap();
+
+        return $this->settingRepo->bool($settings, FeedSettingKey::JSON_FEED_ENABLED->value, true);
+    }
+
+    public function getSettingsDto(): FeedSettingsDto
+    {
+        $settings = $this->settingRepo->getMap();
+
+        return new FeedSettingsDto(
+            rssEnabled: $this->settingRepo->bool($settings, FeedSettingKey::RSS_ENABLED->value, true),
+            jsonFeedEnabled: $this->settingRepo->bool($settings, FeedSettingKey::JSON_FEED_ENABLED->value, true),
+            ogImageEnabled: $this->settingRepo->bool($settings, FeedSettingKey::OG_IMAGE_ENABLED->value, true),
+            feedLimit: $this->settingRepo->num($settings, FeedSettingKey::FEED_LIMIT->value, 50),
+            feedCacheTtl: $this->settingRepo->num($settings, FeedSettingKey::FEED_CACHE_TTL->value, 300),
+            feedTitle: $this->settingRepo->string($settings, FeedSettingKey::FEED_TITLE->value, 'Latest Confessions'),
+            feedDescription: $this->settingRepo->string($settings, FeedSettingKey::FEED_DESCRIPTION->value, 'Community confessions and stories'),
+        );
+    }
+
+    public function updateSettings(UpdateFeedSettingsRequest $dto): void
+    {
+        $this->settingRepo->upsert(
+            FeedSettingKey::RSS_ENABLED->value,
+            in_array(strtolower(trim($dto->rss_enabled)), ['1', 'true', 'yes', 'on'], true) ? '1' : '0',
+        );
+        $this->settingRepo->upsert(
+            FeedSettingKey::JSON_FEED_ENABLED->value,
+            in_array(strtolower(trim($dto->json_feed_enabled)), ['1', 'true', 'yes', 'on'], true) ? '1' : '0',
+        );
+        $this->settingRepo->upsert(
+            FeedSettingKey::OG_IMAGE_ENABLED->value,
+            in_array(strtolower(trim($dto->og_image_enabled)), ['1', 'true', 'yes', 'on'], true) ? '1' : '0',
+        );
+        $this->settingRepo->upsert(FeedSettingKey::FEED_LIMIT->value, (string) max(1, min(200, $dto->feed_limit)));
+        $this->settingRepo->upsert(FeedSettingKey::FEED_CACHE_TTL->value, (string) max(0, $dto->feed_cache_ttl));
+        $this->settingRepo->upsert(FeedSettingKey::FEED_TITLE->value, trim($dto->feed_title) !== '' ? trim($dto->feed_title) : 'Latest Confessions');
+        $this->settingRepo->upsert(FeedSettingKey::FEED_DESCRIPTION->value, trim($dto->feed_description));
+        $this->clearCache();
+    }
 
     public function renderRss(string $locale = 'en', bool $fresh = false): string
     {
@@ -162,10 +214,11 @@ final readonly class FeedService
             if (!$item instanceof FeedItem) {
                 continue;
             }
+            $safeCdataContent = str_replace(']]>', ']]]]><![CDATA[>', $item->content);
             $lines[] = '    <item>';
             $lines[] = '      <title>' . htmlspecialchars($item->title, ENT_XML1, 'UTF-8') . '</title>';
             $lines[] = '      <link>' . htmlspecialchars($item->url, ENT_XML1, 'UTF-8') . '</link>';
-            $lines[] = '      <description><![CDATA[' . $item->content . ']]></description>';
+            $lines[] = '      <description><![CDATA[' . $safeCdataContent . ']]></description>';
             $lines[] = '      <pubDate>' . htmlspecialchars($item->publishedAt, ENT_XML1, 'UTF-8') . '</pubDate>';
             $lines[] = '      <guid isPermaLink="true">' . htmlspecialchars($item->url, ENT_XML1, 'UTF-8') . '</guid>';
             if ($item->author !== null && $item->author !== '') {

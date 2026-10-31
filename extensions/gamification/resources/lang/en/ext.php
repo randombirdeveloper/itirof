@@ -14,5 +14,7 @@ return [
     'ext.gamification.admin.title_label' => 'Badge Title',
     'ext.gamification.admin.karma_label' => 'Minimum Karma Points',
     'ext.gamification.admin.save_btn' => 'Save Badge',
+    'ext.gamification.admin.col_alias' => 'Nickname',
+    'ext.gamification.admin.col_streak' => 'Streak Days',
     'ext.gamification.flash.badge_saved' => 'Badge created successfully.',
 ];

@@ -10,7 +10,10 @@ use App\Contracts\ExtensionProviderInterface;
 use App\Contracts\HookDispatcherInterface;
 use App\Contracts\RouterInterface;
 use App\Contracts\SeederInterface;
+use App\Contracts\TranslatorInterface;
+use App\DTO\Admin\DashboardWidget;
 use App\Enums\AdminNavGroup;
+use App\Enums\HookName;
 use App\Enums\HttpMethod;
 use App\Enums\MiddlewareGroup;
 use App\Extensions\AdminNavItem;
@@ -44,6 +47,31 @@ final class SocialstudioProvider implements ExtensionProviderInterface
 
     public function boot(ContainerInterface $container, HookDispatcherInterface $hooks): void
     {
+        $hooks->addFilter(
+            HookName::ADMIN_DASHBOARD_WIDGETS,
+            static function (mixed $widgets) use ($container): array {
+                $list = is_array($widgets) ? $widgets : [];
+                $templates = $container->get(SocialstudioTemplateRepository::class);
+                $exports = $container->get(SocialstudioExportRepository::class);
+                $translator = $container->get(TranslatorInterface::class);
+                if ($templates instanceof SocialstudioTemplateRepository && $exports instanceof SocialstudioExportRepository && $translator instanceof TranslatorInterface) {
+                    $list[] = new DashboardWidget(
+                        key: 'socialstudio_templates',
+                        label: $translator->get(SocialstudioLang::ADMIN_NAV_LABEL->value, [], null, self::VENDOR_NAMESPACE),
+                        value: $templates->count() + $exports->count(),
+                        icon: SocialstudioRoute::ADMIN_INDEX->icon(),
+                        permission: SocialstudioPermission::VIEW->value,
+                        priority: 31,
+                        extensionNamespace: self::EXTENSION_NAMESPACE,
+                    );
+                }
+
+                return $list;
+            },
+            31,
+            self::EXTENSION_NAMESPACE,
+        );
+
         $router = $container->get(RouterInterface::class);
         if ($router instanceof RouterInterface) {
             $this->registerRoutes($router);

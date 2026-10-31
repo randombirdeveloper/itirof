@@ -121,7 +121,7 @@ final readonly class EnvironmentLoader
         $uploadsWritable = is_dir($this->fileConfig->path(FileConfig::UPLOAD_DIR)) && is_writable($this->fileConfig->path(FileConfig::UPLOAD_DIR));
 
         return [
-            ['key' => 'php_version', 'label' => 'PHP >= 8.4 (' . PHP_VERSION . ')', 'ok' => version_compare(PHP_VERSION, '8.4.0', '>=')],
+            ['key' => 'php_version', 'label' => 'PHP >= 8.4', 'ok' => version_compare(PHP_VERSION, '8.4.0', '>=')],
             ['key' => 'ext_pdo', 'label' => 'PDO & SQL Driver', 'ok' => extension_loaded('pdo') && (extension_loaded('pdo_mysql') || extension_loaded('pdo_sqlite'))],
             ['key' => 'ext_mbstring', 'label' => 'Multibyte String (mbstring)', 'ok' => extension_loaded('mbstring')],
             ['key' => 'ext_intl', 'label' => 'Internationalization (intl)', 'ok' => extension_loaded('intl')],

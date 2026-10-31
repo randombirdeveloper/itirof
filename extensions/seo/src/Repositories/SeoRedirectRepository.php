@@ -30,4 +30,22 @@ final class SeoRedirectRepository extends BaseRepository
     {
         $this->query()->where(SeoColumn::ID, $id)->increment(SeoColumn::HIT_COUNT);
     }
+
+    public function save(SeoRedirect $redirect): SeoRedirect
+    {
+        $redirect->save();
+
+        return $redirect;
+    }
+
+    public function deleteById(int $id): bool
+    {
+        $redirect = $this->find($id);
+        if (!$redirect instanceof SeoRedirect) {
+            return false;
+        }
+        $redirect->delete();
+
+        return true;
+    }
 }

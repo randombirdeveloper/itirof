@@ -96,7 +96,7 @@ final readonly class ConfessionService
 
     public function generateOpToken(int $confessionId): string
     {
-        return hash_hmac('sha256', 'cf_op:' . $confessionId, 'itirof-op-token-v1');
+        return $this->settings !== null ? $this->settings->generateOpToken($confessionId) : hash_hmac('sha256', 'cf_op:' . $confessionId, 'itirof-op-token-v1');
     }
 
     public function findDetailBySlug(string $slug, ?Locale $locale = null, bool $incrementView = false): ?array

@@ -29,15 +29,20 @@ final readonly class SeoRedirectListener implements FilterListenerInterface
         $redirect = $this->redirectRepo->findActiveRedirect($path);
 
         if ($redirect instanceof SeoRedirect) {
-            $id = $redirect->id();
-            if ($id !== null) {
-                $this->redirectRepo->incrementHitCount($id);
+            $target = (string) preg_replace('/[\x00-\x1F\x7F]/', '', trim($redirect->targetUrl()));
+            $isSafeTarget = (str_starts_with($target, '/') && preg_match('#^/[\s/\\\\]#', $target) !== 1)
+                || preg_match('#^https?://#i', $target) === 1;
+            if ($isSafeTarget && $target !== $path) {
+                $id = $redirect->id();
+                if ($id !== null) {
+                    $this->redirectRepo->incrementHitCount($id);
+                }
+                $statusCode = in_array($redirect->statusCode(), [301, 302, 307, 308], true) ? $redirect->statusCode() : 301;
+                $payload['abort_response'] = new Response(
+                    $statusCode,
+                    ['Location' => $target],
+                );
             }
-
-            $payload['abort_response'] = new Response(
-                $redirect->statusCode(),
-                ['Location' => $redirect->targetUrl()],
-            );
         }
 
         return $payload;

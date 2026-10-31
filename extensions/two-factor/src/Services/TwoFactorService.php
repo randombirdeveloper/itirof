@@ -94,7 +94,7 @@ final readonly class TwoFactorService
 
         $plainCodes = $this->regenerateRecoveryCodes($userId);
         $settings = $this->settingsMap();
-        $issuer = is_string($settings['issuer'] ?? null) ? $settings['issuer'] : 'CampusConfess';
+        $issuer = is_string($settings['issuer'] ?? null) ? $settings['issuer'] : 'itirof';
 
         $this->audit->record(SecurityEvent::EXTENSION_ACTION, $userId, [
             'extension' => 'vendor/two-factor',
@@ -184,7 +184,7 @@ final readonly class TwoFactorService
 
     public function saveSettings(?int $actorId, UpdateTwoFactorSettingsRequest $dto): array
     {
-        $issuer = trim($dto->issuer) !== '' ? trim($dto->issuer) : 'CampusConfess';
+        $issuer = trim($dto->issuer) !== '' ? trim($dto->issuer) : 'itirof';
         $requireAdmins = in_array(strtolower($dto->require_for_admins), ['1', 'true', 'yes', 'on'], true) ? '1' : '0';
         $count = max(4, min(16, $dto->recovery_code_count));
 
@@ -220,7 +220,7 @@ final readonly class TwoFactorService
         $stored = $this->settings->allKeyValue();
 
         return [
-            'issuer' => is_string($stored['issuer'] ?? null) ? $stored['issuer'] : 'CampusConfess',
+            'issuer' => is_string($stored['issuer'] ?? null) ? $stored['issuer'] : 'itirof',
             'require_for_admins' => is_string($stored['require_for_admins'] ?? null) ? $stored['require_for_admins'] : '0',
             'recovery_code_count' => is_string($stored['recovery_code_count'] ?? null) ? $stored['recovery_code_count'] : '8',
         ];
@@ -261,6 +261,7 @@ final readonly class TwoFactorService
         if (is_numeric($pending) && (int) $pending === $userId) {
             $this->session->remove(SessionKey::AUTH_PENDING_USER);
             $this->session->set(SessionKey::USER_ID, $userId);
+            $this->session->regenerateId();
             $this->csrf?->rotateToken();
             $this->audit->record(SecurityEvent::LOGIN_SUCCESS, $userId, ['two_factor' => true]);
         }

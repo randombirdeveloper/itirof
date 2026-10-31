@@ -8,6 +8,8 @@ use App\Config\FileConfig;
 use App\Contracts\ConfigInterface;
 use App\Contracts\FileLoaderInterface;
 use App\Enums\ConfigKey;
+use Extensions\Feed\Enums\FeedSettingKey;
+use Extensions\Feed\Repositories\FeedSettingRepository;
 
 final readonly class OgImageGenerator
 {
@@ -15,7 +17,15 @@ final readonly class OgImageGenerator
         private ConfigInterface $config,
         private FileConfig $fileConfig,
         private FileLoaderInterface $fileLoader,
+        private FeedSettingRepository $settingRepo = new FeedSettingRepository(),
     ) {}
+
+    public function isEnabled(): bool
+    {
+        $settings = $this->settingRepo->getMap();
+
+        return $this->settingRepo->bool($settings, FeedSettingKey::OG_IMAGE_ENABLED->value, true);
+    }
 
     public function generate(string $type, string $id, string $title, ?string $subtitle = null, string $format = 'webp'): array
     {

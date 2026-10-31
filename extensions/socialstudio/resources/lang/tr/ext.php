@@ -9,7 +9,11 @@ return [
     'ext.socialstudio.admin.subtitle' => '9:16 Hikaye ve 1:1 Gonderi gorsel sablonlarini yonetin.',
     'ext.socialstudio.admin.title_label' => 'Sablon Basligi',
     'ext.socialstudio.admin.ratio_label' => 'En Boy Orani',
+    'ext.socialstudio.admin.ratio_9_16' => '9:16 Hikaye (1080x1920)',
+    'ext.socialstudio.admin.ratio_1_1' => '1:1 Kare (1080x1080)',
     'ext.socialstudio.admin.preset_label' => 'Gradyan Temasi',
     'ext.socialstudio.admin.save_btn' => 'Sablonu Kaydet',
+    'ext.socialstudio.admin.templates_title' => 'Sablonlar',
+    'ext.socialstudio.admin.preview_label' => 'Onizleme',
     'ext.socialstudio.flash.template_saved' => 'Sosyal kart sablonu kaydedildi.',
 ];

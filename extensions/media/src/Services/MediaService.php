@@ -153,11 +153,19 @@ final readonly class MediaService
         if (!$item instanceof MediaItem || $item->id() === null) {
             throw new NotFoundException(LangKey::ERROR_NOT_FOUND);
         }
+        $itemId = (int) $item->id();
+        foreach ($this->variants->findByItem($itemId) as $variant) {
+            if ($variant instanceof MediaVariant && $variant->filename() !== '') {
+                $variantPath = $this->fileConfig->path(FileConfig::UPLOAD_DIR, $variant->filename());
+                if (is_file($variantPath)) {
+                    unlink($variantPath);
+                }
+            }
+        }
         $fullPath = $this->fileConfig->path(FileConfig::UPLOAD_DIR, $item->filename());
         if (is_file($fullPath)) {
             unlink($fullPath);
         }
-        $itemId = (int) $item->id();
         $this->variants->deleteByItemId($itemId);
         $this->translations->deleteByItemId($itemId);
         $this->items->deleteById($itemId);
@@ -185,10 +193,40 @@ final readonly class MediaService
 
     public function listForAdmin(): array
     {
+        $collection = $this->items->findAllOrdered(60);
+        $itemIds = [];
+        foreach ($collection as $item) {
+            if ($item instanceof MediaItem && $item->id() !== null) {
+                $itemIds[] = (int) $item->id();
+            }
+        }
+
+        $translationsByItem = [];
+        foreach ($this->translations->findByItemIds($itemIds) as $tr) {
+            if ($tr instanceof MediaItemTranslation) {
+                $translationsByItem[$tr->mediaItemId()][$tr->locale()] = [
+                    'alt' => $tr->altText(),
+                    'caption' => $tr->caption(),
+                ];
+            }
+        }
+
+        $variantsByItem = [];
+        foreach ($this->variants->findByItemIds($itemIds) as $v) {
+            if ($v instanceof MediaVariant) {
+                $variantsByItem[$v->mediaItemId()][] = $v->variantKey();
+            }
+        }
+
         $rows = [];
-        foreach ($this->items->findAllOrdered(60) as $item) {
+        foreach ($collection as $item) {
             if ($item instanceof MediaItem) {
-                $rows[] = $this->formatItem($item);
+                $id = (int) ($item->id() ?? 0);
+                $rows[] = $this->formatItem(
+                    $item,
+                    $translationsByItem[$id] ?? null,
+                    $variantsByItem[$id] ?? null,
+                );
             }
         }
 
@@ -198,11 +236,20 @@ final readonly class MediaService
         ];
     }
 
-    private function formatItem(MediaItem $item): array
+    private function formatItem(MediaItem $item, ?array $preloadedTranslations = null, ?array $preloadedVariants = null): array
     {
         $id = (int) ($item->id() ?? 0);
         $transMap = ['en' => ['alt' => '', 'caption' => ''], 'tr' => ['alt' => '', 'caption' => '']];
-        if ($id > 0) {
+        if ($preloadedTranslations !== null) {
+            foreach ($preloadedTranslations as $loc => $vals) {
+                if (is_string($loc) && is_array($vals)) {
+                    $transMap[$loc] = [
+                        'alt' => is_string($vals['alt'] ?? null) ? $vals['alt'] : '',
+                        'caption' => is_string($vals['caption'] ?? null) ? $vals['caption'] : '',
+                    ];
+                }
+            }
+        } elseif ($id > 0) {
             foreach ($this->translations->findByItem($id) as $tr) {
                 if ($tr instanceof MediaItemTranslation) {
                     $transMap[$tr->locale()] = ['alt' => $tr->altText(), 'caption' => $tr->caption()];
@@ -210,7 +257,9 @@ final readonly class MediaService
             }
         }
         $variantKeys = [];
-        if ($id > 0) {
+        if ($preloadedVariants !== null) {
+            $variantKeys = $preloadedVariants;
+        } elseif ($id > 0) {
             foreach ($this->variants->findByItem($id) as $v) {
                 if ($v instanceof MediaVariant) {
                     $variantKeys[] = $v->variantKey();

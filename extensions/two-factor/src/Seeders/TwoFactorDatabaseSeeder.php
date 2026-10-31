@@ -16,7 +16,7 @@ final readonly class TwoFactorDatabaseSeeder implements SeederInterface
     public function run(): void
     {
         $defaults = [
-            'issuer' => 'CampusConfess',
+            'issuer' => 'itirof',
             'require_for_admins' => '0',
             'recovery_code_count' => '8',
         ];

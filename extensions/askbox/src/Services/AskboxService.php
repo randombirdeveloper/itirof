@@ -4,8 +4,14 @@ declare(strict_types=1);
 
 namespace Extensions\Askbox\Services;
 
+use App\Contracts\ContentScreenerInterface;
 use App\Contracts\SanitizerInterface;
 use App\Contracts\SluggerInterface;
+use App\Contracts\TranslatorInterface;
+use App\DTO\ContentScreeningSubject;
+use App\Enums\LangKey;
+use App\Enums\Locale;
+use App\Exceptions\NotFoundException;
 use App\Support\Sanitizer;
 use App\Support\Slugger;
 use Extensions\Askbox\DTO\Request\StoreAskboxQuestionRequest;
@@ -24,6 +30,8 @@ final readonly class AskboxService
         private AskboxAnswerRepository $answers = new AskboxAnswerRepository(),
         private SanitizerInterface $sanitizer = new Sanitizer(),
         private SluggerInterface $slugger = new Slugger(),
+        private ?ContentScreenerInterface $screener = null,
+        private ?TranslatorInterface $translator = null,
     ) {}
 
     public function getPublicPageData(): array
@@ -57,14 +65,26 @@ final readonly class AskboxService
     {
         $question = $this->questions->findById($request->question_id) ?? $this->questions->findActiveLatest();
         if (!$question instanceof AskboxQuestion || !$question->isActive()) {
-            return [];
+            throw new NotFoundException(LangKey::ERROR_NOT_FOUND);
+        }
+
+        $cleanAlias = $this->sanitizer->cleanText($request->author_alias);
+        $cleanAnswer = $this->sanitizer->cleanText($request->answer_text);
+        $screening = $this->screener?->screen(new ContentScreeningSubject(
+            'askbox.answer',
+            ['author_alias' => $cleanAlias, 'answer_text' => $cleanAnswer],
+            $this->translator?->locale() ?? Locale::EN,
+        ));
+        if ($screening !== null) {
+            $cleanAlias = $screening->maskedField('author_alias', $cleanAlias);
+            $cleanAnswer = $screening->maskedField('answer_text', $cleanAnswer);
         }
 
         $qid = (int) ($question->id() ?? 0);
         $saved = $this->answers->save(new AskboxAnswer([
             AskboxColumn::QUESTION_ID->value => $qid,
-            AskboxColumn::AUTHOR_ALIAS->value => $this->sanitizer->cleanText($request->author_alias),
-            AskboxColumn::ANSWER_TEXT->value => $this->sanitizer->cleanText($request->answer_text),
+            AskboxColumn::AUTHOR_ALIAS->value => $cleanAlias,
+            AskboxColumn::ANSWER_TEXT->value => $cleanAnswer,
             AskboxColumn::UPVOTE_COUNT->value => 1,
         ]));
         $this->questions->incrementAnswerCount($qid);
@@ -80,6 +100,14 @@ final readonly class AskboxService
     public function storeQuestion(StoreAskboxQuestionRequest $request): array
     {
         $clean = $this->sanitizer->cleanText($request->question_text);
+        $screening = $this->screener?->screen(new ContentScreeningSubject(
+            'askbox.question',
+            ['question_text' => $clean],
+            $this->translator?->locale() ?? Locale::EN,
+        ));
+        if ($screening !== null) {
+            $clean = $screening->maskedField('question_text', $clean);
+        }
         $slug = 'ask-' . time() . '-' . $this->slugger->slugify(mb_substr($clean, 0, 50));
         $saved = $this->questions->save(new AskboxQuestion([
             AskboxColumn::SLUG->value => $slug,
@@ -95,7 +123,7 @@ final readonly class AskboxService
     {
         $question = $this->questions->findById($request->question_id);
         if (!$question instanceof AskboxQuestion) {
-            return [];
+            throw new NotFoundException(LangKey::ERROR_NOT_FOUND);
         }
         $question->fill([AskboxColumn::IS_ACTIVE->value => $question->isActive() ? 0 : 1]);
 

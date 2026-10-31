@@ -12,6 +12,7 @@ return [
     'ext.versus.admin.option_a_label' => 'Option A',
     'ext.versus.admin.option_b_label' => 'Option B',
     'ext.versus.admin.save_btn' => 'Create Duel',
+    'ext.versus.admin.duels_title' => 'Active Duels',
     'ext.versus.flash.voted' => 'Your duel vote has been recorded.',
     'ext.versus.flash.duel_saved' => 'Campus duel created.',
 ];

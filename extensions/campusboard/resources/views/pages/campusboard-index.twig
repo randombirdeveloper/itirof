@@ -16,9 +16,9 @@
                 label: t('ext.campusboard.ui.type_label', {}, 'vendor/campusboard'),
                 value: 'lost_found',
                 options: [
-                    { value: 'lost_found', label: 'Lost & Found' },
-                    { value: 'roommate', label: 'Roommate' },
-                    { value: 'course_notes', label: 'Course Notes' }
+                    { value: 'lost_found', label: t('ext.campusboard.type.lost_found', {}, 'vendor/campusboard') },
+                    { value: 'roommate', label: t('ext.campusboard.type.roommate', {}, 'vendor/campusboard') },
+                    { value: 'course_notes', label: t('ext.campusboard.type.course_notes', {}, 'vendor/campusboard') }
                 ]
             }) }}
             {{ ui_input({ name: 'title', label: t('ext.campusboard.ui.title_label', {}, 'vendor/campusboard'), required: true }) }}
@@ -33,7 +33,10 @@
                 <article class="p-4 border rounded">
                     <div class="flex items-center justify-between">
                         <strong>{{ item.title }}</strong>
-                        <span class="badge">{{ item.board_type }}</span>
+                        <div class="flex gap-2">
+                            <span class="badge">{{ t('ext.campusboard.type.' ~ item.board_type, {}, 'vendor/campusboard') }}</span>
+                            <span class="badge">{{ item.is_resolved ? t('ext.campusboard.status.resolved', {}, 'vendor/campusboard') : t('ext.campusboard.status.open', {}, 'vendor/campusboard') }}</span>
+                        </div>
                     </div>
                     <p class="mt-2">{{ item.description }}</p>
                     <div class="text-sm text-muted mt-2">{{ item.location }} - {{ item.author_alias }}</div>

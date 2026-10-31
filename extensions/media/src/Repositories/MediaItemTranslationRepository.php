@@ -33,6 +33,17 @@ final class MediaItemTranslationRepository extends BaseRepository
             ->findAll();
     }
 
+    public function findByItemIds(array $itemIds): EntityCollection
+    {
+        if ($itemIds === []) {
+            return new EntityCollection();
+        }
+
+        return $this->query()
+            ->whereIn(MediaColumn::MEDIA_ITEM_ID, $itemIds)
+            ->findAll();
+    }
+
     public function upsert(int $itemId, string $locale, string $altText, string $caption): MediaItemTranslation
     {
         $existing = $this->findByItemAndLocale($itemId, $locale);

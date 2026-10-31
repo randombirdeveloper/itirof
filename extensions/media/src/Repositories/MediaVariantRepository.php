@@ -23,6 +23,17 @@ final class MediaVariantRepository extends BaseRepository
             ->findAll();
     }
 
+    public function findByItemIds(array $itemIds): EntityCollection
+    {
+        if ($itemIds === []) {
+            return new EntityCollection();
+        }
+
+        return $this->query()
+            ->whereIn(MediaColumn::MEDIA_ITEM_ID, $itemIds)
+            ->findAll();
+    }
+
     public function upsertVariant(int $itemId, string $variantKey, string $filename, string $mime, int $width, int $height, int $sizeBytes): MediaVariant
     {
         $existing = $this->query()

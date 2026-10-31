@@ -7,16 +7,24 @@
     } %}
         {% block panel_body %}
             {% embed 'components/admin/data-table.twig' with {
-                headers: ['#', 'Type', 'Title', 'Location', 'Action'],
+                headers: [
+                    '#',
+                    t('ext.campusboard.ui.type_label', {}, 'vendor/campusboard'),
+                    t('ext.campusboard.ui.title_label', {}, 'vendor/campusboard'),
+                    t('ext.campusboard.ui.loc_label', {}, 'vendor/campusboard'),
+                    t('ext.campusboard.admin.col_status', {}, 'vendor/campusboard'),
+                    t('ext.campusboard.admin.col_action', {}, 'vendor/campusboard')
+                ],
                 rows: listings|default([])
             } %}
                 {% block table_rows %}
                     {% for item in listings|default([]) %}
                         <tr>
                             <td>#{{ item.id }}</td>
-                            <td>{{ item.board_type }}</td>
+                            <td>{{ t('ext.campusboard.type.' ~ item.board_type, {}, 'vendor/campusboard') }}</td>
                             <td>{{ item.title }}</td>
                             <td>{{ item.location }}</td>
+                            <td>{{ item.is_resolved ? t('ext.campusboard.status.resolved', {}, 'vendor/campusboard') : t('ext.campusboard.status.open', {}, 'vendor/campusboard') }}</td>
                             <td>
                                 <form method="post" action="{{ route('ext.campusboard.admin.resolve') }}">
                                     {{ csrf() }}

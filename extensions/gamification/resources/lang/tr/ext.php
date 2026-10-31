@@ -14,5 +14,7 @@ return [
     'ext.gamification.admin.title_label' => 'Rozet Basligi',
     'ext.gamification.admin.karma_label' => 'Minimum Karma Puani',
     'ext.gamification.admin.save_btn' => 'Rozeti Kaydet',
+    'ext.gamification.admin.col_alias' => 'Rumuz',
+    'ext.gamification.admin.col_streak' => 'Seri Gunu',
     'ext.gamification.flash.badge_saved' => 'Rozet basariyla olusturuldu.',
 ];

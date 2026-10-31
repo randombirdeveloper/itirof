@@ -11,20 +11,30 @@ Rules for agents:
 
 ---
 
+## [2.4.1] - 2026-10-31
+
+### Added
+
+- Phase 122 (`v2.4.1`): Added typed Request DTOs across extensions (`UpdateFeedSettingsRequest`, `UpdatePerformanceSettingsRequest`, `RecordWebVitalsRequest`, `StoreSeoMetaRuleRequest`, `StoreSeoRedirectRequest`, `UpdateSeoSettingsRequest`, `UploadMediaItemRequest`), batch preload methods (`MediaItemTranslationRepository::findByItemIds()`, `MediaVariantRepository::findByItemIds()`), `HookName::ADMIN_DASHBOARD_WIDGETS` KPI widgets across all 5 campus extensions (`askbox`, `gamification`, `campusboard`, `socialstudio`, `versus`), and missing admin data tables in `gamification-admin.twig`, `socialstudio-admin.twig`, and `versus-admin.twig`.
+
+### Changed
+
+- Phase 122: Refactored `FeedController`, `OgImageController`, `FeedAdminController`, `PerformanceAdminController`, `WebVitalsActionController`, `SeoAdminController`, `FranchiseAdminController`, and `MediaAdminController` to eliminate direct Repository/Entity imports and raw `getParsedBody()` calls in controllers, and enforced controller layer discipline across all `extensions/*/src/Controllers/` in `CodebaseArchitectureTest`.
+- Phase 122: Eliminated `1 + 2N` queries in `MediaService::listForAdmin()` by batch-preloading translations and variants in 3 queries, unlinked generated variant files on disk in `MediaService::delete()`, wired `ContentScreenerInterface` and `NotFoundException` into `AskboxService`, `CampusboardService`, and `VersusService`, and localized all remaining hardcoded strings in `campusboard` and `socialstudio` views.
+
+### Security
+
+- Phase 122: Replaced hardcoded HMAC keys in `SettingService::generateOpToken()`/`verifyOpToken()` and `FranchiseService::verifyCampusStudentEmail()` with HKDF-derived `ConfigKey::APP_KEY`, fixed `OP` badge spoofing in `CommentService::create()`, added `$this->session->regenerateId()` on 2FA challenge completion in `TwoFactorService`, blocked dangerous redirect/target URL schemes (`javascript:`, `data:`) and self-redirect loops in `SitemapService`, `SeoRedirectListener`, and `NotificationService`, excluded localized admin/install paths and varied cache keys by `ThemeCookieKey` cookies in `PageCacheService`, escaped `]]>` CDATA breakouts in `FeedService::renderRss()`, and removed pre-filled install admin password and `PHP_VERSION` disclosure.
+
+---
+
 ## [2.4.0] - 2026-10-31
 
 ### Added
 
 - Phase 121 (`v2.4.0`): Added 5-step Default-Theme Installation & Provisioning Wizard (`RouteName::{INSTALL,INSTALL_RUN}` — `/en/install`, `/tr/kurulum`, `POST /en/install/run`, `POST /tr/kurulum/calistir`) featuring live Default Theme Appearance Customizer integration (`partials/theme-widget.twig`, `ThemeToggle.js`, `InstallWizard.js`), shared-hosting & Docker environment diagnostics (`CACHE_DRIVER=file` fallback when `ext-redis` is absent, optional `.env` persistence via `EnvironmentLoader::persistInstallConfig()`), Argon2id Super Administrator provisioning (`InstallService`), topological plugin dependency resolution (`ExtensionDependencyGuard::resolveTopologicalOrder()`), ORM entity reflection & schema builder (`EntitySchemaSynchronizer` + `MigrationRunner` + `SeederRunner`), and RBAC-locked post-install protection (`InstallWizardFeatureTest`).
 - Phases 115–120 (`v2.3.0`): Added 5 new modular campus extensions (`extensions/askbox` — Daily Campus AskBox Q&A with `ab_questions` & `ab_answers`; `extensions/gamification` — Anonymous Karma, Badges & Streaks with `gm_badges` & `gm_profiles`; `extensions/campusboard` — Lost & Found, Roommate & Course Notes board with `cb_listings` & `cb_responses`; `extensions/socialstudio` — 9:16 Story `1080x1920` and 1:1 Post `1080x1080` SVG card studio with `ss_templates` & `ss_exports`; `extensions/versus` — Campus Duel "A vs B" voting with `vs_duels` & `vs_votes`) and `CampusExpansionExtensionsFeatureTest`.
-- Phases 110–114: Upgraded `extensions/ship` (`direction` up/down voting & `top`/`weekly`/`rising` leaderboards), `extensions/poll` (`CloseExpiredPollsTask` & `$hideResultsUntilVoted`), `extensions/wordfilter` (`WordfilterAction::MASK` `***` masking), `extensions/aimoderation` (`AimoderationRoute::ADMIN_OVERRIDE` verdict override), `extensions/notification` (`BroadcastNotificationJob` queue handler), `extensions/franchise` (`getCrossCampusPulse()` & `.edu.tr`/`.edu` HMAC student verification), and Theme/PWA suite (`InfiniteFeed.js`, `DialogModal.js` `/` shortcut & live filter, `public/manifest.webmanifest`, and `components/admin/trend-chart.twig`).
-- Phases 108–109: Upgraded `extensions/confession` to v2.2 with anonymous HMAC `OP` badge verification (`op_token`), `StoryMood` composer selection, multi-icon Font Awesome reactions (`funny`, `empathy`, `surprised`), `/bookmarks` (`/kaydedilenler`) page, feed sorting (`latest`, `popular`, `discussed`), `RefreshPopularConfessionsTask` (`confession.refresh_popular`), comment sorting & `[spoiler]` tags, admin bulk moderation (`ConfessionRoute::ADMIN_BULK_MODERATE`), and `ContentScreeningResult::$maskedFields`.
-- Phase 107: Added `MailerInterface`, `MailMessage` DTO, `MailerService` (`HookName::MAIL_SEND`), and `SendMailJob` (`mail.send` queue handler), wired into `PasswordResetService` and `EmailVerificationService`.
-- Phase 106: Added campus NAT-friendly `ProofOfWorkInterface` and `ProofOfWorkGuard` (HMAC-signed SHA-256 zero-prefix challenge/verification) and client `ProofOfWork.js` solver module.
-- Phase 105: Added `EntityQuery::cursorPaginate()` keyset pagination, shared `CacheStoreTrait`, prefix-scoped cache eviction (`CacheStoreInterface::deleteByPrefix()` in `RedisCache` and `FileCache`), and `$targetId` support on `ContentScreeningSubject`.
-- Phase 99: Added worker memory memoization for verified database tables in `SchemaBuilder::hasTable()`, reducing MariaDB `information_schema.TABLES` lookups from multiple per request to 0 on warm worker requests, while preserving full SQLite `:memory:` test isolation.
-- Phase 99: Added static memory memoization for attached extension records in `ExtensionRepository::findAllAttached()` with cache invalidation on extension lifecycle mutations (`save()`, `deleteByName()`).
-- Phase 99: Added in-memory settings map caching across `FranchiseSettingRepository`, `FeedSettingRepository`, `BackupSettingRepository`, and `PerformanceSettingRepository` to eliminate repeated `SELECT * FROM ...settings` queries during application boot.
+- Phases 105–114: Upgraded `extensions/{ship,poll,wordfilter,aimoderation,notification,franchise,confession}`, added `MailerService`/`SendMailJob`, `ProofOfWorkGuard`/`ProofOfWork.js`, `EntityQuery::cursorPaginate()`, `CacheStoreInterface::deleteByPrefix()`, worker memory memoization (`SchemaBuilder::hasTable()`, `ExtensionRepository::findAllAttached()`), and settings map caching across `franchise`/`feed`/`backup`/`performance`.
 
 ### Changed
 

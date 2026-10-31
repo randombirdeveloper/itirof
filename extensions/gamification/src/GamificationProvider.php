@@ -10,7 +10,10 @@ use App\Contracts\ExtensionProviderInterface;
 use App\Contracts\HookDispatcherInterface;
 use App\Contracts\RouterInterface;
 use App\Contracts\SeederInterface;
+use App\Contracts\TranslatorInterface;
+use App\DTO\Admin\DashboardWidget;
 use App\Enums\AdminNavGroup;
+use App\Enums\HookName;
 use App\Enums\HttpMethod;
 use App\Enums\MiddlewareGroup;
 use App\Extensions\AdminNavItem;
@@ -44,6 +47,31 @@ final class GamificationProvider implements ExtensionProviderInterface
 
     public function boot(ContainerInterface $container, HookDispatcherInterface $hooks): void
     {
+        $hooks->addFilter(
+            HookName::ADMIN_DASHBOARD_WIDGETS,
+            static function (mixed $widgets) use ($container): array {
+                $list = is_array($widgets) ? $widgets : [];
+                $badges = $container->get(GamificationBadgeRepository::class);
+                $profiles = $container->get(GamificationProfileRepository::class);
+                $translator = $container->get(TranslatorInterface::class);
+                if ($badges instanceof GamificationBadgeRepository && $profiles instanceof GamificationProfileRepository && $translator instanceof TranslatorInterface) {
+                    $list[] = new DashboardWidget(
+                        key: 'gamification_badges',
+                        label: $translator->get(GamificationLang::ADMIN_NAV_LABEL->value, [], null, self::VENDOR_NAMESPACE),
+                        value: $badges->count() + $profiles->count(),
+                        icon: GamificationRoute::ADMIN_INDEX->icon(),
+                        permission: GamificationPermission::VIEW->value,
+                        priority: 29,
+                        extensionNamespace: self::EXTENSION_NAMESPACE,
+                    );
+                }
+
+                return $list;
+            },
+            29,
+            self::EXTENSION_NAMESPACE,
+        );
+
         $router = $container->get(RouterInterface::class);
         if ($router instanceof RouterInterface) {
             $this->registerRoutes($router);

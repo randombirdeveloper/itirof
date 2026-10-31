@@ -41,7 +41,10 @@
         <h2 class="text-lg font-bold mb-4">{{ t('ext.askbox.ui.answers_title', {}, 'vendor/askbox') }}</h2>
         {% for ans in answers|default([]) %}
             <article class="p-4 mb-3 border-b">
-                <div class="font-semibold">{{ ans.author_alias }}</div>
+                <div class="flex justify-between items-center">
+                    <span class="font-semibold">{{ ans.author_alias }}</span>
+                    <span class="badge"><i class="fa-solid fa-heart" aria-hidden="true"></i> {{ ans.upvote_count }}</span>
+                </div>
                 <p class="mt-1">{{ ans.answer_text }}</p>
             </article>
         {% else %}

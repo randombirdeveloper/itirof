@@ -106,5 +106,22 @@ final class CampusExpansionExtensionsFeatureTest extends TestCase
         self::assertGreaterThan(0, $duelId);
         $voted = $versus->vote(new VoteVersusDuelRequest($duelId, 'b'), 'voter-hash-1');
         self::assertSame(1, $voted['votes_b'] ?? 0);
+
+        $hooks = $this->app->container()->get(\App\Contracts\HookDispatcherInterface::class);
+        self::assertInstanceOf(\App\Contracts\HookDispatcherInterface::class, $hooks);
+        $widgets = $hooks->filter(\App\Enums\HookName::ADMIN_DASHBOARD_WIDGETS, []);
+        self::assertIsArray($widgets);
+        $keys = [];
+        foreach ($widgets as $w) {
+            if ($w instanceof \App\DTO\Admin\DashboardWidget) {
+                $keys[] = $w->key;
+            }
+        }
+        foreach (['askbox_answers', 'gamification_badges', 'campusboard_listings', 'socialstudio_templates', 'versus_duels'] as $expectedKey) {
+            self::assertContains($expectedKey, $keys);
+        }
+
+        $this->expectException(\App\Exceptions\NotFoundException::class);
+        $versus->vote(new VoteVersusDuelRequest(999999, 'a'), 'voter-hash-missing');
     }
 }

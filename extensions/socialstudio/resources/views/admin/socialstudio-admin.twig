@@ -18,8 +18,8 @@
                     label: t('ext.socialstudio.admin.ratio_label', {}, 'vendor/socialstudio'),
                     value: '9:16',
                     options: [
-                        { value: '9:16', label: '9:16 Story (1080x1920)' },
-                        { value: '1:1', label: '1:1 Square (1080x1080)' }
+                        { value: '9:16', label: t('ext.socialstudio.admin.ratio_9_16', {}, 'vendor/socialstudio') },
+                        { value: '1:1', label: t('ext.socialstudio.admin.ratio_1_1', {}, 'vendor/socialstudio') }
                     ]
                 }) }}
                 {{ ui_input({
@@ -38,6 +38,41 @@
                     }) }}
                 </div>
             </form>
+        {% endblock %}
+    {% endembed %}
+
+    {% embed 'components/admin/panel-card.twig' with {
+        title: t('ext.socialstudio.admin.templates_title', {}, 'vendor/socialstudio'),
+        icon: 'fa-solid fa-palette'
+    } %}
+        {% block panel_body %}
+            {% embed 'components/admin/data-table.twig' with {
+                headers: [
+                    '#',
+                    t('ext.socialstudio.admin.title_label', {}, 'vendor/socialstudio'),
+                    t('ext.socialstudio.admin.ratio_label', {}, 'vendor/socialstudio'),
+                    t('ext.socialstudio.admin.preset_label', {}, 'vendor/socialstudio'),
+                    t('ext.socialstudio.admin.preview_label', {}, 'vendor/socialstudio')
+                ],
+                items: templates|default([])
+            } %}
+                {% block table_rows %}
+                    {% for tpl in items %}
+                        <tr>
+                            <td>{{ tpl.id }}</td>
+                            <td>{{ tpl.title }}</td>
+                            <td>{{ tpl.aspect_ratio }}</td>
+                            <td>{{ tpl.gradient_preset }}</td>
+                            <td>
+                                <a href="{{ route('ext.socialstudio.card', { id: tpl.id }) }}?ratio={{ tpl.aspect_ratio|url_encode }}" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm">
+                                    <i class="fa-solid fa-eye" aria-hidden="true"></i>
+                                    {{ t('ext.socialstudio.admin.preview_label', {}, 'vendor/socialstudio') }}
+                                </a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                {% endblock %}
+            {% endembed %}
         {% endblock %}
     {% endembed %}
 {% endblock %}

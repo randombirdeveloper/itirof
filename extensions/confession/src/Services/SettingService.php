@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace Extensions\Confession\Services;
 
+use App\Config\ConfigRepository;
 use App\Contracts\CacheStoreInterface;
+use App\Contracts\ConfigInterface;
 use App\Contracts\ErrorHandlerInterface;
 use App\Contracts\TranslatorInterface;
 use App\Enums\CacheKey;
+use App\Enums\ConfigKey;
 use App\Enums\Locale;
 use Extensions\Confession\Entities\Setting;
 use Extensions\Confession\Enums\ConfessionColumn;
@@ -26,6 +29,7 @@ final readonly class SettingService
         private CacheStoreInterface $cache,
         private SettingTranslationRepository $translations = new SettingTranslationRepository(),
         private ?ErrorHandlerInterface $errorHandler = null,
+        private ConfigInterface $config = new ConfigRepository(),
     ) {}
 
     public function all(?Locale $locale = null): array
@@ -97,5 +101,20 @@ final readonly class SettingService
             $this->cache->deleteScoped(CacheKey::VIEW, self::CACHE_ID_PREFIX . $loc->value);
         }
         $this->cache->incrementScoped(CacheKey::VIEW, 'cf_data_epoch', 86400);
+    }
+
+    public function generateOpToken(int $confessionId): string
+    {
+        $rawKey = trim($this->config->getString(ConfigKey::APP_KEY, ''));
+        $signingKey = hash_hkdf('sha256', $rawKey !== '' ? $rawKey : 'itirof-op-token-v1', 32, 'itirof-op-token-v1');
+
+        return hash_hmac('sha256', 'cf_op:' . $confessionId, $signingKey);
+    }
+
+    public function verifyOpToken(int $confessionId, string $token): bool
+    {
+        $clean = trim($token);
+
+        return $clean !== '' && hash_equals($this->generateOpToken($confessionId), $clean);
     }
 }

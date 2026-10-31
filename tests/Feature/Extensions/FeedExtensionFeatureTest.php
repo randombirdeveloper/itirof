@@ -56,7 +56,7 @@ final class FeedExtensionFeatureTest extends TestCase
             $hooks->addFilter(HookName::FEED_ITEMS, static function (mixed $payload): array {
                 $data = is_array($payload) ? $payload : [];
                 $data['items'] = [
-                    new FeedItem('1', 'Sample Title', 'http://localhost/confessions/1', 'Sample Content', date(DATE_RFC2822)),
+                    new FeedItem('1', 'Sample Title', 'http://localhost/confessions/1', 'Sample Content ]]><script>evil()</script>', date(DATE_RFC2822)),
                 ];
 
                 return $data;
@@ -88,6 +88,8 @@ final class FeedExtensionFeatureTest extends TestCase
         self::assertStringContainsString('<rss version="2.0"', $xml);
         self::assertStringContainsString('<channel>', $xml);
         self::assertStringContainsString('<title>', $xml);
+        self::assertStringContainsString(']]]]><![CDATA[><script>evil()</script>', $xml);
+        self::assertStringNotContainsString('Sample Content ]]><script>', $xml);
 
         $controller = $this->app->container()->get(FeedController::class);
         self::assertInstanceOf(FeedController::class, $controller);

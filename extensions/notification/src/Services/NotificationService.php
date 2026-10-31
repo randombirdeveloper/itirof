@@ -48,12 +48,20 @@ final readonly class NotificationService
             }
         }
 
+        $safeTargetUrl = null;
+        if ($targetUrl !== null) {
+            $cleanedUrl = (string) preg_replace('/[\x00-\x1F\x7F]/', '', trim($targetUrl));
+            if ($cleanedUrl !== '' && (str_starts_with($cleanedUrl, '/') || preg_match('#^https?://#i', $cleanedUrl) === 1)) {
+                $safeTargetUrl = substr($cleanedUrl, 0, 255);
+            }
+        }
+
         return $this->items->save(new NotificationItem([
             NotificationColumn::RECIPIENT_USER_ID->value => $recipientUserId,
             NotificationColumn::TYPE->value => substr(trim($type), 0, 48),
             NotificationColumn::TITLE->value => substr(trim($title), 0, 255),
             NotificationColumn::BODY->value => trim($body),
-            NotificationColumn::TARGET_URL->value => $targetUrl !== null && trim($targetUrl) !== '' ? substr(trim($targetUrl), 0, 255) : null,
+            NotificationColumn::TARGET_URL->value => $safeTargetUrl,
             NotificationColumn::IS_READ->value => 0,
             NotificationColumn::READ_AT->value => null,
         ]));

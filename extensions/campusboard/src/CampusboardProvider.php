@@ -10,7 +10,10 @@ use App\Contracts\ExtensionProviderInterface;
 use App\Contracts\HookDispatcherInterface;
 use App\Contracts\RouterInterface;
 use App\Contracts\SeederInterface;
+use App\Contracts\TranslatorInterface;
+use App\DTO\Admin\DashboardWidget;
 use App\Enums\AdminNavGroup;
+use App\Enums\HookName;
 use App\Enums\HttpMethod;
 use App\Enums\MiddlewareGroup;
 use App\Extensions\AdminNavItem;
@@ -44,6 +47,30 @@ final class CampusboardProvider implements ExtensionProviderInterface
 
     public function boot(ContainerInterface $container, HookDispatcherInterface $hooks): void
     {
+        $hooks->addFilter(
+            HookName::ADMIN_DASHBOARD_WIDGETS,
+            static function (mixed $widgets) use ($container): array {
+                $list = is_array($widgets) ? $widgets : [];
+                $listings = $container->get(CampusboardListingRepository::class);
+                $translator = $container->get(TranslatorInterface::class);
+                if ($listings instanceof CampusboardListingRepository && $translator instanceof TranslatorInterface) {
+                    $list[] = new DashboardWidget(
+                        key: 'campusboard_listings',
+                        label: $translator->get(CampusboardLang::ADMIN_NAV_LABEL->value, [], null, self::VENDOR_NAMESPACE),
+                        value: $listings->count(),
+                        icon: CampusboardRoute::ADMIN_INDEX->icon(),
+                        permission: CampusboardPermission::VIEW->value,
+                        priority: 30,
+                        extensionNamespace: self::EXTENSION_NAMESPACE,
+                    );
+                }
+
+                return $list;
+            },
+            30,
+            self::EXTENSION_NAMESPACE,
+        );
+
         $router = $container->get(RouterInterface::class);
         if ($router instanceof RouterInterface) {
             $this->registerRoutes($router);

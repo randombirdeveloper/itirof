@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace Extensions\Franchise\Services;
 
+use App\Config\ConfigRepository;
 use App\Contracts\AuditLoggerInterface;
+use App\Contracts\ConfigInterface;
+use App\Enums\ConfigKey;
 use App\Enums\SecurityEvent;
 use DateTimeImmutable;
 use DateTimeZone;
@@ -31,6 +34,7 @@ final readonly class FranchiseService
         private SubdomainValidator $validator = new SubdomainValidator(),
         private ?FranchiseProvisioner $provisioner = null,
         private ?AuditLoggerInterface $audit = null,
+        private ConfigInterface $config = new ConfigRepository(),
     ) {}
 
     public function getSettings(): array
@@ -68,18 +72,11 @@ final readonly class FranchiseService
         foreach ($rows as $row) {
             if ($row instanceof FranchiseSite && $row->id() !== null) {
                 $items[] = [
-                    'id' => $row->id(),
-                    'subdomain' => $row->subdomain(),
-                    'fqdn' => $row->subdomain() . '.' . $rootDomain,
-                    'table_prefix' => $row->tablePrefix(),
-                    'title' => $row->title(),
-                    'description' => $row->description(),
-                    'owner_user_id' => $row->ownerUserId(),
-                    'owner_email' => $row->ownerEmail(),
-                    'status' => $row->status()->value,
-                    'status_label' => $row->status()->label(),
-                    'provisioning_step' => $row->provisioningStep(),
-                    'closed_at' => $row->closedAt(),
+                    'id' => $row->id(), 'subdomain' => $row->subdomain(), 'fqdn' => $row->subdomain() . '.' . $rootDomain,
+                    'table_prefix' => $row->tablePrefix(), 'title' => $row->title(), 'description' => $row->description(),
+                    'owner_user_id' => $row->ownerUserId(), 'owner_email' => $row->ownerEmail(),
+                    'status' => $row->status()->value, 'status_label' => $row->status()->label(),
+                    'provisioning_step' => $row->provisioningStep(), 'closed_at' => $row->closedAt(),
                 ];
             }
         }
@@ -93,14 +90,9 @@ final readonly class FranchiseService
         foreach ($this->applications->allOrdered(100) as $row) {
             if ($row instanceof FranchiseApplication && $row->id() !== null) {
                 $items[] = [
-                    'id' => $row->id(),
-                    'subdomain' => $row->subdomain(),
-                    'title' => $row->title(),
-                    'applicant_name' => $row->applicantName(),
-                    'applicant_email' => $row->applicantEmail(),
-                    'message' => $row->message(),
-                    'status' => $row->status()->value,
-                    'status_label' => $row->status()->label(),
+                    'id' => $row->id(), 'subdomain' => $row->subdomain(), 'title' => $row->title(),
+                    'applicant_name' => $row->applicantName(), 'applicant_email' => $row->applicantEmail(),
+                    'message' => $row->message(), 'status' => $row->status()->value, 'status_label' => $row->status()->label(),
                 ];
             }
         }
@@ -285,11 +277,13 @@ final readonly class FranchiseService
             return null;
         }
         $domain = substr(strrchr($clean, '@') ?: '', 1);
+        $rawKey = trim($this->config->getString(ConfigKey::APP_KEY, ''));
+        $signingKey = hash_hkdf('sha256', $rawKey !== '' ? $rawKey : 'itirof-edu-badge-v1', 32, 'itirof-edu-badge-v1');
 
         return [
             'verified' => true,
             'campus_domain' => $domain,
-            'email_hash' => hash_hmac('sha256', $clean, 'itirof-edu-badge-v1'),
+            'email_hash' => hash_hmac('sha256', $clean, $signingKey),
         ];
     }
 

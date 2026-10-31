@@ -178,4 +178,38 @@ final class SeoExtensionFeatureTest extends TestCase
         self::assertSame(HttpStatus::OK->value, $response->getStatusCode());
         self::assertStringContainsString('<!DOCTYPE html>', (string) $response->getBody());
     }
+
+    public function test_redirect_blocks_dangerous_schemes_and_self_loops(): void
+    {
+        $service = $this->app->container()->get(\Extensions\Seo\Services\SitemapService::class);
+        self::assertInstanceOf(\Extensions\Seo\Services\SitemapService::class, $service);
+
+        self::assertNull($service->storeRedirect(new \Extensions\Seo\DTO\Request\StoreSeoRedirectRequest(
+            source_path: '/bad-scheme',
+            target_url: 'javascript:alert(1)',
+            status_code: 301,
+        )));
+
+        self::assertNull($service->storeRedirect(new \Extensions\Seo\DTO\Request\StoreSeoRedirectRequest(
+            source_path: '/self-loop',
+            target_url: '/self-loop',
+            status_code: 301,
+        )));
+
+        $redirect = (new SeoRedirect([
+            SeoColumn::SOURCE_PATH->value => '/legacy-xss',
+            SeoColumn::TARGET_URL->value => 'javascript:alert(1)',
+            SeoColumn::STATUS_CODE->value => 301,
+            SeoColumn::IS_ACTIVE->value => true,
+        ]))->save();
+
+        try {
+            $request = new ServerRequest('GET', 'http://localhost/legacy-xss', ['Host' => 'localhost']);
+            $response = $this->kernel->handle($request);
+            self::assertNotSame(301, $response->getStatusCode());
+            self::assertSame('', $response->getHeaderLine('Location'));
+        } finally {
+            $redirect->delete();
+        }
+    }
 }

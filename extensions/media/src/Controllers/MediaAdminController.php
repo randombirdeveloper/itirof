@@ -9,6 +9,7 @@ use App\Contracts\RouterInterface;
 use App\Contracts\SessionInterface;
 use App\Contracts\TranslatorInterface;
 use App\Contracts\ViewRendererInterface;
+use App\DTO\Request\RequestDtoFactory;
 use App\Enums\HttpStatus;
 use App\Enums\LangKey;
 use App\Enums\SecurityEvent;
@@ -17,6 +18,7 @@ use App\Http\JsonResponder;
 use Extensions\Media\DTO\Request\DeleteMediaItemRequest;
 use Extensions\Media\DTO\Request\UpdateMediaMetadataRequest;
 use Extensions\Media\DTO\Request\UpdateMediaSettingsRequest;
+use Extensions\Media\DTO\Request\UploadMediaItemRequest;
 use Extensions\Media\DTO\Response\MediaActionResponse;
 use Extensions\Media\Enums\MediaLang;
 use Extensions\Media\Enums\MediaRoute;
@@ -38,6 +40,7 @@ final readonly class MediaAdminController
         private ?AuditLoggerInterface $audit = null,
         private JsonResponder $responder = new JsonResponder(),
         private ?SessionInterface $session = null,
+        private RequestDtoFactory $dtoFactory = new RequestDtoFactory(),
     ) {}
 
     public function index(): ResponseInterface
@@ -59,7 +62,7 @@ final readonly class MediaAdminController
         );
     }
 
-    public function upload(ServerRequestInterface $httpRequest): ResponseInterface
+    public function upload(ServerRequestInterface $httpRequest, ?UploadMediaItemRequest $request = null): ResponseInterface
     {
         $files = $httpRequest->getUploadedFiles();
         $file = $files['file'] ?? null;
@@ -67,18 +70,19 @@ final readonly class MediaAdminController
             throw new UploadException(LangKey::ERROR_UPLOAD_INVALID);
         }
 
-        $body = is_array($httpRequest->getParsedBody()) ? $httpRequest->getParsedBody() : [];
+        $dto = $request ?? $this->dtoFactory->fromRequest(UploadMediaItemRequest::class, $httpRequest);
+        $meta = $dto instanceof UploadMediaItemRequest ? $dto->toArray() : [];
         $actorId = $this->actorId($httpRequest);
-        $created = $this->service->upload($file, $actorId, $body);
+        $created = $this->service->upload($file, $actorId, $meta);
         $this->audit?->record(SecurityEvent::EXTENSION_ACTION, $actorId, ['action' => 'media.upload', 'id' => $created['id']]);
 
         $locale = $this->translator->locale();
         $msg = $this->translator->get(MediaLang::FLASH_UPLOADED->value, [], $locale, MediaProvider::VENDOR_NAMESPACE);
-        $dto = new MediaActionResponse(MediaRoute::ADMIN_UPLOAD->value, $msg, $created);
+        $responseDto = new MediaActionResponse(MediaRoute::ADMIN_UPLOAD->value, $msg, $created);
 
         return $this->responder->respondOrRedirect(
             $httpRequest,
-            $dto,
+            $responseDto,
             HttpStatus::CREATED,
             $this->url(MediaRoute::ADMIN_INDEX->value),
             $this->session,

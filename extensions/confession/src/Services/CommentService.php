@@ -161,9 +161,9 @@ final readonly class CommentService
         }
         $requiresApproval = ($this->settings?->isModerationRequired() ?? false) || ($screening?->isFlagged() ?? false);
         $initialStatus = $requiresApproval ? CommentStatus::PENDING : CommentStatus::PUBLISHED;
-        $expectedOpToken = hash_hmac('sha256', 'cf_op:' . $confessionId, 'itirof-op-token-v1');
-        $validOpToken = $dto->op_token !== '' && hash_equals($expectedOpToken, trim($dto->op_token));
-        $isOp = $validOpToken || ($userId !== null && $userId > 0 && $dto->is_op_reply > 0);
+        $isOp = $this->settings !== null
+            ? $this->settings->verifyOpToken($confessionId, $dto->op_token)
+            : ($dto->op_token !== '' && hash_equals(hash_hmac('sha256', 'cf_op:' . $confessionId, 'itirof-op-token-v1'), trim($dto->op_token)));
 
         $comment = $this->comments->save(new Comment([
             ConfessionColumn::CONFESSION_ID->value => $confessionId,

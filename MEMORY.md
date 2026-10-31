@@ -3,7 +3,7 @@
 > Read this file first on every command. Update it after every command. Detailed split sections live in `docs/memory/inventory.md`, `docs/memory/testing.md`, and `docs/memory/decisions.md`.
 
 - **Last updated:** 2026-10-31
-- **Current roadmap phase:** Phase 121 complete (`v2.4.0` — Step-by-Step Default-Theme Installation & Provisioning Wizard)
+- **Current roadmap phase:** Phase 122 complete (`v2.4.1` — Comprehensive Security Hardening, Layer Isolation, N+1 Elimination & Campus Extension Completion)
 - **Last commit:** `80400b3`
 
 ## 1. Project Summary
@@ -16,7 +16,7 @@ Domain-agnostic PHP platform (`itirof/itirof`, root namespace `App\`). No fixed 
 |---|---|---|
 | PHP / MariaDB / Redis | PHP `8.5.11` CLI (`8.4.1-fpm-alpine3.20`), MariaDB `11.4.4`, Redis `7.4.1` | Strict PSR-4 (`App\`) + dynamic `Extensions\*` |
 | Twig / Composer | Twig `v3.30.0` (autoescape on), Composer `2.10.3` | Zero inline styles/scripts (`data-*` only) |
-| QA Suite | PHPUnit `12.5.40` (`200` tests, `807,497` assertions), PHPStan `2.3.1` (`level: max`, 0 errors across 1156 files), PHP-CS-Fixer `v3.75.0` (`@PER-CS2.0`) | Zero errors, zero warnings, zero comments |
+| QA Suite | PHPUnit `12.5.40` (`202` tests, `814,185` assertions), PHPStan `2.3.1` (`level: max`, 0 errors across 1165 files), PHP-CS-Fixer `v3.75.0` (`@PER-CS2.0`) | Zero errors, zero warnings, zero comments |
 
 ## 3. Directory Map
 
@@ -51,11 +51,11 @@ See [`docs/memory/inventory.md`](docs/memory/inventory.md) for the full Layer Ma
 
 ## 12. Test Inventory & 13. Architectural Decisions
 
-See [`docs/memory/decisions.md`](docs/memory/decisions.md) and [`docs/memory/testing.md`](docs/memory/testing.md) (`200` tests, `807,497` assertions).
+See [`docs/memory/decisions.md`](docs/memory/decisions.md) and [`docs/memory/testing.md`](docs/memory/testing.md) (`202` tests, `814,185` assertions).
 
 ## 14. Open Tasks & 15. Known Issues
 
-- **Open Tasks:** None — Phases 0–121 (`v2.4.0`) complete.
+- **Open Tasks:** None — Phases 0–122 (`v2.4.1`) complete.
 - **Known Issues:** None.
 
 ## 16. Assumptions & Security Notes
@@ -133,3 +133,4 @@ See [`docs/memory/decisions.md`](docs/memory/decisions.md) and [`docs/memory/tes
 | 2026-10-31 | Phases 110–114: Upgrade `ship` (directional voting & `top`/`weekly`/`rising` leaderboards), `poll` (`CloseExpiredPollsTask` & `hideResultsUntilVoted`), `wordfilter` (`WordfilterAction::MASK` `***` masking), `aimoderation` (admin verdict override), `notification` (`BroadcastNotificationJob`), `franchise` (`getCrossCampusPulse` & `.edu.tr` student badge verification), and Theme/UI/PWA suite (`InfiniteFeed.js`, `DialogModal.js` `/` search, `manifest.webmanifest`, `trend-chart.twig`) | `extensions/{ship,poll,wordfilter,aimoderation,notification,franchise}/*`, `themes/{default,admin-default}/*`, `resources/views/layout.twig`, `public/manifest.webmanifest`, `CHANGELOG.md`, `docs/ROADMAP.md`, `MEMORY.md` | `e6a242f` |
 | 2026-10-31 | Phases 115–120 (`v2.3.0`): Add 5 new modular extensions (`extensions/askbox` `vendor/askbox`, `extensions/gamification` `vendor/gamification`, `extensions/campusboard` `vendor/campusboard`, `extensions/socialstudio` `vendor/socialstudio`, and `extensions/versus` `vendor/versus`), `CampusExpansionExtensionsFeatureTest`, live container provisioning & cache warmup, and `v2.3.0` documentation sync | `extensions/{askbox,gamification,campusboard,socialstudio,versus}/*`, `tests/Feature/Extensions/CampusExpansionExtensionsFeatureTest.php`, `README.md`, `CHANGELOG.md`, `docs/ROADMAP.md`, `docs/memory/*`, `MEMORY.md` | `e6a242f` |
 | 2026-10-31 | Phase 121 (`v2.4.0`): Add 5-step Default-Theme Installation & Provisioning Wizard (`RouteName::{INSTALL,INSTALL_RUN}` — `/en/install`, `/tr/kurulum`), `InstallStep`, `EntitySchemaSynchronizer` (reflecting `BaseEntity` `#[Table]`/`#[Fillable]` attributes + `MigrationRunner`), `InstallController`, `InstallService`, `InstallPlatformRequest`, `InstallStatusResponse`, `EnvironmentLoader::persistInstallConfig()`, `ExtensionDependencyGuard::resolveTopologicalOrder()`, `InstallWizard.js` & `install-wizard.css`, shared-hosting `FileCache` fallback, and `InstallWizardFeatureTest` | `app/*`, `resources/*`, `themes/default/*`, `public/assets/dist/*`, `tests/Feature/Install/InstallWizardFeatureTest.php`, `README.md`, `CHANGELOG.md`, `docs/*`, `MEMORY.md` | `80400b3` |
+| 2026-10-31 | Phase 122 (`v2.4.1`): Full-Codebase Security Hardening, Layer Isolation, N+1 Elimination & Campus Extension Completion — HKDF `APP_KEY` derivation for `OP` tokens (`SettingService`) & `.edu` tokens (`FranchiseService`), fix `OP` badge spoofing in `CommentService`, session regeneration on 2FA verification (`TwoFactorService`), open-redirect/XSS scheme guards in `SeoRedirectListener`/`SitemapService`/`NotificationService`, localized admin path exclusion & theme cookie key variation + atomic hit/miss counters in `PageCacheService`, CDATA breakout escaping in `FeedService`, remove pre-filled install admin password & `PHP_VERSION` leak, eliminate controller layer violations across `feed`/`performance`/`seo`/`franchise`/`media` (enforced in `CodebaseArchitectureTest`), fix `MediaService::listForAdmin()` N+1 queries and unlink variants on delete, and complete `askbox`/`gamification`/`campusboard`/`socialstudio`/`versus` (`ContentScreenerInterface`, `NotFoundException`, `DashboardWidget` hooks, admin tables, and EN/TR i18n parity) | `app/Config/EnvironmentLoader.php`, `extensions/{confession,franchise,two-factor,notification,feed,performance,seo,media,askbox,gamification,campusboard,socialstudio,versus}/*`, `themes/default/views/components/install/step-admin.twig`, `resources/views/components/install/step-admin.twig`, `tests/*`, `CHANGELOG.md`, `docs/memory/*`, `MEMORY.md` | `HEAD` |

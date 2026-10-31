@@ -4,7 +4,13 @@ declare(strict_types=1);
 
 namespace Extensions\Campusboard\Services;
 
+use App\Contracts\ContentScreenerInterface;
 use App\Contracts\SanitizerInterface;
+use App\Contracts\TranslatorInterface;
+use App\DTO\ContentScreeningSubject;
+use App\Enums\LangKey;
+use App\Enums\Locale;
+use App\Exceptions\NotFoundException;
 use App\Support\Sanitizer;
 use Extensions\Campusboard\DTO\Request\ResolveCampusboardListingRequest;
 use Extensions\Campusboard\DTO\Request\StoreCampusboardListingRequest;
@@ -17,6 +23,8 @@ final readonly class CampusboardService
     public function __construct(
         private CampusboardListingRepository $listings = new CampusboardListingRepository(),
         private SanitizerInterface $sanitizer = new Sanitizer(),
+        private ?ContentScreenerInterface $screener = null,
+        private ?TranslatorInterface $translator = null,
     ) {}
 
     public function listBoard(): array
@@ -34,12 +42,34 @@ final readonly class CampusboardService
     public function storeListing(StoreCampusboardListingRequest $request): array
     {
         $type = in_array($request->board_type, ['lost_found', 'roommate', 'course_notes'], true) ? $request->board_type : 'lost_found';
+        $cleanTitle = $this->sanitizer->cleanText($request->title);
+        $cleanDesc = $this->sanitizer->cleanText($request->description);
+        $cleanLoc = $this->sanitizer->cleanText($request->location);
+        $cleanAlias = $this->sanitizer->cleanText($request->author_alias);
+
+        $screening = $this->screener?->screen(new ContentScreeningSubject(
+            'campusboard.listing',
+            [
+                'title' => $cleanTitle,
+                'description' => $cleanDesc,
+                'location' => $cleanLoc,
+                'author_alias' => $cleanAlias,
+            ],
+            $this->translator?->locale() ?? Locale::EN,
+        ));
+        if ($screening !== null) {
+            $cleanTitle = $screening->maskedField('title', $cleanTitle);
+            $cleanDesc = $screening->maskedField('description', $cleanDesc);
+            $cleanLoc = $screening->maskedField('location', $cleanLoc);
+            $cleanAlias = $screening->maskedField('author_alias', $cleanAlias);
+        }
+
         $saved = $this->listings->save(new CampusboardListing([
             CampusboardColumn::BOARD_TYPE->value => $type,
-            CampusboardColumn::TITLE->value => $this->sanitizer->cleanText($request->title),
-            CampusboardColumn::DESCRIPTION->value => $this->sanitizer->cleanText($request->description),
-            CampusboardColumn::LOCATION->value => $this->sanitizer->cleanText($request->location),
-            CampusboardColumn::AUTHOR_ALIAS->value => $this->sanitizer->cleanText($request->author_alias),
+            CampusboardColumn::TITLE->value => $cleanTitle,
+            CampusboardColumn::DESCRIPTION->value => $cleanDesc,
+            CampusboardColumn::LOCATION->value => $cleanLoc,
+            CampusboardColumn::AUTHOR_ALIAS->value => $cleanAlias,
             CampusboardColumn::IS_RESOLVED->value => 0,
         ]));
 
@@ -50,7 +80,7 @@ final readonly class CampusboardService
     {
         $listing = $this->listings->findById($request->listing_id);
         if (!$listing instanceof CampusboardListing) {
-            return [];
+            throw new NotFoundException(LangKey::ERROR_NOT_FOUND);
         }
         $listing->fill([CampusboardColumn::IS_RESOLVED->value => $listing->isResolved() ? 0 : 1]);
 

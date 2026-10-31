@@ -35,4 +35,32 @@
             </form>
         {% endblock %}
     {% endembed %}
+
+    {% embed 'components/admin/panel-card.twig' with {
+        title: t('ext.versus.admin.duels_title', {}, 'vendor/versus'),
+        icon: 'fa-solid fa-scale-balanced'
+    } %}
+        {% block panel_body %}
+            {% embed 'components/admin/data-table.twig' with {
+                headers: [
+                    '#',
+                    t('ext.versus.admin.title_label', {}, 'vendor/versus'),
+                    t('ext.versus.admin.option_a_label', {}, 'vendor/versus'),
+                    t('ext.versus.admin.option_b_label', {}, 'vendor/versus')
+                ],
+                items: duels|default([])
+            } %}
+                {% block table_rows %}
+                    {% for d in items %}
+                        <tr>
+                            <td>{{ d.id }}</td>
+                            <td>{{ d.title }}</td>
+                            <td>{{ d.option_a }} ({{ d.votes_a }} · {{ d.percent_a }}%)</td>
+                            <td>{{ d.option_b }} ({{ d.votes_b }} · {{ d.percent_b }}%)</td>
+                        </tr>
+                    {% endfor %}
+                {% endblock %}
+            {% endembed %}
+        {% endblock %}
+    {% endembed %}
 {% endblock %}
