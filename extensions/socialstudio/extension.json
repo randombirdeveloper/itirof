@@ -1,0 +1,30 @@
+{
+  "name": "vendor/socialstudio",
+  "version": "1.0.0",
+  "description_key": "ext.socialstudio.ui.title",
+  "type": "extension",
+  "namespace": "Extensions\\Socialstudio",
+  "provider": "Extensions\\Socialstudio\\SocialstudioProvider",
+  "requires": {
+    "php": "^8.4",
+    "core": "^1.0"
+  },
+  "dependencies": {},
+  "permissions": [
+    "socialstudio.view",
+    "socialstudio.manage"
+  ],
+  "hooks": {
+    "actions": {},
+    "filters": {}
+  },
+  "migrations": "database/migrations",
+  "middleware": [],
+  "assets": {
+    "css": [],
+    "js": []
+  },
+  "translations": "resources/lang",
+  "views": "resources/views",
+  "components": []
+}

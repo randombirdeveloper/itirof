@@ -1,0 +1,36 @@
+{% extends 'components/admin/shell.twig' %}
+
+{% block admin_content %}
+    {% embed 'components/admin/panel-card.twig' with {
+        title: t('ext.gamification.admin.create_title', {}, 'vendor/gamification'),
+        icon: 'fa-solid fa-medal'
+    } %}
+        {% block panel_body %}
+            <form method="post" action="{{ route('ext.gamification.admin.store_badge') }}" class="admin-form-grid">
+                {{ csrf() }}
+                {{ ui_input({
+                    name: 'title',
+                    label: t('ext.gamification.admin.title_label', {}, 'vendor/gamification'),
+                    required: true
+                }) }}
+                {{ ui_input({
+                    name: 'min_karma',
+                    type: 'number',
+                    label: t('ext.gamification.admin.karma_label', {}, 'vendor/gamification'),
+                    value: 10,
+                    min: 0,
+                    required: true
+                }) }}
+                <div class="admin-form-actions">
+                    {{ ui_button({
+                        type: 'submit',
+                        variant: 'primary',
+                        size: 'sm',
+                        icon: 'fa-solid fa-plus',
+                        label: t('ext.gamification.admin.save_btn', {}, 'vendor/gamification')
+                    }) }}
+                </div>
+            </form>
+        {% endblock %}
+    {% endembed %}
+{% endblock %}

@@ -91,9 +91,7 @@ final readonly class ConfessionService
 
     public function getFeedByIds(array $ids, ?Locale $locale = null): array
     {
-        $paginated = $this->confessions->findPublishedFeed(null, max(1, count($ids)), 1, $ids);
-
-        return ['items' => $this->formatCollection($paginated['items'] ?? null, $locale ?? $this->translator->locale())];
+        return ['items' => $this->formatCollection($this->confessions->findPublishedFeed(null, max(1, count($ids)), 1, $ids)['items'] ?? null, $locale ?? $this->translator->locale())];
     }
 
     public function generateOpToken(int $confessionId): string
@@ -107,11 +105,8 @@ final readonly class ConfessionService
         if ($confession === null || !in_array($confession->status(), [ConfessionStatus::PUBLISHED, ConfessionStatus::FEATURED], true)) {
             return null;
         }
-        if ($incrementView) {
-            $confession = $this->confessions->incrementViewCount($confession);
-        }
 
-        return $this->formatConfession($confession, $locale ?? $this->translator->locale());
+        return $this->formatConfession($incrementView ? $this->confessions->incrementViewCount($confession) : $confession, $locale ?? $this->translator->locale());
     }
 
     public function getPopularByAllPeriods(int $limit = 4, ?Locale $locale = null): array

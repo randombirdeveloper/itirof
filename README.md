@@ -1,10 +1,10 @@
 # 🎓 itirof — Campus Confessions & Community Platform
 
 [![PHP Version](https://img.shields.io/badge/PHP-8.4%2B%20%7C%208.5-777BB4?logo=php&logoColor=white)](https://www.php.net/)
-[![Version](https://img.shields.io/badge/Version-v2.1.8-blue.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/Version-v2.3.0-blue.svg)](CHANGELOG.md)
 [![Architecture](https://img.shields.io/badge/Architecture-Modular%20Extensions%20%2F%20Hexagonal-blue)](docs/ARCHITECTURE.md)
 [![Quality Gate](https://img.shields.io/badge/PHPStan-Level%20Max%20(0%20errors)-brightgreen)](phpstan.neon)
-[![Test Suite](https://img.shields.io/badge/Tests-192%20Passed%20(741k%2B%20assertions)-success)](tests/)
+[![Test Suite](https://img.shields.io/badge/Tests-196%20Passed%20(750k%2B%20assertions)-success)](tests/)
 [![Docker Ready](https://img.shields.io/badge/Docker-Ready-2496ED?logo=docker&logoColor=white)](docker-compose.yml)
 [![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![i18n](https://img.shields.io/badge/i18n-EN%20%7C%20TR-orange)](resources/lang/)
@@ -58,6 +58,11 @@ The platform is designed around a domain-agnostic micro-kernel extended by indep
 | **`extensions/seo`** | Dynamic XML sitemaps, robots.txt management, route-level meta overrides, 301/302 redirects, and OpenGraph/Twitter Card metadata. |
 | **`extensions/performance`** | Full-page micro-caching with CSRF/CSP nonce placeholder restoration, Chromium Speculation Rules prerendering, and Core Web Vitals RUM telemetry. |
 | **`extensions/feed`** | Syndication engine for RSS 2.0 and JSON Feed 1.1 feeds, paired with automated 1200x630 vector SVG & WebP social card generation. |
+| **`extensions/askbox`** | Daily Campus AskBox (`ab_questions`, `ab_answers`) for anonymous community Q&A streams. |
+| **`extensions/gamification`** | Anonymous Karma, Badges & Streak engine (`gm_badges`, `gm_profiles`) and campus leaderboards. |
+| **`extensions/campusboard`** | Campus Board (`cb_listings`, `cb_responses`) for Lost & Found, Roommate calls, and Course Notes. |
+| **`extensions/socialstudio`** | 9:16 Story (`1080x1920`) and 1:1 Post (`1080x1080`) SVG/WebP social card generator (`ss_templates`, `ss_exports`). |
+| **`extensions/versus`** | Campus Duel ("A vs B") interactive voting module (`vs_duels`, `vs_votes`). |
 
 ---
 

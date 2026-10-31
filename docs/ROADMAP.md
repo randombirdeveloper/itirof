@@ -216,12 +216,12 @@ The core stays domain-agnostic. Domain products are built as separate extensions
 - [x] **Phase 112 — Wordfilter & AI Moderation v2:** `WordfilterAction::MASK` (`***` masking) and admin AI verdict override.
 - [x] **Phase 113 — Notification & Franchise v2:** Queued `BroadcastNotificationJob`, automatic event notifications, Cross-Campus Pulse hub, and privacy-preserving `.edu.tr` student badge verification.
 - [x] **Phase 114 — Theme, UI/UX & PWA Suite:** `InfiniteFeed.js`, live `Ctrl+K` command search, `manifest.webmanifest`, and Admin Dashboard SVG trend chart.
-- [ ] **Phase 115 — `extensions/askbox` (`vendor/askbox`):** Daily Campus Question & Q&A stream.
-- [ ] **Phase 116 — `extensions/gamification` (`vendor/gamification`):** Anonymous Karma, Badges & Streak engine.
-- [ ] **Phase 117 — `extensions/campusboard` (`vendor/campusboard`):** Lost & Found, Roommate & Course Notes board.
-- [ ] **Phase 118 — `extensions/socialstudio` (`vendor/socialstudio`):** 9:16 Story & 1:1 Post SVG/WebP card studio.
-- [ ] **Phase 119 — `extensions/versus` (`vendor/versus`):** Campus Duel ("A vs B") interactive voting module.
-- [ ] **Phase 120 — Full Provisioning, Cache Optimization & `v2.3.0` Release Verification.**
+- [x] **Phase 115 — `extensions/askbox` (`vendor/askbox`):** Daily Campus Question & Q&A stream.
+- [x] **Phase 116 — `extensions/gamification` (`vendor/gamification`):** Anonymous Karma, Badges & Streak engine.
+- [x] **Phase 117 — `extensions/campusboard` (`vendor/campusboard`):** Lost & Found, Roommate & Course Notes board.
+- [x] **Phase 118 — `extensions/socialstudio` (`vendor/socialstudio`):** 9:16 Story & 1:1 Post SVG/WebP card studio.
+- [x] **Phase 119 — `extensions/versus` (`vendor/versus`):** Campus Duel ("A vs B") interactive voting module.
+- [x] **Phase 120 — Full Provisioning, Cache Optimization & `v2.3.0` Release Verification.**
 
 
 

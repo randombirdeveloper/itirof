@@ -1,0 +1,45 @@
+{% extends 'layout.twig' %}
+
+{% block content %}
+<section class="page-section container">
+    <div class="card p-6 mb-6">
+        <h1 class="text-xl font-bold mb-2">
+            <i class="fa-solid fa-clipboard-list" aria-hidden="true"></i>
+            {{ page_title }}
+        </h1>
+        <p class="text-muted mb-4">{{ page_subtitle }}</p>
+
+        <form method="post" action="{{ route('ext.campusboard.store') }}" class="form-stack mb-6">
+            {{ csrf() }}
+            {{ ui_select({
+                name: 'board_type',
+                label: t('ext.campusboard.ui.type_label', {}, 'vendor/campusboard'),
+                value: 'lost_found',
+                options: [
+                    { value: 'lost_found', label: 'Lost & Found' },
+                    { value: 'roommate', label: 'Roommate' },
+                    { value: 'course_notes', label: 'Course Notes' }
+                ]
+            }) }}
+            {{ ui_input({ name: 'title', label: t('ext.campusboard.ui.title_label', {}, 'vendor/campusboard'), required: true }) }}
+            {{ ui_textarea({ name: 'description', label: t('ext.campusboard.ui.desc_label', {}, 'vendor/campusboard'), rows: 3, required: true }) }}
+            {{ ui_input({ name: 'location', label: t('ext.campusboard.ui.loc_label', {}, 'vendor/campusboard'), required: true }) }}
+            {{ ui_input({ name: 'author_alias', label: t('ext.campusboard.ui.alias_label', {}, 'vendor/campusboard'), required: true }) }}
+            {{ ui_button({ type: 'submit', variant: 'primary', icon: 'fa-solid fa-plus', label: t('ext.campusboard.ui.submit_btn', {}, 'vendor/campusboard') }) }}
+        </form>
+
+        <div class="grid gap-3">
+            {% for item in listings|default([]) %}
+                <article class="p-4 border rounded">
+                    <div class="flex items-center justify-between">
+                        <strong>{{ item.title }}</strong>
+                        <span class="badge">{{ item.board_type }}</span>
+                    </div>
+                    <p class="mt-2">{{ item.description }}</p>
+                    <div class="text-sm text-muted mt-2">{{ item.location }} - {{ item.author_alias }}</div>
+                </article>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

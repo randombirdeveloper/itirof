@@ -11,10 +11,11 @@ Rules for agents:
 
 ---
 
-## [Unreleased]
+## [2.3.0] - 2026-10-31
 
 ### Added
 
+- Phases 115–120 (`v2.3.0`): Added 5 new modular campus extensions (`extensions/askbox` — Daily Campus AskBox Q&A with `ab_questions` & `ab_answers`; `extensions/gamification` — Anonymous Karma, Badges & Streaks with `gm_badges` & `gm_profiles`; `extensions/campusboard` — Lost & Found, Roommate & Course Notes board with `cb_listings` & `cb_responses`; `extensions/socialstudio` — 9:16 Story `1080x1920` and 1:1 Post `1080x1080` SVG card studio with `ss_templates` & `ss_exports`; `extensions/versus` — Campus Duel "A vs B" voting with `vs_duels` & `vs_votes`) and `CampusExpansionExtensionsFeatureTest`.
 - Phases 110–114: Upgraded `extensions/ship` (`direction` up/down voting & `top`/`weekly`/`rising` leaderboards), `extensions/poll` (`CloseExpiredPollsTask` & `$hideResultsUntilVoted`), `extensions/wordfilter` (`WordfilterAction::MASK` `***` masking), `extensions/aimoderation` (`AimoderationRoute::ADMIN_OVERRIDE` verdict override), `extensions/notification` (`BroadcastNotificationJob` queue handler), `extensions/franchise` (`getCrossCampusPulse()` & `.edu.tr`/`.edu` HMAC student verification), and Theme/PWA suite (`InfiniteFeed.js`, `DialogModal.js` `/` shortcut & live filter, `public/manifest.webmanifest`, and `components/admin/trend-chart.twig`).
 - Phases 108–109: Upgraded `extensions/confession` to v2.2 with anonymous HMAC `OP` badge verification (`op_token`), `StoryMood` composer selection, multi-icon Font Awesome reactions (`funny`, `empathy`, `surprised`), `/bookmarks` (`/kaydedilenler`) page, feed sorting (`latest`, `popular`, `discussed`), `RefreshPopularConfessionsTask` (`confession.refresh_popular`), comment sorting & `[spoiler]` tags, admin bulk moderation (`ConfessionRoute::ADMIN_BULK_MODERATE`), and `ContentScreeningResult::$maskedFields`.
 - Phase 107: Added `MailerInterface`, `MailMessage` DTO, `MailerService` (`HookName::MAIL_SEND`), and `SendMailJob` (`mail.send` queue handler), wired into `PasswordResetService` and `EmailVerificationService`.

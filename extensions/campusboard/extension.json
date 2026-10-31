@@ -1,0 +1,30 @@
+{
+  "name": "vendor/campusboard",
+  "version": "1.0.0",
+  "description_key": "ext.campusboard.ui.title",
+  "type": "extension",
+  "namespace": "Extensions\\Campusboard",
+  "provider": "Extensions\\Campusboard\\CampusboardProvider",
+  "requires": {
+    "php": "^8.4",
+    "core": "^1.0"
+  },
+  "dependencies": {},
+  "permissions": [
+    "campusboard.view",
+    "campusboard.manage"
+  ],
+  "hooks": {
+    "actions": {},
+    "filters": {}
+  },
+  "migrations": "database/migrations",
+  "middleware": [],
+  "assets": {
+    "css": [],
+    "js": []
+  },
+  "translations": "resources/lang",
+  "views": "resources/views",
+  "components": []
+}

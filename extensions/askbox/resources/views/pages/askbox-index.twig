@@ -1,0 +1,52 @@
+{% extends 'layout.twig' %}
+
+{% block content %}
+<section class="page-section container">
+    <div class="card p-6 mb-6">
+        <h1 class="text-xl font-bold mb-2">
+            <i class="fa-solid fa-comments-question" aria-hidden="true"></i>
+            {{ page_title }}
+        </h1>
+        <p class="text-muted mb-4">{{ page_subtitle }}</p>
+
+        {% if active_question %}
+            <div class="p-4 rounded mb-4">
+                <h2 class="text-lg font-semibold">{{ active_question.question_text }}</h2>
+            </div>
+            <form method="post" action="{{ route('ext.askbox.answer') }}" class="form-stack">
+                {{ csrf() }}
+                {{ ui_input({ name: 'question_id', type: 'hidden', value: active_question.id }) }}
+                {{ ui_input({
+                    name: 'author_alias',
+                    label: t('ext.askbox.ui.alias_label', {}, 'vendor/askbox'),
+                    required: true
+                }) }}
+                {{ ui_textarea({
+                    name: 'answer_text',
+                    label: t('ext.askbox.ui.answer_label', {}, 'vendor/askbox'),
+                    rows: 3,
+                    required: true
+                }) }}
+                {{ ui_button({
+                    type: 'submit',
+                    variant: 'primary',
+                    icon: 'fa-solid fa-paper-plane',
+                    label: t('ext.askbox.ui.submit_btn', {}, 'vendor/askbox')
+                }) }}
+            </form>
+        {% endif %}
+    </div>
+
+    <div class="card p-6">
+        <h2 class="text-lg font-bold mb-4">{{ t('ext.askbox.ui.answers_title', {}, 'vendor/askbox') }}</h2>
+        {% for ans in answers|default([]) %}
+            <article class="p-4 mb-3 border-b">
+                <div class="font-semibold">{{ ans.author_alias }}</div>
+                <p class="mt-1">{{ ans.answer_text }}</p>
+            </article>
+        {% else %}
+            <p class="text-muted">{{ t('ext.askbox.ui.empty_text', {}, 'vendor/askbox') }}</p>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

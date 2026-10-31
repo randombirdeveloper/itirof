@@ -1,0 +1,23 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Extensions\Gamification\Enums;
+
+enum GamificationLang: string
+{
+    case UI_TITLE = 'ext.gamification.ui.title';
+    case UI_SUBTITLE = 'ext.gamification.ui.subtitle';
+    case ADMIN_NAV_LABEL = 'ext.gamification.admin.nav_label';
+    case ADMIN_TITLE = 'ext.gamification.admin.title';
+    case ADMIN_SUBTITLE = 'ext.gamification.admin.subtitle';
+    case ROUTE_INDEX = 'ext.gamification.route.index';
+    case ROUTE_ADMIN_INDEX = 'ext.gamification.route.admin_index';
+    case ROUTE_ADMIN_STORE_BADGE = 'ext.gamification.route.admin_store_badge';
+    case FLASH_BADGE_SAVED = 'ext.gamification.flash.badge_saved';
+
+    public function label(): string
+    {
+        return $this->value;
+    }
+}

@@ -1,0 +1,68 @@
+{% extends 'components/admin/shell.twig' %}
+
+{% block admin_content %}
+    {% embed 'components/admin/panel-card.twig' with {
+        title: t('ext.askbox.admin.create_title', {}, 'vendor/askbox'),
+        icon: 'fa-solid fa-comments-question'
+    } %}
+        {% block panel_body %}
+            <form method="post" action="{{ route('ext.askbox.admin.store') }}" class="admin-form-grid">
+                {{ csrf() }}
+                {{ ui_input({
+                    name: 'question_text',
+                    label: t('ext.askbox.admin.question_label', {}, 'vendor/askbox'),
+                    required: true
+                }) }}
+                <div class="admin-form-actions">
+                    {{ ui_button({
+                        type: 'submit',
+                        variant: 'primary',
+                        size: 'sm',
+                        icon: 'fa-solid fa-plus',
+                        label: t('ext.askbox.admin.save_btn', {}, 'vendor/askbox')
+                    }) }}
+                </div>
+            </form>
+        {% endblock %}
+    {% endembed %}
+
+    {% embed 'components/admin/panel-card.twig' with {
+        title: t('ext.askbox.admin.list_title', {}, 'vendor/askbox'),
+        icon: 'fa-solid fa-list'
+    } %}
+        {% block panel_body %}
+            {% embed 'components/admin/data-table.twig' with {
+                headers: [
+                    '#',
+                    t('ext.askbox.admin.col_question', {}, 'vendor/askbox'),
+                    t('ext.askbox.admin.col_answers', {}, 'vendor/askbox'),
+                    t('ext.askbox.admin.col_status', {}, 'vendor/askbox')
+                ],
+                rows: questions|default([])
+            } %}
+                {% block table_rows %}
+                    {% for item in questions|default([]) %}
+                        <tr>
+                            <td>#{{ item.id }}</td>
+                            <td>{{ item.question_text }}</td>
+                            <td>{{ item.answer_count }}</td>
+                            <td>
+                                <form method="post" action="{{ route('ext.askbox.admin.toggle') }}">
+                                    {{ csrf() }}
+                                    {{ ui_input({ name: 'question_id', type: 'hidden', value: item.id }) }}
+                                    {{ ui_button({
+                                        type: 'submit',
+                                        variant: 'ghost',
+                                        size: 'sm',
+                                        icon: 'fa-solid fa-sliders',
+                                        label: t('ext.askbox.admin.toggle_btn', {}, 'vendor/askbox')
+                                    }) }}
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                {% endblock %}
+            {% endembed %}
+        {% endblock %}
+    {% endembed %}
+{% endblock %}

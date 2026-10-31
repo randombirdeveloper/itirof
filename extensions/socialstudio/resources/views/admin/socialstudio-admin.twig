@@ -1,0 +1,43 @@
+{% extends 'components/admin/shell.twig' %}
+
+{% block admin_content %}
+    {% embed 'components/admin/panel-card.twig' with {
+        title: page_title,
+        icon: 'fa-solid fa-wand-magic-sparkles'
+    } %}
+        {% block panel_body %}
+            <form method="post" action="{{ route('ext.socialstudio.admin.store') }}" class="admin-form-grid">
+                {{ csrf() }}
+                {{ ui_input({
+                    name: 'title',
+                    label: t('ext.socialstudio.admin.title_label', {}, 'vendor/socialstudio'),
+                    required: true
+                }) }}
+                {{ ui_select({
+                    name: 'aspect_ratio',
+                    label: t('ext.socialstudio.admin.ratio_label', {}, 'vendor/socialstudio'),
+                    value: '9:16',
+                    options: [
+                        { value: '9:16', label: '9:16 Story (1080x1920)' },
+                        { value: '1:1', label: '1:1 Square (1080x1080)' }
+                    ]
+                }) }}
+                {{ ui_input({
+                    name: 'gradient_preset',
+                    label: t('ext.socialstudio.admin.preset_label', {}, 'vendor/socialstudio'),
+                    value: 'crimson',
+                    required: true
+                }) }}
+                <div class="admin-form-actions">
+                    {{ ui_button({
+                        type: 'submit',
+                        variant: 'primary',
+                        size: 'sm',
+                        icon: 'fa-solid fa-plus',
+                        label: t('ext.socialstudio.admin.save_btn', {}, 'vendor/socialstudio')
+                    }) }}
+                </div>
+            </form>
+        {% endblock %}
+    {% endembed %}
+{% endblock %}

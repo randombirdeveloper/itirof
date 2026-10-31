@@ -63,6 +63,11 @@
 | `SeoSetting`, `SeoMetaRule`, `SeoRedirect` | `SeoTable::*` (`3` `se_*` tables) | — | Direct ORM via `SeoSettingRepository`, `SeoMetaRuleRepository`, `SeoRedirectRepository` |
 | `PerformanceSetting`, `PerformanceVitalsMetric` | `PerformanceTable::*` (`2` `pf_*` tables) | — | Direct ORM via `PerformanceSettingRepository`, `PerformanceVitalsMetricRepository` |
 | `FeedSetting` | `FeedTable::*` (`1` `fd_*` table) | — | Direct ORM via `FeedSettingRepository` |
+| `AskboxQuestion`, `AskboxAnswer` | `AskboxTable::*` (`2` `ab_*` tables) | — | Direct ORM via `AskboxQuestionRepository`, `AskboxAnswerRepository` |
+| `GamificationBadge`, `GamificationProfile` | `GamificationTable::*` (`2` `gm_*` tables) | — | Direct ORM via `GamificationBadgeRepository`, `GamificationProfileRepository` |
+| `CampusboardListing`, `CampusboardResponse` | `CampusboardTable::*` (`2` `cb_*` tables) | — | Direct ORM via `CampusboardListingRepository`, `CampusboardResponseRepository` |
+| `SocialstudioTemplate`, `SocialstudioExport` | `SocialstudioTable::*` (`2` `ss_*` tables) | — | Direct ORM via `SocialstudioTemplateRepository`, `SocialstudioExportRepository` |
+| `VersusDuel`, `VersusVote` | `VersusTable::*` (`2` `vs_*` tables) | — | Direct ORM via `VersusDuelRepository`, `VersusVoteRepository` |
 
 ---
 

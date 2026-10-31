@@ -1,0 +1,38 @@
+{% extends 'components/admin/shell.twig' %}
+
+{% block admin_content %}
+    {% embed 'components/admin/panel-card.twig' with {
+        title: page_title,
+        icon: 'fa-solid fa-bolt'
+    } %}
+        {% block panel_body %}
+            <form method="post" action="{{ route('ext.versus.admin.store') }}" class="admin-form-grid">
+                {{ csrf() }}
+                {{ ui_input({
+                    name: 'title',
+                    label: t('ext.versus.admin.title_label', {}, 'vendor/versus'),
+                    required: true
+                }) }}
+                {{ ui_input({
+                    name: 'option_a',
+                    label: t('ext.versus.admin.option_a_label', {}, 'vendor/versus'),
+                    required: true
+                }) }}
+                {{ ui_input({
+                    name: 'option_b',
+                    label: t('ext.versus.admin.option_b_label', {}, 'vendor/versus'),
+                    required: true
+                }) }}
+                <div class="admin-form-actions">
+                    {{ ui_button({
+                        type: 'submit',
+                        variant: 'primary',
+                        size: 'sm',
+                        icon: 'fa-solid fa-plus',
+                        label: t('ext.versus.admin.save_btn', {}, 'vendor/versus')
+                    }) }}
+                </div>
+            </form>
+        {% endblock %}
+    {% endembed %}
+{% endblock %}

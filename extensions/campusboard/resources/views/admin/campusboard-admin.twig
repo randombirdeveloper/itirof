@@ -1,0 +1,39 @@
+{% extends 'components/admin/shell.twig' %}
+
+{% block admin_content %}
+    {% embed 'components/admin/panel-card.twig' with {
+        title: page_title,
+        icon: 'fa-solid fa-clipboard-list'
+    } %}
+        {% block panel_body %}
+            {% embed 'components/admin/data-table.twig' with {
+                headers: ['#', 'Type', 'Title', 'Location', 'Action'],
+                rows: listings|default([])
+            } %}
+                {% block table_rows %}
+                    {% for item in listings|default([]) %}
+                        <tr>
+                            <td>#{{ item.id }}</td>
+                            <td>{{ item.board_type }}</td>
+                            <td>{{ item.title }}</td>
+                            <td>{{ item.location }}</td>
+                            <td>
+                                <form method="post" action="{{ route('ext.campusboard.admin.resolve') }}">
+                                    {{ csrf() }}
+                                    {{ ui_input({ name: 'listing_id', type: 'hidden', value: item.id }) }}
+                                    {{ ui_button({
+                                        type: 'submit',
+                                        variant: 'ghost',
+                                        size: 'sm',
+                                        icon: 'fa-solid fa-check',
+                                        label: t('ext.campusboard.admin.resolve_btn', {}, 'vendor/campusboard')
+                                    }) }}
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                {% endblock %}
+            {% endembed %}
+        {% endblock %}
+    {% endembed %}
+{% endblock %}

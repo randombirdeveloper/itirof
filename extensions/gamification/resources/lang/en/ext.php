@@ -1,0 +1,18 @@
+<?php
+
+declare(strict_types=1);
+
+return [
+    'ext.gamification.ui.title' => 'Campus Karma & Badges',
+    'ext.gamification.ui.subtitle' => 'Discover top anonymous contributors, daily streaks, and unlocked campus badges.',
+    'ext.gamification.ui.badges_title' => 'Available Campus Badges',
+    'ext.gamification.ui.leaderboard_title' => 'Anonymous Karma Leaderboard',
+    'ext.gamification.admin.nav_label' => 'Gamification',
+    'ext.gamification.admin.title' => 'Gamification & Badges Manager',
+    'ext.gamification.admin.subtitle' => 'Manage campus badges, karma thresholds, and leaderboard profiles.',
+    'ext.gamification.admin.create_title' => 'Create Badge',
+    'ext.gamification.admin.title_label' => 'Badge Title',
+    'ext.gamification.admin.karma_label' => 'Minimum Karma Points',
+    'ext.gamification.admin.save_btn' => 'Save Badge',
+    'ext.gamification.flash.badge_saved' => 'Badge created successfully.',
+];

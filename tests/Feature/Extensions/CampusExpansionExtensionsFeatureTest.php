@@ -1,0 +1,110 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Feature\Extensions;
+
+use App\Config\FileConfig;
+use App\Database\ConnectionManager;
+use App\Database\MigrationRunner;
+use App\Entities\BaseEntity;
+use App\Extensions\ExtensionManager;
+use App\Kernel\Application;
+use Extensions\Askbox\DTO\Request\StoreAskboxQuestionRequest;
+use Extensions\Askbox\DTO\Request\SubmitAskboxAnswerRequest;
+use Extensions\Askbox\Seeders\AskboxDatabaseSeeder;
+use Extensions\Askbox\Services\AskboxService;
+use Extensions\Campusboard\DTO\Request\ResolveCampusboardListingRequest;
+use Extensions\Campusboard\DTO\Request\StoreCampusboardListingRequest;
+use Extensions\Campusboard\Seeders\CampusboardDatabaseSeeder;
+use Extensions\Campusboard\Services\CampusboardService;
+use Extensions\Gamification\DTO\Request\StoreGamificationBadgeRequest;
+use Extensions\Gamification\Seeders\GamificationDatabaseSeeder;
+use Extensions\Gamification\Services\GamificationService;
+use Extensions\Socialstudio\DTO\Request\StoreSocialstudioTemplateRequest;
+use Extensions\Socialstudio\Seeders\SocialstudioDatabaseSeeder;
+use Extensions\Socialstudio\Services\SocialstudioService;
+use Extensions\Versus\DTO\Request\StoreVersusDuelRequest;
+use Extensions\Versus\DTO\Request\VoteVersusDuelRequest;
+use Extensions\Versus\Seeders\VersusDatabaseSeeder;
+use Extensions\Versus\Services\VersusService;
+use PHPUnit\Framework\TestCase;
+
+final class CampusExpansionExtensionsFeatureTest extends TestCase
+{
+    private Application $app;
+
+    protected function setUp(): void
+    {
+        $this->app = new Application();
+        $this->app->boot();
+
+        $conn = $this->app->container()->get(ConnectionManager::class);
+        self::assertInstanceOf(ConnectionManager::class, $conn);
+        BaseEntity::setConnection($conn);
+
+        $runner = $this->app->container()->get(MigrationRunner::class);
+        self::assertInstanceOf(MigrationRunner::class, $runner);
+        $runner->migrate(FileConfig::resolve(FileConfig::MIGRATIONS));
+
+        $extManager = $this->app->container()->get(ExtensionManager::class);
+        self::assertInstanceOf(ExtensionManager::class, $extManager);
+
+        foreach (['askbox', 'gamification', 'campusboard', 'socialstudio', 'versus'] as $ext) {
+            $extManager->install($ext);
+            $extManager->attach($ext);
+        }
+    }
+
+    public function testAskboxGamificationCampusboardSocialstudioAndVersusLifecycle(): void
+    {
+        (new AskboxDatabaseSeeder())->run();
+        $askbox = new AskboxService();
+        $q = $askbox->storeQuestion(new StoreAskboxQuestionRequest('Kampuste en sevdigin fakulte hangisi?'));
+        $qid = is_int($q['id'] ?? null) ? $q['id'] : 0;
+        self::assertGreaterThan(0, $qid);
+        $ans = $askbox->submitAnswer(new SubmitAskboxAnswerRequest($qid, 'MimarOgrenci', 'Mimarlik fakultesi bahcesi!'));
+        self::assertSame('MimarOgrenci', $ans['author_alias'] ?? '');
+        $publicData = $askbox->getPublicPageData();
+        self::assertNotEmpty($publicData['answers']);
+
+        (new GamificationDatabaseSeeder())->run();
+        $gamification = new GamificationService();
+        $badge = $gamification->storeBadge(new StoreGamificationBadgeRequest('KampusYildizi', 50));
+        self::assertSame(50, $badge['min_karma'] ?? 0);
+        $leaderboard = $gamification->getLeaderboardData();
+        self::assertNotEmpty($leaderboard['badges']);
+        self::assertNotEmpty($leaderboard['profiles']);
+
+        (new CampusboardDatabaseSeeder())->run();
+        $board = new CampusboardService();
+        $listing = $board->storeListing(new StoreCampusboardListingRequest(
+            'course_notes',
+            'Diferansiyel Denklemler Vize Notu',
+            'Temiz el yazisi PDF ders notlari.',
+            'Muhendislik Binasi',
+            'Matematikci',
+        ));
+        $listingId = is_int($listing['id'] ?? null) ? $listing['id'] : 0;
+        self::assertGreaterThan(0, $listingId);
+        $resolved = $board->toggleResolve(new ResolveCampusboardListingRequest($listingId));
+        self::assertTrue((bool) ($resolved['is_resolved'] ?? false));
+
+        (new SocialstudioDatabaseSeeder())->run();
+        $studio = new SocialstudioService();
+        $tpl = $studio->storeTemplate(new StoreSocialstudioTemplateRequest('Midnight Story', '9:16', 'midnight'));
+        self::assertSame('9:16', $tpl['aspect_ratio'] ?? '');
+        $svgStory = $studio->renderSvgCard(42, '9:16', 'Kampus geceleri unutulmaz.');
+        self::assertStringContainsString('viewBox="0 0 1080 1920"', $svgStory);
+        $svgSquare = $studio->renderSvgCard(42, '1:1', 'Kare paylasim.');
+        self::assertStringContainsString('viewBox="0 0 1080 1080"', $svgSquare);
+
+        (new VersusDatabaseSeeder())->run();
+        $versus = new VersusService();
+        $duel = $versus->storeDuel(new StoreVersusDuelRequest('Sabah Dersi Tercihi', 'Cay', 'Kahve'));
+        $duelId = is_int($duel['id'] ?? null) ? $duel['id'] : 0;
+        self::assertGreaterThan(0, $duelId);
+        $voted = $versus->vote(new VoteVersusDuelRequest($duelId, 'b'), 'voter-hash-1');
+        self::assertSame(1, $voted['votes_b'] ?? 0);
+    }
+}

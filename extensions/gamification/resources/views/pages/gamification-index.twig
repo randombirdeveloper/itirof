@@ -1,0 +1,33 @@
+{% extends 'layout.twig' %}
+
+{% block content %}
+<section class="page-section container">
+    <div class="card p-6 mb-6">
+        <h1 class="text-xl font-bold mb-2">
+            <i class="fa-solid fa-trophy" aria-hidden="true"></i>
+            {{ page_title }}
+        </h1>
+        <p class="text-muted mb-4">{{ page_subtitle }}</p>
+
+        <h2 class="text-lg font-semibold mb-3">{{ t('ext.gamification.ui.badges_title', {}, 'vendor/gamification') }}</h2>
+        <div class="grid gap-3 mb-6">
+            {% for b in badges|default([]) %}
+                <div class="p-3 border rounded flex items-center justify-between">
+                    <span><i class="{{ b.icon_class }}" aria-hidden="true"></i> {{ b.title }}</span>
+                    <span class="badge">{{ b.min_karma }} KP</span>
+                </div>
+            {% endfor %}
+        </div>
+
+        <h2 class="text-lg font-semibold mb-3">{{ t('ext.gamification.ui.leaderboard_title', {}, 'vendor/gamification') }}</h2>
+        <div class="grid gap-2">
+            {% for p in profiles|default([]) %}
+                <div class="p-3 border rounded flex items-center justify-between">
+                    <strong>{{ p.alias_name }}</strong>
+                    <span>{{ p.karma_points }} KP ({{ p.streak_days }}d)</span>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}
