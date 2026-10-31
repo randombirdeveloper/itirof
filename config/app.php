@@ -19,7 +19,7 @@ $queueDriver = QueueDriver::tryFrom($env->get('QUEUE_DRIVER', QueueDriver::DATAB
 $siteUrl = $env->get('SITE_URL', $env->get('APP_URL', FileConfig::SITE_URL));
 
 return [
-    ConfigKey::APP_NAME->value => 'framework',
+    ConfigKey::APP_NAME->value => 'itirof',
     ConfigKey::APP_ENV->value => $environment->value,
     ConfigKey::APP_DEBUG->value => !$isProduction,
     ConfigKey::APP_URL->value => $env->get('APP_URL', $siteUrl),
@@ -37,8 +37,8 @@ return [
     ConfigKey::DB_DRIVER->value => $env->get('DB_DRIVER', $environment === Environment::TESTING ? 'sqlite' : 'mysql'),
     ConfigKey::DB_HOST->value => $env->get('DB_HOST', 'mariadb'),
     ConfigKey::DB_PORT->value => (int) $env->get('DB_PORT', '3306'),
-    ConfigKey::DB_NAME->value => $env->get('DB_NAME', $environment === Environment::TESTING ? ':memory:' : 'framework'),
-    ConfigKey::DB_USER->value => $env->get('DB_USER', 'framework_user'),
+    ConfigKey::DB_NAME->value => $env->get('DB_NAME', $environment === Environment::TESTING ? ':memory:' : 'itirof'),
+    ConfigKey::DB_USER->value => $env->get('DB_USER', 'itirof_user'),
     ConfigKey::DB_PASSWORD->value => $env->secret('db_password', '', $isProduction),
     ConfigKey::CACHE_DRIVER->value => $cacheDriver->value,
     ConfigKey::REDIS_HOST->value => $env->get('REDIS_HOST', 'redis'),

@@ -3,12 +3,12 @@
 declare(strict_types=1);
 
 return [
-    'ext.confession.ui.title' => 'itrifo',
-    'ext.confession.page.home_title' => 'itrifo — Kampüs İtiraf & Günlük Panosu',
-    'ext.confession.page.submit_title' => 'Anonim İtiraf & Anket Gönder — itrifo',
-    'ext.confession.page.detail_title' => 'İtiraf Detayı — itrifo Kampüs Panosu',
-    'ext.confession.page.appeal_title' => 'İtiraz, Uyar-Kaldır & Uyarı İlkeleri — itrifo',
-    'ext.confession.page.kvkk_title' => 'KVKK Aydınlatma Metni & Gizlilik İlkeleri — itrifo',
+    'ext.confession.ui.title' => 'itirof',
+    'ext.confession.page.home_title' => 'itirof — Kampüs İtiraf & Günlük Panosu',
+    'ext.confession.page.submit_title' => 'Anonim İtiraf & Anket Gönder — itirof',
+    'ext.confession.page.detail_title' => 'İtiraf Detayı — itirof Kampüs Panosu',
+    'ext.confession.page.appeal_title' => 'İtiraz, Uyar-Kaldır & Uyarı İlkeleri — itirof',
+    'ext.confession.page.kvkk_title' => 'KVKK Aydınlatma Metni & Gizlilik İlkeleri — itirof',
     'ext.confession.page.admin_title' => 'İtiraf Moderasyon ve Ayarlar Paneli',
     'ext.confession.status.pending' => 'İnceleme Bekliyor',
     'ext.confession.status.published' => 'Yayında',

@@ -42,7 +42,7 @@ final readonly class OgImageGenerator
 
     public function renderSvg(string $type, string $id, string $title, ?string $subtitle = null): string
     {
-        $siteName = $this->config->getString(ConfigKey::APP_NAME, 'Community Hub');
+        $siteName = $this->config->getString(ConfigKey::APP_NAME, 'itirof');
         $siteUrl = rtrim($this->config->getString(ConfigKey::SITE_URL, $this->config->getString(ConfigKey::APP_URL, FileConfig::SITE_URL)), '/');
         $displayHost = (string) parse_url($siteUrl, PHP_URL_HOST);
         if ($displayHost === '') {

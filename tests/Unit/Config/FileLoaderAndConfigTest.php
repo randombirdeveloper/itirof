@@ -25,7 +25,7 @@ final class FileLoaderAndConfigTest extends TestCase
         $loader = new FileLoader(new FileConfig());
         $configArray = $loader->loadPhpArray('config/app.php');
 
-        self::assertSame('framework', $configArray[ConfigKey::APP_NAME->value]);
+        self::assertSame('itirof', $configArray[ConfigKey::APP_NAME->value]);
         self::assertTrue($loader->exists('config/app.php'));
         self::assertFalse($loader->exists('/etc/passwd'));
 

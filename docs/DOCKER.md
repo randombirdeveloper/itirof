@@ -62,7 +62,7 @@ Passwords and keys are **Docker secrets** (`secrets/db_password.txt`, `secrets/d
 ## 4. Compose File
 
 ```yaml
-name: framework
+name: itirof
 
 services:
   nginx:

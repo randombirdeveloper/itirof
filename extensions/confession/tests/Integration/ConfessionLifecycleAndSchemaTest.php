@@ -115,8 +115,8 @@ final class ConfessionLifecycleAndSchemaTest extends TestCase
 
         $trSettings = $settings->findAllMap(Locale::TR);
         $enSettings = $settings->findAllMap(Locale::EN);
-        self::assertSame('itrifo', $trSettings['site.brand_name'] ?? null);
-        self::assertSame('itrifo', $enSettings['site.brand_name'] ?? null);
+        self::assertSame('itirof', $trSettings['site.brand_name'] ?? null);
+        self::assertSame('itirof', $enSettings['site.brand_name'] ?? null);
 
         $activeCats = $categories->findActiveOrderedWithTranslations();
         self::assertCount(5, $activeCats);

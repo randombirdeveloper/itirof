@@ -148,8 +148,8 @@ final class ConnectionManager implements ConnectionInterface
 
             $host = $this->config->getString(ConfigKey::DB_HOST, 'mariadb');
             $port = $this->config->getInt(ConfigKey::DB_PORT, 3306);
-            $dbName = $this->config->getString(ConfigKey::DB_NAME, 'framework');
-            $user = $this->config->getString(ConfigKey::DB_USER, 'framework_user');
+            $dbName = $this->config->getString(ConfigKey::DB_NAME, 'itirof');
+            $user = $this->config->getString(ConfigKey::DB_USER, 'itirof_user');
             $password = $this->config->getString(ConfigKey::DB_PASSWORD, '');
 
             $dsn = sprintf('mysql:host=%s;port=%d;dbname=%s;charset=utf8mb4', $host, $port, $dbName);

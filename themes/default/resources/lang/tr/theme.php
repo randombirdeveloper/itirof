@@ -39,7 +39,7 @@ return [
         'cta_href' => 'Eylem Çağrısı Bağlantısı',
     ],
     'shell' => [
-        'brand_name' => 'itrifo',
+        'brand_name' => 'itirof',
         'main_nav_aria' => 'Ana Menü',
         'mobile_nav_aria' => 'Mobil Hızlı Yönlendirme',
         'search_placeholder' => 'Bölüm, ders veya #etiket ara...',

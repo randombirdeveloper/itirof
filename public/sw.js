@@ -1,4 +1,4 @@
-const CACHE_NAME = "itrifo-static-v2.1.4";
+const CACHE_NAME = "itirof-static-v2.1.8";
 const PRECACHE = [
   "/assets/dist/webfonts/fa-solid-900.woff2",
   "/assets/dist/webfonts/outfit-latin.woff2"

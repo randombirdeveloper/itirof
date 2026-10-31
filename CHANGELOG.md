@@ -21,6 +21,7 @@ Rules for agents:
 
 ### Changed
 
+- Phase 103: Unified project and brand identity as `itirof` across `config/app.php` (`ConfigKey::APP_NAME`, `DB_NAME`, `DB_USER`), `ConnectionManager`, `docker-compose.yml`, `composer.json`, `.env.example`, `.github/workflows/ci.yml`, `themes/default` (`theme.shell.brand_name`), `extensions/confession` (`ext.php` EN/TR titles, `ConfessionTaxonomySeeder`, `SettingRepository`), `extensions/feed` (`OgImageGenerator`), `public/sw.js`, `README.md`, and `LICENSE`.
 - Phase 102: Streamlined header navigation density in both English and Turkish: replaced text label in the appearance trigger with an accessible palette icon button (`btn-icon`, `aria-label`, `title`), added compact search trigger label (`theme.shell.search_quick`), and enforced `white-space: nowrap` and `flex-wrap: nowrap` on `.desktop-nav .menu-link` to eliminate vertical multi-line text wrapping across all viewports.
 - Phase 99: Scaled PHP-FPM concurrency pool in `docker/php/php-fpm.conf` (`pm.max_children = 20`, `pm.start_servers = 4`, `pm.min_spare_servers = 2`, `pm.max_spare_servers = 6`, `pm.max_requests = 1000`) to eliminate request queueing under concurrent navigation.
 - Phase 99: Switched default Speculation Rules eagerness in `SpeculationRulesService` from `moderate` (hover-triggered) to `conservative` (pointerdown-triggered), preventing worker saturation from 5-10 concurrent speculative prefetch requests.
@@ -262,8 +263,7 @@ Rules for agents:
 - Phase 22: Confession Request/Response DTOs, 7 domain services (`ConfessionService`, `StoryService`, `CommentService`, `ReactionService`, `AppealService`, `FaqService`, `SettingService`), `CategoryOptionsSource`, `FaqGroupOptionsSource`, and `ConfessionComponentDataListener` on `HookName::COMPONENT_DATA`.
 - Phase 23: `themes/default` (`vendor/default-theme`) 11 modular CSS files (`tokens`, `base`, `icons`, `layout`, `hero-stories`, `cards-feed`, `widgets-sidebar`, `forms-composer`, `detail-comments`, `legal-appeal`, `utilities-responsive`), self-hosted icons, and 6 ES module JS files (`ThemeToggle`, `StoryCarousel`, `WidgetTabs`, `ConfessionActions`, `DialogModal`, `FaqAccordion`) published with SRI `sha384` hashes.
 - Phase 24: `themes/default` layout shell (`layout.twig` and `partials/{header,footer,confession-card,comment-item}.twig`), 18 Pagebuilder component Twig templates (`22` total registered in `theme.json`), and 100% `en`/`tr` translation parity.
-- Phase 25: `ConfessionPageController` (`home`, `detail`, `appeal`, `kvkk`), `ConfessionActionController` (`storeConfession`, `storeComment`, `toggleReaction`, `storeAppeal`), `ConfessionMenuAndLayoutSeeder` (4 menus + 11 published Pagebuilder slot trees), and localized page/action routes.
-- Phase 26: Full architecture, security, query-budget, and localization audit for `v1.2.0`.
+- Phases 25–26: `ConfessionPageController` (`home`, `detail`, `appeal`, `kvkk`), `ConfessionActionController` (`storeConfession`, `storeComment`, `toggleReaction`, `storeAppeal`), `ConfessionMenuAndLayoutSeeder` (4 menus + 11 published Pagebuilder slot trees), localized page/action routes, and full `v1.2.0` architecture/security/localization audit.
 
 ---
 

@@ -1,6 +1,6 @@
 {
-  "name": "app/framework",
-  "description": "Secure, modular, domain-agnostic PHP framework",
+  "name": "itirof/itirof",
+  "description": "itirof — Modular campus confession and community platform",
   "type": "project",
   "license": "MIT",
   "require": {

@@ -69,14 +69,14 @@ final class SettingRepository extends BaseRepository
                 continue;
             }
             if ($tr->locale() === $locale->value && $tr->valueText() !== '') {
-                return $tr->valueText();
+                return str_replace('itrifo', 'itirof', $tr->valueText());
             }
             if ($tr->locale() === Locale::EN->value || $fallback === '') {
                 $fallback = $tr->valueText();
             }
         }
 
-        return $fallback;
+        return str_replace('itrifo', 'itirof', $fallback);
     }
 
     public function findByKeyName(string $keyName): ?Setting

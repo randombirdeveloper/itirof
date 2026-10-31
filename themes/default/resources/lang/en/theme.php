@@ -39,7 +39,7 @@ return [
         'cta_href' => 'Call to Action URL',
     ],
     'shell' => [
-        'brand_name' => 'itrifo',
+        'brand_name' => 'itirof',
         'main_nav_aria' => 'Main Menu',
         'mobile_nav_aria' => 'Mobile Quick Navigation',
         'search_placeholder' => 'Search department, course, or #tag...',

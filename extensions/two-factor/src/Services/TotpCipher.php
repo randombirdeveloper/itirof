@@ -104,7 +104,7 @@ final readonly class TotpCipher
 
     private function deriveKey(): string
     {
-        $rawKey = $this->config->getString(ConfigKey::APP_KEY, 'default-framework-twofactor-key-material');
+        $rawKey = $this->config->getString(ConfigKey::APP_KEY, 'default-itirof-twofactor-key-material');
 
         return hash('sha256', 'twofactor:' . $rawKey, true);
     }

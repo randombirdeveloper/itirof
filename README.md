@@ -1,7 +1,7 @@
-# 🎓 Campus Confessions & Community Platform
+# 🎓 itirof — Campus Confessions & Community Platform
 
 [![PHP Version](https://img.shields.io/badge/PHP-8.4%2B%20%7C%208.5-777BB4?logo=php&logoColor=white)](https://www.php.net/)
-[![Version](https://img.shields.io/badge/Version-v2.1.2-blue.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/Version-v2.1.8-blue.svg)](CHANGELOG.md)
 [![Architecture](https://img.shields.io/badge/Architecture-Modular%20Extensions%20%2F%20Hexagonal-blue)](docs/ARCHITECTURE.md)
 [![Quality Gate](https://img.shields.io/badge/PHPStan-Level%20Max%20(0%20errors)-brightgreen)](phpstan.neon)
 [![Test Suite](https://img.shields.io/badge/Tests-192%20Passed%20(741k%2B%20assertions)-success)](tests/)
@@ -16,7 +16,7 @@ Next-generation anonymous community and social interaction platform built for un
 
 ## 🌟 Executive Overview
 
-**Campus Confessions** is a modern digital hub where students and community members can share memories, unfiltered thoughts, and personal stories without identity anxiety.
+**itirof** is a modern digital hub where students and community members can share memories, unfiltered thoughts, and personal stories without identity anxiety.
 
 Going beyond traditional confession boards, the platform provides a rich social ecosystem powered by **intelligent AI moderation**, an **interactive story stage**, **campus polls**, an **affinity matchmaking (ship) board**, and a **multi-campus franchise architecture**:
 - **Pure Core Isolation**: The core framework (`app/`) is completely domain-agnostic; all business logic is encapsulated in modular extensions (`extensions/`), and presentation is decoupled into Twig themes (`themes/`).
@@ -122,8 +122,8 @@ The platform is designed around a domain-agnostic micro-kernel extended by indep
 ### 1. Clone Repository & Setup Environment
 
 ```bash
-git clone https://github.com/randombirdeveloper/itiraf.git
-cd itiraf
+git clone https://github.com/randombirdeveloper/itirof.git
+cd itirof
 cp .env.example .env
 ```
 

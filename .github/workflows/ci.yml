@@ -16,8 +16,8 @@ jobs:
         image: mariadb:11.4.4
         env:
           MARIADB_ROOT_PASSWORD: root_secret
-          MARIADB_DATABASE: framework_test
-          MARIADB_USER: framework_user
+          MARIADB_DATABASE: itirof_test
+          MARIADB_USER: itirof_user
           MARIADB_PASSWORD: test_db_password
         ports:
           - 3306:3306
@@ -59,8 +59,8 @@ jobs:
           DB_DRIVER: mysql
           DB_HOST: 127.0.0.1
           DB_PORT: "3306"
-          DB_NAME: framework_test
-          DB_USER: framework_user
+          DB_NAME: itirof_test
+          DB_USER: itirof_user
           DB_PASSWORD: test_db_password
           REDIS_HOST: 127.0.0.1
           REDIS_PORT: "6379"

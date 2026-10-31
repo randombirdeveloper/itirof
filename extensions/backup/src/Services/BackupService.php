@@ -279,6 +279,6 @@ final readonly class BackupService
 
     private function deriveKey(): string
     {
-        return hash('sha256', 'backup:' . $this->config->getString(ConfigKey::APP_KEY, 'default-framework-backup-key-material'), true);
+        return hash('sha256', 'backup:' . $this->config->getString(ConfigKey::APP_KEY, 'default-itirof-backup-key-material'), true);
     }
 }

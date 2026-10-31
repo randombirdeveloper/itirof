@@ -2,13 +2,13 @@
 
 > Read this file first on every command. Update it after every command. Detailed split sections live in `docs/memory/inventory.md`, `docs/memory/testing.md`, and `docs/memory/decisions.md`.
 
-- **Last updated:** 2026-10-29
-- **Current roadmap phase:** Phase 102 complete (v2.1.7 — Streamline Header Density, Palette Icon Button & Prevent Menu Wrapping)
-- **Last commit:** `5d20760`
+- **Last updated:** 2026-10-31
+- **Current roadmap phase:** Phase 103 complete (v2.1.8 — Unify Project & Brand Identity as `itirof` Across Config, Docker, Theme, Extensions, and Seeders)
+- **Last commit:** `f38e098`
 
 ## 1. Project Summary
 
-Domain-agnostic PHP framework (`app/framework`, root namespace `App\`). No fixed orientation (not a blog, forum, shop, or CMS). All domain features are extensions; all visual output is a theme. Governing rules: `agent.md`.
+Domain-agnostic PHP platform (`itirof/itirof`, root namespace `App\`). No fixed orientation (not a blog, forum, shop, or CMS). All domain features are extensions; all visual output is a theme. Governing rules: `agent.md`.
 
 ## 2. Stack and Versions
 
@@ -124,4 +124,5 @@ See [`docs/memory/decisions.md`](docs/memory/decisions.md) and [`docs/memory/tes
 | 2026-10-29 | Phase 99 (`v2.1.4`): Full-Stack High-Concurrency Performance Overhaul: Dynamic schema table & attached extension memoization in worker RAM, settings map caching across `franchise`/`feed`/`backup`/`performance`, Speculation Rules conservative mode (prevent worker flood), PHP-FPM pool scaled to 20 workers, and Service Worker query-agnostic asset matching | `app/*`, `extensions/*`, `public/sw.js`, `docker/*`, `deploy/*`, `MEMORY.md`, `CHANGELOG.md` | `baa5591` |
 | 2026-10-29 | Phase 100 (`v2.1.5`): Fix SRI Digest Mismatch via Service Worker Network-First Strategy, Purge Obsolete Caches on Install/Activate, Add Content-Hash Versioning to `CacheOptimizer::warmupAssets()`, and Match Font Preload URLs to CSS `@font-face` Rules | `app/Assets/AssetLoader.php`, `app/Cache/CacheOptimizer.php`, `public/sw.js`, `assets/dist/loader.js`, `assets/src/js/loader.js`, `MEMORY.md`, `CHANGELOG.md` | `98b8b5b` |
 | 2026-10-29 | Phase 101 (`v2.1.6`): Restore Public Homepage Feed & Stories by Provisioning Missing MariaDB Core Tables, Seeding Administrator Roles/Permissions, and Installing/Attaching All 18 Domain & Platform Extensions in Dependency Sequence | `MEMORY.md`, `CHANGELOG.md` | `9ddf411` |
-| 2026-10-29 | Phase 102 (`v2.1.7`): Streamline Header Density, Palette Icon Button (`fa-solid fa-palette`, `btn-icon`, `title`/`aria-label`), Compact Search Trigger (`theme.shell.search_quick`), and Prevent Navigation Menu Wrapping (`white-space: nowrap`) | `themes/default/*`, `themes/admin-default/*`, `themes/admin-ocean/*`, `CHANGELOG.md`, `MEMORY.md` | `5d20760` |
+| 2026-10-29 | Phase 102 (`v2.1.7`): Streamline Header Density, Palette Icon Button (`fa-solid fa-palette`, `btn-icon`, `title`/`aria-label`), Compact Search Trigger (`theme.shell.search_quick`), and Prevent Navigation Menu Wrapping (`white-space: nowrap`) | `themes/default/*`, `themes/admin-default/*`, `themes/admin-ocean/*`, `CHANGELOG.md`, `MEMORY.md` | `f38e098` |
+| 2026-10-31 | Phase 103 (`v2.1.8`): Unify Project & Brand Name as `itirof` Across `config/app.php` (`ConfigKey::APP_NAME`, `DB_NAME`, `DB_USER`), `ConnectionManager`, `docker-compose.yml`, `composer.json`, `.env.example`, `.github/workflows/ci.yml`, `themes/default` (`theme.shell.brand_name`), `extensions/confession` (`ext.php`, `ConfessionTaxonomySeeder`, `SettingRepository`), `extensions/feed` (`OgImageGenerator`), `public/sw.js`, `README.md`, and `LICENSE` | `config/app.php`, `app/Database/ConnectionManager.php`, `docker-compose.yml`, `composer.json`, `.env.example`, `.github/workflows/ci.yml`, `themes/default/*`, `extensions/{confession,feed,backup,two-factor}/*`, `public/sw.js`, `tests/*`, `README.md`, `LICENSE`, `docs/DOCKER.md`, `CHANGELOG.md`, `MEMORY.md` | `HEAD` |

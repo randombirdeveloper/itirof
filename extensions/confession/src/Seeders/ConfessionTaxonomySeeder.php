@@ -47,10 +47,10 @@ final class ConfessionTaxonomySeeder
     private function seedSettings(): void
     {
         $rows = [
-            ['branding', 'site.brand_name', 'itrifo', 'itrifo'],
+            ['branding', 'site.brand_name', 'itirof', 'itirof'],
             ['branding', 'site.brand_subtitle', 'Kampüs İtiraf & Günlük Panosu', 'Campus Confession & Daily Board'],
             ['branding', 'site.footer_about', 'Kampüs anılarının, ders aralarının ve nöbet hikayelerinin anonim olarak paylaşıldığı öğrenci panosu.', 'Student board where campus memories, lecture breaks, and night-shift stories are shared anonymously.'],
-            ['branding', 'site.copyright', '© 2026 itrifo', '© 2026 itrifo'],
+            ['branding', 'site.copyright', '© 2026 itirof', '© 2026 itirof'],
             ['metrics', 'hero.stat_confessions', '642+', '642+'],
             ['metrics', 'hero.stat_anonymity', '%100', '100%'],
             ['metrics', 'hero.stat_active_readers', '2.4K', '2.4K'],
@@ -179,6 +179,14 @@ final class ConfessionTaxonomySeeder
             $role = $this->roles->findBySlug($slug);
             if ($role !== null && $role->iconClass() !== $icon) {
                 $this->roles->save($role->set(ConfessionColumn::ICON_CLASS, $icon));
+            }
+        }
+
+        foreach (['site.brand_name' => 'itirof', 'site.copyright' => '© 2026 itirof'] as $key => $val) {
+            $setting = $this->settings->findByKeyName($key);
+            if ($setting !== null && $setting->id() !== null) {
+                $this->settingTranslations->upsertTranslation($setting->id(), 'tr', $val);
+                $this->settingTranslations->upsertTranslation($setting->id(), 'en', $val);
             }
         }
     }

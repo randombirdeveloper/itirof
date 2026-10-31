@@ -3,12 +3,12 @@
 declare(strict_types=1);
 
 return [
-    'ext.confession.ui.title' => 'itrifo',
-    'ext.confession.page.home_title' => 'itrifo — Campus Confession & Daily Board',
-    'ext.confession.page.submit_title' => 'Write Anonymous Confession & Poll — itrifo',
-    'ext.confession.page.detail_title' => 'Confession Detail — itrifo Campus Board',
-    'ext.confession.page.appeal_title' => 'Appeal, Takedown & Community Rules — itrifo',
-    'ext.confession.page.kvkk_title' => 'Privacy Policy & KVKK Disclosure — itrifo',
+    'ext.confession.ui.title' => 'itirof',
+    'ext.confession.page.home_title' => 'itirof — Campus Confession & Daily Board',
+    'ext.confession.page.submit_title' => 'Write Anonymous Confession & Poll — itirof',
+    'ext.confession.page.detail_title' => 'Confession Detail — itirof Campus Board',
+    'ext.confession.page.appeal_title' => 'Appeal, Takedown & Community Rules — itirof',
+    'ext.confession.page.kvkk_title' => 'Privacy Policy & KVKK Disclosure — itirof',
     'ext.confession.page.admin_title' => 'Confession Moderation & Settings',
     'ext.confession.status.pending' => 'Pending Review',
     'ext.confession.status.published' => 'Published',
