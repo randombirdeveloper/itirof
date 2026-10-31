@@ -47,6 +47,23 @@ final class PerformanceSettingRepository extends BaseRepository
             }
         }
 
+        if ($map === []) {
+            $defaults = [
+                'page_cache_enabled' => '1',
+                'page_cache_ttl' => '3600',
+                'speculation_rules_enabled' => '1',
+                'speculation_mode' => 'moderate',
+                'web_vitals_enabled' => '1',
+                'cache_version' => '1',
+                'cache_hits' => '0',
+                'cache_misses' => '0',
+            ];
+            foreach ($defaults as $k => $v) {
+                $this->upsert($k, $v);
+                $map[$k] = $v;
+            }
+        }
+
         if ($this->cache !== null) {
             $this->cache->set('pf_settings_map', $map, 3600);
         }

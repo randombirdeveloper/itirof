@@ -62,6 +62,9 @@
                         <button type="button" class="btn btn-ghost btn-icon btn-sm" data-story-next aria-label="{{ t('theme.story.next') }}">
                             <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
                         </button>
+                        <button type="button" class="btn btn-ghost btn-icon btn-sm story-fs-close-btn" data-story-fullscreen aria-label="{{ t('theme.shell.close') }}">
+                            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                        </button>
                     </div>
                 </div>
                 <div class="story-body mood-{{ first.story_mood|default('warm') }}" data-story-body data-body-base-class="story-body" data-mood-prefix="mood-">

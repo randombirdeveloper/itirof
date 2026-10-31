@@ -35,6 +35,20 @@ final class FranchiseSettingRepository extends BaseRepository
             }
         }
 
+        if ($map === []) {
+            $defaults = [
+                'root_domain' => 'itirof.com',
+                'network_mode' => 'general_hub',
+                'allow_applications' => '1',
+                'reserved_subdomains' => 'www,admin,yonetim,api,mail,cdn,assets,static,root,master,support,ns1,ns2,smtp,imap,pop,ftp,dev,staging,test',
+                'wizard_completed' => '0',
+            ];
+            foreach ($defaults as $k => $v) {
+                $this->setValue($k, $v);
+                $map[$k] = $v;
+            }
+        }
+
         return self::$cachedMap = $map;
     }
 

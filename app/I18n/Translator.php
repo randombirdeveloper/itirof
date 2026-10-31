@@ -235,7 +235,9 @@ final class Translator implements TranslatorInterface
             if (!is_dir(dirname($file))) {
                 mkdir(dirname($file), 0775, true);
             }
-            file_put_contents($file, (string) json_encode(self::$sharedCatalogs), LOCK_EX);
+            $existing = is_file($file) ? json_decode((string) file_get_contents($file), true) : null;
+            $merged = is_array($existing) ? array_replace($existing, self::$sharedCatalogs) : self::$sharedCatalogs;
+            file_put_contents($file, (string) json_encode($merged), LOCK_EX);
         });
     }
 

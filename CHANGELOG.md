@@ -28,22 +28,21 @@ Rules for agents:
 
 ### Fixed
 
+- Phase 104: Seeded all attached domain and platform extensions in the `itirof` MariaDB database, automatically cleared stale `CacheStoreInterface` entries on `db:seed` in `SeedCommand` and `optimize` in `CacheOptimizer`, removed the continuous `penWrite` wobble animation on `.anim-fa-brand` in `themes/default/assets/dist/css/base.css`, fixed responsive header navigation/action-bar collision at medium/tablet widths (`1024px`/`1180px` breakpoints in `layout.css` and `utilities-responsive.css`), scoped single-column `--container-max` to `.main-content` in `theme-variants.css`, aligned `.pb-col-*` and `.story-stage-wrap` breakpoints (`stories-stage.css`), upgraded Story Stage fullscreen mode to an Instagram Stories 9:16 cinema viewer on desktop and `100vw` x `100dvh` edge-to-edge viewer on mobile with animated progress bars and swipe gestures (`story-stage.twig`, `stories-stage.css`, `StoryCarousel.js`), fixed `.an-banner__cta` button classes (`btn-primary btn-sm`) in `announcement-banner.twig`, computed fresh SHA-384 SRI digests directly from file content in `CacheOptimizer::warmupAssets()`, added `filemtime`-based cache reload in `AssetLoader::loadDiskCache()` across PHP-FPM workers, and unlinked stale `asset_digests.json` in `AssetsPublishCommand`.
 - Phase 101: Resolved empty homepage rendering fallback scaffold ("About the Platform") by provisioning missing MariaDB core tables (`roles`, `permissions`, `extensions`, `user_roles`, `role_permissions`, `audit_logs`), running core seeders for administrator roles and permissions, and installing and attaching all 18 domain and platform extensions (`menu`, `pagebuilder`, `confession`, `poll`, `announcement`, `ship`, `auth`, `wordfilter`, `aimoderation`, `report`, `franchise`, `media`, `notification`, `two-factor`, `backup`, `seo`, `performance`, `feed`), restoring the community stories stage, confession feed, interactive polls, and navigation.
 - Phase 100: Fixed Subresource Integrity (SRI) digest mismatch on `bundle-app.min.css` and `bundle-app.min.js` caused by stale Service Worker cache (`public/sw.js` bumped to `v2.1.4`, switched CSS/JS bundles to Network-First with Cache fallback, purged obsolete caches on install and activate, and registered proactive `reg.update()` in `loader.js`).
 - Phase 100: Added `'ver'` content hash in `CacheOptimizer::warmupAssets()` for `asset_digests.json` so CSS and JS bundles get URL-versioned query parameters (`bundle-app.min.css?v=...`, `bundle-app.min.js?v=...`).
 - Phase 100: Fixed Chrome "font preloaded but not used" warning on `fa-solid-900.woff2` and `outfit-latin.woff2` by rendering font preloads with clean URLs matching CSS `@font-face` definitions without query strings.
 - Phase 99: Fixed Service Worker asset cache misses for versioned URLs (`?v=...`) by specifying `{ ignoreSearch: true }` in `public/sw.js` `caches.match()`.
 - Phase 99: Fixed `TwigRenderer` theme context cache isolation to resolve dynamic cookie and settings overrides on each SSR render.
-
-### Performance
-
-- Phase 99: Reduced warm request latency from 2,282 ms down to 33 ms (~75x speedup), completely eliminating database queries during application boot and request handling.
-
-### Fixed
-
 - Phase 98: Fixed Chromium CSP violation blocking inline Speculation Rules (`<script type="speculationrules">`) by introducing `CspNonceInterface` and `CspNonce` singleton in `App\Security`, wiring `$twig->setCspNonceProvider()`, and automatically passing request's CSP nonce to `hook('head.end')` and `hook('body.end')`.
 - Phase 98: Fixed 404 font load errors (`fa-solid-900.woff2`, `outfit-latin.woff2`, `fa-regular-400.woff2`, etc.) and font link preload warnings by rebasing relative webfont paths in `AssetBundler::minifyCss()` from `../webfonts/` to `webfonts/`, aligning with `/assets/dist/bundle-app.min.css` location, and added fallback font directory copy in `AssetsPublishCommand`.
 - Phase 98: Fixed 403 Forbidden CSRF error on `actions/web-vitals` browser telemetry beacon by assigning `PerformanceRoute::ACTIONS_BEACON` to `MiddlewareGroup::API` (bypassing CSRF check for asynchronous beacons) and qualifying route translation keys with `ext.performance.routes.` in `extensions/performance/resources/lang/{en,tr}/routes.php`.
+
+### Performance
+
+- Phase 104: Reduced cold-start / initial page load latency from ~2,883 ms down to ~82 ms (`X-Page-Cache: HIT` on the very first request) by moving default settings seeding to lazy repository lookups in `FeedSettingRepository`, `PerformanceSettingRepository`, and `FranchiseSettingRepository`, removing eager `hasTable()` / seeder queries and listener instantiations from `FeedProvider::boot()`, `PerformanceProvider::boot()`, and `FranchiseProvider::boot()`, pre-warming `/en/confessions` and `/tr/itiraflar` into `PageCacheService` during `bin/console optimize`, merging `FileLoader` and `Translator` disk caches on shutdown without clobbering `CacheOptimizer` artifacts, and enabling OPcache preloading (`docker/php/preload.php`) and JIT (`1255`) in `docker/php/php.dev.ini`.
+- Phase 99: Reduced warm request latency from 2,282 ms down to 33 ms (~75x speedup), completely eliminating database queries during application boot and request handling.
 
 ---
 

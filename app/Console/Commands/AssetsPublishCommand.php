@@ -111,6 +111,11 @@ final readonly class AssetsPublishCommand implements CommandInterface
             $this->copyDirectory($distFonts, $fallbackFonts);
         }
 
+        $digestFile = $this->fileConfig->path(FileConfig::STORAGE_CACHE, 'asset_digests.json');
+        if (is_file($digestFile)) {
+            unlink($digestFile);
+        }
+
         return $this->translator->get(LangKey::CLI_ASSETS_PUBLISHED);
     }
 

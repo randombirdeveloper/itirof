@@ -10,7 +10,7 @@ export function init(element) {
   const prevBtns = Array.from(element.querySelectorAll("[data-story-prev]"));
   const nextBtns = Array.from(element.querySelectorAll("[data-story-next]"));
   const pauseBtn = element.querySelector("[data-story-pause]");
-  const fullscreenBtn = element.querySelector("[data-story-fullscreen]");
+  const fullscreenBtns = Array.from(element.querySelectorAll("[data-story-fullscreen]"));
   const stepCounter = element.querySelector("[data-story-counter]");
   const bodyArea = element.querySelector("[data-story-body]");
   const avatarEl = element.querySelector("[data-story-avatar]");
@@ -28,6 +28,8 @@ export function init(element) {
   if (slides.length === 0) {
     return;
   }
+
+  element.style.setProperty("--story-duration", `${durationMs}ms`);
 
   let currentIndex = 0;
   let isPaused = false;
@@ -106,7 +108,13 @@ export function init(element) {
     });
 
     bars.forEach((bar, idx) => {
-      bar.classList.toggle(activeClass, idx <= currentIndex);
+      bar.classList.remove(activeClass, "is-complete");
+      if (idx < currentIndex) {
+        bar.classList.add("is-complete");
+      } else if (idx === currentIndex) {
+        void bar.offsetWidth;
+        bar.classList.add(activeClass);
+      }
     });
 
     if (stepCounter) {
@@ -156,9 +164,14 @@ export function init(element) {
     });
   });
 
+  const syncPauseState = () => {
+    element.classList.toggle("is-paused", isPaused || isHoldPaused);
+  };
+
   if (pauseBtn) {
     pauseBtn.addEventListener("click", () => {
       isPaused = !isPaused;
+      syncPauseState();
       pauseBtn.setAttribute("aria-pressed", isPaused ? "true" : "false");
       const icon = pauseBtn.querySelector("i");
       if (icon) {
@@ -168,12 +181,45 @@ export function init(element) {
     });
   }
 
+  const setFullscreen = (active) => {
+    element.classList.toggle("is-fullscreen", active);
+    document.body.classList.toggle("fs-story-locked", active);
+    fullscreenBtns.forEach((btn) => {
+      btn.setAttribute("aria-pressed", active ? "true" : "false");
+      if (!btn.classList.contains("story-fs-close-btn")) {
+        const icon = btn.querySelector("i");
+        if (icon) {
+          icon.classList.toggle("fa-expand", !active);
+          icon.classList.toggle("fa-compress", active);
+        }
+      }
+    });
+  };
+
   if (bodyArea) {
-    const startHold = () => {
+    let startX = null;
+    let startY = null;
+    const startHold = (event) => {
       isHoldPaused = true;
+      syncPauseState();
+      startX = event.clientX ?? null;
+      startY = event.clientY ?? null;
     };
-    const endHold = () => {
+    const endHold = (event) => {
+      if (isHoldPaused && startX !== null && startY !== null && event && typeof event.clientX === "number") {
+        const dx = event.clientX - startX;
+        const dy = event.clientY - startY;
+        if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy)) {
+          showSlide(dx < 0 ? currentIndex + 1 : currentIndex - 1);
+          scheduleNext();
+        } else if (dy > 85 && Math.abs(dy) > Math.abs(dx) && element.classList.contains("is-fullscreen")) {
+          setFullscreen(false);
+        }
+      }
       isHoldPaused = false;
+      syncPauseState();
+      startX = null;
+      startY = null;
     };
     bodyArea.addEventListener("pointerdown", startHold);
     bodyArea.addEventListener("pointerup", endHold);
@@ -181,24 +227,20 @@ export function init(element) {
     bodyArea.addEventListener("pointercancel", endHold);
   }
 
-  const setFullscreen = (active) => {
-    element.classList.toggle("is-fullscreen", active);
-    document.body.classList.toggle("fs-story-locked", active);
-    if (fullscreenBtn) {
-      fullscreenBtn.setAttribute("aria-pressed", active ? "true" : "false");
-      const icon = fullscreenBtn.querySelector("i");
-      if (icon) {
-        icon.classList.toggle("fa-expand", !active);
-        icon.classList.toggle("fa-compress", active);
-      }
-    }
-  };
-
-  if (fullscreenBtn) {
-    fullscreenBtn.addEventListener("click", () => {
+  fullscreenBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
       setFullscreen(!element.classList.contains("is-fullscreen"));
     });
-  }
+  });
+
+  element.addEventListener("click", (event) => {
+    if (
+      element.classList.contains("is-fullscreen") &&
+      (event.target === element || (event.target instanceof HTMLElement && event.target.classList.contains("story-stage-wrap")))
+    ) {
+      setFullscreen(false);
+    }
+  });
 
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && element.classList.contains("is-fullscreen")) {

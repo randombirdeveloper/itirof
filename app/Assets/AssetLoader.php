@@ -19,7 +19,7 @@ final class AssetLoader implements AssetLoaderInterface
 {
     private static array $digestCache = [];
     private static array $resolvedPaths = [];
-    private static bool $diskLoaded = false;
+    private static int $diskMtime = 0;
     private static bool $diskDirty = false;
     private array $styles = [];
     private array $scripts = [];
@@ -209,7 +209,7 @@ final class AssetLoader implements AssetLoaderInterface
     private function digestFor(string $relativeDistPath): ?array
     {
         $useDisk = $this->config->environment() !== Environment::TESTING && $this->fileLoader instanceof FileLoader && $this->fileConfig->root() === FileConfig::rootPath();
-        if ($useDisk && !self::$diskLoaded) {
+        if ($useDisk) {
             $this->loadDiskCache();
         }
         $fullPath = $this->resolveAssetFile($relativeDistPath);
@@ -232,14 +232,16 @@ final class AssetLoader implements AssetLoaderInterface
 
     private function loadDiskCache(): void
     {
-        self::$diskLoaded = true;
         $file = $this->fileConfig->path(FileConfig::STORAGE_CACHE, 'asset_digests.json');
-        if (is_file($file) && (time() - (int) filemtime($file)) < 3600) {
-            $decoded = json_decode((string) file_get_contents($file), true);
-            if (is_array($decoded)) {
-                self::$digestCache = is_array($decoded['digests'] ?? null) ? $decoded['digests'] : [];
-                self::$resolvedPaths = is_array($decoded['paths'] ?? null) ? $decoded['paths'] : [];
-            }
+        $mtime = is_file($file) ? (int) filemtime($file) : 0;
+        if ($mtime === 0 || $mtime === self::$diskMtime || (time() - $mtime) >= 3600) {
+            return;
+        }
+        self::$diskMtime = $mtime;
+        $decoded = json_decode((string) file_get_contents($file), true);
+        if (is_array($decoded)) {
+            self::$digestCache = is_array($decoded['digests'] ?? null) ? $decoded['digests'] : [];
+            self::$resolvedPaths = is_array($decoded['paths'] ?? null) ? $decoded['paths'] : [];
         }
     }
 

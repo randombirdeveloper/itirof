@@ -34,6 +34,11 @@ body.fs-story-locked {
   overflow: hidden;
 }
 
+body.fs-story-locked .site-header,
+body.fs-story-locked .mobile-bottom-bar {
+  display: none !important;
+}
+
 @media (max-width: 767px) {
   body {
     padding-bottom: calc(var(--mobile-bar-height) + env(safe-area-inset-bottom, 0px));
@@ -126,18 +131,6 @@ ul {
   color: var(--color-text-dim);
 }
 
-@keyframes penWrite {
-  0%, 100% {
-    transform: rotate(0deg);
-  }
-  35% {
-    transform: rotate(-8deg) translateY(-1px);
-  }
-  70% {
-    transform: rotate(4deg);
-  }
-}
-
 @keyframes emberPulse {
   0%, 100% {
     transform: scale(1);
@@ -152,8 +145,6 @@ ul {
 .anim-fa-brand {
   display: inline-flex;
   color: var(--color-primary);
-  animation: penWrite 4s ease-in-out infinite;
-  transform-origin: bottom left;
 }
 
 .anim-fa-flame {

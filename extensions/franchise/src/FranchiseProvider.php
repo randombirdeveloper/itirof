@@ -11,7 +11,6 @@ use App\Contracts\HookDispatcherInterface;
 use App\Contracts\RouterInterface;
 use App\Contracts\SeederInterface;
 use App\Contracts\SiteContextInterface;
-use App\Database\SchemaBuilder;
 use App\Enums\AdminNavGroup;
 use App\Enums\HttpMethod;
 use App\Enums\MiddlewareGroup;
@@ -72,8 +71,6 @@ final class FranchiseProvider implements ExtensionProviderInterface
 
     public function boot(ContainerInterface $container, HookDispatcherInterface $hooks): void
     {
-        $this->ensureDefaultSettings($container);
-
         $hooks->addFilter(
             \App\Enums\HookName::ADMIN_DASHBOARD_WIDGETS,
             static function (mixed $widgets) use ($container): array {
@@ -167,21 +164,6 @@ final class FranchiseProvider implements ExtensionProviderInterface
     }
 
     public function detach(ContainerInterface $container, HookDispatcherInterface $hooks): void {}
-
-    private function ensureDefaultSettings(ContainerInterface $container): void
-    {
-        if (!$container->has(SchemaBuilder::class)) {
-            return;
-        }
-        $schema = $container->get(SchemaBuilder::class);
-        if (!$schema instanceof SchemaBuilder || !$schema->hasTable(FranchiseTable::SETTINGS)) {
-            return;
-        }
-        $seeder = $container->get(FranchiseDatabaseSeeder::class);
-        if ($seeder instanceof FranchiseDatabaseSeeder) {
-            $seeder->run();
-        }
-    }
 
     private function registerRoutes(RouterInterface $router): void
     {

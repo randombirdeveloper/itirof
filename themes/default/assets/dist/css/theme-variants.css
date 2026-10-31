@@ -191,7 +191,7 @@
   }
 }
 
-[data-theme-columns="single"] {
+[data-theme-columns="single"] .main-content {
   --container-max: 860px;
 }
 

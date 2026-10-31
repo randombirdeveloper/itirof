@@ -5,18 +5,23 @@ declare(strict_types=1);
 namespace Extensions\Performance;
 
 use App\Contracts\AdminNavigationRegistryInterface;
+use App\Contracts\ConfigInterface;
 use App\Contracts\ContainerInterface;
 use App\Contracts\ExtensionProviderInterface;
 use App\Contracts\HookDispatcherInterface;
+use App\Contracts\HttpKernelInterface;
 use App\Contracts\RouterInterface;
+use App\Contracts\SeederInterface;
 use App\Contracts\TranslatorInterface;
-use App\Database\SchemaBuilder;
 use App\DTO\Admin\DashboardWidget;
 use App\Enums\AdminNavGroup;
+use App\Enums\ConfigKey;
 use App\Enums\HookName;
 use App\Enums\HttpMethod;
 use App\Enums\MiddlewareGroup;
 use App\Extensions\AdminNavItem;
+use App\Http\Message\ServerRequest;
+use App\Http\Message\Uri;
 use App\Http\Routing\RouteDefinition;
 use Extensions\Performance\Controllers\PerformanceAdminController;
 use Extensions\Performance\Controllers\WebVitalsActionController;
@@ -24,7 +29,6 @@ use Extensions\Performance\Enums\PerformanceLang;
 use Extensions\Performance\Enums\PerformancePermission;
 use Extensions\Performance\Enums\PerformanceRoute;
 use Extensions\Performance\Enums\PerformanceSettingKey;
-use Extensions\Performance\Enums\PerformanceTable;
 use Extensions\Performance\Listeners\PerformanceBeaconScriptListener;
 use Extensions\Performance\Listeners\PerformanceDashboardWidgetListener;
 use Extensions\Performance\Listeners\PerformanceInvalidateListener;
@@ -56,18 +60,41 @@ final class PerformanceProvider implements ExtensionProviderInterface
         $container->singleton(PerformanceDashboardWidgetListener::class);
         $container->singleton(PerformanceAdminController::class);
         $container->singleton(WebVitalsActionController::class);
+        $container->singleton(PerformanceDatabaseSeeder::class);
+        $container->tag(SeederInterface::class, [PerformanceDatabaseSeeder::class]);
     }
 
     public function boot(ContainerInterface $container, HookDispatcherInterface $hooks): void
     {
-        $schema = $container->has(SchemaBuilder::class) ? $container->get(SchemaBuilder::class) : null;
-        if ($schema instanceof SchemaBuilder && $schema->hasTable(PerformanceTable::SETTINGS)) {
-            $settingRepo = $container->get(PerformanceSettingRepository::class);
-            if ($settingRepo instanceof PerformanceSettingRepository) {
-                $seeder = new PerformanceDatabaseSeeder($settingRepo);
-                $seeder->run();
-            }
-        }
+        $hooks->addFilter(
+            'cache.warmup',
+            static function (mixed $artifacts) use ($container): array {
+                $list = is_array($artifacts) ? $artifacts : [];
+                if ($container->has(HttpKernelInterface::class) && $container->has(RouterInterface::class) && $container->has(ConfigInterface::class)) {
+                    $kernel = $container->get(HttpKernelInterface::class);
+                    $router = $container->get(RouterInterface::class);
+                    $config = $container->get(ConfigInterface::class);
+                    if ($kernel instanceof HttpKernelInterface && $router instanceof RouterInterface && $config instanceof ConfigInterface) {
+                        $baseUrl = rtrim($config->getString(ConfigKey::APP_URL), '/');
+                        $host = (string) (parse_url($baseUrl, PHP_URL_HOST) ?: 'localhost');
+                        foreach (['/en/confessions', '/tr/itiraflar'] as $warmPath) {
+                            if ($router->matchOrNull(HttpMethod::GET, $warmPath) !== null) {
+                                $kernel->handle(new ServerRequest(
+                                    HttpMethod::GET->value,
+                                    new Uri($baseUrl . $warmPath),
+                                    ['Host' => $host],
+                                ));
+                            }
+                        }
+                        $list[] = 'page_cache';
+                    }
+                }
+
+                return $list;
+            },
+            40,
+            self::EXTENSION_NAMESPACE,
+        );
 
         $hooks->addFilter(
             HookName::ADMIN_DASHBOARD_WIDGETS,

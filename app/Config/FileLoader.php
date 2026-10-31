@@ -212,7 +212,11 @@ final class FileLoader implements FileLoaderInterface
             if (!is_dir(dirname($file))) {
                 mkdir(dirname($file), 0775, true);
             }
-            file_put_contents($file, (string) json_encode(['safe' => self::$safePaths, 'exists' => self::$existsMap, 'json' => self::$jsonMap]), LOCK_EX);
+            $existing = is_file($file) ? json_decode((string) file_get_contents($file), true) : null;
+            $safe = (is_array($existing) && is_array($existing['safe'] ?? null)) ? array_replace($existing['safe'], self::$safePaths) : self::$safePaths;
+            $exists = (is_array($existing) && is_array($existing['exists'] ?? null)) ? array_replace($existing['exists'], self::$existsMap) : self::$existsMap;
+            $json = (is_array($existing) && is_array($existing['json'] ?? null)) ? array_replace($existing['json'], self::$jsonMap) : self::$jsonMap;
+            file_put_contents($file, (string) json_encode(['safe' => $safe, 'exists' => $exists, 'json' => $json]), LOCK_EX);
         });
     }
 

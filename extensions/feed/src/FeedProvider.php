@@ -9,7 +9,7 @@ use App\Contracts\ContainerInterface;
 use App\Contracts\ExtensionProviderInterface;
 use App\Contracts\HookDispatcherInterface;
 use App\Contracts\RouterInterface;
-use App\Database\SchemaBuilder;
+use App\Contracts\SeederInterface;
 use App\Enums\AdminNavGroup;
 use App\Enums\HookName;
 use App\Enums\HttpMethod;
@@ -23,7 +23,6 @@ use Extensions\Feed\Enums\FeedIcon;
 use Extensions\Feed\Enums\FeedLang;
 use Extensions\Feed\Enums\FeedPermission;
 use Extensions\Feed\Enums\FeedRoute;
-use Extensions\Feed\Enums\FeedTable;
 use Extensions\Feed\Listeners\FeedHeadLinkListener;
 use Extensions\Feed\Listeners\FeedInvalidateListener;
 use Extensions\Feed\Listeners\FeedMetaBuildListener;
@@ -48,33 +47,15 @@ final class FeedProvider implements ExtensionProviderInterface
         $container->singleton(FeedController::class);
         $container->singleton(OgImageController::class);
         $container->singleton(FeedAdminController::class);
+        $container->singleton(FeedDatabaseSeeder::class);
+        $container->tag(SeederInterface::class, [FeedDatabaseSeeder::class]);
     }
 
     public function boot(ContainerInterface $container, HookDispatcherInterface $hooks): void
     {
-        $schema = $container->has(SchemaBuilder::class) ? $container->get(SchemaBuilder::class) : null;
-        if ($schema instanceof SchemaBuilder && $schema->hasTable(FeedTable::SETTINGS)) {
-            $settingRepo = $container->get(FeedSettingRepository::class);
-            if ($settingRepo instanceof FeedSettingRepository) {
-                $seeder = new FeedDatabaseSeeder($settingRepo);
-                $seeder->run();
-            }
-        }
-
-        $headListener = $container->get(FeedHeadLinkListener::class);
-        if ($headListener instanceof FeedHeadLinkListener) {
-            $hooks->addFilter(HookName::HEAD_END, $headListener, 40, self::EXTENSION_NAMESPACE);
-        }
-
-        $metaListener = $container->get(FeedMetaBuildListener::class);
-        if ($metaListener instanceof FeedMetaBuildListener) {
-            $hooks->addFilter(HookName::SEO_META_BUILD, $metaListener, 50, self::EXTENSION_NAMESPACE);
-        }
-
-        $invalidateListener = $container->get(FeedInvalidateListener::class);
-        if ($invalidateListener instanceof FeedInvalidateListener) {
-            $hooks->addAction('content.changed', $invalidateListener, 50, self::EXTENSION_NAMESPACE);
-        }
+        $hooks->addFilter(HookName::HEAD_END, FeedHeadLinkListener::class, 40, self::EXTENSION_NAMESPACE);
+        $hooks->addFilter(HookName::SEO_META_BUILD, FeedMetaBuildListener::class, 50, self::EXTENSION_NAMESPACE);
+        $hooks->addAction('content.changed', FeedInvalidateListener::class, 50, self::EXTENSION_NAMESPACE);
 
         $hooks->addFilter(
             'cache.warmup',

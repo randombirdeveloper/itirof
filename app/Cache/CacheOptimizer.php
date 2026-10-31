@@ -4,10 +4,8 @@ declare(strict_types=1);
 
 namespace App\Cache;
 
-use App\Assets\AssetLoader;
 use App\Config\FileConfig;
 use App\Config\FileLoader;
-use App\Contracts\AssetLoaderInterface;
 use App\Contracts\CacheStoreInterface;
 use App\Contracts\CacheWarmerInterface;
 use App\Contracts\FileLoaderInterface;
@@ -35,7 +33,6 @@ final readonly class CacheOptimizer implements CacheWarmerInterface
     public function __construct(
         private FileConfig $fileConfig = new FileConfig(),
         private FileLoaderInterface $fileLoader = new FileLoader(),
-        private AssetLoaderInterface $assets = new AssetLoader(),
         private TranslatorInterface $translator = new Translator(),
         private RouterInterface $router = new Router(),
         private CacheStoreInterface $cache = new FileCache(),
@@ -67,6 +64,11 @@ final readonly class CacheOptimizer implements CacheWarmerInterface
 
         $routeMap = $this->warmupRoutes();
         $this->writeJson($cacheDir . '/routes.json', $routeMap);
+
+        $this->cache->clear();
+        if ($this->hooks !== null) {
+            $this->hooks->dispatch('cache.clear', []);
+        }
 
         $artifacts = self::ARTIFACT_FILES;
         if ($this->hooks !== null) {
@@ -118,6 +120,21 @@ final readonly class CacheOptimizer implements CacheWarmerInterface
             }
         }
 
+        $phpFiles = array_merge(
+            glob($this->fileConfig->path(FileConfig::CONFIG) . '/*.php') ?: [],
+            glob($this->fileConfig->path(FileConfig::LANG) . '/*/*.php') ?: [],
+            glob($this->fileConfig->path(FileConfig::THEMES) . '/*/resources/lang/*/*.php') ?: [],
+            glob($this->fileConfig->path(FileConfig::EXTENSIONS) . '/*/resources/lang/*/*.php') ?: [],
+            glob($this->fileConfig->path(FileConfig::EXTENSIONS) . '/*/src/*.php') ?: [],
+            glob($this->fileConfig->path(FileConfig::EXTENSIONS) . '/*/src/*/*.php') ?: [],
+        );
+        foreach ($phpFiles as $phpPath) {
+            if (is_file($phpPath) && is_string($real = realpath($phpPath))) {
+                $safe[$phpPath] = $real;
+                $exists[$phpPath] = true;
+            }
+        }
+
         return ['safe' => $safe, 'exists' => $exists, 'json' => $json];
     }
 
@@ -137,15 +154,12 @@ final readonly class CacheOptimizer implements CacheWarmerInterface
                 continue;
             }
             $rel = substr($file, strlen($distDir) + 1);
-            $sri = $this->assets->computeSri($rel);
+            $content = $this->fileLoader->readFile($file);
             $paths[$rel] = $file;
-            if ($sri !== null) {
-                $content = $this->fileLoader->readFile($file);
-                $digests[$file] = [
-                    'sri' => $sri,
-                    'ver' => substr(hash('sha256', $content), 0, 10),
-                ];
-            }
+            $digests[$file] = [
+                'sri' => 'sha384-' . base64_encode(hash('sha384', $content, true)),
+                'ver' => substr(hash('sha256', $content), 0, 10),
+            ];
         }
 
         return ['digests' => $digests, 'paths' => $paths];

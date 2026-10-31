@@ -36,6 +36,22 @@ final class FeedSettingRepository extends BaseRepository
             }
         }
 
+        if ($map === []) {
+            $defaults = [
+                'rss_enabled' => '1',
+                'json_feed_enabled' => '1',
+                'og_image_enabled' => '1',
+                'feed_limit' => '50',
+                'feed_cache_ttl' => '300',
+                'feed_title' => 'Latest Confessions',
+                'feed_description' => 'Community confessions and stories',
+            ];
+            foreach ($defaults as $k => $v) {
+                $this->upsert($k, $v);
+                $map[$k] = $v;
+            }
+        }
+
         return self::$mapCache = $map;
     }
 
