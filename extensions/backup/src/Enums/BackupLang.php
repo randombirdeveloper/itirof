@@ -21,6 +21,8 @@ enum BackupLang: string
     case RETENTION_LABEL = 'ext.backup.retention_label';
     case CRON_LABEL = 'ext.backup.cron_label';
     case AUTO_PRUNE_LABEL = 'ext.backup.auto_prune_label';
+    case OPTION_YES = 'ext.backup.option_yes';
+    case OPTION_NO = 'ext.backup.option_no';
     case SAVE_SETTINGS = 'ext.backup.save_settings';
     case ARCHIVES_TITLE = 'ext.backup.archives_title';
     case COL_FILENAME = 'ext.backup.col_filename';

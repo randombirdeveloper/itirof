@@ -11,6 +11,10 @@ enum SeoLang: string
     case TAB_RULES = 'ext.seo.admin.tab_rules';
     case TAB_REDIRECTS = 'ext.seo.admin.tab_redirects';
     case TAB_SETTINGS = 'ext.seo.admin.tab_settings';
+    case DEFAULT_ROBOTS = 'ext.seo.admin.default_robots';
+    case SAVE_SETTINGS_BTN = 'ext.seo.admin.save_settings_btn';
+    case ADD_REDIRECT_BTN = 'ext.seo.admin.add_redirect_btn';
+    case ADD_RULE_BTN = 'ext.seo.admin.add_rule_btn';
     case RULE_ADDED = 'ext.seo.admin.rule_added';
     case RULE_DELETED = 'ext.seo.admin.rule_deleted';
     case REDIRECT_ADDED = 'ext.seo.admin.redirect_added';

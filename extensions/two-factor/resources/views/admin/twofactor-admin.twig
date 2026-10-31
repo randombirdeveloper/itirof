@@ -20,8 +20,8 @@
                         label: t('ext.twofactor.require_admins_label', {}, 'vendor/two-factor'),
                         value: settings.require_for_admins|default('0'),
                         options: [
-                            { value: '0', label: '0' },
-                            { value: '1', label: '1' }
+                            { value: '0', label: t('ext.twofactor.option_no', {}, 'vendor/two-factor') },
+                            { value: '1', label: t('ext.twofactor.option_yes', {}, 'vendor/two-factor') }
                         ]
                     }) }}
                     {{ ui_input({

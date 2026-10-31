@@ -54,8 +54,8 @@
                         label: t('ext.backup.auto_prune_label', {}, 'vendor/backup'),
                         value: settings.auto_prune|default('1'),
                         options: [
-                            { value: '1', label: '1' },
-                            { value: '0', label: '0' }
+                            { value: '1', label: t('ext.backup.option_yes', {}, 'vendor/backup') },
+                            { value: '0', label: t('ext.backup.option_no', {}, 'vendor/backup') }
                         ]
                     }) }}
                     <div class="admin-form-actions">

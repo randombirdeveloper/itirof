@@ -14,7 +14,7 @@
             {% for b in badges|default([]) %}
                 <div class="p-3 border rounded flex items-center justify-between">
                     <span><i class="{{ b.icon_class }}" aria-hidden="true"></i> {{ b.title }}</span>
-                    <span class="badge">{{ b.min_karma }} KP</span>
+                    <span class="badge">{{ b.min_karma }} {{ t('ext.gamification.ui.karma_unit', {}, 'vendor/gamification') }}</span>
                 </div>
             {% endfor %}
         </div>
@@ -24,7 +24,7 @@
             {% for p in profiles|default([]) %}
                 <div class="p-3 border rounded flex items-center justify-between">
                     <strong>{{ p.alias_name }}</strong>
-                    <span>{{ p.karma_points }} KP ({{ p.streak_days }}d)</span>
+                    <span>{{ p.karma_points }} {{ t('ext.gamification.ui.karma_unit', {}, 'vendor/gamification') }} ({{ p.streak_days }} {{ t('ext.gamification.ui.streak_unit', {}, 'vendor/gamification') }})</span>
                 </div>
             {% endfor %}
         </div>

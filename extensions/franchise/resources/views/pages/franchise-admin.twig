@@ -2,12 +2,12 @@
 
 {% block admin_content %}
 <div class="admin-grid">
-    <section class="admin-card">
-        <header class="admin-card-header">
-            <h2 class="admin-card-title">{{ t('ext.franchise.setup_title') }}</h2>
+    {% embed 'components/admin/panel-card.twig' with {
+        title: t('ext.franchise.setup_title'),
+        icon: 'fa-solid fa-sliders'
+    } %}
+        {% block panel_body %}
             <p class="text-muted">{{ t('ext.franchise.setup_prompt') }}</p>
-        </header>
-        <div class="admin-card-body">
             <form method="post" action="{{ route('ext.franchise.admin.setup') }}" class="admin-form">
                 {{ csrf() }}
                 {{ ui_select({name: 'network_mode', label: t('ext.franchise.setup_prompt'), options: network_modes, selected: settings.network_mode}) }}
@@ -16,32 +16,32 @@
                 {{ ui_checkbox({name: 'allow_applications', label: t('ext.franchise.allow_applications_label'), checked: settings.allow_applications, value: '1', switch: true}) }}
                 {{ ui_button({label: t('ext.franchise.save_setup'), type: 'submit', variant: 'primary', icon: 'fa-solid fa-floppy-disk'}) }}
             </form>
-        </div>
-    </section>
+        {% endblock %}
+    {% endembed %}
 
-    <section class="admin-card">
-        <header class="admin-card-header">
-            <h2 class="admin-card-title">{{ t('ext.franchise.create_site_title') }}</h2>
-        </header>
-        <div class="admin-card-body">
+    {% embed 'components/admin/panel-card.twig' with {
+        title: t('ext.franchise.create_site_title'),
+        icon: 'fa-solid fa-plus'
+    } %}
+        {% block panel_body %}
             <form method="post" action="{{ route('ext.franchise.admin.site_store') }}" class="admin-form">
                 {{ csrf() }}
-                {{ ui_input({name: 'subdomain', label: t('ext.franchise.subdomain_label'), required: true, placeholder: 'ege'}) }}
-                {{ ui_input({name: 'title', label: t('ext.franchise.title_label'), required: true, placeholder: 'Ege Üniversitesi'}) }}
+                {{ ui_input({name: 'subdomain', label: t('ext.franchise.subdomain_label'), required: true, placeholder: t('ext.franchise.subdomain_placeholder')}) }}
+                {{ ui_input({name: 'title', label: t('ext.franchise.title_label'), required: true, placeholder: t('ext.franchise.title_placeholder')}) }}
                 {{ ui_input({name: 'description', label: t('ext.franchise.description_label')}) }}
                 {{ ui_input({name: 'owner_email', type: 'email', label: t('ext.franchise.owner_email_label'), required: true}) }}
                 {{ ui_input({name: 'owner_password', type: 'password', label: t('ext.franchise.owner_password_label')}) }}
                 {{ ui_button({label: t('ext.franchise.create_site_submit'), type: 'submit', variant: 'primary', icon: 'fa-solid fa-plus'}) }}
             </form>
-        </div>
-    </section>
+        {% endblock %}
+    {% endembed %}
 </div>
 
-<section class="admin-card">
-    <header class="admin-card-header">
-        <h2 class="admin-card-title">{{ t('ext.franchise.sites_list_title') }}</h2>
-    </header>
-    <div class="admin-card-body">
+{% embed 'components/admin/panel-card.twig' with {
+    title: t('ext.franchise.sites_list_title'),
+    icon: 'fa-solid fa-sitemap'
+} %}
+    {% block panel_body %}
         {% embed 'components/admin/data-table.twig' with {
             headers: [
                 t('ext.franchise.col_id'),
@@ -80,14 +80,14 @@
                 {% endfor %}
             {% endblock %}
         {% endembed %}
-    </div>
-</section>
+    {% endblock %}
+{% endembed %}
 
-<section class="admin-card">
-    <header class="admin-card-header">
-        <h2 class="admin-card-title">{{ t('ext.franchise.applications_title') }}</h2>
-    </header>
-    <div class="admin-card-body">
+{% embed 'components/admin/panel-card.twig' with {
+    title: t('ext.franchise.applications_title'),
+    icon: 'fa-solid fa-inbox'
+} %}
+    {% block panel_body %}
         {% embed 'components/admin/data-table.twig' with {
             headers: [
                 t('ext.franchise.col_id'),
@@ -132,6 +132,6 @@
                 {% endfor %}
             {% endblock %}
         {% endembed %}
-    </div>
-</section>
+    {% endblock %}
+{% endembed %}
 {% endblock %}

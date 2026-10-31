@@ -16,6 +16,8 @@ return [
         'feed_cache_ttl' => 'Besleme Önbellek Süresi (saniye)',
         'feed_title' => 'Besleme Kanal Başlığı',
         'feed_desc' => 'Besleme Kanal Açıklaması',
+        'default_title' => 'Son İtiraflar',
+        'default_desc' => 'Topluluk itirafları ve hikayeleri',
         'settings_updated' => 'Besleme ve sosyal kart ayarları başarıyla güncellendi.',
         'save_settings' => 'Ayarları Kaydet',
         'preview_rss' => 'RSS Beslemesini Görüntüle',

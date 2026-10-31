@@ -42,7 +42,7 @@
                             variant: 'primary',
                             size: 'sm',
                             icon: 'fa-solid fa-check',
-                            label: t('ext.seo.admin.tab_settings', {}, 'vendor/seo')
+                            label: t('ext.seo.admin.save_settings_btn', {}, 'vendor/seo')
                         }) }}
                     </div>
                 </form>
@@ -81,7 +81,7 @@
                             variant: 'primary',
                             size: 'sm',
                             icon: 'fa-solid fa-plus',
-                            label: t('ext.seo.admin.tab_redirects', {}, 'vendor/seo')
+                            label: t('ext.seo.admin.add_redirect_btn', {}, 'vendor/seo')
                         }) }}
                     </div>
                 </form>
@@ -166,7 +166,7 @@
                         variant: 'primary',
                         size: 'sm',
                         icon: 'fa-solid fa-plus',
-                        label: t('ext.seo.admin.tab_rules', {}, 'vendor/seo')
+                        label: t('ext.seo.admin.add_rule_btn', {}, 'vendor/seo')
                     }) }}
                 </div>
             </form>
@@ -185,7 +185,7 @@
                         <tr>
                             <td><code>{{ rule.pathPattern() }}</code></td>
                             <td>{{ rule.title()|default('-') }}</td>
-                            <td>{{ rule.robots()|default('default') }}</td>
+                            <td>{{ rule.robots()|default(t('ext.seo.admin.default_robots', {}, 'vendor/seo')) }}</td>
                             <td>
                                 <form method="post" action="{{ route('admin.seo.rules.delete') }}">
                                     {{ csrf() }}

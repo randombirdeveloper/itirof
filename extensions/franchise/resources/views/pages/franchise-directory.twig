@@ -49,8 +49,8 @@
                 <h2 class="h5">{{ t('ext.franchise.apply_title') }}</h2>
                 <form method="post" action="{{ route('ext.franchise.apply') }}" class="franchise-apply-form" data-franchise-apply-form="1">
                     {{ csrf() }}
-                    {{ ui_input({name: 'subdomain', label: t('ext.franchise.subdomain_label'), required: true, placeholder: 'ege'}) }}
-                    {{ ui_input({name: 'title', label: t('ext.franchise.title_label'), required: true, placeholder: 'Ege Üniversitesi İtiraf'}) }}
+                    {{ ui_input({name: 'subdomain', label: t('ext.franchise.subdomain_label'), required: true, placeholder: t('ext.franchise.subdomain_placeholder')}) }}
+                    {{ ui_input({name: 'title', label: t('ext.franchise.title_label'), required: true, placeholder: t('ext.franchise.title_placeholder')}) }}
                     {{ ui_input({name: 'applicant_name', label: t('ext.franchise.applicant_name_label'), required: true}) }}
                     {{ ui_input({name: 'applicant_email', type: 'email', label: t('ext.franchise.applicant_email_label'), required: true}) }}
                     {{ ui_textarea({name: 'message', label: t('ext.franchise.message_label'), rows: 3}) }}

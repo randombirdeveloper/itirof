@@ -8,6 +8,8 @@ enum GamificationLang: string
 {
     case UI_TITLE = 'ext.gamification.ui.title';
     case UI_SUBTITLE = 'ext.gamification.ui.subtitle';
+    case UI_KARMA_UNIT = 'ext.gamification.ui.karma_unit';
+    case UI_STREAK_UNIT = 'ext.gamification.ui.streak_unit';
     case ADMIN_NAV_LABEL = 'ext.gamification.admin.nav_label';
     case ADMIN_TITLE = 'ext.gamification.admin.title';
     case ADMIN_SUBTITLE = 'ext.gamification.admin.subtitle';

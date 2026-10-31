@@ -7,6 +7,8 @@ return [
     'ext.gamification.ui.subtitle' => 'Discover top anonymous contributors, daily streaks, and unlocked campus badges.',
     'ext.gamification.ui.badges_title' => 'Available Campus Badges',
     'ext.gamification.ui.leaderboard_title' => 'Anonymous Karma Leaderboard',
+    'ext.gamification.ui.karma_unit' => 'KP',
+    'ext.gamification.ui.streak_unit' => 'days',
     'ext.gamification.admin.nav_label' => 'Gamification',
     'ext.gamification.admin.title' => 'Gamification & Badges Manager',
     'ext.gamification.admin.subtitle' => 'Manage campus badges, karma thresholds, and leaderboard profiles.',

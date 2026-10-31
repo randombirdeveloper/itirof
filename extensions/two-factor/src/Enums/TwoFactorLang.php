@@ -26,6 +26,8 @@ enum TwoFactorLang: string
     case SETTINGS_TITLE = 'ext.twofactor.settings_title';
     case ISSUER_LABEL = 'ext.twofactor.issuer_label';
     case REQUIRE_ADMINS_LABEL = 'ext.twofactor.require_admins_label';
+    case OPTION_NO = 'ext.twofactor.option_no';
+    case OPTION_YES = 'ext.twofactor.option_yes';
     case RECOVERY_COUNT_LABEL = 'ext.twofactor.recovery_count_label';
     case SAVE_SETTINGS = 'ext.twofactor.save_settings';
     case RESET_USER_TITLE = 'ext.twofactor.reset_user_title';

@@ -7,6 +7,8 @@ return [
     'ext.gamification.ui.subtitle' => 'En aktif anonim katilimcilar, gunluk seriler ve acilan kampus rozetleri.',
     'ext.gamification.ui.badges_title' => 'Kampus Rozetleri',
     'ext.gamification.ui.leaderboard_title' => 'Anonim Karma Siralamasi',
+    'ext.gamification.ui.karma_unit' => 'KP',
+    'ext.gamification.ui.streak_unit' => 'gün',
     'ext.gamification.admin.nav_label' => 'Oyunlastirma',
     'ext.gamification.admin.title' => 'Oyunlastirma ve Rozet Yonetimi',
     'ext.gamification.admin.subtitle' => 'Kampus rozetlerini ve karma esiklerini yonetin.',

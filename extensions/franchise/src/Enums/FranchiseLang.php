@@ -19,7 +19,9 @@ enum FranchiseLang: string
     case SAVE_SETUP = 'ext.franchise.save_setup';
     case CREATE_SITE_TITLE = 'ext.franchise.create_site_title';
     case SUBDOMAIN_LABEL = 'ext.franchise.subdomain_label';
+    case SUBDOMAIN_PLACEHOLDER = 'ext.franchise.subdomain_placeholder';
     case TITLE_LABEL = 'ext.franchise.title_label';
+    case TITLE_PLACEHOLDER = 'ext.franchise.title_placeholder';
     case DESCRIPTION_LABEL = 'ext.franchise.description_label';
     case OWNER_EMAIL_LABEL = 'ext.franchise.owner_email_label';
     case OWNER_PASSWORD_LABEL = 'ext.franchise.owner_password_label';

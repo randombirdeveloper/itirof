@@ -15,6 +15,8 @@ enum FeedLang: string
     case FEED_CACHE_TTL = 'feed.feed_cache_ttl';
     case FEED_TITLE_LABEL = 'feed.feed_title';
     case FEED_DESC_LABEL = 'feed.feed_desc';
+    case DEFAULT_TITLE = 'feed.default_title';
+    case DEFAULT_DESC = 'feed.default_desc';
     case SETTINGS_UPDATED = 'feed.settings_updated';
     case ROUTE_ADMIN_INDEX = 'routes.feed_admin';
     case ROUTE_ADMIN_UPDATE = 'routes.feed_admin_update';

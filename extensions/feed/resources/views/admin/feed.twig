@@ -28,7 +28,7 @@
                             name: 'feed_title',
                             label: t('ext.feed.feed_title', {}, 'vendor/feed'),
                             type: 'text',
-                            value: settings.feed_title|default('Latest Confessions'),
+                            value: settings.feed_title|default(t('ext.feed.default_title', {}, 'vendor/feed')),
                             required: true
                         }) }}
 
@@ -36,7 +36,7 @@
                             name: 'feed_description',
                             label: t('ext.feed.feed_desc', {}, 'vendor/feed'),
                             type: 'text',
-                            value: settings.feed_description|default('Community confessions and stories'),
+                            value: settings.feed_description|default(t('ext.feed.default_desc', {}, 'vendor/feed')),
                             required: true
                         }) }}
 

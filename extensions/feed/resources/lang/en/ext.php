@@ -16,6 +16,8 @@ return [
         'feed_cache_ttl' => 'Feed Cache TTL (seconds)',
         'feed_title' => 'Feed Channel Title',
         'feed_desc' => 'Feed Channel Description',
+        'default_title' => 'Latest Confessions',
+        'default_desc' => 'Community confessions and stories',
         'settings_updated' => 'Feed and social card settings updated successfully.',
         'save_settings' => 'Save Settings',
         'preview_rss' => 'View RSS Feed',
