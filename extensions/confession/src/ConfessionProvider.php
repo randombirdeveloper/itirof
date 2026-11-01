@@ -18,7 +18,9 @@ use App\DTO\Admin\DashboardWidget;
 use App\Enums\AdminNavGroup;
 use App\Enums\HookName;
 use App\Enums\HttpMethod;
+use App\Enums\LangKey;
 use App\Enums\MiddlewareGroup;
+use App\Enums\RouteName;
 use App\Extensions\AdminNavItem;
 use App\Hooks\HookContext;
 use App\Http\Routing\RouteDefinition;
@@ -211,7 +213,7 @@ final class ConfessionProvider implements ExtensionProviderInterface
                     routeName: ConfessionRoute::ADMIN_INDEX,
                     labelKey: ConfessionLang::ADMIN_NAV_LABEL->value,
                     iconClass: ConfessionIcon::ADMIN_NAV->value,
-                    group: AdminNavGroup::CONTENT,
+                    group: AdminNavGroup::COMMUNITY,
                     order: 30,
                     permission: ConfessionPermission::VIEW,
                     extensionNamespace: self::EXTENSION_NAMESPACE,
@@ -227,6 +229,7 @@ final class ConfessionProvider implements ExtensionProviderInterface
     {
         $router->add(new RouteDefinition(name: ConfessionRoute::ROOT->value, method: HttpMethod::GET, slugKey: '', controller: ConfessionPageController::class, action: 'home', group: MiddlewareGroup::WEB, localized: false, extensionNamespace: self::EXTENSION_NAMESPACE));
         $router->add(new RouteDefinition(name: ConfessionRoute::LOCALE_ROOT->value, method: HttpMethod::GET, slugKey: '', controller: ConfessionPageController::class, action: 'home', group: MiddlewareGroup::WEB, localized: true, extensionNamespace: self::EXTENSION_NAMESPACE));
+        $router->add(new RouteDefinition(name: RouteName::HOME, method: HttpMethod::GET, slugKey: LangKey::ROUTE_HOME, controller: ConfessionPageController::class, action: 'home', group: MiddlewareGroup::WEB, localized: true, extensionNamespace: self::EXTENSION_NAMESPACE));
         $this->addRoute($router, ConfessionRoute::HOME, HttpMethod::GET, ConfessionLang::ROUTE_HOME, ConfessionPageController::class, 'home');
         $this->addRoute($router, ConfessionRoute::SUBMIT, HttpMethod::GET, ConfessionLang::ROUTE_SUBMIT, ConfessionPageController::class, 'submit');
         $this->addRoute($router, ConfessionRoute::DETAIL, HttpMethod::GET, ConfessionLang::ROUTE_DETAIL, ConfessionPageController::class, 'detail', ['slug' => '[a-z0-9-]+']);

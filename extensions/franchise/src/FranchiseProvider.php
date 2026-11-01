@@ -153,7 +153,7 @@ final class FranchiseProvider implements ExtensionProviderInterface
                     routeName: FranchiseRoute::ADMIN_INDEX,
                     labelKey: FranchiseLang::ADMIN_NAV->value,
                     iconClass: FranchiseRoute::ADMIN_INDEX->icon(),
-                    group: AdminNavGroup::EXTENSIONS,
+                    group: AdminNavGroup::SYSTEM,
                     order: 65,
                     permission: FranchisePermission::VIEW,
                     extensionNamespace: self::EXTENSION_NAMESPACE,

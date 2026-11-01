@@ -4,7 +4,7 @@
 [![Version](https://img.shields.io/badge/Version-v2.3.0-blue.svg)](CHANGELOG.md)
 [![Architecture](https://img.shields.io/badge/Architecture-Modular%20Extensions%20%2F%20Hexagonal-blue)](docs/ARCHITECTURE.md)
 [![Quality Gate](https://img.shields.io/badge/PHPStan-Level%20Max%20(0%20errors)-brightgreen)](phpstan.neon)
-[![Test Suite](https://img.shields.io/badge/Tests-196%20Passed%20(750k%2B%20assertions)-success)](tests/)
+[![Test Suite](https://img.shields.io/badge/Tests-223%20Passed%20(894k%2B%20assertions)-success)](tests/)
 [![Docker Ready](https://img.shields.io/badge/Docker-Ready-2496ED?logo=docker&logoColor=white)](docker-compose.yml)
 [![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![i18n](https://img.shields.io/badge/i18n-EN%20%7C%20TR-orange)](resources/lang/)
@@ -118,7 +118,7 @@ The platform is designed around a domain-agnostic micro-kernel extended by indep
 - **Cache & Session Store**: Redis 7.4+ (Caching, session persistence, distributed rate limiting)
 - **Web Server**: Nginx 1.27+ (Reverse Proxy & HTTP/2)
 - **Template Engine**: Twig 3.14+ / 3.30+ (Strict CSP, zero inline scripts/styles)
-- **Quality Gates**: PHPUnit 12.5 (156 tests, 681k+ assertions), PHPStan Level Max (Level 8)
+- **Quality Gates**: PHPUnit 12.5 (223 tests, 894k+ assertions), PHPStan Level Max (Level 8)
 
 ---
 
@@ -151,6 +151,7 @@ Once containers are healthy, open your browser to the following URLs:
 | **Appeals & Privacy** | [http://localhost:8081/en/content-appeal](http://localhost:8081/en/content-appeal) | [http://localhost:8081/tr/itiraz-basvurusu](http://localhost:8081/tr/itiraz-basvurusu) | Content removal requests and appeal tracking |
 | **Admin Login** | [http://localhost:8081/en/admin/sign-in](http://localhost:8081/en/admin/sign-in) | [http://localhost:8081/tr/yonetim/oturum-ac](http://localhost:8081/tr/yonetim/oturum-ac) | Secure administrative authentication wall |
 | **Admin Dashboard** | [http://localhost:8081/en/admin](http://localhost:8081/en/admin) | [http://localhost:8081/tr/yonetim](http://localhost:8081/tr/yonetim) | System metrics, extension toggles, and settings |
+| **Site Settings** | [http://localhost:8081/en/admin/settings](http://localhost:8081/en/admin/settings) | [http://localhost:8081/tr/yonetim/ayarlar](http://localhost:8081/tr/yonetim/ayarlar) | System branding, logo text, theme preferences, multi-language toggles, and demo mode safeguard |
 
 > **🔐 Default Administrator Credentials:**
 > - **Username**: `admin` (or `admin@example.com`)

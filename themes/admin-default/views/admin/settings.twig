@@ -1,0 +1,221 @@
+{% extends 'components/admin/shell.twig' %}
+
+{% block admin_page_header %}{% endblock %}
+
+{% block admin_content %}
+<div class="feed-col-stack" data-admin-view-root="settings">
+    <section class="card">
+        <div class="section-header">
+            <div>
+                <h1 class="section-title">{{ t('theme.admin.settings_title') }}</h1>
+                <p class="section-subtitle">{{ t('theme.admin.settings_subtitle') }}</p>
+            </div>
+            <div class="admin-view-switcher" role="tablist">
+                <button type="button" class="btn btn-sm btn-primary" data-admin-view-tab="identity">
+                    <i class="fa-solid fa-sliders" aria-hidden="true"></i>
+                    <span>{{ t('theme.admin.tab_identity') }}</span>
+                </button>
+                <button type="button" class="btn btn-sm btn-secondary" data-admin-view-tab="appearance">
+                    <i class="fa-solid fa-palette" aria-hidden="true"></i>
+                    <span>{{ t('theme.admin.tab_appearance') }}</span>
+                </button>
+                <button type="button" class="btn btn-sm btn-secondary" data-admin-view-tab="multilingual">
+                    <i class="fa-solid fa-language" aria-hidden="true"></i>
+                    <span>{{ t('theme.admin.tab_multilingual') }}</span>
+                </button>
+                <button type="button" class="btn btn-sm btn-secondary" data-admin-view-tab="demo">
+                    <i class="fa-solid fa-flask" aria-hidden="true"></i>
+                    <span>{{ t('theme.admin.tab_demo') }}</span>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <form method="post" action="{{ route('admin.settings.update') }}" class="admin-form" data-admin-settings-form>
+        {{ csrf() }}
+
+        <div data-admin-view-panel="identity">
+            {% embed 'components/admin/panel-card.twig' with {
+                title: t('theme.admin.tab_identity'),
+                icon: 'fa-solid fa-sliders'
+            } %}
+                {% block panel_body %}
+                    <div class="admin-grid-2">
+                        <div class="form-row">
+                            {{ ui_input({
+                                id: 'settingsSiteName',
+                                name: 'site_name',
+                                label: t('theme.admin.site_name_label'),
+                                value: settings.site_name|default('itirof'),
+                                icon: 'fa-solid fa-heading',
+                                required: true,
+                                maxlength: 64,
+                                hint: t('theme.admin.site_name_hint')
+                            }) }}
+                        </div>
+                        <div class="form-row">
+                            {{ ui_input({
+                                id: 'settingsLogoText',
+                                name: 'logo_text',
+                                label: t('theme.admin.logo_text_label'),
+                                value: settings.logo_text|default('itirof'),
+                                icon: 'fa-solid fa-shield-halved',
+                                required: true,
+                                maxlength: 64,
+                                hint: t('theme.admin.logo_text_hint')
+                            }) }}
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        {{ ui_input({
+                            id: 'settingsSlogan',
+                            name: 'slogan',
+                            label: t('theme.admin.slogan_label'),
+                            value: settings.slogan|default('Campus Community Platform'),
+                            icon: 'fa-solid fa-quote-left',
+                            maxlength: 160,
+                            hint: t('theme.admin.slogan_hint')
+                        }) }}
+                    </div>
+                {% endblock %}
+            {% endembed %}
+        </div>
+
+        <div data-admin-view-panel="appearance" hidden>
+            {% embed 'components/admin/panel-card.twig' with {
+                title: t('theme.admin.tab_appearance'),
+                icon: 'fa-solid fa-palette'
+            } %}
+                {% block panel_body %}
+                    <div class="admin-grid-2">
+                        <div class="form-row">
+                            {{ ui_select({
+                                id: 'settingsThemeMode',
+                                name: 'mode',
+                                label: t('theme.admin.default_mode_label'),
+                                icon: 'fa-solid fa-circle-half-stroke',
+                                options: theme_options.modes|default([]),
+                                selected: settings.mode|default('light')
+                            }) }}
+                        </div>
+                        <div class="form-row">
+                            {{ ui_select({
+                                id: 'settingsThemeAccent',
+                                name: 'accent',
+                                label: t('theme.admin.default_accent_label'),
+                                icon: 'fa-solid fa-droplet',
+                                options: theme_options.accents|default([]),
+                                selected: settings.accent|default('crimson')
+                            }) }}
+                        </div>
+                        <div class="form-row">
+                            {{ ui_select({
+                                id: 'settingsThemeFont',
+                                name: 'font',
+                                label: t('theme.admin.default_font_label'),
+                                icon: 'fa-solid fa-font',
+                                options: theme_options.fonts|default([]),
+                                selected: settings.font|default('dynamic')
+                            }) }}
+                        </div>
+                        <div class="form-row">
+                            {{ ui_select({
+                                id: 'settingsThemeNav',
+                                name: 'nav',
+                                label: t('theme.admin.default_nav_label'),
+                                icon: 'fa-solid fa-compass',
+                                options: theme_options.navs|default([]),
+                                selected: settings.nav|default('header')
+                            }) }}
+                        </div>
+                        <div class="form-row">
+                            {{ ui_select({
+                                id: 'settingsThemeColumns',
+                                name: 'columns',
+                                label: t('theme.admin.default_columns_label'),
+                                icon: 'fa-solid fa-table-columns',
+                                options: theme_options.columns|default([]),
+                                selected: settings.columns|default('double')
+                            }) }}
+                        </div>
+                    </div>
+                {% endblock %}
+            {% endembed %}
+        </div>
+
+        <div data-admin-view-panel="multilingual" hidden>
+            {% embed 'components/admin/panel-card.twig' with {
+                title: t('theme.admin.tab_multilingual'),
+                icon: 'fa-solid fa-language'
+            } %}
+                {% block panel_body %}
+                    <div class="admin-grid-2">
+                        <div class="form-row">
+                            {{ ui_select({
+                                id: 'settingsMultilingualSystem',
+                                name: 'multilingual_enabled',
+                                label: t('theme.admin.multilingual_system_label'),
+                                icon: 'fa-solid fa-globe',
+                                options: multilingual_system_options|default([]),
+                                selected: settings.multilingual_enabled ? '1' : '0'
+                            }) }}
+                            <span class="text-dim">{{ t('theme.admin.multilingual_system_hint') }}</span>
+                        </div>
+                        <div class="form-row">
+                            {{ ui_select({
+                                id: 'settingsMultilingualContent',
+                                name: 'multilingual_content',
+                                label: t('theme.admin.multilingual_label'),
+                                icon: 'fa-solid fa-language',
+                                options: multilingual_content_options|default([]),
+                                selected: settings.multilingual_content ? '1' : '0'
+                            }) }}
+                            <span class="text-dim">{{ t('theme.admin.multilingual_hint') }}</span>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        {{ ui_select({
+                            id: 'settingsDefaultLocale',
+                            name: 'default_locale',
+                            label: t('theme.admin.default_locale_label'),
+                            icon: 'fa-solid fa-flag',
+                            options: locale_options|default([]),
+                            selected: settings.default_locale|default('tr')
+                        }) }}
+                    </div>
+                {% endblock %}
+            {% endembed %}
+        </div>
+
+        <div data-admin-view-panel="demo" hidden>
+            {% embed 'components/admin/panel-card.twig' with {
+                title: t('theme.admin.tab_demo'),
+                icon: 'fa-solid fa-flask'
+            } %}
+                {% block panel_body %}
+                    <div class="form-row">
+                        {{ ui_select({
+                            id: 'settingsDemoMode',
+                            name: 'demo_mode',
+                            label: t('theme.admin.demo_mode_label'),
+                            icon: 'fa-solid fa-flask',
+                            options: demo_options|default([]),
+                            selected: settings.demo_mode ? '1' : '0'
+                        }) }}
+                        <span class="text-dim">{{ t('theme.admin.demo_mode_hint') }}</span>
+                    </div>
+                {% endblock %}
+            {% endembed %}
+        </div>
+
+        <div class="cluster-row">
+            {{ ui_button({
+                type: 'submit',
+                variant: 'primary',
+                icon: 'fa-solid fa-floppy-disk',
+                label: t('theme.admin.save_settings')
+            }) }}
+        </div>
+    </form>
+</div>
+{% endblock %}

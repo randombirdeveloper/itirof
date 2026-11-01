@@ -123,7 +123,7 @@ final class ConsoleKernel
         $this->register(new MigrateCommand($migRunner, $fileConfig, $this->translator));
         $this->register(new MigrateRollbackCommand($migRunner, $fileConfig, $this->translator));
         $this->register(new SeedCommand($seederRunner, $fileConfig, $this->translator, $cache));
-        $this->register(new CacheClearCommand($cache, $this->translator));
+        $this->register(new CacheClearCommand($cache, $this->translator, $fileConfig));
         $this->register(new RouteListCommand($router, $this->translator));
         $this->register(new AssetsPublishCommand($fileConfig, $fileLoader, $this->translator));
 

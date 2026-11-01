@@ -46,10 +46,13 @@ final readonly class AdminSidebarRenderer implements AdminSidebarRendererInterfa
             $grouped[$group->value] = [
                 'key' => $group->value,
                 'label' => $this->translator->get($group->label()),
+                'icon' => $group->icon(),
+                'has_active' => false,
                 'items' => [],
             ];
         }
 
+        $anyGroupActive = false;
         foreach ($this->navigation->all() as $item) {
             if (!$item instanceof AdminNavItem) {
                 continue;
@@ -58,7 +61,15 @@ final readonly class AdminSidebarRenderer implements AdminSidebarRendererInterfa
             if ($built === null) {
                 continue;
             }
+            if (($built['active'] ?? false) === true) {
+                $grouped[$item->group->value]['has_active'] = true;
+                $anyGroupActive = true;
+            }
             $grouped[$item->group->value]['items'][] = $built;
+        }
+
+        if (!$anyGroupActive) {
+            $grouped[AdminNavGroup::OVERVIEW->value]['has_active'] = true;
         }
 
         $nonEmptyGroups = array_values(array_filter(

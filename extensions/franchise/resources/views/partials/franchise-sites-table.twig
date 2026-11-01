@@ -1,0 +1,129 @@
+<div class="admin-table-system" data-module="AdminTableSystem" data-admin-table-system="sites" data-view-mode="table">
+    <div class="admin-table-toolbar">
+        <div class="admin-table-filters">
+            {{ ui_input({type: 'search', name: 'sites_search', placeholder: t('theme.admin.search_placeholder'), class: 'admin-toolbar-search', data: {'table-search': 'true'}}) }}
+            {{ ui_select({name: 'sites_status_filter', options: ({'all': t('theme.admin.audit_filter_all_events')|default('All')}|merge(status_options|default({}))), selected: 'all', data: {'table-filter': 'status'}}) }}
+            <span class="admin-table-count" data-table-count>{{ sites|default([])|length }} / {{ sites|default([])|length }}</span>
+        </div>
+        <div class="admin-table-toolbar-right">
+            <div class="admin-view-mode-toggle" role="group">
+                <button type="button" class="btn btn-sm btn-ghost is-active" data-view-mode-btn="table" title="{{ t('theme.admin.view_mode_table') }}">
+                    <i class="fa-solid fa-table-list" aria-hidden="true"></i>
+                    <span class="hide-mobile">{{ t('theme.admin.view_mode_table') }}</span>
+                </button>
+                <button type="button" class="btn btn-sm btn-ghost" data-view-mode-btn="cards" title="{{ t('theme.admin.view_mode_cards') }}">
+                    <i class="fa-solid fa-grip" aria-hidden="true"></i>
+                    <span class="hide-mobile">{{ t('theme.admin.view_mode_cards') }}</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="admin-bulk-bar" data-admin-bulk-bar hidden>
+        <div class="admin-bulk-info">
+            <i class="fa-solid fa-circle-check text-primary" aria-hidden="true"></i>
+            <span><strong data-bulk-selected-count>0</strong> {{ t('theme.admin.bulk_actions') }}</span>
+        </div>
+        <div class="admin-bulk-actions">
+            <button type="button" class="btn btn-sm btn-danger" data-bulk-delete data-confirm-text="{{ t('theme.admin.confirm_delete_message') }}">
+                <i class="fa-solid fa-trash" aria-hidden="true"></i>
+                <span>{{ t('theme.admin.bulk_delete') }}</span>
+            </button>
+            <button type="button" class="btn btn-sm btn-ghost" data-bulk-deselect>
+                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                <span>{{ t('theme.admin.deselect_all') }}</span>
+            </button>
+        </div>
+    </div>
+
+    <div class="admin-table-view admin-table-wrap">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th class="admin-table-check-col">{{ ui_checkbox({name: 'select_all_sites', data: {'select-all': 'true'}}) }}</th>
+                    <th>{{ t('ext.franchise.col_id') }}</th>
+                    <th>{{ t('ext.franchise.subdomain_label') }}</th>
+                    <th>{{ t('ext.franchise.title_label') }}</th>
+                    <th>{{ t('ext.franchise.col_prefix') }}</th>
+                    <th>{{ t('ext.franchise.owner_email_label') }}</th>
+                    <th>{{ t('ext.franchise.col_status') }}</th>
+                    <th>{{ t('ext.franchise.col_actions') }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for site in sites|default([]) %}
+                <tr data-table-item="site-{{ site.id }}" data-filter-status="{{ site.status }}" data-filter-text="{{ (site.id ~ ' ' ~ site.subdomain ~ ' ' ~ site.fqdn ~ ' ' ~ site.title ~ ' ' ~ site.owner_email ~ ' ' ~ site.status)|lower }}">
+                    <td>{{ ui_checkbox({name: 'selected_sites[]', value: site.id, data: {'item-select': site.id}}) }}</td>
+                    <td>#{{ site.id }}</td>
+                    <td><code>{{ site.fqdn }}</code></td>
+                    <td><strong>{{ site.title }}</strong></td>
+                    <td><code>{{ site.table_prefix }}</code></td>
+                    <td>{{ site.owner_email }}</td>
+                    <td><span class="badge status-badge status-{{ site.status }}">{{ t(site.status_label) }}</span></td>
+                    <td>
+                        <div class="admin-inline-actions">
+                            <button type="button" class="btn btn-sm btn-secondary" data-admin-edit-open="site-{{ site.id }}">
+                                <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>
+                                <span>{{ t('common.edit') }}</span>
+                            </button>
+                            <form method="post" action="{{ route('ext.franchise.admin.sso') }}" class="inline-form">
+                                {{ csrf() }}
+                                {{ ui_input({type: 'hidden', name: 'site_id', value: site.id}) }}
+                                {{ ui_button({label: t('ext.franchise.manage_sso'), type: 'submit', variant: 'primary', size: 'sm', icon: 'fa-solid fa-key'}) }}
+                            </form>
+                            <form method="post" action="{{ route('ext.franchise.admin.site_delete') }}" class="inline-form">
+                                {{ csrf() }}
+                                {{ ui_input({type: 'hidden', name: 'site_id', value: site.id}) }}
+                                {{ ui_button({label: t('ext.franchise.delete_btn'), type: 'submit', variant: 'danger', size: 'sm', icon: 'fa-solid fa-trash'}) }}
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="admin-cards-view">
+        <div class="admin-cards-grid">
+            {% for site in sites|default([]) %}
+            <div class="admin-data-card" data-table-item="site-{{ site.id }}" data-filter-status="{{ site.status }}" data-filter-text="{{ (site.id ~ ' ' ~ site.subdomain ~ ' ' ~ site.fqdn ~ ' ' ~ site.title ~ ' ' ~ site.owner_email ~ ' ' ~ site.status)|lower }}">
+                <div class="admin-data-card-header">
+                    <div class="cluster-row">
+                        {{ ui_checkbox({name: 'selected_site_cards[]', value: site.id, data: {'item-select': site.id}}) }}
+                        <span class="serial-badge">#{{ site.id }}</span>
+                    </div>
+                    <span class="badge status-badge status-{{ site.status }}">{{ t(site.status_label) }}</span>
+                </div>
+                <div class="admin-data-card-body">
+                    <strong>{{ site.title }}</strong>
+                    <div><code>{{ site.fqdn }}</code></div>
+                    <div class="text-muted"><i class="fa-solid fa-envelope" aria-hidden="true"></i> {{ site.owner_email }}</div>
+                    <div class="text-muted"><i class="fa-solid fa-database" aria-hidden="true"></i> {{ site.table_prefix }}</div>
+                </div>
+                <div class="admin-data-card-footer">
+                    <button type="button" class="btn btn-sm btn-secondary" data-admin-edit-open="site-{{ site.id }}">
+                        <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>
+                        <span>{{ t('common.edit') }}</span>
+                    </button>
+                    <form method="post" action="{{ route('ext.franchise.admin.sso') }}" class="inline-form">
+                        {{ csrf() }}
+                        {{ ui_input({type: 'hidden', name: 'site_id', value: site.id}) }}
+                        {{ ui_button({label: t('ext.franchise.manage_sso'), type: 'submit', variant: 'primary', size: 'sm', icon: 'fa-solid fa-key'}) }}
+                    </form>
+                    <form method="post" action="{{ route('ext.franchise.admin.site_delete') }}" class="inline-form">
+                        {{ csrf() }}
+                        {{ ui_input({type: 'hidden', name: 'site_id', value: site.id}) }}
+                        {{ ui_button({label: t('ext.franchise.delete_btn'), type: 'submit', variant: 'danger', size: 'sm', icon: 'fa-solid fa-trash'}) }}
+                    </form>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="admin-empty-state" data-table-empty hidden>
+        <i class="fa-solid fa-inbox" aria-hidden="true"></i>
+        <p>{{ t('common.admin.empty_state') }}</p>
+    </div>
+</div>

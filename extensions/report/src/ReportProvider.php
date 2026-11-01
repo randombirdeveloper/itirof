@@ -98,7 +98,7 @@ final class ReportProvider implements ExtensionProviderInterface
                     routeName: ReportRoute::ADMIN_INDEX,
                     labelKey: ReportLang::ADMIN_NAV_LABEL->value,
                     iconClass: ReportRoute::ADMIN_INDEX->icon(),
-                    group: AdminNavGroup::CONTENT,
+                    group: AdminNavGroup::MODERATION,
                     order: 26,
                     permission: ReportPermission::VIEW,
                     extensionNamespace: self::EXTENSION_NAMESPACE,

@@ -47,6 +47,7 @@ final class TwigRenderer implements ViewRendererInterface
     private ?Closure $adminSidebarRenderer = null;
     private ?Closure $flashProvider = null;
     private ?Closure $themeContextProvider = null;
+    private ?Closure $siteSettingsProvider = null;
     private ?Closure $cspNonceProvider = null;
     private ?string $memoSiteUrl = null;
     private ?string $memoAssetsUrl = null;
@@ -109,6 +110,10 @@ final class TwigRenderer implements ViewRendererInterface
     {
         $this->cspNonceProvider = $provider;
     }
+    public function setSiteSettingsProvider(Closure $provider): void
+    {
+        $this->siteSettingsProvider = $provider;
+    }
 
     public function addPath(string $directory, bool $prepend = false): void
     {
@@ -142,6 +147,13 @@ final class TwigRenderer implements ViewRendererInterface
         $tCtx = $this->themeContextProvider !== null && is_array($raw = ($this->themeContextProvider)()) ? $raw : [];
         $defaults = is_array($tCtx['defaults'] ?? null) ? $tCtx['defaults'] : [];
         $active = is_array($tCtx['active'] ?? null) ? $tCtx['active'] : $defaults;
+        $sData = $this->siteSettingsProvider !== null && is_array($rawS = ($this->siteSettingsProvider)()) ? $rawS : [];
+        $siteNameRaw = $sData['site_name'] ?? 'itirof';
+        $siteName = is_scalar($siteNameRaw) ? (string) $siteNameRaw : 'itirof';
+        $logoTextRaw = $sData['logo_text'] ?? $siteName;
+        $logoText = is_scalar($logoTextRaw) ? (string) $logoTextRaw : $siteName;
+        $demoMode = (bool) ($sData['demo_mode'] ?? false);
+        $multiSys = (bool) ($sData['multilingual_enabled'] ?? true);
         $nonce = !isset($context['csp_nonce']) && $this->cspNonceProvider !== null ? ($this->cspNonceProvider)() : ($context['csp_nonce'] ?? '');
 
         $normalizedContext = array_merge([
@@ -149,6 +161,12 @@ final class TwigRenderer implements ViewRendererInterface
             'site_url' => $siteUrl,
             'assets_url' => $assetsUrl,
             'csp_nonce' => $nonce,
+            'site_name' => $siteName,
+            'logo_text' => $logoText,
+            'site_settings' => $sData,
+            'settings' => $sData,
+            'demo_mode' => $demoMode,
+            'multilingual_enabled' => $multiSys,
             'theme_defaults' => $defaults,
             'default_theme_mode' => $defaults['mode'] ?? 'light',
             'default_theme_accent' => $defaults['accent'] ?? 'crimson',
@@ -202,7 +220,14 @@ final class TwigRenderer implements ViewRendererInterface
     private function registerFunctions(Environment $env): void
     {
         $env->addFunction(new TwigFunction('t', fn(LangKey|string $key, array $params = [], ?string $namespace = null): string => $this->translator->get($key, $params, null, $namespace ?? 'core')));
-        $env->addFunction(new TwigFunction('route', fn(RouteName|string $name, array $params = [], ?string $locale = null): string => $this->router->url($name instanceof RouteName ? $name : (RouteName::tryFrom($name) ?? $name), $params, $locale !== null ? Locale::tryFrom($locale) : $this->translator->locale())));
+        $env->addFunction(new TwigFunction('route', function (RouteName|string $name, array $params = [], ?string $locale = null): string {
+            try {
+                return $this->router->url($name instanceof RouteName ? $name : (RouteName::tryFrom($name) ?? $name), $params, $locale !== null ? Locale::tryFrom($locale) : $this->translator->locale());
+            } catch (\Throwable) {
+                return '#';
+            }
+        }));
+        $env->addFunction(new TwigFunction('route_has', fn(string $name): bool => isset($this->router->routes()[$name])));
         $env->addFunction(new TwigFunction('csrf_token', fn(): string => $this->csrfTokenProvider !== null && is_string($t = ($this->csrfTokenProvider)()) ? $t : ''));
         $env->addFunction(new TwigFunction('csrf', fn(): Markup => new Markup(trim($this->render(ViewName::FORM_INPUT, ['type' => 'hidden', 'name' => '_csrf', 'value' => $this->csrfTokenProvider !== null && is_string($t = ($this->csrfTokenProvider)()) ? $t : ''])), 'UTF-8')));
         $env->addFunction(new TwigFunction('asset', fn(string $path): string => $this->resolveAssetUrl($path)));

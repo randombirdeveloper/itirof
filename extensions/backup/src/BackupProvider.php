@@ -96,7 +96,7 @@ final class BackupProvider implements ExtensionProviderInterface
                     routeName: BackupRoute::ADMIN_INDEX,
                     labelKey: BackupLang::ADMIN_NAV->value,
                     iconClass: BackupRoute::ADMIN_INDEX->icon(),
-                    group: AdminNavGroup::EXTENSIONS,
+                    group: AdminNavGroup::SYSTEM,
                     order: 42,
                     permission: BackupPermission::VIEW,
                     extensionNamespace: self::EXTENSION_NAMESPACE,

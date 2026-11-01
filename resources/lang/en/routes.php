@@ -26,6 +26,8 @@ return [
     'routes.admin.roles.update' => 'roles/update',
     'routes.admin.roles.delete' => 'roles/delete',
     'routes.admin.audit_logs' => 'audit-logs',
+    'routes.admin.settings' => 'settings',
+    'routes.admin.settings.update' => 'settings/update',
     'routes.admin.login' => 'sign-in',
     'routes.admin.login.action' => 'sign-in/submit',
     'routes.admin.logout' => 'sign-out',

@@ -3,8 +3,8 @@
 > Read this file first on every command. Update it after every command. Detailed split sections live in `docs/memory/inventory.md`, `docs/memory/testing.md`, and `docs/memory/decisions.md`.
 
 - **Last updated:** 2026-11-01
-- **Current roadmap phase:** Phase 125 in progress (page-speed work: `RevalidatingStore` revalidation windows for translation catalogs and Twig templates); Phase 124 complete (`v2.4.3` — Admin Panel UX Overhaul, Separated List/Create/Edit Panels, System Multilingual Content Setting & Automatic Fallback, Pagebuilder Visual & Drag-and-Drop Overhaul, Pluggable Appeal Form Bundle, Custom File Picker & SweetAlert Confirmation Modal)
-- **Last commit:** `15f5a9e`
+- **Current roadmap phase:** Phase 126 complete (`v2.4.4` — Admin UX Overhaul: Topbar User Dropdown Menu, Accordion Collapsible Sidebar Navigation, Categorized Nav Groups, and Core Site Settings Page with Theme Preferences, Identity, Multi-language Toggles, and Demo Mode); Phase 125 complete
+- **Last commit:** `f2f4002`
 
 ## 1. Project Summary
 
@@ -16,7 +16,7 @@ Domain-agnostic PHP platform (`itirof/itirof`, root namespace `App\`). No fixed 
 |---|---|---|
 | PHP / MariaDB / Redis | PHP `8.5.11` CLI (`8.4.1-fpm-alpine3.20`), MariaDB `11.4.4`, Redis `7.4.1` | Strict PSR-4 (`App\`) + dynamic `Extensions\*` |
 | Twig / Composer | Twig `v3.30.0` (autoescape on), Composer `2.10.3` | Zero inline styles/scripts (`data-*` only) |
-| QA Suite | PHPUnit `12.5.40` (`219` tests, `886,809` assertions), PHPStan `2.3.1` (`level: max`, 0 errors), PHP-CS-Fixer `v3.75.0` (`@PER-CS2.0`) | Zero errors, zero warnings, zero comments |
+| QA Suite | PHPUnit `12.5.40` (`223` tests, `894,437` assertions), PHPStan `2.3.1` (`level: max`, 0 errors), PHP-CS-Fixer `v3.75.0` (`@PER-CS2.0`) | Zero errors, zero warnings, zero comments |
 
 ## 3. Directory Map
 
@@ -24,7 +24,7 @@ Domain-agnostic PHP platform (`itirof/itirof`, root namespace `App\`). No fixed 
 |---|---|---|
 | `app/Kernel`, `app/Console`, `app/Config`, `app/Contracts`, `app/Attributes`, `app/Exceptions`, `app/Logging` | Core container, providers, CLI, config, contracts, attributes, exceptions, PSR-3 logger | active |
 | `app/Http`, `app/Database`, `app/I18n`, `app/View`, `app/Assets`, `app/Hooks`, `app/Extensions`, `app/Cache`, `app/Support`, `app/Security`, `app/Queue`, `app/Scheduling` | PSR-7/17 router/middleware, fluent ORM/`SchemaBuilder`, i18n, Twig/`ui_*` components, assets, hooks, extension/theme managers, cache, security, async queue (`DatabaseQueue`, `RedisQueue`, `SyncQueue`, `QueueWorker`), cron scheduler | active |
-| `app/Controllers`, `app/Services`, `app/Repositories`, `app/Entities`, `app/DTO`, `app/Mappers`, `app/Enums`, `app/Middleware` | Core HTTP/ORM/Security/Admin/Install pipeline (`InstallController`, `InstallService`, `EntitySchemaSynchronizer`, `AdminAuthController`, `AdminAuthService`, `AdminDashboardController`, `AdminExtensionController`, `AdminThemeController`, `AdminAccessController`, `PermissionCatalogService`, `AdminRoleManagementService`, `AdminUserManagementService`, `ThemePreferenceService`) | active |
+| `app/Controllers`, `app/Services`, `app/Repositories`, `app/Entities`, `app/DTO`, `app/Mappers`, `app/Enums`, `app/Middleware` | Core HTTP/ORM/Security/Admin/Install pipeline (`InstallController`, `InstallService`, `EntitySchemaSynchronizer`, `AdminAuthController`, `AdminAuthService`, `AdminDashboardController`, `AdminExtensionController`, `AdminThemeController`, `AdminAccessController`, `AdminSettingsController`, `PermissionCatalogService`, `AdminRoleManagementService`, `AdminUserManagementService`, `ThemePreferenceService`, `SiteSettingService`) | active |
 | `extensions/`, `themes/`, `docs/memory/` | `extensions/{auth,menu,pagebuilder,confession,poll,announcement,wordfilter,aimoderation,report,ship,franchise,media,notification,two-factor,backup,seo,performance,feed,askbox,gamification,campusboard,socialstudio,versus}`, `extensions/example` (detached), `themes/{default,admin-default,admin-ocean}`, split memory files | active |
 
 ## 4–7. Layer, Enum, Entity & Route Inventory

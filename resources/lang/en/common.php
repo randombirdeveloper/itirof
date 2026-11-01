@@ -25,6 +25,7 @@ return [
     'common.admin.theme_activate' => 'Activate Theme',
     'common.admin.theme_active' => 'Active Theme',
     'common.admin.save' => 'Save Changes',
+    'common.msg.settings_saved' => 'System and site configuration settings successfully updated.',
     'common.admin.filter' => 'Filter',
     'common.admin.login_title' => 'Control Center Sign In',
     'common.admin.login_subtitle' => 'Authenticate with an authorized administrator account to access platform management.',

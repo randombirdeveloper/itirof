@@ -37,6 +37,8 @@ enum RouteName: string
     case ADMIN_ROLE_UPDATE = 'admin.roles.update';
     case ADMIN_ROLE_DELETE = 'admin.roles.delete';
     case ADMIN_AUDIT_LOGS = 'admin.audit_logs';
+    case ADMIN_SETTINGS = 'admin.settings';
+    case ADMIN_SETTINGS_UPDATE = 'admin.settings.update';
     case ADMIN_LOGIN = 'admin.login';
     case ADMIN_LOGIN_ACTION = 'admin.login.action';
     case ADMIN_LOGOUT = 'admin.logout';
@@ -75,6 +77,8 @@ enum RouteName: string
             self::ADMIN_ROLE_UPDATE => LangKey::ROUTE_ADMIN_ROLE_UPDATE,
             self::ADMIN_ROLE_DELETE => LangKey::ROUTE_ADMIN_ROLE_DELETE,
             self::ADMIN_AUDIT_LOGS => LangKey::ROUTE_ADMIN_AUDIT_LOGS,
+            self::ADMIN_SETTINGS => LangKey::ROUTE_ADMIN_SETTINGS,
+            self::ADMIN_SETTINGS_UPDATE => LangKey::ROUTE_ADMIN_SETTINGS_UPDATE,
             self::ADMIN_LOGIN => LangKey::ROUTE_ADMIN_LOGIN,
             self::ADMIN_LOGIN_ACTION => LangKey::ROUTE_ADMIN_LOGIN_ACTION,
             self::ADMIN_LOGOUT => LangKey::ROUTE_ADMIN_LOGOUT,

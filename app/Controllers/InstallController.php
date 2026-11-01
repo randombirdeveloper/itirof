@@ -42,7 +42,7 @@ final readonly class InstallController
         $data = $this->installService->wizardViewData($locale);
         $data[ViewKey::LOCALE->value] = $locale->value;
         $data['switch_locale_url'] = $this->router->url(RouteName::INSTALL, [], $altLocale);
-        $data['home_url'] = $this->router->url(RouteName::ABOUT, [], $locale);
+        $data['home_url'] = $this->router->url(RouteName::HOME, [], $locale);
         $data['install_action_url'] = $this->router->url(RouteName::INSTALL_RUN, [], $locale);
 
         return $this->view->renderResponse(ViewName::INSTALL, $data);

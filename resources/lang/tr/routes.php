@@ -26,6 +26,8 @@ return [
     'routes.admin.roles.update' => 'roller/guncelle',
     'routes.admin.roles.delete' => 'roller/sil',
     'routes.admin.audit_logs' => 'denetim-kayitlari',
+    'routes.admin.settings' => 'ayarlar',
+    'routes.admin.settings.update' => 'ayarlar/guncelle',
     'routes.admin.login' => 'oturum-ac',
     'routes.admin.login.action' => 'oturum-ac/onay',
     'routes.admin.logout' => 'oturum-kapat',

@@ -86,7 +86,7 @@ final class VersusProvider implements ExtensionProviderInterface
                     routeName: VersusRoute::ADMIN_INDEX,
                     labelKey: VersusLang::ADMIN_NAV_LABEL->value,
                     iconClass: VersusRoute::ADMIN_INDEX->icon(),
-                    group: AdminNavGroup::CONTENT,
+                    group: AdminNavGroup::COMMUNITY,
                     order: 32,
                     permission: VersusPermission::VIEW,
                     extensionNamespace: self::EXTENSION_NAMESPACE,

@@ -1,6 +1,12 @@
-<section class="admin-sidebar-group" data-admin-nav-group="{{ group.key }}">
-    <h2 class="admin-sidebar-group-title">{{ group.label }}</h2>
-    <ul class="admin-sidebar-list" role="list">
+<section class="admin-sidebar-group{% if group.has_active %} is-open{% endif %}" data-admin-nav-group="{{ group.key }}">
+    <button type="button" class="admin-sidebar-group-toggle" data-sidebar-group-toggle aria-expanded="{{ group.has_active ? 'true' : 'false' }}" aria-label="{{ group.label }}">
+        <span class="admin-sidebar-group-heading">
+            <i class="{{ group.icon|default('fa-solid fa-folder') }} admin-sidebar-group-icon" aria-hidden="true"></i>
+            <span class="admin-sidebar-group-title">{{ group.label }}</span>
+        </span>
+        <i class="fa-solid fa-chevron-down admin-sidebar-group-caret" aria-hidden="true"></i>
+    </button>
+    <ul class="admin-sidebar-list" role="list" data-sidebar-group-list{% if not group.has_active %} hidden{% endif %}>
         {% for item in group.items %}
             {% include 'components/admin/sidebar-item.twig' with { item: item } only %}
         {% endfor %}

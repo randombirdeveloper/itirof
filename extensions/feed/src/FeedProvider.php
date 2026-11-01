@@ -101,7 +101,7 @@ final class FeedProvider implements ExtensionProviderInterface
                     routeName: FeedRoute::ADMIN_INDEX,
                     labelKey: FeedLang::ADMIN_NAV_LABEL->value,
                     iconClass: FeedIcon::FEED->value,
-                    group: AdminNavGroup::EXTENSIONS,
+                    group: AdminNavGroup::SYSTEM,
                     order: 33,
                     permission: FeedPermission::VIEW,
                     extensionNamespace: self::EXTENSION_NAMESPACE,

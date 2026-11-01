@@ -22,6 +22,7 @@ use App\Contracts\LoggerFactoryInterface;
 use App\Contracts\RouterInterface;
 use App\Contracts\SeoInterface;
 use App\Contracts\ServiceProviderInterface;
+use App\Contracts\SiteSettingServiceInterface;
 use App\Contracts\ThemeComponentRegistryInterface;
 use App\Contracts\ThemePreferenceServiceInterface;
 use App\Contracts\TranslatorInterface;
@@ -52,6 +53,7 @@ use App\Http\Routing\Router;
 use App\I18n\LocaleResolver;
 use App\I18n\Translator;
 use App\Logging\LoggerFactory;
+use App\Services\Admin\SiteSettingService;
 use App\Services\ThemePreferenceService;
 use App\Support\Formatter;
 use App\Support\LocalizedDate;
@@ -113,6 +115,8 @@ final class ViewServiceProvider implements ServiceProviderInterface
         $container->singleton(ThemeManager::class);
         $container->singleton(ThemePreferenceService::class);
         $container->singleton(ThemePreferenceServiceInterface::class, ThemePreferenceService::class);
+        $container->singleton(SiteSettingService::class);
+        $container->singleton(SiteSettingServiceInterface::class, SiteSettingService::class);
         $container->singleton(ThemeComponentRegistry::class);
         $container->singleton(ThemeComponentRegistryInterface::class, ThemeComponentRegistry::class);
         $container->singleton(ExtensionRegistrar::class);
@@ -185,6 +189,12 @@ final class ViewServiceProvider implements ServiceProviderInterface
                         ]);
                     }
                 }
+                if ($container->has(SiteSettingServiceInterface::class)) {
+                    $siteSettings = $container->get(SiteSettingServiceInterface::class);
+                    if ($siteSettings instanceof SiteSettingServiceInterface) {
+                        $twig->setSiteSettingsProvider(static fn(): array => $siteSettings->all());
+                    }
+                }
             }
         }
 
@@ -239,8 +249,9 @@ final class ViewServiceProvider implements ServiceProviderInterface
         }
 
         $nav->register(new AdminNavItem('core.dashboard', AdminPageName::DASHBOARD, RouteName::ADMIN_DASHBOARD, AdminPageName::DASHBOARD->label(), AdminPageName::DASHBOARD->icon()->value, AdminNavGroup::OVERVIEW, 10, PermissionKey::ADMIN_ACCESS));
-        $nav->register(new AdminNavItem('core.extensions', AdminPageName::EXTENSIONS, RouteName::ADMIN_EXTENSIONS, AdminPageName::EXTENSIONS->label(), AdminPageName::EXTENSIONS->icon()->value, AdminNavGroup::EXTENSIONS, 10, PermissionKey::EXTENSION_MANAGE));
-        $nav->register(new AdminNavItem('core.themes', AdminPageName::THEMES, RouteName::ADMIN_THEMES, AdminPageName::THEMES->label(), AdminPageName::THEMES->icon()->value, AdminNavGroup::EXTENSIONS, 20, PermissionKey::THEME_MANAGE));
+        $nav->register(new AdminNavItem('core.settings', AdminPageName::SETTINGS, RouteName::ADMIN_SETTINGS, AdminPageName::SETTINGS->label(), AdminPageName::SETTINGS->icon()->value, AdminNavGroup::SYSTEM, 5, PermissionKey::SYSTEM_MANAGE));
+        $nav->register(new AdminNavItem('core.themes', AdminPageName::THEMES, RouteName::ADMIN_THEMES, AdminPageName::THEMES->label(), AdminPageName::THEMES->icon()->value, AdminNavGroup::SYSTEM, 10, PermissionKey::THEME_MANAGE));
+        $nav->register(new AdminNavItem('core.extensions', AdminPageName::EXTENSIONS, RouteName::ADMIN_EXTENSIONS, AdminPageName::EXTENSIONS->label(), AdminPageName::EXTENSIONS->icon()->value, AdminNavGroup::SYSTEM, 20, PermissionKey::EXTENSION_MANAGE));
         $nav->register(new AdminNavItem('core.users', AdminPageName::USERS, RouteName::ADMIN_USERS, AdminPageName::USERS->label(), AdminPageName::USERS->icon()->value, AdminNavGroup::ACCESS, 10, PermissionKey::USER_VIEW));
         $nav->register(new AdminNavItem('core.roles', AdminPageName::ROLES, RouteName::ADMIN_ROLES, AdminPageName::ROLES->label(), AdminPageName::ROLES->icon()->value, AdminNavGroup::ACCESS, 20, PermissionKey::ROLE_MANAGE));
         $nav->register(new AdminNavItem('core.audit_logs', AdminPageName::AUDIT_LOGS, RouteName::ADMIN_AUDIT_LOGS, AdminPageName::AUDIT_LOGS->label(), AdminPageName::AUDIT_LOGS->icon()->value, AdminNavGroup::ACCESS, 30, PermissionKey::AUDIT_VIEW));

@@ -86,7 +86,7 @@ final class AskboxProvider implements ExtensionProviderInterface
                     routeName: AskboxRoute::ADMIN_INDEX,
                     labelKey: AskboxLang::ADMIN_NAV_LABEL->value,
                     iconClass: AskboxRoute::ADMIN_INDEX->icon(),
-                    group: AdminNavGroup::CONTENT,
+                    group: AdminNavGroup::COMMUNITY,
                     order: 28,
                     permission: AskboxPermission::VIEW,
                     extensionNamespace: self::EXTENSION_NAMESPACE,

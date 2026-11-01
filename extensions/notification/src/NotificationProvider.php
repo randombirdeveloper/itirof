@@ -101,7 +101,7 @@ final class NotificationProvider implements ExtensionProviderInterface
                     routeName: NotificationRoute::ADMIN_INDEX,
                     labelKey: NotificationLang::ADMIN_NAV_LABEL->value,
                     iconClass: NotificationRoute::ADMIN_INDEX->icon(),
-                    group: AdminNavGroup::CONTENT,
+                    group: AdminNavGroup::MODERATION,
                     order: 27,
                     permission: NotificationPermission::VIEW,
                     extensionNamespace: self::EXTENSION_NAMESPACE,

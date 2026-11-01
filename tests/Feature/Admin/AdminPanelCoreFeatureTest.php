@@ -167,9 +167,9 @@ final class AdminPanelCoreFeatureTest extends TestCase
         $trDash = $this->get('/tr/yonetim/panel');
         self::assertSame(HttpStatus::OK->value, $trDash->getStatusCode());
         $trDashHtml = (string) $trDash->getBody();
-        self::assertStringContainsString('data-sidebar-set="expanded"', $trDashHtml);
-        self::assertStringContainsString('data-sidebar-set="icons"', $trDashHtml);
-        self::assertStringContainsString('data-sidebar-set="collapsed"', $trDashHtml);
+        self::assertStringContainsString('data-sidebar-cycle', $trDashHtml);
+        self::assertStringContainsString('data-admin-sidebar', $trDashHtml);
+        self::assertStringContainsString('data-sidebar-state="expanded"', $trDashHtml);
         self::assertStringContainsString('data-set-theme="ocean"', $trDashHtml);
         self::assertStringContainsString('data-set-accent="crimson"', $trDashHtml);
 

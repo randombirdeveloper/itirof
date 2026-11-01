@@ -13,7 +13,8 @@
     ],
     "js": [
       "modules/AdminSidebar.js",
-      "modules/AdminRoleEditor.js"
+      "modules/AdminRoleEditor.js",
+      "modules/AdminTableSystem.js"
     ]
   },
   "translations": "resources/lang",

@@ -101,8 +101,11 @@ enum LangKey: string
 
     case ADMIN_NAV_GROUP_OVERVIEW = 'enums.admin_nav_group.overview';
     case ADMIN_NAV_GROUP_CONTENT = 'enums.admin_nav_group.content';
-    case ADMIN_NAV_GROUP_EXTENSIONS = 'enums.admin_nav_group.extensions';
+    case ADMIN_NAV_GROUP_COMMUNITY = 'enums.admin_nav_group.community';
+    case ADMIN_NAV_GROUP_MODERATION = 'enums.admin_nav_group.moderation';
     case ADMIN_NAV_GROUP_ACCESS = 'enums.admin_nav_group.access';
+    case ADMIN_NAV_GROUP_SYSTEM = 'enums.admin_nav_group.system';
+    case ADMIN_NAV_GROUP_EXTENSIONS = 'enums.admin_nav_group.extensions';
 
     case ADMIN_PAGE_DASHBOARD = 'enums.admin_page_name.dashboard';
     case ADMIN_PAGE_EXTENSIONS = 'enums.admin_page_name.extensions';
@@ -110,6 +113,7 @@ enum LangKey: string
     case ADMIN_PAGE_USERS = 'enums.admin_page_name.users';
     case ADMIN_PAGE_ROLES = 'enums.admin_page_name.roles';
     case ADMIN_PAGE_AUDIT_LOGS = 'enums.admin_page_name.audit_logs';
+    case ADMIN_PAGE_SETTINGS = 'enums.admin_page_name.settings';
     case ADMIN_PAGE_LOGIN = 'enums.admin_page_name.login';
     case SCREENING_ALLOWED = 'enums.screening_decision.allowed';
     case SCREENING_FLAGGED = 'enums.screening_decision.flagged';
@@ -178,6 +182,8 @@ enum LangKey: string
     case ROUTE_ADMIN_ROLE_UPDATE = 'routes.admin.roles.update';
     case ROUTE_ADMIN_ROLE_DELETE = 'routes.admin.roles.delete';
     case ROUTE_ADMIN_AUDIT_LOGS = 'routes.admin.audit_logs';
+    case ROUTE_ADMIN_SETTINGS = 'routes.admin.settings';
+    case ROUTE_ADMIN_SETTINGS_UPDATE = 'routes.admin.settings.update';
     case ROUTE_ADMIN_LOGIN = 'routes.admin.login';
     case ROUTE_ADMIN_LOGIN_ACTION = 'routes.admin.login.action';
     case ROUTE_ADMIN_LOGOUT = 'routes.admin.logout';
@@ -212,6 +218,7 @@ enum LangKey: string
     case ADMIN_THEME_ACTIVATE = 'common.admin.theme_activate';
     case ADMIN_THEME_ACTIVE = 'common.admin.theme_active';
     case ADMIN_SAVE = 'common.admin.save';
+    case MSG_SETTINGS_SAVED = 'common.msg.settings_saved';
     case ADMIN_FILTER = 'common.admin.filter';
     case ADMIN_LOGIN_TITLE = 'common.admin.login_title';
     case ADMIN_LOGIN_SUBTITLE = 'common.admin.login_subtitle';

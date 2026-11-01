@@ -78,7 +78,24 @@ final readonly class InstallService
 
     public function isInstalled(): bool
     {
-        return $this->fileLoader->exists($this->lockFilePath()) && $this->safeUserCount() > 0;
+        if ($this->fileLoader->exists($this->lockFilePath())) {
+            return $this->safeUserCount() > 0;
+        }
+
+        if ($this->safeUserCount() > 0) {
+            $firstUser = null;
+            try {
+                $firstUser = $this->users->findById(1);
+            } catch (Throwable $exception) {
+                $this->errorHandler?->report($exception);
+            }
+            $email = $firstUser?->email() ?? 'admin@system.local';
+            $this->writeInstallLock([], $email);
+
+            return true;
+        }
+
+        return false;
     }
 
     public function wizardViewData(Locale $locale = Locale::TR): array

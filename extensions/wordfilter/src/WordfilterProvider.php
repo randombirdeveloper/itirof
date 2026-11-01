@@ -88,7 +88,7 @@ final class WordfilterProvider implements ExtensionProviderInterface
                     routeName: WordfilterRoute::ADMIN_INDEX,
                     labelKey: WordfilterLang::ADMIN_NAV_LABEL->value,
                     iconClass: WordfilterRoute::ADMIN_INDEX->icon(),
-                    group: AdminNavGroup::CONTENT,
+                    group: AdminNavGroup::MODERATION,
                     order: 28,
                     permission: WordfilterPermission::VIEW,
                     extensionNamespace: self::EXTENSION_NAMESPACE,

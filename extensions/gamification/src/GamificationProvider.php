@@ -89,7 +89,7 @@ final class GamificationProvider implements ExtensionProviderInterface
                     routeName: GamificationRoute::ADMIN_INDEX,
                     labelKey: GamificationLang::ADMIN_NAV_LABEL->value,
                     iconClass: GamificationRoute::ADMIN_INDEX->icon(),
-                    group: AdminNavGroup::CONTENT,
+                    group: AdminNavGroup::COMMUNITY,
                     order: 29,
                     permission: GamificationPermission::VIEW,
                     extensionNamespace: self::EXTENSION_NAMESPACE,

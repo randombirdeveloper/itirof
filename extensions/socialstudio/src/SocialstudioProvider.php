@@ -86,7 +86,7 @@ final class SocialstudioProvider implements ExtensionProviderInterface
                     routeName: SocialstudioRoute::ADMIN_INDEX,
                     labelKey: SocialstudioLang::ADMIN_NAV_LABEL->value,
                     iconClass: SocialstudioRoute::ADMIN_INDEX->icon(),
-                    group: AdminNavGroup::CONTENT,
+                    group: AdminNavGroup::COMMUNITY,
                     order: 31,
                     permission: SocialstudioPermission::VIEW,
                     extensionNamespace: self::EXTENSION_NAMESPACE,

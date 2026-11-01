@@ -35,10 +35,7 @@
     </section>
 
     <div data-admin-view-panel="settings" hidden>
-        {% embed 'components/admin/panel-card.twig' with {
-            title: t('ext.franchise.setup_title'),
-            icon: 'fa-solid fa-sliders'
-        } %}
+        {% embed 'components/admin/panel-card.twig' with { title: t('ext.franchise.setup_title'), icon: 'fa-solid fa-sliders' } %}
             {% block panel_body %}
                 <p class="text-muted">{{ t('ext.franchise.setup_prompt') }}</p>
                 <form method="post" action="{{ route('ext.franchise.admin.setup') }}" class="admin-form">
@@ -54,10 +51,7 @@
     </div>
 
     <div data-admin-view-panel="create" hidden>
-        {% embed 'components/admin/panel-card.twig' with {
-            title: t('ext.franchise.create_site_title'),
-            icon: 'fa-solid fa-plus'
-        } %}
+        {% embed 'components/admin/panel-card.twig' with { title: t('ext.franchise.create_site_title'), icon: 'fa-solid fa-plus' } %}
             {% block panel_body %}
                 <form method="post" action="{{ route('ext.franchise.admin.site_store') }}" class="admin-form">
                     {{ csrf() }}
@@ -73,56 +67,7 @@
     </div>
 
     <div data-admin-view-panel="list">
-        {% embed 'components/admin/panel-card.twig' with {
-            title: t('ext.franchise.sites_list_title'),
-            icon: 'fa-solid fa-sitemap'
-        } %}
-            {% block panel_body %}
-                {% embed 'components/admin/data-table.twig' with {
-                    headers: [
-                        t('ext.franchise.col_id'),
-                        t('ext.franchise.subdomain_label'),
-                        t('ext.franchise.title_label'),
-                        t('ext.franchise.col_prefix'),
-                        t('ext.franchise.owner_email_label'),
-                        t('ext.franchise.col_status'),
-                        t('ext.franchise.col_actions')
-                    ],
-                    rows: sites|default([])
-                } %}
-                    {% block table_rows %}
-                        {% for site in sites|default([]) %}
-                        <tr>
-                            <td>#{{ site.id }}</td>
-                            <td><code>{{ site.fqdn }}</code></td>
-                            <td>{{ site.title }}</td>
-                            <td><code>{{ site.table_prefix }}</code></td>
-                            <td>{{ site.owner_email }}</td>
-                            <td><span class="badge">{{ t(site.status_label) }}</span></td>
-                            <td>
-                                <div class="admin-inline-actions">
-                                    <button type="button" class="btn btn-sm btn-secondary" data-admin-edit-open="site-{{ site.id }}">
-                                        <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>
-                                        <span>{{ t('common.edit') }}</span>
-                                    </button>
-                                    <form method="post" action="{{ route('ext.franchise.admin.sso') }}" class="inline-form">
-                                        {{ csrf() }}
-                                        {{ ui_input({type: 'hidden', name: 'site_id', value: site.id}) }}
-                                        {{ ui_button({label: t('ext.franchise.manage_sso'), type: 'submit', variant: 'primary', size: 'sm', icon: 'fa-solid fa-key'}) }}
-                                    </form>
-                                    <form method="post" action="{{ route('ext.franchise.admin.site_delete') }}" class="inline-form">
-                                        {{ csrf() }}
-                                        {{ ui_input({type: 'hidden', name: 'site_id', value: site.id}) }}
-                                        {{ ui_button({label: t('ext.franchise.delete_btn'), type: 'submit', variant: 'danger', size: 'sm', icon: 'fa-solid fa-trash'}) }}
-                                    </form>
-                                </div>
-                            </td>
-                        </tr>
-                        {% endfor %}
-                    {% endblock %}
-                {% endembed %}
-            {% endblock %}
-        {% endembed %}
+        {% include 'partials/franchise-sites-table.twig' %}
     </div>
 
     <section class="card" data-admin-view-panel="edit" hidden>
@@ -169,64 +114,7 @@
     </section>
 
     <div data-admin-view-panel="applications" hidden>
-        {% embed 'components/admin/panel-card.twig' with {
-            title: t('ext.franchise.applications_title'),
-            icon: 'fa-solid fa-inbox'
-        } %}
-            {% block panel_body %}
-                {% embed 'components/admin/data-table.twig' with {
-                    headers: [
-                        t('ext.franchise.col_id'),
-                        t('ext.franchise.subdomain_label'),
-                        t('ext.franchise.title_label'),
-                        t('ext.franchise.applicant_email_label'),
-                        t('ext.franchise.col_status'),
-                        t('ext.franchise.col_actions')
-                    ],
-                    rows: applications|default([])
-                } %}
-                    {% block table_rows %}
-                        {% for app in applications|default([]) %}
-                        <tr>
-                            <td>#{{ app.id }}</td>
-                            <td><code>{{ app.subdomain }}</code></td>
-                            <td>
-                                <strong>{{ app.title }}</strong>
-                                {% if app.message|default('') != '' %}
-                                    <div class="text-muted">{{ app.message }}</div>
-                                {% endif %}
-                            </td>
-                            <td>{{ app.applicant_name|default('') }} ({{ app.applicant_email }})</td>
-                            <td><span class="badge">{{ t(app.status_label) }}</span></td>
-                            <td>
-                                <div class="admin-inline-actions">
-                                    {% if app.status == 'pending' %}
-                                    <form method="post" action="{{ route('ext.franchise.admin.application_review') }}" class="inline-form">
-                                        {{ csrf() }}
-                                        {{ ui_input({type: 'hidden', name: 'application_id', value: app.id}) }}
-                                        {{ ui_input({type: 'hidden', name: 'decision', value: 'approved'}) }}
-                                        {{ ui_button({label: t('ext.franchise.approve_btn'), type: 'submit', variant: 'primary', size: 'sm'}) }}
-                                    </form>
-                                    <form method="post" action="{{ route('ext.franchise.admin.application_review') }}" class="inline-form">
-                                        {{ csrf() }}
-                                        {{ ui_input({type: 'hidden', name: 'application_id', value: app.id}) }}
-                                        {{ ui_input({type: 'hidden', name: 'decision', value: 'rejected'}) }}
-                                        {{ ui_button({label: t('ext.franchise.reject_btn'), type: 'submit', variant: 'ghost', size: 'sm'}) }}
-                                    </form>
-                                    {% endif %}
-                                    <form method="post" action="{{ route('ext.franchise.admin.application_delete') }}" class="inline-form">
-                                        {{ csrf() }}
-                                        {{ ui_input({type: 'hidden', name: 'application_id', value: app.id}) }}
-                                        {{ ui_button({label: t('ext.franchise.delete_btn'), type: 'submit', variant: 'danger', size: 'sm', icon: 'fa-solid fa-trash'}) }}
-                                    </form>
-                                </div>
-                            </td>
-                        </tr>
-                        {% endfor %}
-                    {% endblock %}
-                {% endembed %}
-            {% endblock %}
-        {% endembed %}
+        {% include 'partials/franchise-apps-table.twig' %}
     </div>
 </div>
 {% endblock %}

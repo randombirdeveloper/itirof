@@ -12,6 +12,7 @@ enum AdminPageName: string
     case USERS = 'admin.users';
     case ROLES = 'admin.roles';
     case AUDIT_LOGS = 'admin.audit_logs';
+    case SETTINGS = 'admin.settings';
     case LOGIN = 'admin.login';
 
     public function label(): string
@@ -23,6 +24,7 @@ enum AdminPageName: string
             self::USERS => LangKey::ADMIN_PAGE_USERS->value,
             self::ROLES => LangKey::ADMIN_PAGE_ROLES->value,
             self::AUDIT_LOGS => LangKey::ADMIN_PAGE_AUDIT_LOGS->value,
+            self::SETTINGS => LangKey::ADMIN_PAGE_SETTINGS->value,
             self::LOGIN => LangKey::ADMIN_PAGE_LOGIN->value,
         };
     }
@@ -36,6 +38,7 @@ enum AdminPageName: string
             self::USERS => AdminIcon::USERS,
             self::ROLES => AdminIcon::ROLES,
             self::AUDIT_LOGS => AdminIcon::AUDIT_LOGS,
+            self::SETTINGS => AdminIcon::ACTION_SETTINGS,
             self::LOGIN => AdminIcon::LOGIN,
         };
     }

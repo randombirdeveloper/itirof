@@ -85,7 +85,7 @@ final class CampusboardProvider implements ExtensionProviderInterface
                     routeName: CampusboardRoute::ADMIN_INDEX,
                     labelKey: CampusboardLang::ADMIN_NAV_LABEL->value,
                     iconClass: CampusboardRoute::ADMIN_INDEX->icon(),
-                    group: AdminNavGroup::CONTENT,
+                    group: AdminNavGroup::COMMUNITY,
                     order: 30,
                     permission: CampusboardPermission::VIEW,
                     extensionNamespace: self::EXTENSION_NAMESPACE,

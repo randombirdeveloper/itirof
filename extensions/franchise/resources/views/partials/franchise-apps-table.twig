@@ -1,0 +1,139 @@
+<div class="admin-table-system" data-module="AdminTableSystem" data-admin-table-system="applications" data-view-mode="table">
+    <div class="admin-table-toolbar">
+        <div class="admin-table-filters">
+            {{ ui_input({type: 'search', name: 'apps_search', placeholder: t('theme.admin.search_placeholder'), class: 'admin-toolbar-search', data: {'table-search': 'true'}}) }}
+            <span class="admin-table-count" data-table-count>{{ applications|default([])|length }} / {{ applications|default([])|length }}</span>
+        </div>
+        <div class="admin-table-toolbar-right">
+            <div class="admin-view-mode-toggle" role="group">
+                <button type="button" class="btn btn-sm btn-ghost is-active" data-view-mode-btn="table" title="{{ t('theme.admin.view_mode_table') }}">
+                    <i class="fa-solid fa-table-list" aria-hidden="true"></i>
+                    <span class="hide-mobile">{{ t('theme.admin.view_mode_table') }}</span>
+                </button>
+                <button type="button" class="btn btn-sm btn-ghost" data-view-mode-btn="cards" title="{{ t('theme.admin.view_mode_cards') }}">
+                    <i class="fa-solid fa-grip" aria-hidden="true"></i>
+                    <span class="hide-mobile">{{ t('theme.admin.view_mode_cards') }}</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="admin-bulk-bar" data-admin-bulk-bar hidden>
+        <div class="admin-bulk-info">
+            <i class="fa-solid fa-circle-check text-primary" aria-hidden="true"></i>
+            <span><strong data-bulk-selected-count>0</strong> {{ t('theme.admin.bulk_actions') }}</span>
+        </div>
+        <div class="admin-bulk-actions">
+            <button type="button" class="btn btn-sm btn-danger" data-bulk-delete data-confirm-text="{{ t('theme.admin.confirm_delete_message') }}">
+                <i class="fa-solid fa-trash" aria-hidden="true"></i>
+                <span>{{ t('theme.admin.bulk_delete') }}</span>
+            </button>
+            <button type="button" class="btn btn-sm btn-ghost" data-bulk-deselect>
+                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                <span>{{ t('theme.admin.deselect_all') }}</span>
+            </button>
+        </div>
+    </div>
+
+    <div class="admin-table-view admin-table-wrap">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th class="admin-table-check-col">{{ ui_checkbox({name: 'select_all_apps', data: {'select-all': 'true'}}) }}</th>
+                    <th>{{ t('ext.franchise.col_id') }}</th>
+                    <th>{{ t('ext.franchise.subdomain_label') }}</th>
+                    <th>{{ t('ext.franchise.title_label') }}</th>
+                    <th>{{ t('ext.franchise.applicant_email_label') }}</th>
+                    <th>{{ t('ext.franchise.col_status') }}</th>
+                    <th>{{ t('ext.franchise.col_actions') }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for app in applications|default([]) %}
+                <tr data-table-item="app-{{ app.id }}" data-filter-status="{{ app.status }}" data-filter-text="{{ (app.id ~ ' ' ~ app.subdomain ~ ' ' ~ app.title ~ ' ' ~ app.applicant_email ~ ' ' ~ app.status)|lower }}">
+                    <td>{{ ui_checkbox({name: 'selected_apps[]', value: app.id, data: {'item-select': app.id}}) }}</td>
+                    <td>#{{ app.id }}</td>
+                    <td><code>{{ app.subdomain }}</code></td>
+                    <td>
+                        <strong>{{ app.title }}</strong>
+                        {% if app.message|default('') != '' %}<div class="text-muted">{{ app.message }}</div>{% endif %}
+                    </td>
+                    <td>{{ app.applicant_name|default('') }} ({{ app.applicant_email }})</td>
+                    <td><span class="badge status-badge status-{{ app.status }}">{{ t(app.status_label) }}</span></td>
+                    <td>
+                        <div class="admin-inline-actions">
+                            {% if app.status == 'pending' %}
+                            <form method="post" action="{{ route('ext.franchise.admin.application_review') }}" class="inline-form">
+                                {{ csrf() }}
+                                {{ ui_input({type: 'hidden', name: 'application_id', value: app.id}) }}
+                                {{ ui_input({type: 'hidden', name: 'decision', value: 'approved'}) }}
+                                {{ ui_button({label: t('ext.franchise.approve_btn'), type: 'submit', variant: 'primary', size: 'sm'}) }}
+                            </form>
+                            <form method="post" action="{{ route('ext.franchise.admin.application_review') }}" class="inline-form">
+                                {{ csrf() }}
+                                {{ ui_input({type: 'hidden', name: 'application_id', value: app.id}) }}
+                                {{ ui_input({type: 'hidden', name: 'decision', value: 'rejected'}) }}
+                                {{ ui_button({label: t('ext.franchise.reject_btn'), type: 'submit', variant: 'ghost', size: 'sm'}) }}
+                            </form>
+                            {% endif %}
+                            <form method="post" action="{{ route('ext.franchise.admin.application_delete') }}" class="inline-form">
+                                {{ csrf() }}
+                                {{ ui_input({type: 'hidden', name: 'application_id', value: app.id}) }}
+                                {{ ui_button({label: t('ext.franchise.delete_btn'), type: 'submit', variant: 'danger', size: 'sm', icon: 'fa-solid fa-trash'}) }}
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="admin-cards-view">
+        <div class="admin-cards-grid">
+            {% for app in applications|default([]) %}
+            <div class="admin-data-card" data-table-item="app-{{ app.id }}" data-filter-status="{{ app.status }}" data-filter-text="{{ (app.id ~ ' ' ~ app.subdomain ~ ' ' ~ app.title ~ ' ' ~ app.applicant_email ~ ' ' ~ app.status)|lower }}">
+                <div class="admin-data-card-header">
+                    <div class="cluster-row">
+                        {{ ui_checkbox({name: 'selected_app_cards[]', value: app.id, data: {'item-select': app.id}}) }}
+                        <span class="serial-badge">#{{ app.id }}</span>
+                    </div>
+                    <span class="badge status-badge status-{{ app.status }}">{{ t(app.status_label) }}</span>
+                </div>
+                <div class="admin-data-card-body">
+                    <strong>{{ app.title }}</strong>
+                    <div><code>{{ app.subdomain }}</code></div>
+                    <div class="text-muted">{{ app.applicant_name|default('') }} ({{ app.applicant_email }})</div>
+                    {% if app.message|default('') != '' %}<div class="text-muted">{{ app.message }}</div>{% endif %}
+                </div>
+                <div class="admin-data-card-footer">
+                    {% if app.status == 'pending' %}
+                    <form method="post" action="{{ route('ext.franchise.admin.application_review') }}" class="inline-form">
+                        {{ csrf() }}
+                        {{ ui_input({type: 'hidden', name: 'application_id', value: app.id}) }}
+                        {{ ui_input({type: 'hidden', name: 'decision', value: 'approved'}) }}
+                        {{ ui_button({label: t('ext.franchise.approve_btn'), type: 'submit', variant: 'primary', size: 'sm'}) }}
+                    </form>
+                    <form method="post" action="{{ route('ext.franchise.admin.application_review') }}" class="inline-form">
+                        {{ csrf() }}
+                        {{ ui_input({type: 'hidden', name: 'application_id', value: app.id}) }}
+                        {{ ui_input({type: 'hidden', name: 'decision', value: 'rejected'}) }}
+                        {{ ui_button({label: t('ext.franchise.reject_btn'), type: 'submit', variant: 'ghost', size: 'sm'}) }}
+                    </form>
+                    {% endif %}
+                    <form method="post" action="{{ route('ext.franchise.admin.application_delete') }}" class="inline-form">
+                        {{ csrf() }}
+                        {{ ui_input({type: 'hidden', name: 'application_id', value: app.id}) }}
+                        {{ ui_button({label: t('ext.franchise.delete_btn'), type: 'submit', variant: 'danger', size: 'sm', icon: 'fa-solid fa-trash'}) }}
+                    </form>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="admin-empty-state" data-table-empty hidden>
+        <i class="fa-solid fa-inbox" aria-hidden="true"></i>
+        <p>{{ t('common.admin.empty_state') }}</p>
+    </div>
+</div>

@@ -15,6 +15,7 @@ use App\Controllers\Admin\AdminAccessController;
 use App\Controllers\Admin\AdminAuthController;
 use App\Controllers\Admin\AdminDashboardController;
 use App\Controllers\Admin\AdminExtensionController;
+use App\Controllers\Admin\AdminSettingsController;
 use App\Controllers\Admin\AdminThemeController;
 use App\Controllers\AuthController;
 use App\Controllers\InstallController;
@@ -140,6 +141,8 @@ final class HttpServiceProvider implements ServiceProviderInterface
             [RouteName::ADMIN_ROLE_DELETE, HttpMethod::POST, LangKey::ROUTE_ADMIN_ROLE_DELETE, AdminAccessController::class, 'deleteRole', PermissionKey::ROLE_MANAGE->value, AdminPageName::ROLES->value, []],
             [RouteName::ADMIN_ROLE_PERMISSIONS, HttpMethod::POST, LangKey::ROUTE_ADMIN_ROLE_PERMISSIONS, AdminAccessController::class, 'updateRolePermissions', PermissionKey::ROLE_MANAGE->value, AdminPageName::ROLES->value, []],
             [RouteName::ADMIN_AUDIT_LOGS, HttpMethod::GET, LangKey::ROUTE_ADMIN_AUDIT_LOGS, AdminAccessController::class, 'auditLogs', PermissionKey::AUDIT_VIEW->value, AdminPageName::AUDIT_LOGS->value, []],
+            [RouteName::ADMIN_SETTINGS, HttpMethod::GET, LangKey::ROUTE_ADMIN_SETTINGS, AdminSettingsController::class, 'index', PermissionKey::SYSTEM_MANAGE->value, AdminPageName::SETTINGS->value, []],
+            [RouteName::ADMIN_SETTINGS_UPDATE, HttpMethod::POST, LangKey::ROUTE_ADMIN_SETTINGS_UPDATE, AdminSettingsController::class, 'update', PermissionKey::SYSTEM_MANAGE->value, AdminPageName::SETTINGS->value, []],
         ];
 
         foreach ($routes as [$name, $method, $slugKey, $controller, $action, $permission, $pageName, $constraints]) {

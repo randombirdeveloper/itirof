@@ -25,6 +25,7 @@ return [
     'common.admin.theme_activate' => 'Temayı Etkinleştir',
     'common.admin.theme_active' => 'Aktif Tema',
     'common.admin.save' => 'Değişiklikleri Kaydet',
+    'common.msg.settings_saved' => 'Sistem ve site yapılandırma ayarları başarıyla kaydedildi.',
     'common.admin.filter' => 'Filtrele',
     'common.admin.login_title' => 'Yönetim Merkezi Girişi',
     'common.admin.login_subtitle' => 'Platform yönetimine erişmek için yetkili yönetici hesabınızla oturum açın.',

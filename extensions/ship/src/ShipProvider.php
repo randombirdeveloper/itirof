@@ -91,7 +91,7 @@ final class ShipProvider implements ExtensionProviderInterface
                     routeName: ShipRoute::ADMIN_INDEX,
                     labelKey: ShipLang::ADMIN_NAV_LABEL->value,
                     iconClass: ShipRoute::ADMIN_INDEX->icon(),
-                    group: AdminNavGroup::CONTENT,
+                    group: AdminNavGroup::COMMUNITY,
                     order: 24,
                     permission: ShipPermission::VIEW,
                     extensionNamespace: self::EXTENSION_NAMESPACE,

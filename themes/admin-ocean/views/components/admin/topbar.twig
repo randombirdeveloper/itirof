@@ -5,16 +5,24 @@
         </button>
         <a href="{{ route('admin.dashboard') }}" class="brand-link">
             <span class="anim-fa-brand"><i class="fa-solid fa-water" aria-hidden="true"></i></span>
-            <span class="brand-name">{{ t('theme.shell.brand_name') }}</span>
+            <span class="brand-name">{{ logo_text|default(settings['site.logo_text']|default(settings['site.name']|default(t('theme.shell.brand_name')))) }}</span>
             <span class="admin-brand-badge">{{ t('theme.ocean.edition_badge') }}</span>
         </a>
+        {% if demo_mode|default(settings.demo_mode|default(false)) %}
+            <span class="admin-badge admin-badge-warning hide-mobile" title="{{ t('theme.admin.demo_mode_active') }}">
+                <i class="fa-solid fa-flask" aria-hidden="true"></i>
+                <span>{{ t('theme.admin.demo_mode_badge') }}</span>
+            </span>
+        {% endif %}
     </div>
     <div class="admin-topbar-right">
-        {% set target_locale = (locale|default('en')) == 'en' ? 'tr' : 'en' %}
-        <a href="{{ switch_locale_url|default(route('admin.dashboard', {}, target_locale)) }}" class="btn btn-ghost btn-sm" aria-label="{{ target_locale|upper }}">
-            <i class="fa-solid fa-globe" aria-hidden="true"></i>
-            <span>{{ target_locale|upper }}</span>
-        </a>
+        {% if multilingual_enabled|default(settings.multilingual_enabled|default(true)) %}
+            {% set target_locale = (locale|default('en')) == 'en' ? 'tr' : 'en' %}
+            <a href="{{ switch_locale_url|default(route('admin.dashboard', {}, target_locale)) }}" class="btn btn-ghost btn-sm" aria-label="{{ target_locale|upper }}">
+                <i class="fa-solid fa-globe" aria-hidden="true"></i>
+                <span>{{ target_locale|upper }}</span>
+            </a>
+        {% endif %}
         <button type="button" class="btn btn-ghost btn-icon btn-sm" data-dialog-open="themeWidget" aria-label="{{ t('theme.shell.appearance') }}" title="{{ t('theme.shell.appearance') }}" aria-expanded="false">
             <i class="fa-solid fa-palette" aria-hidden="true"></i>
         </button>
@@ -22,14 +30,101 @@
             <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
             <span class="hide-mobile">{{ t('common.admin.view_site') }}</span>
         </a>
-        <form method="post" action="{{ route('admin.logout') }}" class="admin-inline-form">
-            {{ csrf() }}
-            {{ ui_button({
-                type: 'submit',
-                variant: 'ghost',
-                icon: 'fa-solid fa-right-from-bracket',
-                label: t('common.admin.logout_button')
-            }) }}
-        </form>
+        <div class="admin-dropdown-shell" data-admin-dropdown>
+            <button type="button" class="btn btn-ghost btn-icon btn-sm admin-notification-btn" data-admin-dropdown-toggle aria-expanded="false" aria-label="{{ t('theme.admin.notification_center') }}" title="{{ t('theme.admin.notification_center') }}">
+                <i class="fa-solid fa-bell" aria-hidden="true"></i>
+                {% if admin_appeals_count|default(0) > 0 %}
+                    <span class="admin-notification-badge">{{ admin_appeals_count > 99 ? '99+' : admin_appeals_count }}</span>
+                {% endif %}
+            </button>
+            <div class="admin-dropdown-menu admin-notification-menu" data-admin-dropdown-menu hidden>
+                <div class="admin-notification-header">
+                    <div class="admin-notification-title">
+                        <i class="fa-solid fa-flag text-primary" aria-hidden="true"></i>
+                        <strong>{{ t('theme.admin.notification_center') }}</strong>
+                    </div>
+                    {% if admin_appeals_count|default(0) > 0 %}
+                        <span class="admin-badge admin-badge-warning">{{ admin_appeals_count }} {{ t('theme.admin.bulk_actions') }}</span>
+                    {% endif %}
+                </div>
+                <div class="admin-notification-body">
+                    {% if admin_report_cases is defined and admin_report_cases is not empty %}
+                        <div class="admin-notification-items">
+                            {% for case in admin_report_cases %}
+                                <a href="{{ route('report.admin.index') }}" class="admin-notification-item">
+                                    <div class="admin-notification-icon">
+                                        <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+                                    </div>
+                                    <div class="admin-notification-info">
+                                        <div class="admin-notification-row">
+                                            <span class="admin-badge admin-badge-primary">{{ case.target_type }} #{{ case.target_id }}</span>
+                                            <span class="admin-notification-severity"><i class="fa-solid fa-bolt"></i> {{ case.max_severity }}/5</span>
+                                        </div>
+                                        <div class="admin-notification-title-text">{{ case.target_title|default(case.top_category) }}</div>
+                                        <div class="admin-notification-excerpt">{{ case.target_excerpt|default('Yeni itiraz / rapor kaydı') }}</div>
+                                    </div>
+                                </a>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="admin-notification-empty">
+                            <i class="fa-solid fa-shield-check" aria-hidden="true"></i>
+                            <p>{{ t('theme.admin.no_pending_appeals') }}</p>
+                        </div>
+                    {% endif %}
+                </div>
+                <div class="admin-notification-footer">
+                    <a href="{{ route('report.admin.index') }}" class="btn btn-secondary btn-sm w-100">
+                        <i class="fa-solid fa-flag" aria-hidden="true"></i>
+                        <span>{{ t('ext.report.admin.cases_title') }}</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="admin-dropdown-shell" data-admin-dropdown>
+            <button type="button" class="btn btn-ghost admin-user-btn" data-admin-dropdown-toggle aria-expanded="false" aria-label="{{ t('theme.admin.user_menu') }}">
+                <span class="admin-user-avatar">{{ (current_user.name|default('Admin')|slice(0, 1))|upper }}</span>
+                <span class="admin-user-name hide-mobile">{{ current_user.name|default('Admin') }}</span>
+                <i class="fa-solid fa-chevron-down admin-user-caret" aria-hidden="true"></i>
+            </button>
+            <div class="admin-dropdown-menu admin-user-menu" data-admin-dropdown-menu hidden>
+                <div class="admin-user-menu-header">
+                    <div class="admin-user-avatar-lg">{{ (current_user.name|default('Admin')|slice(0, 1))|upper }}</div>
+                    <div class="admin-user-info">
+                        <strong class="admin-user-name-title">{{ current_user.name|default('Admin') }}</strong>
+                        <span class="admin-user-email-text">{{ current_user.email|default('admin@itirof.local') }}</span>
+                        <span class="admin-badge admin-badge-primary">ADMIN</span>
+                    </div>
+                </div>
+                <div class="admin-dropdown-divider"></div>
+                <ul class="admin-dropdown-list">
+                    <li>
+                        <a href="{{ route('admin.users.index') }}" class="admin-dropdown-link">
+                            <i class="fa-solid fa-user" aria-hidden="true"></i>
+                            <span>{{ t('theme.admin.profile') }}</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ route('admin.settings') }}" class="admin-dropdown-link">
+                            <i class="fa-solid fa-gear" aria-hidden="true"></i>
+                            <span>{{ t('theme.admin.settings') }}</span>
+                        </a>
+                    </li>
+                </ul>
+                <div class="admin-dropdown-divider"></div>
+                <div class="admin-dropdown-footer">
+                    <form method="post" action="{{ route('admin.logout') }}" class="admin-logout-form">
+                        {{ csrf() }}
+                        {{ ui_button({
+                            type: 'submit',
+                            variant: 'ghost',
+                            icon: 'fa-solid fa-right-from-bracket',
+                            label: t('common.admin.logout_button'),
+                            class: 'admin-dropdown-link admin-logout-action'
+                        }) }}
+                    </form>
+                </div>
+            </div>
+        </div>
     </div>
 </header>

@@ -1,20 +1,4 @@
 <aside class="admin-sidebar" id="admin-sidebar" data-admin-sidebar data-sidebar-state="{{ sidebar_state|default('expanded') }}" aria-label="{{ sidebar_toggle_label|default('Admin Navigation') }}">
-    <div class="admin-sidebar-header">
-        <div class="admin-sidebar-state-switcher" role="group" aria-label="{{ sidebar_toggle_label|default('Toggle Sidebar') }}">
-            {% for state_opt in sidebar_states|default([]) %}
-                <button type="button" class="btn btn-ghost btn-sm admin-sidebar-state-btn{% if state_opt.active %} is-active{% endif %}" data-sidebar-set="{{ state_opt.value }}" aria-pressed="{{ state_opt.active ? 'true' : 'false' }}" title="{{ state_opt.label }}" aria-label="{{ state_opt.label }}">
-                    {% if state_opt.value == 'expanded' %}
-                        <i class="fa-solid fa-table-columns" aria-hidden="true"></i>
-                    {% elseif state_opt.value == 'icons' %}
-                        <i class="fa-solid fa-ellipsis-vertical" aria-hidden="true"></i>
-                    {% else %}
-                        <i class="fa-solid fa-bars-staggered" aria-hidden="true"></i>
-                    {% endif %}
-                    <span class="admin-sidebar-state-text">{{ state_opt.label }}</span>
-                </button>
-            {% endfor %}
-        </div>
-    </div>
     <nav class="admin-sidebar-nav">
         {% for group in groups|default([]) %}
             {% include 'components/admin/sidebar-group.twig' with { group: group } only %}

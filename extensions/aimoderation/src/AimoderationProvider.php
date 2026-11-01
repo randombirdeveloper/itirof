@@ -98,7 +98,7 @@ final class AimoderationProvider implements ExtensionProviderInterface
                     routeName: AimoderationRoute::ADMIN_INDEX,
                     labelKey: AimoderationLang::ADMIN_NAV_LABEL->value,
                     iconClass: AimoderationRoute::ADMIN_INDEX->icon(),
-                    group: AdminNavGroup::CONTENT,
+                    group: AdminNavGroup::MODERATION,
                     order: 29,
                     permission: AimoderationPermission::VIEW,
                     extensionNamespace: self::EXTENSION_NAMESPACE,

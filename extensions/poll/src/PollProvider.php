@@ -143,7 +143,7 @@ final class PollProvider implements ExtensionProviderInterface
                     routeName: PollRoute::ADMIN_INDEX,
                     labelKey: PollLang::UI_TITLE->value,
                     iconClass: PollRoute::ADMIN_INDEX->icon(),
-                    group: AdminNavGroup::CONTENT,
+                    group: AdminNavGroup::COMMUNITY,
                     order: 25,
                     permission: PollPermission::VIEW,
                     extensionNamespace: self::EXTENSION_NAMESPACE,

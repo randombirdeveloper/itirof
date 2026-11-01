@@ -114,7 +114,7 @@ final class PerformanceProvider implements ExtensionProviderInterface
                     routeName: PerformanceRoute::ADMIN_INDEX,
                     labelKey: PerformanceLang::ADMIN_NAV_LABEL->value,
                     iconClass: PerformanceRoute::ADMIN_INDEX->icon(),
-                    group: AdminNavGroup::EXTENSIONS,
+                    group: AdminNavGroup::SYSTEM,
                     order: 32,
                     permission: PerformancePermission::VIEW,
                     extensionNamespace: self::EXTENSION_NAMESPACE,

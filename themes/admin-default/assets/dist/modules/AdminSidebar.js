@@ -148,6 +148,61 @@ function initSweetConfirm(root) {
   }
 }
 
+function initDropdowns(root) {
+  const shells = Array.from(root.querySelectorAll("[data-admin-dropdown]"));
+  if (!shells.length) return;
+  const closeAll = (except) => {
+    shells.forEach((shell) => {
+      if (shell === except) return;
+      shell.classList.remove("is-open");
+      const toggle = shell.querySelector("[data-admin-dropdown-toggle]");
+      const menu = shell.querySelector("[data-admin-dropdown-menu]");
+      if (toggle) toggle.setAttribute("aria-expanded", "false");
+      if (menu) menu.hidden = true;
+    });
+  };
+  shells.forEach((shell) => {
+    const toggle = shell.querySelector("[data-admin-dropdown-toggle]");
+    const menu = shell.querySelector("[data-admin-dropdown-menu]");
+    if (!toggle || !menu) return;
+    toggle.addEventListener("click", (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      const isOpen = shell.classList.contains("is-open");
+      closeAll(shell);
+      const next = !isOpen;
+      shell.classList.toggle("is-open", next);
+      toggle.setAttribute("aria-expanded", next ? "true" : "false");
+      menu.hidden = !next;
+    });
+    menu.addEventListener("click", (event) => { event.stopPropagation(); });
+  });
+  document.addEventListener("click", (event) => {
+    if (event.target instanceof Element && event.target.closest("[data-admin-dropdown]")) return;
+    closeAll();
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") closeAll();
+  });
+}
+
+function initSidebarAccordions(root) {
+  const groups = Array.from(root.querySelectorAll("[data-admin-nav-group]"));
+  if (!groups.length) return;
+  groups.forEach((group) => {
+    const toggle = group.querySelector("[data-sidebar-group-toggle]");
+    const list = group.querySelector("[data-sidebar-group-list]");
+    if (!toggle || !list) return;
+    toggle.addEventListener("click", () => {
+      const isExpanded = toggle.getAttribute("aria-expanded") === "true";
+      const next = !isExpanded;
+      toggle.setAttribute("aria-expanded", next ? "true" : "false");
+      group.classList.toggle("is-open", next);
+      list.hidden = !next;
+    });
+  });
+}
+
 export function init(element) {
   if (!element || typeof document === "undefined") return;
   const storageKey = element.dataset.storageKey || "admin_sidebar_state";
@@ -172,7 +227,8 @@ export function init(element) {
   const applyState = (rawState) => {
     const state = normalizeState(rawState);
     element.setAttribute("data-sidebar-state", state);
-    if (sidebarEl) sidebarEl.setAttribute("data-sidebar-state", state);
+    const activeSidebar = sidebarEl || (element.matches("[data-admin-sidebar]") ? element : element.querySelector("[data-admin-sidebar]"));
+    if (activeSidebar) activeSidebar.setAttribute("data-sidebar-state", state);
     writeStorage(state);
     element.querySelectorAll("[data-sidebar-set]").forEach((btn) => {
       const isMatch = btn.getAttribute("data-sidebar-set") === state;
@@ -185,19 +241,49 @@ export function init(element) {
     });
   };
 
+  const cycleSidebar = () => {
+    const current = normalizeState(element.getAttribute("data-sidebar-state") || defaultState);
+    const nextIdx = (VALID_STATES.indexOf(current) + 1) % VALID_STATES.length;
+    applyState(VALID_STATES[nextIdx]);
+  };
+
   applyState(readStorage());
-  element.querySelectorAll("[data-sidebar-set]").forEach((btn) => {
-    btn.addEventListener("click", () => applyState(btn.getAttribute("data-sidebar-set") || defaultState));
+
+  element.addEventListener("click", (event) => {
+    const target = event.target instanceof Element ? event.target : null;
+    if (!target) return;
+
+    const cycleBtn = target.closest("[data-sidebar-cycle]");
+    if (cycleBtn && element.contains(cycleBtn)) {
+      event.preventDefault();
+      cycleSidebar();
+      return;
+    }
+
+    const setBtn = target.closest("[data-sidebar-set]");
+    if (setBtn && element.contains(setBtn)) {
+      event.preventDefault();
+      applyState(setBtn.getAttribute("data-sidebar-set") || defaultState);
+      return;
+    }
+
+    const backdrop = target.closest("[data-sidebar-backdrop]");
+    if (backdrop && element.contains(backdrop)) {
+      event.preventDefault();
+      applyState("collapsed");
+    }
   });
-  element.querySelectorAll("[data-sidebar-cycle]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const current = normalizeState(element.getAttribute("data-sidebar-state") || defaultState);
-      applyState(VALID_STATES[(VALID_STATES.indexOf(current) + 1) % VALID_STATES.length]);
-    });
-  });
-  element.querySelectorAll("[data-sidebar-backdrop]").forEach((backdrop) => {
-    backdrop.addEventListener("click", () => applyState("collapsed"));
+
+  document.querySelectorAll("[data-sidebar-cycle]").forEach((btn) => {
+    if (!element.contains(btn)) {
+      btn.addEventListener("click", (e) => {
+        e.preventDefault();
+        cycleSidebar();
+      });
+    }
   });
   initViewSwitchers(element);
   initSweetConfirm(element);
+  initDropdowns(element);
+  initSidebarAccordions(element);
 }
