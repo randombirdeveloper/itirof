@@ -255,6 +255,12 @@ final readonly class PollService
             'question' => $this->polls->resolveQuestion($poll, $locale),
             'description' => $this->polls->resolveDescription($poll, $locale),
             'badge_label' => $this->polls->resolveBadgeLabel($poll, $locale),
+            'question_tr' => $this->polls->resolveQuestion($poll, Locale::TR),
+            'question_en' => $this->polls->resolveQuestion($poll, Locale::EN),
+            'description_tr' => $this->polls->resolveDescription($poll, Locale::TR),
+            'description_en' => $this->polls->resolveDescription($poll, Locale::EN),
+            'badge_tr' => $this->polls->resolveBadgeLabel($poll, Locale::TR),
+            'badge_en' => $this->polls->resolveBadgeLabel($poll, Locale::EN),
             'voted_option_id' => $votedOptionId, 'options' => $optionItems, 'vote_url' => $voteUrl,
         ];
     }

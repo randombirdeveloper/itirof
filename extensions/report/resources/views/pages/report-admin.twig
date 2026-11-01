@@ -3,18 +3,35 @@
 {% block title %}{{ page_title }}{% endblock %}
 
 {% block admin_content %}
-<div class="feed-col-stack">
+<div class="feed-col-stack" data-admin-view-root="report">
     <section class="card">
         <div class="section-header">
             <div>
                 <h1 class="section-title">{{ t('ext.report.admin.title', {}, 'vendor/report') }}</h1>
                 <p class="section-subtitle">{{ t('ext.report.admin.subtitle', {}, 'vendor/report') }}</p>
             </div>
-            <span class="serial-badge"><i class="fa-solid fa-flag" aria-hidden="true"></i> {{ cases|default([])|length }}</span>
+            <div class="admin-view-switcher" role="tablist">
+                <button type="button" class="btn btn-sm btn-primary" data-admin-view-tab="cases">
+                    <i class="fa-solid fa-flag" aria-hidden="true"></i>
+                    <span>{{ t('ext.report.admin.cases_title', {}, 'vendor/report') }} ({{ cases|default([])|length }})</span>
+                </button>
+                <button type="button" class="btn btn-sm btn-secondary" data-admin-view-tab="categories">
+                    <i class="fa-solid fa-list" aria-hidden="true"></i>
+                    <span>{{ t('ext.report.admin.categories_title', {}, 'vendor/report') }} ({{ categories|default([])|length }})</span>
+                </button>
+                <button type="button" class="btn btn-sm btn-secondary" data-admin-view-tab="create">
+                    <i class="fa-solid fa-plus" aria-hidden="true"></i>
+                    <span>{{ t('ext.report.admin.category_create_title', {}, 'vendor/report') }}</span>
+                </button>
+                <button type="button" class="btn btn-sm btn-secondary" data-admin-view-tab="settings">
+                    <i class="fa-solid fa-sliders" aria-hidden="true"></i>
+                    <span>{{ t('ext.report.admin.settings_title', {}, 'vendor/report') }}</span>
+                </button>
+            </div>
         </div>
     </section>
 
-    <section class="card">
+    <section class="card" data-admin-view-panel="settings" hidden>
         <h2 class="section-title">{{ t('ext.report.admin.settings_title', {}, 'vendor/report') }}</h2>
         <form method="post" action="{{ report_settings_url|default('') }}" class="composer-form-side">
             {{ csrf() }}
@@ -36,7 +53,7 @@
         </form>
     </section>
 
-    <section class="card">
+    <section class="card" data-admin-view-panel="cases">
         <h2 class="section-title">{{ t('ext.report.admin.cases_title', {}, 'vendor/report') }}</h2>
         <div class="feed-col-stack">
             {% for item in cases|default([]) %}
@@ -59,43 +76,76 @@
                             {% endfor %}
                         </ul>
                     {% endif %}
-                    <form method="post" action="{{ report_resolve_url|default('') }}" class="composer-meta-row">
-                        {{ csrf() }}
-                        {{ ui_input({type: 'hidden', name: 'case_id', value: item.id}) }}
-                        {{ ui_select({name: 'resolution_action', options: resolution_actions, selected: 'resolve'}) }}
-                        {{ ui_input({name: 'resolution_note', value: item.resolution_note|default(''), placeholder: t('ext.report.admin.resolution_note', {}, 'vendor/report')}) }}
-                        {{ ui_button({type: 'submit', variant: 'primary', icon: 'fa-solid fa-gavel', label: t('ext.report.admin.apply_btn', {}, 'vendor/report')}) }}
-                    </form>
+                    <div class="admin-inline-actions">
+                        <form method="post" action="{{ report_resolve_url|default('') }}" class="admin-inline-actions">
+                            {{ csrf() }}
+                            {{ ui_input({type: 'hidden', name: 'case_id', value: item.id}) }}
+                            {{ ui_select({name: 'resolution_action', options: resolution_actions, selected: 'resolve'}) }}
+                            {{ ui_input({name: 'resolution_note', value: item.resolution_note|default(''), placeholder: t('ext.report.admin.resolution_note', {}, 'vendor/report')}) }}
+                            {{ ui_button({type: 'submit', variant: 'primary', size: 'sm', icon: 'fa-solid fa-gavel', label: t('ext.report.admin.apply_btn', {}, 'vendor/report')}) }}
+                        </form>
+                        <form method="post" action="{{ report_case_delete_url|default('') }}" class="inline-form">
+                            {{ csrf() }}
+                            {{ ui_input({type: 'hidden', name: 'case_id', value: item.id}) }}
+                            {{ ui_button({type: 'submit', variant: 'danger', size: 'sm', icon: 'fa-solid fa-trash', label: t('ext.report.admin.delete_btn', {}, 'vendor/report')}) }}
+                        </form>
+                    </div>
                 </div>
             {% endfor %}
         </div>
     </section>
 
-    <section class="card">
+    <section class="card" data-admin-view-panel="create" hidden>
         <h2 class="section-title">{{ t('ext.report.admin.category_create_title', {}, 'vendor/report') }}</h2>
         <form method="post" action="{{ report_category_store_url|default('') }}" class="composer-form-side">
             {{ csrf() }}
-            <div class="form-grid-2">
-                <div class="form-field">
-                    <label>{{ t('ext.report.admin.name_tr', {}, 'vendor/report') }}</label>
-                    {{ ui_input({name: 'name_tr', required: true, maxlength: 120}) }}
+            {% if multilingual_content is not defined or multilingual_content %}
+                <div class="admin-locale-tabs" data-module="WidgetTabs">
+                    <div class="admin-locale-tablist" role="tablist">
+                        <button type="button" class="admin-locale-tab is-active" data-tab-target="tr" aria-selected="true">TR</button>
+                        <button type="button" class="admin-locale-tab" data-tab-target="en" aria-selected="false">EN</button>
+                        <span class="admin-locale-fallback-hint">{{ t('common.multilingual_auto_fallback_hint') }}</span>
+                    </div>
+                    <div class="admin-locale-panel" data-tab-panel="tr">
+                        <div class="form-grid-2">
+                            <div class="form-field">
+                                <label>{{ t('ext.report.admin.name_tr', {}, 'vendor/report') }}</label>
+                                {{ ui_input({name: 'name_tr', maxlength: 120}) }}
+                            </div>
+                            <div class="form-field">
+                                <label>{{ t('ext.report.admin.desc_tr', {}, 'vendor/report') }}</label>
+                                {{ ui_input({name: 'description_tr', maxlength: 255}) }}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="admin-locale-panel" data-tab-panel="en" hidden>
+                        <div class="form-grid-2">
+                            <div class="form-field">
+                                <label>{{ t('ext.report.admin.name_en', {}, 'vendor/report') }}</label>
+                                {{ ui_input({name: 'name_en', maxlength: 120}) }}
+                            </div>
+                            <div class="form-field">
+                                <label>{{ t('ext.report.admin.desc_en', {}, 'vendor/report') }}</label>
+                                {{ ui_input({name: 'description_en', maxlength: 255}) }}
+                            </div>
+                        </div>
+                    </div>
                 </div>
-                <div class="form-field">
-                    <label>{{ t('ext.report.admin.name_en', {}, 'vendor/report') }}</label>
-                    {{ ui_input({name: 'name_en', required: true, maxlength: 120}) }}
+            {% else %}
+                <div class="form-grid-2">
+                    <div class="form-field">
+                        <label>{{ t('ext.report.admin.name_tr', {}, 'vendor/report') }}</label>
+                        {{ ui_input({name: 'name_tr', required: true, maxlength: 120}) }}
+                    </div>
+                    <div class="form-field">
+                        <label>{{ t('ext.report.admin.desc_tr', {}, 'vendor/report') }}</label>
+                        {{ ui_input({name: 'description_tr', maxlength: 255}) }}
+                    </div>
                 </div>
-                <div class="form-field">
-                    <label>{{ t('ext.report.admin.desc_tr', {}, 'vendor/report') }}</label>
-                    {{ ui_input({name: 'description_tr', maxlength: 255}) }}
-                </div>
-                <div class="form-field">
-                    <label>{{ t('ext.report.admin.desc_en', {}, 'vendor/report') }}</label>
-                    {{ ui_input({name: 'description_en', maxlength: 255}) }}
-                </div>
-                <div class="form-field">
-                    <label>{{ t('ext.report.admin.severity', {}, 'vendor/report') }}</label>
-                    {{ ui_input({type: 'number', name: 'severity', value: '3', required: true}) }}
-                </div>
+            {% endif %}
+            <div class="form-field">
+                <label>{{ t('ext.report.admin.severity', {}, 'vendor/report') }}</label>
+                {{ ui_input({type: 'number', name: 'severity', value: '3', required: true}) }}
             </div>
             <div>
                 {{ ui_button({type: 'submit', variant: 'primary', icon: 'fa-solid fa-plus', label: t('ext.report.admin.create_category_btn', {}, 'vendor/report')}) }}
@@ -103,7 +153,7 @@
         </form>
     </section>
 
-    <section class="card">
+    <section class="card" data-admin-view-panel="categories" hidden>
         <h2 class="section-title">{{ t('ext.report.admin.categories_title', {}, 'vendor/report') }}</h2>
         <div class="feed-col-stack">
             {% for cat in categories|default([]) %}
@@ -115,16 +165,41 @@
                         <span class="status-badge">{{ cat.is_active ? t('ext.report.admin.active', {}, 'vendor/report') : t('ext.report.admin.inactive', {}, 'vendor/report') }}</span>
                     </div>
                     <p class="card-body">{{ cat.description }}</p>
-                    <div class="composer-meta-row">
-                        <form method="post" action="{{ report_category_toggle_url|default('') }}">
+                    <div class="admin-inline-actions">
+                        <form method="post" action="{{ report_category_update_url|default('') }}" class="admin-inline-actions">
                             {{ csrf() }}
                             {{ ui_input({type: 'hidden', name: 'category_id', value: cat.id}) }}
-                            {{ ui_button({type: 'submit', variant: 'secondary', icon: 'fa-solid fa-power-off', label: t('ext.report.admin.toggle_btn', {}, 'vendor/report')}) }}
+                            {% if multilingual_content is not defined or multilingual_content %}
+                                <div class="admin-locale-tabs" data-module="WidgetTabs">
+                                    <div class="admin-locale-tablist" role="tablist">
+                                        <button type="button" class="admin-locale-tab is-active" data-tab-target="tr" aria-selected="true">TR</button>
+                                        <button type="button" class="admin-locale-tab" data-tab-target="en" aria-selected="false">EN</button>
+                                    </div>
+                                    <div class="admin-locale-panel admin-inline-actions" data-tab-panel="tr">
+                                        {{ ui_input({name: 'name_tr', value: cat.name_tr|default(cat.name), placeholder: t('ext.report.admin.name_tr', {}, 'vendor/report'), maxlength: 120}) }}
+                                        {{ ui_input({name: 'description_tr', value: cat.description_tr|default(cat.description), placeholder: t('ext.report.admin.desc_tr', {}, 'vendor/report'), maxlength: 255}) }}
+                                    </div>
+                                    <div class="admin-locale-panel admin-inline-actions" data-tab-panel="en" hidden>
+                                        {{ ui_input({name: 'name_en', value: cat.name_en|default(cat.name), placeholder: t('ext.report.admin.name_en', {}, 'vendor/report'), maxlength: 120}) }}
+                                        {{ ui_input({name: 'description_en', value: cat.description_en|default(cat.description), placeholder: t('ext.report.admin.desc_en', {}, 'vendor/report'), maxlength: 255}) }}
+                                    </div>
+                                </div>
+                            {% else %}
+                                {{ ui_input({name: 'name_tr', value: cat.name_tr|default(cat.name), placeholder: t('ext.report.admin.name_tr', {}, 'vendor/report'), maxlength: 120}) }}
+                                {{ ui_input({name: 'description_tr', value: cat.description_tr|default(cat.description), placeholder: t('ext.report.admin.desc_tr', {}, 'vendor/report'), maxlength: 255}) }}
+                            {% endif %}
+                            {{ ui_input({type: 'number', name: 'severity', value: cat.severity, placeholder: t('ext.report.admin.severity', {}, 'vendor/report')}) }}
+                            {{ ui_button({type: 'submit', variant: 'secondary', size: 'sm', icon: 'fa-solid fa-floppy-disk', label: t('ext.report.admin.apply_btn', {}, 'vendor/report')}) }}
                         </form>
-                        <form method="post" action="{{ report_category_delete_url|default('') }}">
+                        <form method="post" action="{{ report_category_toggle_url|default('') }}" class="inline-form">
                             {{ csrf() }}
                             {{ ui_input({type: 'hidden', name: 'category_id', value: cat.id}) }}
-                            {{ ui_button({type: 'submit', variant: 'ghost', icon: 'fa-solid fa-trash', label: t('ext.report.admin.delete_btn', {}, 'vendor/report')}) }}
+                            {{ ui_button({type: 'submit', variant: 'secondary', size: 'sm', icon: 'fa-solid fa-power-off', label: t('ext.report.admin.toggle_btn', {}, 'vendor/report')}) }}
+                        </form>
+                        <form method="post" action="{{ report_category_delete_url|default('') }}" class="inline-form">
+                            {{ csrf() }}
+                            {{ ui_input({type: 'hidden', name: 'category_id', value: cat.id}) }}
+                            {{ ui_button({type: 'submit', variant: 'danger', size: 'sm', icon: 'fa-solid fa-trash', label: t('ext.report.admin.delete_btn', {}, 'vendor/report')}) }}
                         </form>
                     </div>
                 </div>

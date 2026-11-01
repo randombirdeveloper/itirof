@@ -180,4 +180,9 @@ final readonly class NotificationService
             'settings' => $this->getSettings(),
         ];
     }
+
+    public function deleteItem(\Extensions\Notification\DTO\Request\DeleteNotificationItemRequest $request): void
+    {
+        $this->items->deleteById($request->id);
+    }
 }

@@ -6,9 +6,13 @@ namespace Extensions\Socialstudio\Services;
 
 use App\Contracts\SanitizerInterface;
 use App\Contracts\SluggerInterface;
+use App\Enums\LangKey;
+use App\Exceptions\NotFoundException;
 use App\Support\Sanitizer;
 use App\Support\Slugger;
+use Extensions\Socialstudio\DTO\Request\DeleteSocialstudioTemplateRequest;
 use Extensions\Socialstudio\DTO\Request\StoreSocialstudioTemplateRequest;
+use Extensions\Socialstudio\DTO\Request\UpdateSocialstudioTemplateRequest;
 use Extensions\Socialstudio\Entities\SocialstudioExport;
 use Extensions\Socialstudio\Entities\SocialstudioTemplate;
 use Extensions\Socialstudio\Enums\SocialstudioColumn;
@@ -68,6 +72,35 @@ final readonly class SocialstudioService
             'aspect_ratio' => $saved->aspectRatio(),
             'gradient_preset' => $saved->gradientPreset(),
         ];
+    }
+
+    public function updateTemplate(UpdateSocialstudioTemplateRequest $request): array
+    {
+        $tpl = $this->templates->findById($request->template_id);
+        if (!$tpl instanceof SocialstudioTemplate || $tpl->id() === null) {
+            throw new NotFoundException(LangKey::ERROR_NOT_FOUND);
+        }
+        $tpl->set(SocialstudioColumn::TITLE, $this->sanitizer->cleanText($request->title));
+        $tpl->set(SocialstudioColumn::ASPECT_RATIO, $request->aspect_ratio === '1:1' ? '1:1' : '9:16');
+        $tpl->set(SocialstudioColumn::GRADIENT_PRESET, $this->sanitizer->cleanText($request->gradient_preset));
+        $saved = $this->templates->save($tpl);
+
+        return [
+            'id' => (int) ($saved->id() ?? 0),
+            'slug' => $saved->slug(),
+            'title' => $saved->title(),
+            'aspect_ratio' => $saved->aspectRatio(),
+            'gradient_preset' => $saved->gradientPreset(),
+        ];
+    }
+
+    public function deleteTemplate(DeleteSocialstudioTemplateRequest $request): void
+    {
+        $tpl = $this->templates->findById($request->template_id);
+        if (!$tpl instanceof SocialstudioTemplate || $tpl->id() === null) {
+            throw new NotFoundException(LangKey::ERROR_NOT_FOUND);
+        }
+        $this->templates->deleteTemplate($tpl);
     }
 
     public function listForAdmin(): array

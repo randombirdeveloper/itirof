@@ -1,0 +1,259 @@
+{% extends 'components/admin/shell.twig' %}
+
+{% block admin_content %}
+    {% set form_action = is_edit|default(false) ? route('admin.roles.update') : route('admin.roles.store') %}
+    <form method="post" action="{{ form_action }}" class="admin-diagnostic-form" data-module="AdminRoleEditor" data-role-editor-form>
+        {{ csrf() }}
+        {% if is_edit|default(false) and role.id is defined and role.id %}
+            {{ ui_input({type: 'hidden', name: 'role_id', value: role.id}) }}
+        {% endif %}
+
+        <div class="admin-stats-grid" data-role-kpi-grid>
+            <div class="admin-stat-card">
+                <div>
+                    <div class="admin-stat-label">{{ t('theme.admin.role_users_count') }}</div>
+                    <div class="admin-stat-value" data-role-kpi-users>{{ role.users_count|default(0) }}</div>
+                </div>
+                <span class="admin-stat-icon" aria-hidden="true"><i class="fa-solid fa-users"></i></span>
+            </div>
+            <div class="admin-stat-card">
+                <div>
+                    <div class="admin-stat-label">{{ t('theme.admin.role_perms_count') }}</div>
+                    <div class="admin-stat-value"><span data-role-kpi-granted>{{ catalog.granted_count|default(0) }}</span> / {{ catalog.total_count|default(0) }}</div>
+                </div>
+                <span class="admin-stat-icon" aria-hidden="true"><i class="fa-solid fa-key"></i></span>
+            </div>
+            <div class="admin-stat-card">
+                <div>
+                    <div class="admin-stat-label">{{ t('theme.admin.role_active_categories') }}</div>
+                    <div class="admin-stat-value"><span data-role-kpi-active-cats>{{ catalog.active_categories_count|default(0) }}</span> / {{ catalog.categories_count|default(catalog.categories|default({})|length) }}</div>
+                </div>
+                <span class="admin-stat-icon" aria-hidden="true"><i class="fa-solid fa-layer-group"></i></span>
+            </div>
+        </div>
+
+        {% embed 'components/admin/panel-card.twig' with {
+            title: t('theme.admin.role_identity_section'),
+            icon: 'fa-solid fa-id-card-clip'
+        } %}
+            {% block panel_actions %}
+                <div class="admin-toolbar-actions">
+                    <a href="{{ route('admin.roles') }}" class="btn btn-ghost btn-sm">
+                        <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+                        <span>{{ t('theme.admin.role_back_btn') }}</span>
+                    </a>
+                    {{ ui_button({
+                        type: 'submit',
+                        variant: 'primary btn-sm',
+                        icon: 'fa-solid fa-floppy-disk',
+                        label: t('theme.admin.role_save_btn')
+                    }) }}
+                </div>
+            {% endblock %}
+            {% block panel_body %}
+                <div class="admin-form-grid-2">
+                    <div class="form-group">
+                        <label class="form-label" for="role_slug_input">{{ t('theme.admin.role_slug_label') }}</label>
+                        {{ ui_input({
+                            id: 'role_slug_input',
+                            name: 'slug',
+                            value: role.slug|default(''),
+                            required: true,
+                            readonly: role.is_system|default(false),
+                            placeholder: 'senior_moderator'
+                        }) }}
+                        <span class="admin-field-hint">{{ t('theme.admin.role_slug_hint') }}</span>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="role_name_input">{{ t('theme.admin.role_name_label') }}</label>
+                        {{ ui_input({
+                            id: 'role_name_input',
+                            name: 'name_key',
+                            value: role.name_key|default(''),
+                            required: true,
+                            placeholder: t('theme.admin.role_title_moderator')
+                        }) }}
+                        <span class="admin-field-hint">{{ t('theme.admin.role_name_hint') }}</span>
+                    </div>
+                </div>
+                {% if is_edit|default(false) %}
+                    <div class="admin-role-assigned-users" data-role-assigned-users>
+                        <div class="form-label">{{ t('theme.admin.role_assigned_users_section') }} ({{ role.users_count|default(0) }})</div>
+                        {% if role.users|default([]) is not empty %}
+                            <div class="admin-inline-actions">
+                                {% for u in role.users %}
+                                    <a href="{{ route('admin.users.edit', {id: u.id}) }}" class="admin-badge admin-badge-primary">
+                                        <i class="fa-solid fa-user" aria-hidden="true"></i>
+                                        <span>{{ u.name }} ({{ u.email }})</span>
+                                    </a>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <span class="admin-field-hint">{{ t('theme.admin.role_no_assigned_users') }}</span>
+                        {% endif %}
+                    </div>
+                {% endif %}
+            {% endblock %}
+        {% endembed %}
+
+        {% embed 'components/admin/panel-card.twig' with {
+            title: t('theme.admin.role_matrix'),
+            icon: 'fa-solid fa-microscope'
+        } %}
+            {% block panel_actions %}
+                <div class="admin-diag-summary-pill" data-role-summary-pill>
+                    <i class="fa-solid fa-shield-check" aria-hidden="true"></i>
+                    <span data-role-selected-count>{{ catalog.granted_count|default(0) }}</span>
+                    <span>/ {{ catalog.total_count|default(0) }} {{ t('theme.admin.role_selected_summary') }}</span>
+                </div>
+            {% endblock %}
+            {% block panel_body %}
+                <div class="admin-diag-toolbar">
+                    <div class="admin-diag-search-wrap">
+                        {{ ui_input({
+                            type: 'search',
+                            name: 'permission_search',
+                            placeholder: t('theme.admin.role_search_placeholder'),
+                            data: {'role-perm-search': '1'}
+                        }) }}
+                    </div>
+                    <div class="admin-diag-filter-wrap">
+                        {{ ui_select({
+                            name: 'permission_status_filter',
+                            options: filter_options|default({'all': t('theme.admin.role_filter_all')}),
+                            selected: 'all',
+                            aria_label: t('theme.admin.role_filter_all'),
+                            data: {'role-perm-filter': '1'}
+                        }) }}
+                    </div>
+                    <div class="admin-diag-bulk-actions">
+                        {{ ui_button({
+                            type: 'button',
+                            variant: 'secondary btn-sm',
+                            icon: 'fa-solid fa-check-double',
+                            label: t('theme.admin.role_select_all_visible'),
+                            data: {'role-bulk-select': 'grant'}
+                        }) }}
+                        {{ ui_button({
+                            type: 'button',
+                            variant: 'ghost btn-sm',
+                            icon: 'fa-solid fa-eraser',
+                            label: t('theme.admin.role_clear_visible'),
+                            data: {'role-bulk-select': 'revoke'}
+                        }) }}
+                    </div>
+                </div>
+
+                <div class="admin-diag-tabs" role="tablist" aria-label="{{ t('theme.admin.role_matrix') }}">
+                    <button type="button" role="tab" aria-selected="true" class="admin-diag-tab is-active" data-role-cat-tab="all">
+                        <i class="fa-solid fa-layer-group" aria-hidden="true"></i>
+                        <span>{{ t('theme.admin.role_tab_all') }}</span>
+                        <span class="admin-diag-tab-count" data-role-cat-count="all">{{ catalog.granted_count|default(0) }}/{{ catalog.total_count|default(0) }}</span>
+                    </button>
+                    {% for cat_key, cat in catalog.categories|default({}) %}
+                        <button type="button" role="tab" aria-selected="false" class="admin-diag-tab" data-role-cat-tab="{{ cat_key }}">
+                            <i class="{{ cat.icon }}" aria-hidden="true"></i>
+                            <span>{{ cat.title }}</span>
+                            <span class="admin-diag-tab-count" data-role-cat-count="{{ cat_key }}">{{ cat.granted_count }}/{{ cat.total_count }}</span>
+                        </button>
+                    {% endfor %}
+                </div>
+
+                <div class="admin-diag-sections">
+                    {% for cat_key, cat in catalog.categories|default({}) %}
+                        <section class="admin-diag-category" data-role-category-section="{{ cat_key }}">
+                            <header class="admin-diag-category-header">
+                                <div class="admin-diag-category-info">
+                                    <span class="admin-diag-category-icon" aria-hidden="true">
+                                        <i class="{{ cat.icon }}"></i>
+                                    </span>
+                                    <div>
+                                        <h3 class="admin-diag-category-title">{{ cat.title }}</h3>
+                                        <p class="admin-diag-category-desc">{{ cat.description }}</p>
+                                    </div>
+                                </div>
+                                <div class="admin-diag-category-actions">
+                                    {{ ui_checkbox({
+                                        name: 'cat_toggle_' ~ cat_key,
+                                        value: cat_key,
+                                        checked: cat.granted_count > 0 and cat.granted_count == cat.total_count,
+                                        label: t('theme.admin.role_category_toggle'),
+                                        switch: true,
+                                        data: {'role-category-toggle': cat_key}
+                                    }) }}
+                                </div>
+                            </header>
+
+                            <div class="admin-diag-grid">
+                                {% for perm in cat.permissions|default([]) %}
+                                    <article
+                                        class="admin-diag-card{% if perm.granted %} is-granted{% endif %}"
+                                        data-role-perm-card="{{ perm.key }}"
+                                        data-perm-category="{{ cat_key }}"
+                                        data-perm-granted="{{ perm.granted ? '1' : '0' }}"
+                                        data-perm-search="{{ (perm.title ~ ' ' ~ perm.description ~ ' ' ~ perm.key ~ ' ' ~ perm.module_label ~ ' ' ~ perm.action_label)|lower }}"
+                                    >
+                                        <div class="admin-diag-card-top">
+                                            <div class="admin-diag-card-heading">
+                                                <span class="admin-diag-type-icon" aria-hidden="true">
+                                                    <i class="{{ perm.action_icon }}"></i>
+                                                </span>
+                                                <div>
+                                                    <h4 class="admin-diag-card-title">{{ perm.title }}</h4>
+                                                    <code class="admin-code-pill">{{ perm.key }}</code>
+                                                </div>
+                                            </div>
+                                            <div class="admin-diag-card-switch">
+                                                {{ ui_checkbox({
+                                                    name: 'permissions[]',
+                                                    value: perm.key,
+                                                    checked: perm.granted,
+                                                    switch: true,
+                                                    aria_label: perm.title,
+                                                    data: {
+                                                        'role-perm-checkbox': perm.key,
+                                                        'perm-cat': cat_key
+                                                    }
+                                                }) }}
+                                            </div>
+                                        </div>
+                                        <p class="admin-diag-card-desc">{{ perm.description }}</p>
+                                        <footer class="admin-diag-card-meta">
+                                            <span class="admin-diag-meta-badge">
+                                                <i class="{{ perm.module_icon }}" aria-hidden="true"></i>
+                                                <span>{{ perm.module_label }}</span>
+                                            </span>
+                                            <span class="admin-diag-meta-badge is-action">
+                                                <i class="{{ perm.action_icon }}" aria-hidden="true"></i>
+                                                <span>{{ perm.action_label }}</span>
+                                            </span>
+                                        </footer>
+                                    </article>
+                                {% endfor %}
+                            </div>
+                        </section>
+                    {% endfor %}
+                </div>
+
+                <div class="admin-diag-empty" data-role-empty-state hidden>
+                    <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                    <p>{{ t('theme.admin.role_empty_search') }}</p>
+                </div>
+            {% endblock %}
+            {% block panel_footer %}
+                <footer class="admin-panel-footer-bar">
+                    <a href="{{ route('admin.roles') }}" class="btn btn-ghost btn-sm">
+                        <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+                        <span>{{ t('theme.admin.role_back_btn') }}</span>
+                    </a>
+                    {{ ui_button({
+                        type: 'submit',
+                        variant: 'primary',
+                        icon: 'fa-solid fa-floppy-disk',
+                        label: t('theme.admin.role_save_btn')
+                    }) }}
+                </footer>
+            {% endblock %}
+        {% endembed %}
+    </form>
+{% endblock %}

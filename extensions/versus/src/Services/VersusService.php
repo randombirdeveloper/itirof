@@ -12,7 +12,9 @@ use App\Enums\LangKey;
 use App\Enums\Locale;
 use App\Exceptions\NotFoundException;
 use App\Support\Sanitizer;
+use Extensions\Versus\DTO\Request\DeleteVersusDuelRequest;
 use Extensions\Versus\DTO\Request\StoreVersusDuelRequest;
+use Extensions\Versus\DTO\Request\UpdateVersusDuelRequest;
 use Extensions\Versus\DTO\Request\VoteVersusDuelRequest;
 use Extensions\Versus\Entities\VersusDuel;
 use Extensions\Versus\Entities\VersusVote;
@@ -91,6 +93,31 @@ final readonly class VersusService
         ]));
 
         return $this->formatDuel($saved);
+    }
+
+    public function updateDuel(UpdateVersusDuelRequest $request): array
+    {
+        $duel = $this->duels->findById($request->duel_id);
+        if (!$duel instanceof VersusDuel || $duel->id() === null) {
+            throw new NotFoundException(LangKey::ERROR_NOT_FOUND);
+        }
+        $duel->set(VersusColumn::TITLE, $this->sanitizer->cleanText($request->title));
+        $duel->set(VersusColumn::OPTION_A, $this->sanitizer->cleanText($request->option_a));
+        $duel->set(VersusColumn::OPTION_B, $this->sanitizer->cleanText($request->option_b));
+        $duel->set(VersusColumn::IS_ACTIVE, $request->is_active === 0 ? 0 : 1);
+        $saved = $this->duels->save($duel);
+
+        return $this->formatDuel($saved);
+    }
+
+    public function deleteDuel(DeleteVersusDuelRequest $request): void
+    {
+        $duel = $this->duels->findById($request->duel_id);
+        if (!$duel instanceof VersusDuel || $duel->id() === null) {
+            throw new NotFoundException(LangKey::ERROR_NOT_FOUND);
+        }
+        $this->votes->deleteByDuelId((int) $duel->id());
+        $this->duels->deleteDuel($duel);
     }
 
     private function formatDuel(VersusDuel $duel): array

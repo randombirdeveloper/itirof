@@ -13,7 +13,10 @@ return [
     'ext.socialstudio.admin.ratio_1_1' => '1:1 Square (1080x1080)',
     'ext.socialstudio.admin.preset_label' => 'Gradient Preset',
     'ext.socialstudio.admin.save_btn' => 'Save Template',
+    'ext.socialstudio.admin.update_btn' => 'Save',
+    'ext.socialstudio.admin.delete_btn' => 'Delete',
     'ext.socialstudio.admin.templates_title' => 'Templates',
     'ext.socialstudio.admin.preview_label' => 'Preview',
     'ext.socialstudio.flash.template_saved' => 'Social card template saved.',
+    'ext.socialstudio.flash.template_deleted' => 'Social card template deleted.',
 ];

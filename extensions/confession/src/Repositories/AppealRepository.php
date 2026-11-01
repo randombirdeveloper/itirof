@@ -48,4 +48,14 @@ final class AppealRepository extends BaseRepository
     {
         return $appeal->save();
     }
+
+    public function deleteById(int $id): bool
+    {
+        $entity = $this->findById($id);
+        if ($entity === null) {
+            return false;
+        }
+
+        return $entity->delete();
+    }
 }

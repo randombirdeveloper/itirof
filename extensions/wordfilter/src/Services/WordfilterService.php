@@ -159,6 +159,27 @@ final readonly class WordfilterService
         return ['count' => count($added), 'items' => $added];
     }
 
+    public function updateTerm(\Extensions\Wordfilter\DTO\Request\UpdateWordfilterTermRequest $request): array
+    {
+        $term = $this->terms->findById($request->term_id);
+        if (!$term instanceof WordfilterTerm) {
+            return [];
+        }
+        $display = trim($request->term);
+        $normalized = $this->normalizer->normalize($display);
+        if ($normalized === '' || mb_strlen($normalized, 'UTF-8') < 2) {
+            return $this->formatTerm($term);
+        }
+        $mode = WordfilterMatchMode::tryFrom($request->match_mode) ?? WordfilterMatchMode::WORD;
+        $term->fill([
+            WordfilterColumn::TERM->value => mb_substr($display, 0, 120, 'UTF-8'),
+            WordfilterColumn::NORMALIZED_TERM->value => mb_substr($normalized, 0, 120, 'UTF-8'),
+            WordfilterColumn::MATCH_MODE->value => $mode->value,
+        ]);
+
+        return $this->formatTerm($this->terms->save($term));
+    }
+
     public function toggleTerm(ToggleWordfilterTermRequest $request): array
     {
         $term = $this->terms->findById($request->term_id);

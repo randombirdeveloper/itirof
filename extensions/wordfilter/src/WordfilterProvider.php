@@ -104,6 +104,7 @@ final class WordfilterProvider implements ExtensionProviderInterface
     {
         $this->addAdminRoute($router, WordfilterRoute::ADMIN_INDEX, HttpMethod::GET, WordfilterLang::ROUTE_ADMIN_INDEX, 'index', WordfilterPermission::VIEW);
         $this->addAdminRoute($router, WordfilterRoute::ADMIN_STORE, HttpMethod::POST, WordfilterLang::ROUTE_ADMIN_STORE, 'store', WordfilterPermission::MANAGE);
+        $this->addAdminRoute($router, WordfilterRoute::ADMIN_UPDATE, HttpMethod::POST, WordfilterLang::ROUTE_ADMIN_UPDATE, 'update', WordfilterPermission::MANAGE);
         $this->addAdminRoute($router, WordfilterRoute::ADMIN_TOGGLE, HttpMethod::POST, WordfilterLang::ROUTE_ADMIN_TOGGLE, 'toggle', WordfilterPermission::MANAGE);
         $this->addAdminRoute($router, WordfilterRoute::ADMIN_DELETE, HttpMethod::POST, WordfilterLang::ROUTE_ADMIN_DELETE, 'delete', WordfilterPermission::MANAGE);
         $this->addAdminRoute($router, WordfilterRoute::ADMIN_SETTINGS, HttpMethod::POST, WordfilterLang::ROUTE_ADMIN_SETTINGS, 'updateSettings', WordfilterPermission::MANAGE);

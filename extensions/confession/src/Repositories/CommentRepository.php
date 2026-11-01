@@ -81,6 +81,23 @@ final class CommentRepository extends BaseRepository
         return $comment->save();
     }
 
+    public function deleteById(int $id): bool
+    {
+        $entity = $this->findById($id);
+        if ($entity === null) {
+            return false;
+        }
+
+        return $entity->delete();
+    }
+
+    public function deleteByConfessionId(int $confessionId): int
+    {
+        return $this->query()
+            ->where(ConfessionColumn::CONFESSION_ID, $confessionId)
+            ->delete();
+    }
+
     public function findLatestPendingByBody(string $body): ?Comment
     {
         $entity = $this->query()

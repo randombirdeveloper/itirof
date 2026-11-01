@@ -74,6 +74,7 @@ final class ThemePreferenceService implements ThemePreferenceServiceInterface
             'font' => (is_string($rawFont) ? ThemeFontStyle::tryFrom($rawFont)?->value : null) ?? $defaults['font'],
             'nav' => (is_string($rawNav) ? ThemeNavigationStyle::tryFrom($rawNav)?->value : null) ?? $defaults['nav'],
             'columns' => (is_string($rawColumns) ? ThemeColumnLayout::tryFrom($rawColumns)?->value : null) ?? $defaults['columns'],
+            'multilingual_content' => (bool) ($defaults['multilingual_content'] ?? true),
         ];
     }
 
@@ -85,6 +86,10 @@ final class ThemePreferenceService implements ThemePreferenceServiceInterface
             'fonts' => $this->mapEnumOptions(ThemeFontStyle::cases()),
             'navs' => $this->mapEnumOptions(ThemeNavigationStyle::cases()),
             'columns' => $this->mapEnumOptions(ThemeColumnLayout::cases()),
+            'multilingual' => [
+                '1' => $this->translator->get('theme.admin.multilingual_enabled'),
+                '0' => $this->translator->get('theme.admin.multilingual_disabled'),
+            ],
         ];
     }
 
@@ -96,6 +101,7 @@ final class ThemePreferenceService implements ThemePreferenceServiceInterface
             'font' => $request->font->value,
             'nav' => $request->nav->value,
             'columns' => $request->columns->value,
+            'multilingual_content' => $request->multilingual_content,
         ];
 
         $this->config->set(ConfigKey::VIEW_THEME_DEFAULTS, $payload);
@@ -120,6 +126,8 @@ final class ThemePreferenceService implements ThemePreferenceServiceInterface
         $font = is_string($source['font'] ?? null) ? ThemeFontStyle::tryFrom($source['font']) : null;
         $nav = is_string($source['nav'] ?? null) ? ThemeNavigationStyle::tryFrom($source['nav']) : null;
         $columns = is_string($source['columns'] ?? null) ? ThemeColumnLayout::tryFrom($source['columns']) : null;
+        $rawMulti = $source['multilingual_content'] ?? true;
+        $multilingual = is_bool($rawMulti) ? $rawMulti : !in_array((string) (is_scalar($rawMulti) ? $rawMulti : '1'), ['0', 'false'], true);
 
         return [
             'mode' => $mode !== null ? $mode->value : ThemeSurfaceMode::LIGHT->value,
@@ -127,6 +135,7 @@ final class ThemePreferenceService implements ThemePreferenceServiceInterface
             'font' => $font !== null ? $font->value : ThemeFontStyle::DYNAMIC->value,
             'nav' => $nav !== null ? $nav->value : ThemeNavigationStyle::HEADER->value,
             'columns' => $columns !== null ? $columns->value : ThemeColumnLayout::DOUBLE->value,
+            'multilingual_content' => $multilingual,
         ];
     }
 

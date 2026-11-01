@@ -14,7 +14,6 @@
         {% block admin_auth_content %}{% endblock %}
     </main>
     {% include 'partials/theme-widget.twig' %}
-    <script type="module" src="{{ asset('loader.js') }}" defer{% if csp_nonce is defined and csp_nonce %} nonce="{{ csp_nonce }}"{% endif %}></script>
     {{ asset_scripts(csp_nonce|default(null)) }}
     {{ hook('body.end', {nonce: csp_nonce|default(null)}) }}
 </body>

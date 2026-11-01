@@ -113,13 +113,11 @@ final readonly class FranchiseService
             return ['ok' => false, 'lang' => FranchiseLang::ERR_SUBDOMAIN_TAKEN];
         }
         $created = $this->applications->create([
-            FranchiseColumn::SUBDOMAIN->value => $normalized,
-            FranchiseColumn::TITLE->value => mb_substr(trim($title), 0, 160),
+            FranchiseColumn::SUBDOMAIN->value => $normalized, FranchiseColumn::TITLE->value => mb_substr(trim($title), 0, 160),
             FranchiseColumn::APPLICANT_NAME->value => mb_substr(trim($applicantName), 0, 120),
             FranchiseColumn::APPLICANT_EMAIL->value => strtolower(trim($applicantEmail)),
             FranchiseColumn::MESSAGE->value => mb_substr(trim($message), 0, 1000),
-            FranchiseColumn::STATUS->value => FranchiseApplicationStatus::PENDING->value,
-            FranchiseColumn::IP_HASH->value => $ipHash,
+            FranchiseColumn::STATUS->value => FranchiseApplicationStatus::PENDING->value, FranchiseColumn::IP_HASH->value => $ipHash,
         ]);
 
         return ['ok' => true, 'lang' => FranchiseLang::MSG_APPLICATION_SUBMITTED, 'application_id' => $created->id() ?? 0];
@@ -134,28 +132,20 @@ final readonly class FranchiseService
         if ($this->sites->findBySubdomain($normalized) !== null) {
             return ['ok' => false, 'lang' => FranchiseLang::ERR_SUBDOMAIN_TAKEN];
         }
-
         $site = $this->sites->create([
-            FranchiseColumn::SUBDOMAIN->value => $normalized,
-            FranchiseColumn::TABLE_PREFIX->value => 's_tmp_' . bin2hex(random_bytes(4)) . '_',
-            FranchiseColumn::TITLE->value => mb_substr(trim($title), 0, 160),
-            FranchiseColumn::DESCRIPTION->value => mb_substr(trim($description), 0, 1000),
+            FranchiseColumn::SUBDOMAIN->value => $normalized, FranchiseColumn::TABLE_PREFIX->value => 's_tmp_' . bin2hex(random_bytes(4)) . '_',
+            FranchiseColumn::TITLE->value => mb_substr(trim($title), 0, 160), FranchiseColumn::DESCRIPTION->value => mb_substr(trim($description), 0, 1000),
             FranchiseColumn::OWNER_EMAIL->value => strtolower(trim($ownerEmail)),
-            FranchiseColumn::STATUS->value => FranchiseSiteStatus::PROVISIONING->value,
-            FranchiseColumn::PROVISIONING_STEP->value => 'allocating',
+            FranchiseColumn::STATUS->value => FranchiseSiteStatus::PROVISIONING->value, FranchiseColumn::PROVISIONING_STEP->value => 'allocating',
         ]);
         $siteId = (int) ($site->id() ?? 0);
         $tablePrefix = 's' . $siteId . '_';
         $rootDomain = $this->settings->getValue('root_domain', 'itirof.com');
-        $ownerUserId = $this->provisioner !== null
-            ? $this->provisioner->provision($siteId, $normalized, $tablePrefix, $ownerEmail, $ownerPassword, $rootDomain)
-            : 1;
+        $ownerUserId = $this->provisioner !== null ? $this->provisioner->provision($siteId, $normalized, $tablePrefix, $ownerEmail, $ownerPassword, $rootDomain) : 1;
 
         $this->sites->updateAttributes($siteId, [
-            FranchiseColumn::TABLE_PREFIX->value => $tablePrefix,
-            FranchiseColumn::OWNER_USER_ID->value => $ownerUserId > 0 ? $ownerUserId : null,
-            FranchiseColumn::STATUS->value => FranchiseSiteStatus::ACTIVE->value,
-            FranchiseColumn::PROVISIONING_STEP->value => 'completed',
+            FranchiseColumn::TABLE_PREFIX->value => $tablePrefix, FranchiseColumn::OWNER_USER_ID->value => $ownerUserId > 0 ? $ownerUserId : null,
+            FranchiseColumn::STATUS->value => FranchiseSiteStatus::ACTIVE->value, FranchiseColumn::PROVISIONING_STEP->value => 'completed',
         ]);
         $this->recordAudit($actorId, 'site_provisioned', ['site_id' => $siteId, 'subdomain' => $normalized, 'table_prefix' => $tablePrefix]);
 
@@ -176,12 +166,9 @@ final readonly class FranchiseService
         if ($existing instanceof FranchiseSite && $existing->id() !== $siteId) {
             return ['ok' => false, 'lang' => FranchiseLang::ERR_SUBDOMAIN_TAKEN];
         }
-
         $this->sites->updateAttributes($siteId, [
-            FranchiseColumn::SUBDOMAIN->value => $normalized,
-            FranchiseColumn::TITLE->value => mb_substr(trim($title), 0, 160),
-            FranchiseColumn::DESCRIPTION->value => mb_substr(trim($description), 0, 1000),
-            FranchiseColumn::OWNER_EMAIL->value => strtolower(trim($ownerEmail)),
+            FranchiseColumn::SUBDOMAIN->value => $normalized, FranchiseColumn::TITLE->value => mb_substr(trim($title), 0, 160),
+            FranchiseColumn::DESCRIPTION->value => mb_substr(trim($description), 0, 1000), FranchiseColumn::OWNER_EMAIL->value => strtolower(trim($ownerEmail)),
         ]);
         $this->recordAudit($actorId, 'site_updated', ['site_id' => $siteId, 'subdomain' => $normalized]);
 
@@ -226,6 +213,30 @@ final readonly class FranchiseService
         return ['ok' => true, 'lang' => FranchiseLang::MSG_APPLICATION_REVIEWED];
     }
 
+    public function deleteSite(int $siteId, ?int $actorId = null): array
+    {
+        $site = $this->sites->find($siteId);
+        if (!$site instanceof FranchiseSite) {
+            return ['ok' => false, 'lang' => FranchiseLang::ERR_SITE_NOT_FOUND];
+        }
+        $this->sites->deleteById($siteId);
+        $this->recordAudit($actorId, 'site_deleted', ['site_id' => $siteId, 'subdomain' => $site->subdomain()]);
+
+        return ['ok' => true, 'lang' => FranchiseLang::MSG_SITE_DELETED];
+    }
+
+    public function deleteApplication(int $applicationId, ?int $actorId = null): array
+    {
+        $app = $this->applications->find($applicationId);
+        if (!$app instanceof FranchiseApplication) {
+            return ['ok' => false, 'lang' => FranchiseLang::ERR_SITE_NOT_FOUND];
+        }
+        $this->applications->deleteById($applicationId);
+        $this->recordAudit($actorId, 'application_deleted', ['application_id' => $applicationId, 'subdomain' => $app->subdomain()]);
+
+        return ['ok' => true, 'lang' => FranchiseLang::MSG_APPLICATION_DELETED];
+    }
+
     public function generateSsoToken(int $siteId, int $operatorUserId): ?array
     {
         $site = $this->sites->find($siteId);
@@ -234,12 +245,7 @@ final readonly class FranchiseService
         }
         $rawToken = bin2hex(random_bytes(32));
         $expiresAt = (new DateTimeImmutable('+60 seconds', new DateTimeZone('UTC')))->format(DATE_ATOM);
-        $this->tokens->create([
-            FranchiseColumn::SITE_ID->value => $siteId,
-            FranchiseColumn::OPERATOR_USER_ID->value => $operatorUserId,
-            FranchiseColumn::TOKEN_HASH->value => hash('sha256', $rawToken),
-            FranchiseColumn::EXPIRES_AT->value => $expiresAt,
-        ]);
+        $this->tokens->create([FranchiseColumn::SITE_ID->value => $siteId, FranchiseColumn::OPERATOR_USER_ID->value => $operatorUserId, FranchiseColumn::TOKEN_HASH->value => hash('sha256', $rawToken), FranchiseColumn::EXPIRES_AT->value => $expiresAt]);
         $this->recordAudit($operatorUserId, 'sso_issued', ['site_id' => $siteId, 'subdomain' => $site->subdomain()]);
 
         return ['token' => $rawToken, 'site_id' => $siteId, 'subdomain' => $site->subdomain(), 'root_domain' => $this->settings->getValue('root_domain', 'itirof.com')];
@@ -276,15 +282,10 @@ final readonly class FranchiseService
         if (!filter_var($clean, FILTER_VALIDATE_EMAIL) || (!str_ends_with($clean, '.edu.tr') && !str_ends_with($clean, '.edu'))) {
             return null;
         }
-        $domain = substr(strrchr($clean, '@') ?: '', 1);
         $rawKey = trim($this->config->getString(ConfigKey::APP_KEY, ''));
         $signingKey = hash_hkdf('sha256', $rawKey !== '' ? $rawKey : 'itirof-edu-badge-v1', 32, 'itirof-edu-badge-v1');
 
-        return [
-            'verified' => true,
-            'campus_domain' => $domain,
-            'email_hash' => hash_hmac('sha256', $clean, $signingKey),
-        ];
+        return ['verified' => true, 'campus_domain' => substr(strrchr($clean, '@') ?: '', 1), 'email_hash' => hash_hmac('sha256', $clean, $signingKey)];
     }
 
     private function recordAudit(?int $actorId, string $action, array $meta): void

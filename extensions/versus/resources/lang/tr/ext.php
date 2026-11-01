@@ -12,7 +12,12 @@ return [
     'ext.versus.admin.option_a_label' => 'Secenek A',
     'ext.versus.admin.option_b_label' => 'Secenek B',
     'ext.versus.admin.save_btn' => 'Duello Olustur',
+    'ext.versus.admin.update_btn' => 'Kaydet',
+    'ext.versus.admin.delete_btn' => 'Sil',
+    'ext.versus.admin.status_active' => 'Aktif',
+    'ext.versus.admin.status_closed' => 'Kapali',
     'ext.versus.admin.duels_title' => 'Aktif Duellolar',
     'ext.versus.flash.voted' => 'Duello oyunuz kaydedildi.',
-    'ext.versus.flash.duel_saved' => 'Kampus duellosu olusturuldu.',
+    'ext.versus.flash.duel_saved' => 'Kampus duellosu kaydedildi.',
+    'ext.versus.flash.duel_deleted' => 'Kampus duellosu silindi.',
 ];

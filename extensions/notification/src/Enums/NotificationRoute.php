@@ -13,6 +13,7 @@ enum NotificationRoute: string
     case ADMIN_INDEX = 'notification.admin.index';
     case ADMIN_BROADCAST = 'notification.admin.broadcast';
     case ADMIN_SETTINGS = 'notification.admin.settings';
+    case ADMIN_DELETE = 'notification.admin.delete';
 
     public function label(): string
     {

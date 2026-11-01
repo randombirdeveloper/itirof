@@ -43,8 +43,9 @@ return [
     'ext.report.msg.submitted' => 'Thank you. Your report has been submitted for review.',
     'ext.report.msg.already_reported' => 'You have already reported this content.',
     'ext.report.msg.case_updated' => 'Report case updated.',
+    'ext.report.msg.case_deleted' => 'Report case deleted.',
     'ext.report.msg.category_created' => 'Report category saved.',
-    'ext.report.msg.category_updated' => 'Report category status updated.',
+    'ext.report.msg.category_updated' => 'Report category updated.',
     'ext.report.msg.category_deleted' => 'Report category deleted.',
     'ext.report.msg.settings_saved' => 'Report settings updated.',
 ];

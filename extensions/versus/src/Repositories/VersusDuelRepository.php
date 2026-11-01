@@ -42,4 +42,9 @@ final class VersusDuelRepository extends BaseRepository
         $column = $side === 'b' ? VersusColumn::VOTES_B : VersusColumn::VOTES_A;
         $this->query()->where(VersusColumn::ID, $duelId)->increment($column, 1);
     }
+
+    public function deleteDuel(VersusDuel $duel): void
+    {
+        $duel->forceDelete();
+    }
 }

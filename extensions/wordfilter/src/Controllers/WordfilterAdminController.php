@@ -17,6 +17,7 @@ use Extensions\Wordfilter\DTO\Request\DeleteWordfilterTermRequest;
 use Extensions\Wordfilter\DTO\Request\StoreWordfilterTermRequest;
 use Extensions\Wordfilter\DTO\Request\ToggleWordfilterTermRequest;
 use Extensions\Wordfilter\DTO\Request\UpdateWordfilterSettingsRequest;
+use Extensions\Wordfilter\DTO\Request\UpdateWordfilterTermRequest;
 use Extensions\Wordfilter\DTO\Response\WordfilterActionResponse;
 use Extensions\Wordfilter\Enums\WordfilterAction;
 use Extensions\Wordfilter\Enums\WordfilterLang;
@@ -53,6 +54,7 @@ final readonly class WordfilterAdminController
                 'page_title' => $this->translator->get(WordfilterLang::ADMIN_TITLE->value, [], $locale, WordfilterProvider::VENDOR_NAMESPACE),
                 'home_url' => $this->url(RouteName::HOME->value),
                 'wordfilter_store_url' => $this->url(WordfilterRoute::ADMIN_STORE->value),
+                'wordfilter_update_url' => $this->url(WordfilterRoute::ADMIN_UPDATE->value),
                 'wordfilter_toggle_url' => $this->url(WordfilterRoute::ADMIN_TOGGLE->value),
                 'wordfilter_delete_url' => $this->url(WordfilterRoute::ADMIN_DELETE->value),
                 'wordfilter_settings_url' => $this->url(WordfilterRoute::ADMIN_SETTINGS->value),
@@ -94,6 +96,34 @@ final readonly class WordfilterAdminController
             $httpRequest,
             $dto,
             HttpStatus::CREATED,
+            $this->url(WordfilterRoute::ADMIN_INDEX->value),
+            $this->session,
+            $message,
+        );
+    }
+
+    public function update(UpdateWordfilterTermRequest $request, ServerRequestInterface $httpRequest): ResponseInterface
+    {
+        $locale = $this->translator->locale();
+        $updated = $this->service->updateTerm($request);
+        $this->audit?->record(
+            SecurityEvent::EXTENSION_ACTION,
+            $this->actorId($httpRequest),
+            ['extension' => WordfilterProvider::VENDOR_NAMESPACE, 'action' => WordfilterRoute::ADMIN_UPDATE->value, 'term_id' => $request->term_id],
+            $this->clientIp($httpRequest),
+        );
+
+        $message = $this->translator->get(WordfilterLang::MSG_UPDATED->value, [], $locale, WordfilterProvider::VENDOR_NAMESPACE);
+        $dto = new WordfilterActionResponse(
+            action: WordfilterRoute::ADMIN_UPDATE->value,
+            message: $message,
+            payload: $updated,
+        );
+
+        return $this->responder->respondOrRedirect(
+            $httpRequest,
+            $dto,
+            HttpStatus::OK,
             $this->url(WordfilterRoute::ADMIN_INDEX->value),
             $this->session,
             $message,

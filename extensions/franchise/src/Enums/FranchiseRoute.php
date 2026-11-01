@@ -13,8 +13,10 @@ enum FranchiseRoute: string
     case ADMIN_SETUP = 'ext.franchise.admin.setup';
     case ADMIN_SITE_STORE = 'ext.franchise.admin.site_store';
     case ADMIN_SITE_UPDATE = 'ext.franchise.admin.site_update';
+    case ADMIN_SITE_DELETE = 'ext.franchise.admin.site_delete';
     case ADMIN_SITE_STATUS = 'ext.franchise.admin.site_status';
     case ADMIN_APPLICATION_REVIEW = 'ext.franchise.admin.application_review';
+    case ADMIN_APPLICATION_DELETE = 'ext.franchise.admin.application_delete';
     case ADMIN_SSO = 'ext.franchise.admin.sso';
 
     public function label(): string

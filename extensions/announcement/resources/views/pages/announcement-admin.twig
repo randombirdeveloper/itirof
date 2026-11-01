@@ -3,70 +3,110 @@
 {% block title %}{{ page_title }}{% endblock %}
 
 {% block admin_content %}
-<div class="feed-col-stack">
+<div class="feed-col-stack" data-admin-view-root="announcement">
     <section class="card">
         <div class="section-header">
             <div>
                 <h1 class="section-title">{{ t('ext.announcement.admin.title', {}, 'vendor/announcement') }}</h1>
                 <p class="section-subtitle">{{ t('ext.announcement.admin.subtitle', {}, 'vendor/announcement') }}</p>
             </div>
+            <div class="admin-view-switcher" role="tablist">
+                <button type="button" class="btn btn-sm btn-primary" data-admin-view-tab="list">
+                    <i class="fa-solid fa-list" aria-hidden="true"></i>
+                    <span>{{ t('common.view_list') }} ({{ announcements|default([])|length }})</span>
+                </button>
+                <button type="button" class="btn btn-sm btn-secondary" data-admin-view-tab="create">
+                    <i class="fa-solid fa-plus" aria-hidden="true"></i>
+                    <span>{{ t('common.view_create') }}</span>
+                </button>
+            </div>
         </div>
     </section>
 
-    <section class="card">
+    <section class="card" data-admin-view-panel="create" hidden>
         <h2 class="section-title">{{ t('ext.announcement.admin.create_title', {}, 'vendor/announcement') }}</h2>
         <form method="post" action="{{ announcement_store_url|default('') }}" class="composer-form-side">
             {{ csrf() }}
-            <div class="form-grid-2">
+            {% if multilingual_content is not defined or multilingual_content %}
+                <div class="admin-locale-tabs" data-module="WidgetTabs">
+                    <div class="admin-locale-tablist" role="tablist">
+                        <button type="button" class="admin-locale-tab is-active" data-tab-target="tr" aria-selected="true">TR</button>
+                        <button type="button" class="admin-locale-tab" data-tab-target="en" aria-selected="false">EN</button>
+                        <span class="admin-locale-fallback-hint">{{ t('common.multilingual_auto_fallback_hint') }}</span>
+                    </div>
+                    <div class="admin-locale-panel" data-tab-panel="tr">
+                        <div class="form-field">
+                            <label>{{ t('ext.announcement.admin.title_tr', {}, 'vendor/announcement') }}</label>
+                            {{ ui_input({name: 'title_tr', maxlength: 220}) }}
+                        </div>
+                        <div class="form-field">
+                            <label>{{ t('ext.announcement.admin.body_tr', {}, 'vendor/announcement') }}</label>
+                            {{ ui_textarea({name: 'body_tr', rows: 3, maxlength: 600}) }}
+                        </div>
+                        <div class="form-grid-2">
+                            <div class="form-field">
+                                <label>{{ t('ext.announcement.admin.badge_tr', {}, 'vendor/announcement') }}</label>
+                                {{ ui_input({name: 'badge_tr', value: 'DUYURU', maxlength: 64}) }}
+                            </div>
+                            <div class="form-field">
+                                <label>{{ t('ext.announcement.admin.cta_label_tr', {}, 'vendor/announcement') }}</label>
+                                {{ ui_input({name: 'cta_label_tr', maxlength: 80}) }}
+                            </div>
+                        </div>
+                        <div class="form-field">
+                            <label>{{ t('ext.announcement.admin.cta_url_tr', {}, 'vendor/announcement') }}</label>
+                            {{ ui_input({name: 'cta_url_tr', maxlength: 255}) }}
+                        </div>
+                    </div>
+                    <div class="admin-locale-panel" data-tab-panel="en" hidden>
+                        <div class="form-field">
+                            <label>{{ t('ext.announcement.admin.title_en', {}, 'vendor/announcement') }}</label>
+                            {{ ui_input({name: 'title_en', maxlength: 220}) }}
+                        </div>
+                        <div class="form-field">
+                            <label>{{ t('ext.announcement.admin.body_en', {}, 'vendor/announcement') }}</label>
+                            {{ ui_textarea({name: 'body_en', rows: 3, maxlength: 600}) }}
+                        </div>
+                        <div class="form-grid-2">
+                            <div class="form-field">
+                                <label>{{ t('ext.announcement.admin.badge_en', {}, 'vendor/announcement') }}</label>
+                                {{ ui_input({name: 'badge_en', value: 'NOTICE', maxlength: 64}) }}
+                            </div>
+                            <div class="form-field">
+                                <label>{{ t('ext.announcement.admin.cta_label_en', {}, 'vendor/announcement') }}</label>
+                                {{ ui_input({name: 'cta_label_en', maxlength: 80}) }}
+                            </div>
+                        </div>
+                        <div class="form-field">
+                            <label>{{ t('ext.announcement.admin.cta_url_en', {}, 'vendor/announcement') }}</label>
+                            {{ ui_input({name: 'cta_url_en', maxlength: 255}) }}
+                        </div>
+                    </div>
+                </div>
+            {% else %}
                 <div class="form-field">
                     <label>{{ t('ext.announcement.admin.title_tr', {}, 'vendor/announcement') }}</label>
                     {{ ui_input({name: 'title_tr', required: true, maxlength: 220}) }}
                 </div>
                 <div class="form-field">
-                    <label>{{ t('ext.announcement.admin.title_en', {}, 'vendor/announcement') }}</label>
-                    {{ ui_input({name: 'title_en', required: true, maxlength: 220}) }}
-                </div>
-            </div>
-            <div class="form-grid-2">
-                <div class="form-field">
                     <label>{{ t('ext.announcement.admin.body_tr', {}, 'vendor/announcement') }}</label>
                     {{ ui_textarea({name: 'body_tr', rows: 3, required: true, maxlength: 600}) }}
                 </div>
-                <div class="form-field">
-                    <label>{{ t('ext.announcement.admin.body_en', {}, 'vendor/announcement') }}</label>
-                    {{ ui_textarea({name: 'body_en', rows: 3, required: true, maxlength: 600}) }}
-                </div>
-            </div>
-            <div class="form-grid-2">
-                <div class="form-field">
-                    <label>{{ t('ext.announcement.admin.badge_tr', {}, 'vendor/announcement') }}</label>
-                    {{ ui_input({name: 'badge_tr', value: 'DUYURU', maxlength: 64}) }}
-                </div>
-                <div class="form-field">
-                    <label>{{ t('ext.announcement.admin.badge_en', {}, 'vendor/announcement') }}</label>
-                    {{ ui_input({name: 'badge_en', value: 'NOTICE', maxlength: 64}) }}
-                </div>
-            </div>
-            <div class="form-grid-2">
-                <div class="form-field">
-                    <label>{{ t('ext.announcement.admin.cta_label_tr', {}, 'vendor/announcement') }}</label>
-                    {{ ui_input({name: 'cta_label_tr', maxlength: 80}) }}
+                <div class="form-grid-2">
+                    <div class="form-field">
+                        <label>{{ t('ext.announcement.admin.badge_tr', {}, 'vendor/announcement') }}</label>
+                        {{ ui_input({name: 'badge_tr', value: 'DUYURU', maxlength: 64}) }}
+                    </div>
+                    <div class="form-field">
+                        <label>{{ t('ext.announcement.admin.cta_label_tr', {}, 'vendor/announcement') }}</label>
+                        {{ ui_input({name: 'cta_label_tr', maxlength: 80}) }}
+                    </div>
                 </div>
                 <div class="form-field">
                     <label>{{ t('ext.announcement.admin.cta_url_tr', {}, 'vendor/announcement') }}</label>
                     {{ ui_input({name: 'cta_url_tr', maxlength: 255}) }}
                 </div>
-            </div>
-            <div class="form-grid-2">
-                <div class="form-field">
-                    <label>{{ t('ext.announcement.admin.cta_label_en', {}, 'vendor/announcement') }}</label>
-                    {{ ui_input({name: 'cta_label_en', maxlength: 80}) }}
-                </div>
-                <div class="form-field">
-                    <label>{{ t('ext.announcement.admin.cta_url_en', {}, 'vendor/announcement') }}</label>
-                    {{ ui_input({name: 'cta_url_en', maxlength: 255}) }}
-                </div>
-            </div>
+            {% endif %}
             <div class="form-grid-2">
                 <div class="form-field">
                     <label>{{ t('ext.announcement.admin.variant', {}, 'vendor/announcement') }}</label>
@@ -107,7 +147,7 @@
         </form>
     </section>
 
-    <section class="card">
+    <section class="card" data-admin-view-panel="list">
         <h2 class="section-title">{{ t('ext.announcement.admin.list_title', {}, 'vendor/announcement') }}</h2>
         <div class="feed-col-stack">
             {% for item in announcements|default([]) %}
@@ -119,20 +159,58 @@
                         <span class="status-badge">{{ item.page_scope }}</span>
                     </div>
                     <p class="card-excerpt"><strong>{{ item.title }}</strong> — {{ item.body }}</p>
-                    <form method="post" action="{{ announcement_status_url|default('') }}" class="composer-meta-row">
-                        {{ csrf() }}
-                        {{ ui_input({type: 'hidden', name: 'announcement_id', value: item.id}) }}
-                        {{ ui_select({name: 'variant', options: variants, selected: item.variant}) }}
-                        {{ ui_select({name: 'placement', options: placements, selected: item.placement}) }}
-                        {{ ui_select({name: 'page_scope', options: scopes, selected: item.page_scope}) }}
-                        {{ ui_select({name: 'status', options: statuses, selected: item.status}) }}
-                        {{ ui_button({type: 'submit', variant: 'secondary', icon: 'fa-solid fa-check', label: t('ext.announcement.admin.save_btn', {}, 'vendor/announcement')}) }}
-                    </form>
-                    <form method="post" action="{{ announcement_delete_url|default('') }}">
-                        {{ csrf() }}
-                        {{ ui_input({type: 'hidden', name: 'announcement_id', value: item.id}) }}
-                        {{ ui_button({type: 'submit', variant: 'ghost', icon: 'fa-solid fa-trash', label: t('ext.announcement.admin.delete_btn', {}, 'vendor/announcement')}) }}
-                    </form>
+                    <div class="admin-inline-actions">
+                        <form method="post" action="{{ announcement_status_url|default('') }}" class="admin-inline-actions">
+                            {{ csrf() }}
+                            {{ ui_input({type: 'hidden', name: 'announcement_id', value: item.id}) }}
+                            {% if multilingual_content is not defined or multilingual_content %}
+                                <div class="admin-locale-tabs" data-module="WidgetTabs">
+                                    <div class="admin-locale-tablist" role="tablist">
+                                        <button type="button" class="admin-locale-tab is-active" data-tab-target="tr" aria-selected="true">TR</button>
+                                        <button type="button" class="admin-locale-tab" data-tab-target="en" aria-selected="false">EN</button>
+                                    </div>
+                                    <div class="admin-locale-panel admin-inline-actions" data-tab-panel="tr">
+                                        {{ ui_input({name: 'title_tr', value: item.title_tr|default(item.title), placeholder: t('ext.announcement.admin.title_tr', {}, 'vendor/announcement'), maxlength: 220}) }}
+                                        {{ ui_input({name: 'body_tr', value: item.body_tr|default(item.body), placeholder: t('ext.announcement.admin.body_tr', {}, 'vendor/announcement'), maxlength: 600}) }}
+                                        {{ ui_input({name: 'badge_tr', value: item.badge_tr|default(item.badge_label), placeholder: t('ext.announcement.admin.badge_tr', {}, 'vendor/announcement'), maxlength: 64}) }}
+                                        {{ ui_input({name: 'cta_label_tr', value: item.cta_label_tr|default(item.cta_label), placeholder: t('ext.announcement.admin.cta_label_tr', {}, 'vendor/announcement'), maxlength: 80}) }}
+                                        {{ ui_input({name: 'cta_url_tr', value: item.cta_url_tr|default(item.cta_url), placeholder: t('ext.announcement.admin.cta_url_tr', {}, 'vendor/announcement'), maxlength: 255}) }}
+                                    </div>
+                                    <div class="admin-locale-panel admin-inline-actions" data-tab-panel="en" hidden>
+                                        {{ ui_input({name: 'title_en', value: item.title_en|default(item.title), placeholder: t('ext.announcement.admin.title_en', {}, 'vendor/announcement'), maxlength: 220}) }}
+                                        {{ ui_input({name: 'body_en', value: item.body_en|default(item.body), placeholder: t('ext.announcement.admin.body_en', {}, 'vendor/announcement'), maxlength: 600}) }}
+                                        {{ ui_input({name: 'badge_en', value: item.badge_en|default(item.badge_label), placeholder: t('ext.announcement.admin.badge_en', {}, 'vendor/announcement'), maxlength: 64}) }}
+                                        {{ ui_input({name: 'cta_label_en', value: item.cta_label_en|default(item.cta_label), placeholder: t('ext.announcement.admin.cta_label_en', {}, 'vendor/announcement'), maxlength: 80}) }}
+                                        {{ ui_input({name: 'cta_url_en', value: item.cta_url_en|default(item.cta_url), placeholder: t('ext.announcement.admin.cta_url_en', {}, 'vendor/announcement'), maxlength: 255}) }}
+                                    </div>
+                                </div>
+                            {% else %}
+                                {{ ui_input({name: 'title_tr', value: item.title_tr|default(item.title), placeholder: t('ext.announcement.admin.title_tr', {}, 'vendor/announcement'), maxlength: 220}) }}
+                                {{ ui_input({name: 'body_tr', value: item.body_tr|default(item.body), placeholder: t('ext.announcement.admin.body_tr', {}, 'vendor/announcement'), maxlength: 600}) }}
+                                {{ ui_input({name: 'badge_tr', value: item.badge_tr|default(item.badge_label), placeholder: t('ext.announcement.admin.badge_tr', {}, 'vendor/announcement'), maxlength: 64}) }}
+                                {{ ui_input({name: 'cta_label_tr', value: item.cta_label_tr|default(item.cta_label), placeholder: t('ext.announcement.admin.cta_label_tr', {}, 'vendor/announcement'), maxlength: 80}) }}
+                                {{ ui_input({name: 'cta_url_tr', value: item.cta_url_tr|default(item.cta_url), placeholder: t('ext.announcement.admin.cta_url_tr', {}, 'vendor/announcement'), maxlength: 255}) }}
+                            {% endif %}
+                            {{ ui_select({name: 'variant', options: variants, selected: item.variant}) }}
+                            {{ ui_select({name: 'placement', options: placements, selected: item.placement}) }}
+                            {{ ui_select({name: 'page_scope', options: scopes, selected: item.page_scope}) }}
+                            {{ ui_select({name: 'status', options: statuses, selected: item.status}) }}
+                            <label class="checkbox-row">
+                                {{ ui_checkbox({name: 'is_pinned', value: '1', checked: item.is_pinned|default(false)}) }}
+                                <span>{{ t('ext.announcement.admin.is_pinned', {}, 'vendor/announcement') }}</span>
+                            </label>
+                            <label class="checkbox-row">
+                                {{ ui_checkbox({name: 'is_dismissible', value: '1', checked: item.is_dismissible|default(true)}) }}
+                                <span>{{ t('ext.announcement.admin.is_dismissible', {}, 'vendor/announcement') }}</span>
+                            </label>
+                            {{ ui_button({type: 'submit', variant: 'secondary', size: 'sm', icon: 'fa-solid fa-check', label: t('ext.announcement.admin.save_btn', {}, 'vendor/announcement')}) }}
+                        </form>
+                        <form method="post" action="{{ announcement_delete_url|default('') }}" class="inline-form">
+                            {{ csrf() }}
+                            {{ ui_input({type: 'hidden', name: 'announcement_id', value: item.id}) }}
+                            {{ ui_button({type: 'submit', variant: 'danger', size: 'sm', icon: 'fa-solid fa-trash', label: t('ext.announcement.admin.delete_btn', {}, 'vendor/announcement')}) }}
+                        </form>
+                    </div>
                 </div>
             {% endfor %}
         </div>

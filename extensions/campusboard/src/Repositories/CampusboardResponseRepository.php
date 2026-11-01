@@ -30,4 +30,9 @@ final class CampusboardResponseRepository extends BaseRepository
     {
         return $response->save();
     }
+
+    public function deleteByListingId(int $listingId): void
+    {
+        $this->query()->where(CampusboardColumn::LISTING_ID, $listingId)->delete();
+    }
 }

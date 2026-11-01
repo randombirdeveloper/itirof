@@ -45,16 +45,29 @@ final readonly class AnnouncementAdminService
 
     public function createAnnouncement(CreateAnnouncementRequest $request, Locale $locale): array
     {
-        $titleTr = trim($this->sanitizer->cleanText($request->title_tr));
-        $titleEn = trim($this->sanitizer->cleanText($request->title_en));
-        $bodyTr = trim($this->sanitizer->cleanText($request->body_tr));
-        $bodyEn = trim($this->sanitizer->cleanText($request->body_en));
-        $badgeTr = trim($this->sanitizer->cleanText($request->badge_tr)) ?: 'DUYURU';
-        $badgeEn = trim($this->sanitizer->cleanText($request->badge_en)) ?: 'NOTICE';
-        $ctaLabelTr = trim($this->sanitizer->cleanText($request->cta_label_tr));
-        $ctaLabelEn = trim($this->sanitizer->cleanText($request->cta_label_en));
-        $ctaUrlTr = $this->sanitizer->sanitizeUrl($request->cta_url_tr);
-        $ctaUrlEn = $this->sanitizer->sanitizeUrl($request->cta_url_en);
+        $rawTitleTr = trim($this->sanitizer->cleanText($request->title_tr));
+        $rawTitleEn = trim($this->sanitizer->cleanText($request->title_en));
+        $titleTr = $rawTitleTr !== '' ? $rawTitleTr : $rawTitleEn;
+        $titleEn = $rawTitleEn !== '' ? $rawTitleEn : $rawTitleTr;
+        $rawBodyTr = trim($this->sanitizer->cleanText($request->body_tr));
+        $rawBodyEn = trim($this->sanitizer->cleanText($request->body_en));
+        $bodyTr = $rawBodyTr !== '' ? $rawBodyTr : $rawBodyEn;
+        $bodyEn = $rawBodyEn !== '' ? $rawBodyEn : $rawBodyTr;
+        if (mb_strlen($titleTr) < 3 || mb_strlen($bodyTr) < 5) {
+            throw new \App\Exceptions\ValidationException(['title_tr' => [\App\Enums\LangKey::VALIDATION_REQUIRED->value]]);
+        }
+        $rawBadgeTr = trim($this->sanitizer->cleanText($request->badge_tr));
+        $rawBadgeEn = trim($this->sanitizer->cleanText($request->badge_en));
+        $badgeTr = $rawBadgeTr !== '' ? $rawBadgeTr : ($rawBadgeEn !== '' ? $rawBadgeEn : 'DUYURU');
+        $badgeEn = $rawBadgeEn !== '' ? $rawBadgeEn : ($rawBadgeTr !== '' ? $rawBadgeTr : 'NOTICE');
+        $rawCtaLabelTr = trim($this->sanitizer->cleanText($request->cta_label_tr));
+        $rawCtaLabelEn = trim($this->sanitizer->cleanText($request->cta_label_en));
+        $ctaLabelTr = $rawCtaLabelTr !== '' ? $rawCtaLabelTr : $rawCtaLabelEn;
+        $ctaLabelEn = $rawCtaLabelEn !== '' ? $rawCtaLabelEn : $rawCtaLabelTr;
+        $rawCtaUrlTr = $this->sanitizer->sanitizeUrl($request->cta_url_tr);
+        $rawCtaUrlEn = $this->sanitizer->sanitizeUrl($request->cta_url_en);
+        $ctaUrlTr = $rawCtaUrlTr !== '' ? $rawCtaUrlTr : $rawCtaUrlEn;
+        $ctaUrlEn = $rawCtaUrlEn !== '' ? $rawCtaUrlEn : $rawCtaUrlTr;
 
         $variant = AnnouncementVariant::tryFrom($request->variant) ?? AnnouncementVariant::PRIMARY;
         $placement = AnnouncementPlacement::tryFrom($request->placement) ?? AnnouncementPlacement::BOTH;
@@ -114,14 +127,87 @@ final readonly class AnnouncementAdminService
         $scope = AnnouncementPageScope::tryFrom($request->page_scope) ?? AnnouncementPageScope::ALL;
         $variant = AnnouncementVariant::tryFrom($request->variant) ?? AnnouncementVariant::PRIMARY;
 
-        $announcement->fill([
+        $hasContentFields = $request->title_tr !== null || $request->title_en !== null
+            || $request->body_tr !== null || $request->body_en !== null
+            || $request->badge_tr !== null || $request->badge_en !== null
+            || $request->cta_label_tr !== null || $request->cta_label_en !== null
+            || $request->cta_url_tr !== null || $request->cta_url_en !== null;
+
+        $updates = [
             AnnouncementColumn::STATUS->value => $status->value,
             AnnouncementColumn::PLACEMENT->value => $placement->value,
             AnnouncementColumn::PAGE_SCOPE->value => $scope->value,
             AnnouncementColumn::VARIANT->value => $variant->value,
             AnnouncementColumn::ICON_CLASS->value => $variant->defaultIcon(),
-        ]);
+        ];
+
+        if ($request->is_pinned !== null || $hasContentFields) {
+            $pinned = ($request->is_pinned ?? 0) === 1 ? 1 : 0;
+            $updates[AnnouncementColumn::IS_PINNED->value] = $pinned;
+            $updates[AnnouncementColumn::SORT_ORDER->value] = $pinned === 1 ? 1 : 10;
+        }
+        if ($request->is_dismissible !== null || $hasContentFields) {
+            $updates[AnnouncementColumn::IS_DISMISSIBLE->value] = ($request->is_dismissible ?? 0) === 1 ? 1 : 0;
+        }
+
+        $announcement->fill($updates);
         $this->announcements->save($announcement);
+
+        $id = $announcement->id() ?? $request->announcement_id;
+        if ($hasContentFields && $id > 0) {
+            $cp = $this->announcementService->presentAnnouncement($announcement, $locale);
+            $strVal = static fn(string $k): string => is_string($cp[$k] ?? null) ? $cp[$k] : '';
+            $hasTitle = $request->title_tr !== null || $request->title_en !== null;
+            $rawTitleTr = $hasTitle ? trim($this->sanitizer->cleanText($request->title_tr ?? '')) : $strVal('title_tr');
+            $rawTitleEn = $hasTitle ? trim($this->sanitizer->cleanText($request->title_en ?? '')) : $strVal('title_en');
+            $titleTr = $rawTitleTr !== '' ? $rawTitleTr : ($rawTitleEn !== '' ? $rawTitleEn : $strVal('title'));
+            $titleEn = $rawTitleEn !== '' ? $rawTitleEn : $titleTr;
+
+            $hasBody = $request->body_tr !== null || $request->body_en !== null;
+            $rawBodyTr = $hasBody ? trim($this->sanitizer->cleanText($request->body_tr ?? '')) : $strVal('body_tr');
+            $rawBodyEn = $hasBody ? trim($this->sanitizer->cleanText($request->body_en ?? '')) : $strVal('body_en');
+            $bodyTr = $rawBodyTr !== '' ? $rawBodyTr : ($rawBodyEn !== '' ? $rawBodyEn : $strVal('body'));
+            $bodyEn = $rawBodyEn !== '' ? $rawBodyEn : $bodyTr;
+
+            $hasBadge = $request->badge_tr !== null || $request->badge_en !== null;
+            $rawBadgeTr = $hasBadge ? trim($this->sanitizer->cleanText($request->badge_tr ?? '')) : $strVal('badge_tr');
+            $rawBadgeEn = $hasBadge ? trim($this->sanitizer->cleanText($request->badge_en ?? '')) : $strVal('badge_en');
+            $badgeTr = $rawBadgeTr !== '' ? $rawBadgeTr : ($rawBadgeEn !== '' ? $rawBadgeEn : 'DUYURU');
+            $badgeEn = $rawBadgeEn !== '' ? $rawBadgeEn : ($rawBadgeTr !== '' ? $rawBadgeTr : 'NOTICE');
+
+            $hasCtaLabel = $request->cta_label_tr !== null || $request->cta_label_en !== null;
+            $rawCtaLabelTr = $hasCtaLabel ? trim($this->sanitizer->cleanText($request->cta_label_tr ?? '')) : $strVal('cta_label_tr');
+            $rawCtaLabelEn = $hasCtaLabel ? trim($this->sanitizer->cleanText($request->cta_label_en ?? '')) : $strVal('cta_label_en');
+            $ctaLabelTr = $rawCtaLabelTr !== '' ? $rawCtaLabelTr : $rawCtaLabelEn;
+            $ctaLabelEn = $rawCtaLabelEn !== '' ? $rawCtaLabelEn : $rawCtaLabelTr;
+
+            $hasCtaUrl = $request->cta_url_tr !== null || $request->cta_url_en !== null;
+            $rawCtaUrlTr = $hasCtaUrl ? $this->sanitizer->sanitizeUrl($request->cta_url_tr ?? '') : $strVal('cta_url_tr');
+            $rawCtaUrlEn = $hasCtaUrl ? $this->sanitizer->sanitizeUrl($request->cta_url_en ?? '') : $strVal('cta_url_en');
+            $ctaUrlTr = $rawCtaUrlTr !== '' ? $rawCtaUrlTr : $rawCtaUrlEn;
+            $ctaUrlEn = $rawCtaUrlEn !== '' ? $rawCtaUrlEn : $rawCtaUrlTr;
+
+            if ($titleTr !== '' && $bodyTr !== '') {
+                $this->translations->saveTranslation(
+                    $id,
+                    Locale::TR,
+                    $badgeTr,
+                    $titleTr,
+                    $bodyTr,
+                    $ctaLabelTr !== '' ? $ctaLabelTr : null,
+                    $ctaUrlTr !== '' ? $ctaUrlTr : null,
+                );
+                $this->translations->saveTranslation(
+                    $id,
+                    Locale::EN,
+                    $badgeEn,
+                    $titleEn,
+                    $bodyEn,
+                    $ctaLabelEn !== '' ? $ctaLabelEn : null,
+                    $ctaUrlEn !== '' ? $ctaUrlEn : null,
+                );
+            }
+        }
 
         $rawSlug = $announcement->get(AnnouncementColumn::SLUG);
         $slug = is_string($rawSlug) ? $rawSlug : '';

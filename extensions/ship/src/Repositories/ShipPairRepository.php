@@ -71,4 +71,11 @@ final class ShipPairRepository extends BaseRepository
     {
         return $pair->save();
     }
+
+    public function deleteById(int $id): bool
+    {
+        return $this->query()
+            ->where(ShipColumn::ID, $id)
+            ->delete() > 0;
+    }
 }

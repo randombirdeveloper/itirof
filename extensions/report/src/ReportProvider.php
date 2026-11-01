@@ -125,7 +125,9 @@ final class ReportProvider implements ExtensionProviderInterface
 
         $this->addAdminRoute($router, ReportRoute::ADMIN_INDEX, HttpMethod::GET, ReportLang::ROUTE_ADMIN_INDEX, 'index', ReportPermission::VIEW);
         $this->addAdminRoute($router, ReportRoute::ADMIN_RESOLVE, HttpMethod::POST, ReportLang::ROUTE_ADMIN_RESOLVE, 'resolve', ReportPermission::MODERATE);
+        $this->addAdminRoute($router, ReportRoute::ADMIN_CASE_DELETE, HttpMethod::POST, ReportLang::ROUTE_ADMIN_CASE_DELETE, 'deleteCase', ReportPermission::MODERATE);
         $this->addAdminRoute($router, ReportRoute::ADMIN_CATEGORY_STORE, HttpMethod::POST, ReportLang::ROUTE_ADMIN_CATEGORY_STORE, 'storeCategory', ReportPermission::SETTINGS);
+        $this->addAdminRoute($router, ReportRoute::ADMIN_CATEGORY_UPDATE, HttpMethod::POST, ReportLang::ROUTE_ADMIN_CATEGORY_UPDATE, 'updateCategory', ReportPermission::SETTINGS);
         $this->addAdminRoute($router, ReportRoute::ADMIN_CATEGORY_TOGGLE, HttpMethod::POST, ReportLang::ROUTE_ADMIN_CATEGORY_TOGGLE, 'toggleCategory', ReportPermission::SETTINGS);
         $this->addAdminRoute($router, ReportRoute::ADMIN_CATEGORY_DELETE, HttpMethod::POST, ReportLang::ROUTE_ADMIN_CATEGORY_DELETE, 'deleteCategory', ReportPermission::SETTINGS);
         $this->addAdminRoute($router, ReportRoute::ADMIN_SETTINGS, HttpMethod::POST, ReportLang::ROUTE_ADMIN_SETTINGS, 'updateSettings', ReportPermission::SETTINGS);

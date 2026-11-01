@@ -15,6 +15,8 @@ use App\Enums\LangKey;
 use App\Exceptions\AuthorizationException;
 use App\Http\JsonResponder;
 use App\Http\Message\Response;
+use Extensions\Franchise\DTO\Request\DeleteFranchiseApplicationRequest;
+use Extensions\Franchise\DTO\Request\DeleteFranchiseSiteRequest;
 use Extensions\Franchise\DTO\Request\GenerateFranchiseSsoRequest;
 use Extensions\Franchise\DTO\Request\ReviewFranchiseApplicationRequest;
 use Extensions\Franchise\DTO\Request\StoreFranchiseSiteRequest;
@@ -126,6 +128,16 @@ final readonly class FranchiseAdminController
         return $this->respondOrRedirect($request, $ok, $this->t($lang));
     }
 
+    public function deleteSite(DeleteFranchiseSiteRequest $dto, ServerRequestInterface $request): ResponseInterface
+    {
+        $this->assertPrimarySite();
+        $result = $this->service->deleteSite($dto->site_id, $this->actorId($request));
+        $ok = ($result['ok'] ?? false) === true;
+        $lang = ($result['lang'] ?? null) instanceof FranchiseLang ? $result['lang'] : FranchiseLang::ERR_SITE_NOT_FOUND;
+
+        return $this->respondOrRedirect($request, $ok, $this->t($lang));
+    }
+
     public function updateStatus(UpdateFranchiseSiteStatusRequest $dto, ServerRequestInterface $request): ResponseInterface
     {
         $this->assertPrimarySite();
@@ -146,6 +158,16 @@ final readonly class FranchiseAdminController
             $this->actorId($request),
         );
 
+        $ok = ($result['ok'] ?? false) === true;
+        $lang = ($result['lang'] ?? null) instanceof FranchiseLang ? $result['lang'] : FranchiseLang::ERR_SITE_NOT_FOUND;
+
+        return $this->respondOrRedirect($request, $ok, $this->t($lang));
+    }
+
+    public function deleteApplication(DeleteFranchiseApplicationRequest $dto, ServerRequestInterface $request): ResponseInterface
+    {
+        $this->assertPrimarySite();
+        $result = $this->service->deleteApplication($dto->application_id, $this->actorId($request));
         $ok = ($result['ok'] ?? false) === true;
         $lang = ($result['lang'] ?? null) instanceof FranchiseLang ? $result['lang'] : FranchiseLang::ERR_SITE_NOT_FOUND;
 

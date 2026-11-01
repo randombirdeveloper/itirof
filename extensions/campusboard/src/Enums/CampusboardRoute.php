@@ -10,6 +10,8 @@ enum CampusboardRoute: string
     case STORE = 'ext.campusboard.store';
     case ADMIN_INDEX = 'ext.campusboard.admin.index';
     case ADMIN_RESOLVE = 'ext.campusboard.admin.resolve';
+    case ADMIN_UPDATE = 'ext.campusboard.admin.update';
+    case ADMIN_DELETE = 'ext.campusboard.admin.delete';
 
     public function label(): string
     {
@@ -22,6 +24,8 @@ enum CampusboardRoute: string
             self::INDEX, self::ADMIN_INDEX => 'fa-solid fa-clipboard-list',
             self::STORE => 'fa-solid fa-plus',
             self::ADMIN_RESOLVE => 'fa-solid fa-check',
+            self::ADMIN_UPDATE => 'fa-solid fa-floppy-disk',
+            self::ADMIN_DELETE => 'fa-solid fa-trash-can',
         };
     }
 }

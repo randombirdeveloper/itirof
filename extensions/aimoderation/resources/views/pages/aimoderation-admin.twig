@@ -3,18 +3,35 @@
 {% block title %}{{ page_title }}{% endblock %}
 
 {% block admin_content %}
-<div class="feed-col-stack">
+<div class="feed-col-stack" data-admin-view-root="aimoderation">
     <section class="card">
         <div class="section-header">
             <div>
                 <h1 class="section-title">{{ t('ext.aimoderation.admin.title', {}, 'vendor/aimoderation') }}</h1>
                 <p class="section-subtitle">{{ t('ext.aimoderation.admin.subtitle', {}, 'vendor/aimoderation') }}</p>
             </div>
-            <span class="serial-badge"><i class="fa-solid fa-bolt" aria-hidden="true"></i> {{ today_requests|default(0) }}</span>
+            <div class="admin-view-switcher" role="tablist">
+                <button type="button" class="btn btn-sm btn-primary" data-admin-view-tab="verdicts">
+                    <i class="fa-solid fa-gavel" aria-hidden="true"></i>
+                    <span>{{ t('ext.aimoderation.admin.verdicts_title', {}, 'vendor/aimoderation') }} ({{ verdicts|default([])|length }})</span>
+                </button>
+                <button type="button" class="btn btn-sm btn-secondary" data-admin-view-tab="test">
+                    <i class="fa-solid fa-flask" aria-hidden="true"></i>
+                    <span>{{ t('ext.aimoderation.admin.test_title', {}, 'vendor/aimoderation') }}</span>
+                </button>
+                <button type="button" class="btn btn-sm btn-secondary" data-admin-view-tab="keys">
+                    <i class="fa-solid fa-key" aria-hidden="true"></i>
+                    <span>{{ t('ext.aimoderation.admin.keys_title', {}, 'vendor/aimoderation') }}</span>
+                </button>
+                <button type="button" class="btn btn-sm btn-secondary" data-admin-view-tab="settings">
+                    <i class="fa-solid fa-sliders" aria-hidden="true"></i>
+                    <span>{{ t('ext.aimoderation.admin.settings_title', {}, 'vendor/aimoderation') }}</span>
+                </button>
+            </div>
         </div>
     </section>
 
-    <section class="card">
+    <section class="card" data-admin-view-panel="keys" hidden>
         <h2 class="section-title">{{ t('ext.aimoderation.admin.keys_title', {}, 'vendor/aimoderation') }}</h2>
         <div class="feed-col-stack">
             {% for item in key_statuses|default([]) %}
@@ -33,7 +50,7 @@
         </div>
     </section>
 
-    <section class="card">
+    <section class="card" data-admin-view-panel="settings" hidden>
         <h2 class="section-title">{{ t('ext.aimoderation.admin.settings_title', {}, 'vendor/aimoderation') }}</h2>
         <form method="post" action="{{ aimoderation_settings_url|default('') }}" class="composer-form-side">
             {{ csrf() }}
@@ -93,7 +110,7 @@
         </form>
     </section>
 
-    <section class="card">
+    <section class="card" data-admin-view-panel="test" hidden>
         <h2 class="section-title">{{ t('ext.aimoderation.admin.test_title', {}, 'vendor/aimoderation') }}</h2>
         <form method="post" action="{{ aimoderation_test_url|default('') }}" class="composer-form-side">
             {{ csrf() }}
@@ -107,7 +124,7 @@
         </form>
     </section>
 
-    <section class="card">
+    <section class="card" data-admin-view-panel="verdicts">
         <h2 class="section-title">{{ t('ext.aimoderation.admin.verdicts_title', {}, 'vendor/aimoderation') }}</h2>
         <div class="feed-col-stack">
             {% for v in verdicts|default([]) %}
@@ -118,7 +135,7 @@
                         <span class="status-badge">{{ v.top_category }}: {{ v.max_score }}</span>
                         <span class="status-badge">{{ v.latency_ms }} ms</span>
                     </div>
-                    <form method="post" action="{{ aimoderation_override_url|default('') }}" class="composer-meta-row">
+                    <form method="post" action="{{ aimoderation_override_url|default('') }}" class="admin-inline-actions">
                         {{ csrf() }}
                         {{ ui_input({type: 'hidden', name: 'verdict_id', value: v.id}) }}
                         {{ ui_select({name: 'decision', options: policies, selected: v.decision}) }}

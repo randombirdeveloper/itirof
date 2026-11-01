@@ -16,6 +16,8 @@ use App\Http\JsonResponder;
 use Extensions\Seo\DTO\DeleteSeoEntityRequest;
 use Extensions\Seo\DTO\Request\StoreSeoMetaRuleRequest;
 use Extensions\Seo\DTO\Request\StoreSeoRedirectRequest;
+use Extensions\Seo\DTO\Request\UpdateSeoMetaRuleRequest;
+use Extensions\Seo\DTO\Request\UpdateSeoRedirectRequest;
 use Extensions\Seo\DTO\Request\UpdateSeoSettingsRequest;
 use Extensions\Seo\DTO\SeoActionResponse;
 use Extensions\Seo\Enums\SeoLang;
@@ -71,10 +73,23 @@ final readonly class SeoAdminController
         return $this->respondRedirect($httpRequest, 'storeRule', $msg);
     }
 
-    public function deleteRule(DeleteSeoEntityRequest $request, ServerRequestInterface $httpRequest): ResponseInterface
+    public function updateRule(ServerRequestInterface $httpRequest, ?UpdateSeoMetaRuleRequest $request = null): ResponseInterface
     {
-        if ($this->sitemapService->deleteRule($request->id)) {
-            $this->audit?->record(SecurityEvent::EXTENSION_ACTION, $this->actorId($httpRequest), ['action' => 'seo.rule_delete', 'id' => $request->id]);
+        $dto = $request ?? $this->dtoFactory->fromRequest(UpdateSeoMetaRuleRequest::class, $httpRequest);
+        if ($dto instanceof UpdateSeoMetaRuleRequest && $this->sitemapService->updateRule($dto) !== null) {
+            $this->audit?->record(SecurityEvent::EXTENSION_ACTION, $this->actorId($httpRequest), ['action' => 'seo.rule_update', 'id' => $dto->id]);
+        }
+
+        $msg = $this->translator->get(SeoLang::RULE_UPDATED->value, [], null, SeoProvider::VENDOR_NAMESPACE);
+
+        return $this->respondRedirect($httpRequest, 'updateRule', $msg);
+    }
+
+    public function deleteRule(ServerRequestInterface $httpRequest, ?DeleteSeoEntityRequest $request = null): ResponseInterface
+    {
+        $dto = $request ?? $this->dtoFactory->fromRequest(DeleteSeoEntityRequest::class, $httpRequest);
+        if ($dto instanceof DeleteSeoEntityRequest && $this->sitemapService->deleteRule($dto->id)) {
+            $this->audit?->record(SecurityEvent::EXTENSION_ACTION, $this->actorId($httpRequest), ['action' => 'seo.rule_delete', 'id' => $dto->id]);
         }
 
         $msg = $this->translator->get(SeoLang::RULE_DELETED->value, [], null, SeoProvider::VENDOR_NAMESPACE);
@@ -94,10 +109,23 @@ final readonly class SeoAdminController
         return $this->respondRedirect($httpRequest, 'storeRedirect', $msg);
     }
 
-    public function deleteRedirect(DeleteSeoEntityRequest $request, ServerRequestInterface $httpRequest): ResponseInterface
+    public function updateRedirect(ServerRequestInterface $httpRequest, ?UpdateSeoRedirectRequest $request = null): ResponseInterface
     {
-        if ($this->sitemapService->deleteRedirect($request->id)) {
-            $this->audit?->record(SecurityEvent::EXTENSION_ACTION, $this->actorId($httpRequest), ['action' => 'seo.redirect_delete', 'id' => $request->id]);
+        $dto = $request ?? $this->dtoFactory->fromRequest(UpdateSeoRedirectRequest::class, $httpRequest);
+        if ($dto instanceof UpdateSeoRedirectRequest && $this->sitemapService->updateRedirect($dto) !== null) {
+            $this->audit?->record(SecurityEvent::EXTENSION_ACTION, $this->actorId($httpRequest), ['action' => 'seo.redirect_update', 'id' => $dto->id]);
+        }
+
+        $msg = $this->translator->get(SeoLang::REDIRECT_UPDATED->value, [], null, SeoProvider::VENDOR_NAMESPACE);
+
+        return $this->respondRedirect($httpRequest, 'updateRedirect', $msg);
+    }
+
+    public function deleteRedirect(ServerRequestInterface $httpRequest, ?DeleteSeoEntityRequest $request = null): ResponseInterface
+    {
+        $dto = $request ?? $this->dtoFactory->fromRequest(DeleteSeoEntityRequest::class, $httpRequest);
+        if ($dto instanceof DeleteSeoEntityRequest && $this->sitemapService->deleteRedirect($dto->id)) {
+            $this->audit?->record(SecurityEvent::EXTENSION_ACTION, $this->actorId($httpRequest), ['action' => 'seo.redirect_delete', 'id' => $dto->id]);
         }
 
         $msg = $this->translator->get(SeoLang::REDIRECT_DELETED->value, [], null, SeoProvider::VENDOR_NAMESPACE);
@@ -133,10 +161,10 @@ final readonly class SeoAdminController
         );
     }
 
-    private function actorId(ServerRequestInterface $request): int
+    private function actorId(ServerRequestInterface $request): ?int
     {
-        $attr = $request->getAttribute('user_id');
+        $attr = $request->getAttribute('auth_user_id') ?? $request->getAttribute('user_id');
 
-        return is_numeric($attr) ? (int) $attr : 0;
+        return is_numeric($attr) && (int) $attr > 0 ? (int) $attr : null;
     }
 }

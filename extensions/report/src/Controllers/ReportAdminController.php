@@ -13,10 +13,12 @@ use App\Enums\HttpStatus;
 use App\Enums\RouteName;
 use App\Enums\SecurityEvent;
 use App\Http\JsonResponder;
+use Extensions\Report\DTO\Request\DeleteReportCaseRequest;
 use Extensions\Report\DTO\Request\DeleteReportCategoryRequest;
 use Extensions\Report\DTO\Request\ResolveReportCaseRequest;
 use Extensions\Report\DTO\Request\StoreReportCategoryRequest;
 use Extensions\Report\DTO\Request\ToggleReportCategoryRequest;
+use Extensions\Report\DTO\Request\UpdateReportCategoryRequest;
 use Extensions\Report\DTO\Request\UpdateReportSettingsRequest;
 use Extensions\Report\DTO\Response\ReportActionResponse;
 use Extensions\Report\Enums\ReportCaseStatus;
@@ -53,7 +55,9 @@ final readonly class ReportAdminController
                 'page_title' => $this->translator->get(ReportLang::ADMIN_TITLE->value, [], $locale, ReportProvider::VENDOR_NAMESPACE),
                 'home_url' => $this->url(RouteName::HOME->value),
                 'report_resolve_url' => $this->url(ReportRoute::ADMIN_RESOLVE->value),
+                'report_case_delete_url' => $this->url(ReportRoute::ADMIN_CASE_DELETE->value),
                 'report_category_store_url' => $this->url(ReportRoute::ADMIN_CATEGORY_STORE->value),
+                'report_category_update_url' => $this->url(ReportRoute::ADMIN_CATEGORY_UPDATE->value),
                 'report_category_toggle_url' => $this->url(ReportRoute::ADMIN_CATEGORY_TOGGLE->value),
                 'report_category_delete_url' => $this->url(ReportRoute::ADMIN_CATEGORY_DELETE->value),
                 'report_settings_url' => $this->url(ReportRoute::ADMIN_SETTINGS->value),
@@ -77,144 +81,73 @@ final readonly class ReportAdminController
 
     public function resolve(ResolveReportCaseRequest $request, ServerRequestInterface $httpRequest): ResponseInterface
     {
-        $locale = $this->translator->locale();
         $actorId = $this->actorId($httpRequest);
         $ip = $this->clientIp($httpRequest);
         $result = $this->service->resolveCase($request, $actorId, $ip);
-        $this->audit?->record(
-            SecurityEvent::EXTENSION_ACTION,
-            $actorId,
-            ['extension' => ReportProvider::VENDOR_NAMESPACE, 'action' => ReportRoute::ADMIN_RESOLVE->value, 'case_id' => $request->case_id],
-            $ip,
-        );
 
-        $message = $this->translator->get(ReportLang::MSG_CASE_UPDATED->value, [], $locale, ReportProvider::VENDOR_NAMESPACE);
-        $dto = new ReportActionResponse(
-            action: ReportRoute::ADMIN_RESOLVE->value,
-            message: $message,
-            payload: $result,
-        );
+        return $this->respond($httpRequest, ReportRoute::ADMIN_RESOLVE, ReportLang::MSG_CASE_UPDATED, $result, ['case_id' => $request->case_id]);
+    }
 
-        return $this->responder->respondOrRedirect(
-            $httpRequest,
-            $dto,
-            HttpStatus::OK,
-            $this->url(ReportRoute::ADMIN_INDEX->value),
-            $this->session,
-            $message,
-        );
+    public function deleteCase(DeleteReportCaseRequest $request, ServerRequestInterface $httpRequest): ResponseInterface
+    {
+        $this->service->deleteCase($request);
+
+        return $this->respond($httpRequest, ReportRoute::ADMIN_CASE_DELETE, ReportLang::MSG_CASE_DELETED, ['case_id' => $request->case_id], ['case_id' => $request->case_id]);
     }
 
     public function storeCategory(StoreReportCategoryRequest $request, ServerRequestInterface $httpRequest): ResponseInterface
     {
-        $locale = $this->translator->locale();
-        $created = $this->service->storeCategory($request, $locale);
-        $this->audit?->record(
-            SecurityEvent::EXTENSION_ACTION,
-            $this->actorId($httpRequest),
-            ['extension' => ReportProvider::VENDOR_NAMESPACE, 'action' => ReportRoute::ADMIN_CATEGORY_STORE->value, 'slug' => $created['slug'] ?? ''],
-            $this->clientIp($httpRequest),
-        );
+        $created = $this->service->storeCategory($request, $this->translator->locale());
 
-        $message = $this->translator->get(ReportLang::MSG_CATEGORY_CREATED->value, [], $locale, ReportProvider::VENDOR_NAMESPACE);
-        $dto = new ReportActionResponse(
-            action: ReportRoute::ADMIN_CATEGORY_STORE->value,
-            message: $message,
-            payload: $created,
-        );
+        return $this->respond($httpRequest, ReportRoute::ADMIN_CATEGORY_STORE, ReportLang::MSG_CATEGORY_CREATED, $created, ['slug' => $created['slug'] ?? ''], HttpStatus::CREATED);
+    }
 
-        return $this->responder->respondOrRedirect(
-            $httpRequest,
-            $dto,
-            HttpStatus::CREATED,
-            $this->url(ReportRoute::ADMIN_INDEX->value),
-            $this->session,
-            $message,
-        );
+    public function updateCategory(UpdateReportCategoryRequest $request, ServerRequestInterface $httpRequest): ResponseInterface
+    {
+        $updated = $this->service->updateCategory($request, $this->translator->locale());
+
+        return $this->respond($httpRequest, ReportRoute::ADMIN_CATEGORY_UPDATE, ReportLang::MSG_CATEGORY_UPDATED, $updated, ['category_id' => $request->category_id]);
     }
 
     public function toggleCategory(ToggleReportCategoryRequest $request, ServerRequestInterface $httpRequest): ResponseInterface
     {
-        $locale = $this->translator->locale();
-        $updated = $this->service->toggleCategory($request, $locale);
-        $this->audit?->record(
-            SecurityEvent::EXTENSION_ACTION,
-            $this->actorId($httpRequest),
-            ['extension' => ReportProvider::VENDOR_NAMESPACE, 'action' => ReportRoute::ADMIN_CATEGORY_TOGGLE->value, 'category_id' => $request->category_id],
-            $this->clientIp($httpRequest),
-        );
+        $updated = $this->service->toggleCategory($request, $this->translator->locale());
 
-        $message = $this->translator->get(ReportLang::MSG_CATEGORY_UPDATED->value, [], $locale, ReportProvider::VENDOR_NAMESPACE);
-        $dto = new ReportActionResponse(
-            action: ReportRoute::ADMIN_CATEGORY_TOGGLE->value,
-            message: $message,
-            payload: $updated,
-        );
-
-        return $this->responder->respondOrRedirect(
-            $httpRequest,
-            $dto,
-            HttpStatus::OK,
-            $this->url(ReportRoute::ADMIN_INDEX->value),
-            $this->session,
-            $message,
-        );
+        return $this->respond($httpRequest, ReportRoute::ADMIN_CATEGORY_TOGGLE, ReportLang::MSG_CATEGORY_UPDATED, $updated, ['category_id' => $request->category_id]);
     }
 
     public function deleteCategory(DeleteReportCategoryRequest $request, ServerRequestInterface $httpRequest): ResponseInterface
     {
-        $locale = $this->translator->locale();
         $this->service->deleteCategory($request);
-        $this->audit?->record(
-            SecurityEvent::EXTENSION_ACTION,
-            $this->actorId($httpRequest),
-            ['extension' => ReportProvider::VENDOR_NAMESPACE, 'action' => ReportRoute::ADMIN_CATEGORY_DELETE->value, 'category_id' => $request->category_id],
-            $this->clientIp($httpRequest),
-        );
 
-        $message = $this->translator->get(ReportLang::MSG_CATEGORY_DELETED->value, [], $locale, ReportProvider::VENDOR_NAMESPACE);
-        $dto = new ReportActionResponse(
-            action: ReportRoute::ADMIN_CATEGORY_DELETE->value,
-            message: $message,
-            payload: ['category_id' => $request->category_id],
-        );
-
-        return $this->responder->respondOrRedirect(
-            $httpRequest,
-            $dto,
-            HttpStatus::OK,
-            $this->url(ReportRoute::ADMIN_INDEX->value),
-            $this->session,
-            $message,
-        );
+        return $this->respond($httpRequest, ReportRoute::ADMIN_CATEGORY_DELETE, ReportLang::MSG_CATEGORY_DELETED, ['category_id' => $request->category_id], ['category_id' => $request->category_id]);
     }
 
     public function updateSettings(UpdateReportSettingsRequest $request, ServerRequestInterface $httpRequest): ResponseInterface
     {
-        $locale = $this->translator->locale();
         $settings = $this->service->updateSettings($request);
+
+        return $this->respond($httpRequest, ReportRoute::ADMIN_SETTINGS, ReportLang::MSG_SETTINGS_SAVED, $settings);
+    }
+
+    private function respond(
+        ServerRequestInterface $httpRequest,
+        ReportRoute $route,
+        ReportLang $msgKey,
+        array $payload,
+        array $auditMeta = [],
+        HttpStatus $status = HttpStatus::OK,
+    ): ResponseInterface {
         $this->audit?->record(
             SecurityEvent::EXTENSION_ACTION,
             $this->actorId($httpRequest),
-            ['extension' => ReportProvider::VENDOR_NAMESPACE, 'action' => ReportRoute::ADMIN_SETTINGS->value],
+            array_merge(['extension' => ReportProvider::VENDOR_NAMESPACE, 'action' => $route->value], $auditMeta),
             $this->clientIp($httpRequest),
         );
+        $message = $this->translator->get($msgKey->value, [], $this->translator->locale(), ReportProvider::VENDOR_NAMESPACE);
+        $dto = new ReportActionResponse(action: $route->value, message: $message, payload: $payload);
 
-        $message = $this->translator->get(ReportLang::MSG_SETTINGS_SAVED->value, [], $locale, ReportProvider::VENDOR_NAMESPACE);
-        $dto = new ReportActionResponse(
-            action: ReportRoute::ADMIN_SETTINGS->value,
-            message: $message,
-            payload: $settings,
-        );
-
-        return $this->responder->respondOrRedirect(
-            $httpRequest,
-            $dto,
-            HttpStatus::OK,
-            $this->url(ReportRoute::ADMIN_INDEX->value),
-            $this->session,
-            $message,
-        );
+        return $this->responder->respondOrRedirect($httpRequest, $dto, $status, $this->url(ReportRoute::ADMIN_INDEX->value), $this->session, $message);
     }
 
     private function actorId(ServerRequestInterface $request): ?int

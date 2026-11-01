@@ -1,0 +1,25 @@
+<div class="sweet-confirm-backdrop" data-sweet-confirm-modal hidden role="dialog" aria-modal="true" aria-labelledby="sweetConfirmTitle" aria-describedby="sweetConfirmDesc"
+     data-title-default="{{ t('common.confirm_action_title') }}"
+     data-desc-default="{{ t('common.confirm_action_desc') }}"
+     data-title-delete="{{ t('common.confirm_delete_title') }}"
+     data-desc-delete="{{ t('common.confirm_delete_desc') }}"
+     data-label-confirm="{{ t('common.confirm_yes') }}"
+     data-label-cancel="{{ t('common.confirm_cancel') }}">
+    <div class="sweet-confirm-dialog">
+        <div class="sweet-confirm-icon" data-sweet-confirm-icon>
+            <i class="fa-solid fa-circle-question" aria-hidden="true"></i>
+        </div>
+        <h3 class="sweet-confirm-title" id="sweetConfirmTitle" data-sweet-confirm-title>{{ t('common.confirm_action_title') }}</h3>
+        <p class="sweet-confirm-desc" id="sweetConfirmDesc" data-sweet-confirm-desc>{{ t('common.confirm_action_desc') }}</p>
+        <div class="sweet-confirm-actions">
+            <button type="button" class="btn btn-secondary" data-sweet-confirm-cancel>
+                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                <span data-sweet-confirm-cancel-label>{{ t('common.confirm_cancel') }}</span>
+            </button>
+            <button type="button" class="btn btn-primary" data-sweet-confirm-accept>
+                <i class="fa-solid fa-check" aria-hidden="true"></i>
+                <span data-sweet-confirm-accept-label>{{ t('common.confirm_yes') }}</span>
+            </button>
+        </div>
+    </div>
+</div>

@@ -12,6 +12,8 @@
     {% set lead_icon = 'fa-solid fa-magnifying-glass' %}
 {% elseif field_type == 'number' %}
     {% set lead_icon = 'fa-solid fa-hashtag' %}
+{% elseif field_type == 'file' %}
+    {% set lead_icon = 'fa-solid fa-file-arrow-up' %}
 {% elseif field_type == 'url' or (inputmode is defined and inputmode == 'url') %}
     {% set lead_icon = 'fa-solid fa-link' %}
 {% else %}
@@ -20,6 +22,22 @@
 {% if label is defined and label %}
 <label class="form-label ui-field-label"{% if id is defined and id %} for="{{ id }}"{% endif %}>{{ label }}</label>
 {% endif %}
+{% if field_type == 'file' %}
+{% set empty_file_label = placeholder|default(t('common.file.empty')) %}
+<div class="ui-input-shell ui-file-shell{% if size is defined and size %} ui-input-{{ size }}{% endif %}{% if class is defined and class %} {{ class }}{% endif %}" data-module="UiInput" data-ui-input-type="file" data-ui-file-picker>
+    <input type="file"{% if id is defined and id %} id="{{ id }}"{% endif %} name="{{ name }}" class="ui-input ui-input-control ui-file-native" data-ui-input-el{% if accept is defined and accept %} accept="{{ accept }}"{% endif %}{% if multiple|default(false) %} multiple{% endif %}{% if aria_label is defined and aria_label %} aria-label="{{ aria_label }}"{% elseif label is defined and label %} aria-label="{{ label }}"{% endif %}{% if required|default(false) %} required{% endif %}{% if data is defined and data is iterable %}{% for k, v in data %}{% if v is same as(true) %} data-{{ k }}{% elseif v is not same as(false) and v is not null %} data-{{ k }}="{{ v }}"{% endif %}{% endfor %}{% endif %}>
+    <button type="button" class="ui-file-trigger" data-ui-file-trigger>
+        <i class="{{ lead_icon }}" aria-hidden="true"></i>
+        <span>{{ button_label|default(t('common.file.choose')) }}</span>
+    </button>
+    <span class="ui-file-name" data-ui-file-name data-empty-label="{{ empty_file_label }}">{{ empty_file_label }}</span>
+    <div class="ui-input-actions">
+        <button type="button" class="ui-input-action" data-ui-file-clear tabindex="-1" aria-label="{{ t('common.file.clear') }}" hidden>
+            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+        </button>
+    </div>
+</div>
+{% else %}
 <div class="ui-input-shell{% if size is defined and size %} ui-input-{{ size }}{% endif %}{% if class is defined and class %} {{ class }}{% endif %}" data-module="UiInput" data-ui-input-type="{{ field_type }}">
     {% if lead_icon %}
         <span class="ui-input-icon" aria-hidden="true"><i class="{{ lead_icon }}"></i></span>
@@ -48,6 +66,7 @@
         </div>
     {% endif %}
 </div>
+{% endif %}
 {% if error is defined and error %}
 <span class="ui-field-error">{{ error }}</span>
 {% endif %}

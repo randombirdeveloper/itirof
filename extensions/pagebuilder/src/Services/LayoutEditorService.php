@@ -44,9 +44,12 @@ final readonly class LayoutEditorService
         $rows = [];
         foreach ($this->layouts->findAllOrdered() as $layout) {
             if ($layout instanceof Layout && $layout->id() !== null) {
+                $slot = $layout->slot();
                 $rows[] = [
                     'id' => $layout->id(),
-                    'slot' => $layout->slot(),
+                    'slot' => $slot,
+                    'slot_key' => 'ext.pagebuilder.slots.' . str_replace(['.', '-'], '_', $slot),
+                    'slot_fallback' => ucwords(str_replace(['.', '_', '-'], ' · ', $slot)),
                     'version' => $layout->version(),
                     'published_version_id' => $layout->publishedVersionId(),
                 ];
@@ -70,12 +73,15 @@ final readonly class LayoutEditorService
                 $paletteByName[$comp['name']] = $comp;
             }
         }
+        $slot = $layout->slot();
 
         return [
             'page_name' => PagebuilderRoute::ADMIN_INDEX->value,
             'layout' => [
                 'id' => $layout->id() ?? 0,
-                'slot' => $layout->slot(),
+                'slot' => $slot,
+                'slot_key' => 'ext.pagebuilder.slots.' . str_replace(['.', '-'], '_', $slot),
+                'slot_fallback' => ucwords(str_replace(['.', '_', '-'], ' · ', $slot)),
                 'version' => $layout->version(),
                 'published_version_id' => $layout->publishedVersionId(),
                 'draft_tree_json' => $layout->draftTree(),
@@ -102,12 +108,15 @@ final readonly class LayoutEditorService
                 ];
             }
         }
+        $slot = $layout->slot();
 
         return [
             'page_name' => PagebuilderRoute::ADMIN_INDEX->value,
             'layout' => [
                 'id' => $layout->id() ?? 0,
-                'slot' => $layout->slot(),
+                'slot' => $slot,
+                'slot_key' => 'ext.pagebuilder.slots.' . str_replace(['.', '-'], '_', $slot),
+                'slot_fallback' => ucwords(str_replace(['.', '_', '-'], ' · ', $slot)),
                 'version' => $layout->version(),
                 'published_version_id' => $layout->publishedVersionId(),
             ],
@@ -119,12 +128,15 @@ final readonly class LayoutEditorService
     {
         $layout = $this->layoutService->requireLayout($layoutId);
         $html = $this->renderer->renderDraftLayout($layoutId);
+        $slot = $layout->slot();
 
         return [
             'page_name' => PagebuilderRoute::ADMIN_INDEX->value,
             'layout' => [
                 'id' => $layout->id() ?? 0,
-                'slot' => $layout->slot(),
+                'slot' => $slot,
+                'slot_key' => 'ext.pagebuilder.slots.' . str_replace(['.', '-'], '_', $slot),
+                'slot_fallback' => ucwords(str_replace(['.', '_', '-'], ' · ', $slot)),
                 'version' => $layout->version(),
             ],
             'rendered_html' => new \Twig\Markup($html, 'UTF-8'),

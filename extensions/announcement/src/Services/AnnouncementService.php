@@ -74,6 +74,8 @@ final readonly class AnnouncementService
         $id = $announcement->id() ?? 0;
         $translations = $announcement->relation(AnnouncementRelation::TRANSLATIONS);
         $translation = $this->resolveTranslation($translations, $locale);
+        $trFields = $this->resolveTranslation($translations, Locale::TR);
+        $enFields = $this->resolveTranslation($translations, Locale::EN);
         $variantValue = $this->stringAttr($announcement, AnnouncementColumn::VARIANT, AnnouncementVariant::PRIMARY->value);
         $variant = AnnouncementVariant::tryFrom($variantValue) ?? AnnouncementVariant::PRIMARY;
         $iconClass = $this->stringAttr($announcement, AnnouncementColumn::ICON_CLASS);
@@ -93,6 +95,16 @@ final readonly class AnnouncementService
             'body' => $translation['body'],
             'cta_label' => $translation['cta_label'],
             'cta_url' => $translation['cta_url'],
+            'title_tr' => $trFields['title'],
+            'title_en' => $enFields['title'],
+            'body_tr' => $trFields['body'],
+            'body_en' => $enFields['body'],
+            'badge_tr' => $trFields['badge_label'],
+            'badge_en' => $enFields['badge_label'],
+            'cta_label_tr' => $trFields['cta_label'],
+            'cta_label_en' => $enFields['cta_label'],
+            'cta_url_tr' => $trFields['cta_url'],
+            'cta_url_en' => $enFields['cta_url'],
         ];
     }
 

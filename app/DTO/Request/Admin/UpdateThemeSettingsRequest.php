@@ -18,5 +18,6 @@ final readonly class UpdateThemeSettingsRequest
         public ThemeFontStyle $font = ThemeFontStyle::DYNAMIC,
         public ThemeNavigationStyle $nav = ThemeNavigationStyle::HEADER,
         public ThemeColumnLayout $columns = ThemeColumnLayout::DOUBLE,
+        public bool $multilingual_content = true,
     ) {}
 }

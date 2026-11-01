@@ -5,13 +5,17 @@ export function init(element) {
 
   const activeClass = element.dataset.activeClass || "is-active";
   const hiddenClass = element.dataset.hiddenClass || "is-hidden";
-  const tabTriggers = Array.from(element.querySelectorAll("[data-tab-target]"));
-  const tabPanels = Array.from(element.querySelectorAll("[data-tab-panel]"));
+  const tabTriggers = Array.from(
+    element.querySelectorAll("[data-tab-target], [data-tab-trigger]")
+  ).filter((el) => el.closest('[data-module="WidgetTabs"]') === element);
+  const tabPanels = Array.from(element.querySelectorAll("[data-tab-panel]")).filter(
+    (el) => el.closest('[data-module="WidgetTabs"]') === element
+  );
 
   if (tabTriggers.length > 0 && tabPanels.length > 0) {
     tabTriggers.forEach((trigger) => {
       trigger.addEventListener("click", () => {
-        const targetName = trigger.dataset.tabTarget || "";
+        const targetName = trigger.dataset.tabTarget || trigger.dataset.tabTrigger || "";
         tabTriggers.forEach((btn) => {
           const isMatch = btn === trigger;
           btn.classList.toggle(activeClass, isMatch);
@@ -25,6 +29,20 @@ export function init(element) {
       });
     });
   }
+
+  const syncMirrors = Array.from(element.querySelectorAll("[data-locale-mirror-for]"));
+  syncMirrors.forEach((mirror) => {
+    const sourceSelector = mirror.dataset.localeMirrorFor || "";
+    const source = sourceSelector ? element.querySelector(sourceSelector) : null;
+    if (source) {
+      const syncVal = () => {
+        mirror.value = source.value;
+      };
+      source.addEventListener("input", syncVal);
+      source.addEventListener("change", syncVal);
+      syncVal();
+    }
+  });
 
   const filterButtons = Array.from(element.querySelectorAll("[data-filter-category]"));
 

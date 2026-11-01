@@ -45,4 +45,23 @@ final class RolePermissionRepository extends BaseRepository
             ->where(PivotColumn::PERMISSION_ID, $permissionId)
             ->forceDelete();
     }
+
+    public function deleteByRoleId(int $roleId): int
+    {
+        return $this->query()
+            ->where(PivotColumn::ROLE_ID, $roleId)
+            ->forceDelete();
+    }
+
+    public function syncForRole(int $roleId, array $permissionIds): void
+    {
+        $this->deleteByRoleId($roleId);
+        $seen = [];
+        foreach ($permissionIds as $permId) {
+            if (is_int($permId) && $permId > 0 && !isset($seen[$permId])) {
+                $seen[$permId] = true;
+                $this->grant($roleId, $permId);
+            }
+        }
+    }
 }

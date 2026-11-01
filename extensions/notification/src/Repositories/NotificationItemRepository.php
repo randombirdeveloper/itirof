@@ -91,4 +91,15 @@ final class NotificationItemRepository extends BaseRepository
     {
         return $item->save();
     }
+
+    public function deleteById(int $id): bool
+    {
+        $item = $this->findById($id);
+        if (!$item instanceof NotificationItem) {
+            return false;
+        }
+        $item->delete();
+
+        return true;
+    }
 }

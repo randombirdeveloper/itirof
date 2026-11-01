@@ -11,7 +11,9 @@ use App\Contracts\ViewRendererInterface;
 use App\Enums\HttpStatus;
 use App\Http\JsonResponder;
 use Extensions\Campusboard\CampusboardProvider;
+use Extensions\Campusboard\DTO\Request\DeleteCampusboardListingRequest;
 use Extensions\Campusboard\DTO\Request\ResolveCampusboardListingRequest;
+use Extensions\Campusboard\DTO\Request\UpdateCampusboardListingRequest;
 use Extensions\Campusboard\DTO\Response\CampusboardActionResponse;
 use Extensions\Campusboard\Enums\CampusboardLang;
 use Extensions\Campusboard\Enums\CampusboardRoute;
@@ -53,10 +55,36 @@ final readonly class CampusboardAdminController
         $saved = $this->service->toggleResolve($request);
         $message = $this->translator->get(CampusboardLang::FLASH_LISTING_SAVED->value, [], $locale, CampusboardProvider::VENDOR_NAMESPACE);
         $dto = new CampusboardActionResponse(CampusboardRoute::ADMIN_RESOLVE->value, $message, $saved);
-        $url = $this->router !== null && isset($this->router->routes()[CampusboardRoute::ADMIN_INDEX->value])
-            ? $this->router->url(CampusboardRoute::ADMIN_INDEX->value, [], $locale)
-            : '';
 
-        return $this->responder->respondOrRedirect($httpRequest, $dto, HttpStatus::OK, $url, $this->session, $message);
+        return $this->responder->respondOrRedirect($httpRequest, $dto, HttpStatus::OK, $this->adminUrl(), $this->session, $message);
+    }
+
+    public function update(UpdateCampusboardListingRequest $request, ServerRequestInterface $httpRequest): ResponseInterface
+    {
+        $locale = $this->translator->locale();
+        $saved = $this->service->updateListing($request);
+        $message = $this->translator->get(CampusboardLang::FLASH_LISTING_SAVED->value, [], $locale, CampusboardProvider::VENDOR_NAMESPACE);
+        $dto = new CampusboardActionResponse(CampusboardRoute::ADMIN_UPDATE->value, $message, $saved);
+
+        return $this->responder->respondOrRedirect($httpRequest, $dto, HttpStatus::OK, $this->adminUrl(), $this->session, $message);
+    }
+
+    public function delete(DeleteCampusboardListingRequest $request, ServerRequestInterface $httpRequest): ResponseInterface
+    {
+        $locale = $this->translator->locale();
+        $this->service->deleteListing($request);
+        $message = $this->translator->get(CampusboardLang::FLASH_LISTING_DELETED->value, [], $locale, CampusboardProvider::VENDOR_NAMESPACE);
+        $dto = new CampusboardActionResponse(CampusboardRoute::ADMIN_DELETE->value, $message, ['id' => $request->listing_id]);
+
+        return $this->responder->respondOrRedirect($httpRequest, $dto, HttpStatus::OK, $this->adminUrl(), $this->session, $message);
+    }
+
+    private function adminUrl(): string
+    {
+        if ($this->router === null || !isset($this->router->routes()[CampusboardRoute::ADMIN_INDEX->value])) {
+            return '';
+        }
+
+        return $this->router->url(CampusboardRoute::ADMIN_INDEX->value, [], $this->translator->locale());
     }
 }

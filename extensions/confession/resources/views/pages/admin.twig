@@ -3,34 +3,55 @@
 {% block title %}{{ page_title }}{% endblock %}
 
 {% block admin_content %}
-<div class="feed-col-stack" data-module="ConfessionAdmin">
+{% set af = appeal_fields|default({}) %}
+{% set yes_no_options = {'0': t('theme.admin.option_no', {}, 'vendor/confession'), '1': t('theme.admin.option_yes', {}, 'vendor/confession')} %}
+{% set appeal_field_keys = {
+    'show_target_type': 'theme.prop.show_target_type',
+    'show_urgency': 'theme.prop.show_urgency',
+    'show_requested_action': 'theme.prop.show_requested_action',
+    'show_applicant_details': 'theme.prop.show_applicant_details',
+    'show_contact_extras': 'theme.prop.show_contact_extras',
+    'show_evidence_fields': 'theme.prop.show_evidence_fields',
+    'show_good_faith': 'theme.prop.show_good_faith'
+} %}
+<div class="feed-col-stack" data-module="ConfessionAdmin" data-admin-view-root="confession">
     <section class="card">
         <div class="section-header">
-            <h1 class="section-title">{{ t('theme.admin.title', {}, 'vendor/confession') }}</h1>
-            <p class="section-subtitle">{{ t('theme.admin.subtitle', {}, 'vendor/confession') }}</p>
-        </div>
-        <form method="post" action="{{ settings_update_url|default('') }}" data-confession-admin-form="setting">
-            {{ csrf() }}
-            {{ ui_input({type: 'hidden', name: 'key_name', value: 'moderation.require_approval'}) }}
-            {{ ui_input({type: 'hidden', name: 'group_key', value: 'moderation'}) }}
-            <div class="form-row">
-                <label class="form-label" for="require-approval-select">{{ t('theme.admin.require_approval_label', {}, 'vendor/confession') }}</label>
-                {{ ui_select({id: 'require-approval-select', class: 'form-select', name: 'value_text', options: {'0': t('theme.admin.option_no', {}, 'vendor/confession'), '1': t('theme.admin.option_yes', {}, 'vendor/confession')}, selected: require_approval ? '1' : '0'}) }}
-                {{ ui_button({type: 'submit', variant: 'btn-primary', label: t('theme.admin.save_setting_button', {}, 'vendor/confession'), icon: 'fa-solid fa-floppy-disk'}) }}
+            <div>
+                <h1 class="section-title">{{ t('theme.admin.title', {}, 'vendor/confession') }}</h1>
+                <p class="section-subtitle">{{ t('theme.admin.subtitle', {}, 'vendor/confession') }}</p>
             </div>
-        </form>
+            <div class="admin-view-switcher" role="tablist">
+                <button type="button" class="btn btn-sm btn-primary" data-admin-view-tab="confessions">
+                    <i class="fa-solid fa-comments" aria-hidden="true"></i>
+                    <span>{{ t('theme.admin.confessions_heading', {}, 'vendor/confession') }} ({{ confessions|length }})</span>
+                </button>
+                <button type="button" class="btn btn-sm btn-secondary" data-admin-view-tab="comments">
+                    <i class="fa-solid fa-comment-dots" aria-hidden="true"></i>
+                    <span>{{ t('theme.admin.comments_heading', {}, 'vendor/confession') }} ({{ comments|length }})</span>
+                </button>
+                <button type="button" class="btn btn-sm btn-secondary" data-admin-view-tab="appeals">
+                    <i class="fa-solid fa-scale-balanced" aria-hidden="true"></i>
+                    <span>{{ t('theme.admin.appeals_heading', {}, 'vendor/confession') }} ({{ appeals|length }})</span>
+                </button>
+                <button type="button" class="btn btn-sm btn-secondary" data-admin-view-tab="settings">
+                    <i class="fa-solid fa-sliders" aria-hidden="true"></i>
+                    <span>{{ t('theme.admin.settings_heading', {}, 'vendor/confession') }}</span>
+                </button>
+            </div>
+        </div>
     </section>
 
-    <section class="card">
+    <section class="card" data-admin-view-panel="confessions">
         <div class="section-header">
             <h2 class="section-title">{{ t('theme.admin.confessions_heading', {}, 'vendor/confession') }}</h2>
             {% if bulk_moderate_url is defined and bulk_moderate_url %}
-                <form method="post" action="{{ bulk_moderate_url }}" class="form-row" data-confession-admin-form="bulk">
+                <form method="post" action="{{ bulk_moderate_url }}" class="admin-inline-actions" data-confession-admin-form="bulk">
                     {{ csrf() }}
                     {{ ui_input({type: 'hidden', name: 'target_type', value: 'confession'}) }}
                     {{ ui_input({name: 'ids', placeholder: '1,2,3', required: true}) }}
                     {{ ui_select({class: 'form-select', name: 'status', options: confession_statuses}) }}
-                    {{ ui_button({type: 'submit', variant: 'btn-secondary', label: t('theme.admin.update_button', {}, 'vendor/confession'), icon: 'fa-solid fa-check-double'}) }}
+                    {{ ui_button({type: 'submit', variant: 'btn-secondary', size: 'sm', label: t('theme.admin.update_button', {}, 'vendor/confession'), icon: 'fa-solid fa-check-double'}) }}
                 </form>
             {% endif %}
         </div>
@@ -46,19 +67,29 @@
                         <span class="status-badge">{{ item.status_label }}</span>
                     </div>
                     <p class="card-excerpt"><strong>{{ item.title }}</strong> — {{ item.body|default(item.title) }}</p>
-                    <form method="post" action="{{ confession_status_url|default('') }}" data-confession-admin-form="confession">
-                        {{ csrf() }}
-                        {{ ui_input({type: 'hidden', name: 'id', value: item.id}) }}
-                        {{ ui_select({class: 'form-select', name: 'status', options: confession_statuses, selected: item.status}) }}
-                        {{ ui_button({type: 'submit', variant: 'btn-secondary', label: t('theme.admin.update_button', {}, 'vendor/confession'), icon: 'fa-solid fa-check'}) }}
-                    </form>
+                    <div class="admin-inline-actions">
+                        <form method="post" action="{{ confession_status_url|default(route('confession.admin.confession_status')) }}" class="admin-inline-actions" data-confession-admin-form="confession">
+                            {{ csrf() }}
+                            {{ ui_input({type: 'hidden', name: 'id', value: item.id}) }}
+                            {{ ui_input({name: 'author_alias', value: item.author_alias, placeholder: t('theme.confession.alias_placeholder', {}, 'vendor/confession')}) }}
+                            {{ ui_input({name: 'title', value: item.title, placeholder: t('theme.confession.title_placeholder', {}, 'vendor/confession')}) }}
+                            {{ ui_input({name: 'body', value: item.body|default(item.title), placeholder: t('theme.confession.body_placeholder', {}, 'vendor/confession')}) }}
+                            {{ ui_select({class: 'form-select', name: 'status', options: confession_statuses, selected: item.status}) }}
+                            {{ ui_button({type: 'submit', variant: 'btn-secondary', size: 'sm', label: t('theme.admin.update_button', {}, 'vendor/confession'), icon: 'fa-solid fa-check'}) }}
+                        </form>
+                        <form method="post" action="{{ confession_delete_url|default(route('confession.admin.confession_delete')) }}" class="admin-inline-actions">
+                            {{ csrf() }}
+                            {{ ui_input({type: 'hidden', name: 'id', value: item.id}) }}
+                            {{ ui_button({type: 'submit', variant: 'btn-danger', size: 'sm', label: t('theme.admin.delete_button', {}, 'vendor/confession'), icon: 'fa-solid fa-trash'}) }}
+                        </form>
+                    </div>
                 </div>
                 {% endfor %}
             </div>
         {% endif %}
     </section>
 
-    <section class="card">
+    <section class="card" data-admin-view-panel="comments" hidden>
         <h2 class="section-title">{{ t('theme.admin.comments_heading', {}, 'vendor/confession') }}</h2>
         {% if comments is empty %}
             <p class="section-subtitle">{{ t('theme.admin.empty_queue', {}, 'vendor/confession') }}</p>
@@ -72,19 +103,28 @@
                         <span class="status-badge">{{ comment.status_label }}</span>
                     </div>
                     <p class="card-excerpt">{{ comment.body }}</p>
-                    <form method="post" action="{{ comment_status_url|default('') }}" data-confession-admin-form="comment">
-                        {{ csrf() }}
-                        {{ ui_input({type: 'hidden', name: 'id', value: comment.id}) }}
-                        {{ ui_select({class: 'form-select', name: 'status', options: comment_statuses, selected: comment.status}) }}
-                        {{ ui_button({type: 'submit', variant: 'btn-secondary', label: t('theme.admin.update_button', {}, 'vendor/confession'), icon: 'fa-solid fa-check'}) }}
-                    </form>
+                    <div class="admin-inline-actions">
+                        <form method="post" action="{{ comment_status_url|default(route('confession.admin.comment_status')) }}" class="admin-inline-actions" data-confession-admin-form="comment">
+                            {{ csrf() }}
+                            {{ ui_input({type: 'hidden', name: 'id', value: comment.id}) }}
+                            {{ ui_input({name: 'author_alias', value: comment.author_alias, placeholder: t('theme.confession.alias_placeholder', {}, 'vendor/confession')}) }}
+                            {{ ui_input({name: 'body', value: comment.body, placeholder: t('theme.confession.comment_placeholder', {}, 'vendor/confession')}) }}
+                            {{ ui_select({class: 'form-select', name: 'status', options: comment_statuses, selected: comment.status}) }}
+                            {{ ui_button({type: 'submit', variant: 'btn-secondary', size: 'sm', label: t('theme.admin.update_button', {}, 'vendor/confession'), icon: 'fa-solid fa-check'}) }}
+                        </form>
+                        <form method="post" action="{{ comment_delete_url|default(route('confession.admin.comment_delete')) }}" class="admin-inline-actions">
+                            {{ csrf() }}
+                            {{ ui_input({type: 'hidden', name: 'id', value: comment.id}) }}
+                            {{ ui_button({type: 'submit', variant: 'btn-danger', size: 'sm', label: t('theme.admin.delete_button', {}, 'vendor/confession'), icon: 'fa-solid fa-trash'}) }}
+                        </form>
+                    </div>
                 </div>
                 {% endfor %}
             </div>
         {% endif %}
     </section>
 
-    <section class="card">
+    <section class="card" data-admin-view-panel="appeals" hidden>
         <h2 class="section-title">{{ t('theme.admin.appeals_heading', {}, 'vendor/confession') }}</h2>
         {% if appeals is empty %}
             <p class="section-subtitle">{{ t('theme.admin.empty_queue', {}, 'vendor/confession') }}</p>
@@ -98,16 +138,58 @@
                         <span class="status-badge">{{ appeal.status_label }}</span>
                     </div>
                     <p class="card-excerpt">{{ appeal.reason }} — {{ appeal.contact_email }}</p>
-                    <form method="post" action="{{ appeal_status_url|default('') }}" data-confession-admin-form="appeal">
-                        {{ csrf() }}
-                        {{ ui_input({type: 'hidden', name: 'id', value: appeal.id}) }}
-                        {{ ui_select({class: 'form-select', name: 'status', options: appeal_statuses, selected: appeal.status}) }}
-                        {{ ui_button({type: 'submit', variant: 'btn-secondary', label: t('theme.admin.update_button', {}, 'vendor/confession'), icon: 'fa-solid fa-check'}) }}
-                    </form>
+                    <div class="admin-inline-actions">
+                        <form method="post" action="{{ appeal_status_url|default(route('confession.admin.appeal_status')) }}" class="admin-inline-actions" data-confession-admin-form="appeal">
+                            {{ csrf() }}
+                            {{ ui_input({type: 'hidden', name: 'id', value: appeal.id}) }}
+                            {{ ui_select({class: 'form-select', name: 'status', options: appeal_statuses, selected: appeal.status}) }}
+                            {{ ui_button({type: 'submit', variant: 'btn-secondary', size: 'sm', label: t('theme.admin.update_button', {}, 'vendor/confession'), icon: 'fa-solid fa-check'}) }}
+                        </form>
+                        <form method="post" action="{{ appeal_delete_url|default(route('confession.admin.appeal_delete')) }}" class="admin-inline-actions">
+                            {{ csrf() }}
+                            {{ ui_input({type: 'hidden', name: 'id', value: appeal.id}) }}
+                            {{ ui_button({type: 'submit', variant: 'btn-danger', size: 'sm', label: t('theme.admin.delete_button', {}, 'vendor/confession'), icon: 'fa-solid fa-trash'}) }}
+                        </form>
+                    </div>
                 </div>
                 {% endfor %}
             </div>
         {% endif %}
+    </section>
+
+    <section class="card" data-admin-view-panel="settings" hidden>
+        <div class="section-header">
+            <div>
+                <h2 class="section-title">{{ t('theme.admin.settings_heading', {}, 'vendor/confession') }}</h2>
+            </div>
+        </div>
+        <div class="feed-col-stack">
+            <form method="post" action="{{ settings_update_url|default('') }}" class="admin-inline-actions" data-confession-admin-form="setting">
+                {{ csrf() }}
+                {{ ui_input({type: 'hidden', name: 'key_name', value: 'moderation.require_approval'}) }}
+                {{ ui_input({type: 'hidden', name: 'group_key', value: 'moderation'}) }}
+                <label class="form-label" for="require-approval-select">{{ t('theme.admin.require_approval_label', {}, 'vendor/confession') }}</label>
+                {{ ui_select({id: 'require-approval-select', class: 'form-select', name: 'value_text', options: yes_no_options, selected: require_approval ? '1' : '0'}) }}
+                {{ ui_button({type: 'submit', variant: 'btn-primary', size: 'sm', label: t('theme.admin.save_setting_button', {}, 'vendor/confession'), icon: 'fa-solid fa-floppy-disk'}) }}
+            </form>
+
+            <div class="section-header">
+                <div>
+                    <h3 class="section-title">{{ t('theme.admin.appeal_fields_heading', {}, 'vendor/confession') }}</h3>
+                    <p class="section-subtitle">{{ t('theme.admin.appeal_fields_subtitle', {}, 'vendor/confession') }}</p>
+                </div>
+            </div>
+            {% for field_key, label_key in appeal_field_keys %}
+                <form method="post" action="{{ settings_update_url|default('') }}" class="admin-inline-actions" data-confession-admin-form="setting">
+                    {{ csrf() }}
+                    {{ ui_input({type: 'hidden', name: 'key_name', value: 'appeal.' ~ field_key}) }}
+                    {{ ui_input({type: 'hidden', name: 'group_key', value: 'appeal'}) }}
+                    <label class="form-label" for="appeal-field-{{ field_key }}">{{ t(label_key, {}, 'vendor/confession') }}</label>
+                    {{ ui_select({id: 'appeal-field-' ~ field_key, class: 'form-select', name: 'value_text', options: yes_no_options, selected: (af[field_key]|default(false)) ? '1' : '0'}) }}
+                    {{ ui_button({type: 'submit', variant: 'btn-secondary', size: 'sm', label: t('theme.admin.save_setting_button', {}, 'vendor/confession'), icon: 'fa-solid fa-floppy-disk'}) }}
+                </form>
+            {% endfor %}
+        </div>
     </section>
 </div>
 {% endblock %}

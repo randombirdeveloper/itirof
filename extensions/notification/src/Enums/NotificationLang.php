@@ -16,6 +16,7 @@ enum NotificationLang: string
     case ROUTE_ADMIN_INDEX = 'ext.notification.route.admin_index';
     case ROUTE_ADMIN_BROADCAST = 'ext.notification.route.admin_broadcast';
     case ROUTE_ADMIN_SETTINGS = 'ext.notification.route.admin_settings';
+    case ROUTE_ADMIN_DELETE = 'ext.notification.route.admin_delete';
     case BROADCAST_CARD = 'ext.notification.admin.broadcast_card';
     case TITLE_LABEL = 'ext.notification.admin.title_label';
     case BODY_LABEL = 'ext.notification.admin.body_label';
@@ -34,6 +35,7 @@ enum NotificationLang: string
     case COL_STATUS = 'ext.notification.admin.col_status';
     case STATUS_READ = 'ext.notification.admin.status_read';
     case STATUS_UNREAD = 'ext.notification.admin.status_unread';
+    case DELETE_BTN = 'ext.notification.admin.delete_btn';
     case YES = 'ext.notification.admin.yes';
     case NO = 'ext.notification.admin.no';
     case BELL_TITLE = 'ext.notification.ui.bell_title';
@@ -42,6 +44,7 @@ enum NotificationLang: string
     case FLASH_BROADCAST_SENT = 'ext.notification.flash.broadcast_sent';
     case FLASH_SETTINGS_SAVED = 'ext.notification.flash.settings_saved';
     case FLASH_UPDATED = 'ext.notification.flash.updated';
+    case FLASH_DELETED = 'ext.notification.flash.deleted';
 
     public function label(): string
     {

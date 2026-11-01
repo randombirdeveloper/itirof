@@ -85,4 +85,11 @@ final class ShipNameRepository extends BaseRepository
     {
         return $name->save();
     }
+
+    public function deleteById(int $id): bool
+    {
+        return $this->query()
+            ->where(ShipColumn::ID, $id)
+            ->delete() > 0;
+    }
 }

@@ -51,4 +51,9 @@ final class ReportCaseRepository extends BaseRepository
     {
         return $case->save();
     }
+
+    public function deleteById(int $id): bool
+    {
+        return $this->query()->where(ReportColumn::ID, $id)->delete() > 0;
+    }
 }

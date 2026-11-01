@@ -3,18 +3,31 @@
 {% block title %}{{ page_title }}{% endblock %}
 
 {% block admin_content %}
-<div class="feed-col-stack">
+<div class="feed-col-stack" data-admin-view-root="ship">
     <section class="card">
         <div class="section-header">
             <div>
                 <h1 class="section-title">{{ t('ext.ship.admin.title', {}, 'vendor/ship') }}</h1>
                 <p class="section-subtitle">{{ t('ext.ship.admin.subtitle', {}, 'vendor/ship') }}</p>
             </div>
-            <span class="serial-badge"><i class="fa-solid fa-heart-pulse" aria-hidden="true"></i> {{ male_total|default(1000) }} M / {{ female_total|default(1000) }} F</span>
+            <div class="admin-view-switcher" role="tablist">
+                <button type="button" class="btn btn-sm btn-primary" data-admin-view-tab="pairs">
+                    <i class="fa-solid fa-heart" aria-hidden="true"></i>
+                    <span>{{ t('ext.ship.admin.pairs_title', {}, 'vendor/ship') }} ({{ ships|default([])|length }})</span>
+                </button>
+                <button type="button" class="btn btn-sm btn-secondary" data-admin-view-tab="names">
+                    <i class="fa-solid fa-heart-pulse" aria-hidden="true"></i>
+                    <span>{{ t('ext.ship.admin.names_title', {}, 'vendor/ship') }} ({{ male_total|default(1000) }} M / {{ female_total|default(1000) }} F)</span>
+                </button>
+                <button type="button" class="btn btn-sm btn-secondary" data-admin-view-tab="settings">
+                    <i class="fa-solid fa-sliders" aria-hidden="true"></i>
+                    <span>{{ t('ext.ship.admin.settings_title', {}, 'vendor/ship') }}</span>
+                </button>
+            </div>
         </div>
     </section>
 
-    <section class="card">
+    <section class="card" data-admin-view-panel="settings" hidden>
         <h2 class="section-title">{{ t('ext.ship.admin.settings_title', {}, 'vendor/ship') }}</h2>
         <form method="post" action="{{ ship_settings_url|default('') }}" class="composer-form-side">
             {{ csrf() }}
@@ -38,7 +51,7 @@
         </form>
     </section>
 
-    <section class="card">
+    <section class="card" data-admin-view-panel="pairs">
         <h2 class="section-title">{{ t('ext.ship.admin.pairs_title', {}, 'vendor/ship') }}</h2>
         <div class="feed-col-stack">
             {% for item in ships|default([]) %}
@@ -48,37 +61,69 @@
                         <span class="status-badge">{{ item.ship_nickname }}</span>
                         <span class="status-badge"><i class="fa-solid fa-heart" aria-hidden="true"></i> {{ item.vote_count }}</span>
                         <span class="status-badge">%{{ item.compatibility_score }}</span>
-                        <span class="status-badge">{{ item.status }}</span>
+                        <span class="status-badge">{{ statuses[item.status]|default(item.status) }}</span>
                     </div>
                     {% if item.note %}
                         <p class="card-body">{{ item.note }}</p>
                     {% endif %}
-                    <form method="post" action="{{ ship_status_url|default('') }}" class="composer-meta-row">
-                        {{ csrf() }}
-                        {{ ui_input({type: 'hidden', name: 'ship_id', value: item.id}) }}
-                        {{ ui_select({name: 'status', options: statuses, selected: item.status}) }}
-                        {{ ui_button({type: 'submit', variant: 'primary', icon: 'fa-solid fa-check', label: t('ext.ship.admin.update_status_btn', {}, 'vendor/ship')}) }}
-                    </form>
+                    <div class="admin-inline-actions">
+                        <form method="post" action="{{ ship_status_url|default('') }}" class="admin-inline-actions">
+                            {{ csrf() }}
+                            {{ ui_input({type: 'hidden', name: 'ship_id', value: item.id}) }}
+                            {{ ui_input({name: 'ship_nickname', value: item.ship_nickname, placeholder: t('ext.ship.admin.nickname_label', {}, 'vendor/ship'), maxlength: 80}) }}
+                            {{ ui_input({type: 'number', name: 'compatibility_score', value: item.compatibility_score, placeholder: t('ext.ship.admin.score_label', {}, 'vendor/ship')}) }}
+                            {{ ui_input({name: 'note', value: item.note|default(''), placeholder: t('ext.ship.public.note_label', {}, 'vendor/ship'), maxlength: 160}) }}
+                            {{ ui_select({name: 'status', options: statuses, selected: item.status}) }}
+                            {{ ui_button({type: 'submit', variant: 'primary', size: 'sm', icon: 'fa-solid fa-check', label: t('ext.ship.admin.update_status_btn', {}, 'vendor/ship')}) }}
+                        </form>
+                        <form method="post" action="{{ ship_pair_delete_url|default('') }}" class="inline-form">
+                            {{ csrf() }}
+                            {{ ui_input({type: 'hidden', name: 'ship_id', value: item.id}) }}
+                            {{ ui_button({type: 'submit', variant: 'danger', size: 'sm', icon: 'fa-solid fa-trash', label: t('ext.ship.admin.delete_btn', {}, 'vendor/ship')}) }}
+                        </form>
+                    </div>
                 </div>
             {% endfor %}
         </div>
     </section>
 
-    <section class="card">
+    <section class="card" data-admin-view-panel="names" hidden>
         <h2 class="section-title">{{ t('ext.ship.admin.names_title', {}, 'vendor/ship') }}</h2>
+        <form method="post" action="{{ ship_name_store_url|default('') }}" class="admin-inline-actions">
+            {{ csrf() }}
+            {{ ui_input({name: 'name', required: true, maxlength: 80, placeholder: t('ext.ship.admin.name_label', {}, 'vendor/ship')}) }}
+            {{ ui_select({name: 'gender', options: genders|default([]), selected: 'male'}) }}
+            {{ ui_input({type: 'number', name: 'popularity_rank', value: '1', placeholder: t('ext.ship.admin.rank_label', {}, 'vendor/ship')}) }}
+            {{ ui_button({type: 'submit', variant: 'primary', size: 'sm', icon: 'fa-solid fa-plus', label: t('ext.ship.admin.add_name_btn', {}, 'vendor/ship')}) }}
+        </form>
         <div class="feed-col-stack">
             {% for nm in names|default([]) %}
                 <div class="confession-card" data-admin-ship-name-id="{{ nm.id }}">
                     <div class="card-meta">
                         <span class="serial-badge">#{{ nm.rank }} {{ nm.name }}</span>
-                        <span class="status-badge">{{ nm.gender }}</span>
+                        <span class="status-badge">{{ genders[nm.gender]|default(t('ext.ship.gender.' ~ nm.gender, {}, 'vendor/ship')) }}</span>
                         <span class="status-badge">{{ nm.is_active ? t('ext.ship.admin.active', {}, 'vendor/ship') : t('ext.ship.admin.inactive', {}, 'vendor/ship') }}</span>
                     </div>
-                    <form method="post" action="{{ ship_name_toggle_url|default('') }}" class="composer-meta-row">
-                        {{ csrf() }}
-                        {{ ui_input({type: 'hidden', name: 'name_id', value: nm.id}) }}
-                        {{ ui_button({type: 'submit', variant: 'secondary', icon: 'fa-solid fa-power-off', label: t('ext.ship.admin.toggle_name_btn', {}, 'vendor/ship')}) }}
-                    </form>
+                    <div class="admin-inline-actions">
+                        <form method="post" action="{{ ship_name_update_url|default('') }}" class="admin-inline-actions">
+                            {{ csrf() }}
+                            {{ ui_input({type: 'hidden', name: 'name_id', value: nm.id}) }}
+                            {{ ui_input({name: 'name', value: nm.name, required: true, maxlength: 80, placeholder: t('ext.ship.admin.name_label', {}, 'vendor/ship')}) }}
+                            {{ ui_select({name: 'gender', options: genders|default([]), selected: nm.gender}) }}
+                            {{ ui_input({type: 'number', name: 'popularity_rank', value: nm.rank, placeholder: t('ext.ship.admin.rank_label', {}, 'vendor/ship')}) }}
+                            {{ ui_button({type: 'submit', variant: 'secondary', size: 'sm', icon: 'fa-solid fa-pen-to-square', label: t('ext.ship.admin.update_name_btn', {}, 'vendor/ship')}) }}
+                        </form>
+                        <form method="post" action="{{ ship_name_toggle_url|default('') }}" class="inline-form">
+                            {{ csrf() }}
+                            {{ ui_input({type: 'hidden', name: 'name_id', value: nm.id}) }}
+                            {{ ui_button({type: 'submit', variant: 'secondary', size: 'sm', icon: 'fa-solid fa-power-off', label: t('ext.ship.admin.toggle_name_btn', {}, 'vendor/ship')}) }}
+                        </form>
+                        <form method="post" action="{{ ship_name_delete_url|default('') }}" class="inline-form">
+                            {{ csrf() }}
+                            {{ ui_input({type: 'hidden', name: 'name_id', value: nm.id}) }}
+                            {{ ui_button({type: 'submit', variant: 'danger', size: 'sm', icon: 'fa-solid fa-trash', label: t('ext.ship.admin.delete_btn', {}, 'vendor/ship')}) }}
+                        </form>
+                    </div>
                 </div>
             {% endfor %}
         </div>

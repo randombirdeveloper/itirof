@@ -58,11 +58,25 @@ final readonly class PropValueCoercer
         }
 
         $localized = [];
+        $firstNonEmpty = '';
         foreach ($rawValue as $localeKey => $val) {
             if (!is_string($localeKey) || Locale::tryFrom($localeKey) === null) {
                 throw new ValidationException([$propDef->name => [PagebuilderLang::ERROR_INVALID_PROP->value]]);
             }
-            $localized[$localeKey] = $this->coerceScalar($propDef, $val, false);
+            $coerced = $this->coerceScalar($propDef, $val, false);
+            $localized[$localeKey] = $coerced;
+            if ($firstNonEmpty === '' && is_string($coerced) && trim($coerced) !== '') {
+                $firstNonEmpty = $coerced;
+            }
+        }
+
+        if ($firstNonEmpty !== '') {
+            foreach (Locale::cases() as $locCase) {
+                $existing = $localized[$locCase->value] ?? '';
+                if (!is_string($existing) || trim($existing) === '') {
+                    $localized[$locCase->value] = $firstNonEmpty;
+                }
+            }
         }
 
         $defaultText = $localized[Locale::EN->value] ?? '';

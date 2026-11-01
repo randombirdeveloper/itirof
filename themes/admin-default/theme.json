@@ -8,10 +8,12 @@
     "css": [
       "css/admin-shell.css",
       "css/admin-sidebar.css",
-      "css/admin-components.css"
+      "css/admin-components.css",
+      "css/admin-diagnostics.css"
     ],
     "js": [
-      "modules/AdminSidebar.js"
+      "modules/AdminSidebar.js",
+      "modules/AdminRoleEditor.js"
     ]
   },
   "translations": "resources/lang",

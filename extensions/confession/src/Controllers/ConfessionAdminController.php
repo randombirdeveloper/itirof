@@ -11,6 +11,9 @@ use App\Contracts\ViewRendererInterface;
 use App\Enums\HttpStatus;
 use App\Http\JsonResponder;
 use Extensions\Confession\DTO\Request\BulkModerateRequest;
+use Extensions\Confession\DTO\Request\DeleteAppealRequest;
+use Extensions\Confession\DTO\Request\DeleteCommentRequest;
+use Extensions\Confession\DTO\Request\DeleteConfessionRequest;
 use Extensions\Confession\DTO\Request\ModerateCommentRequest;
 use Extensions\Confession\DTO\Request\ModerateConfessionRequest;
 use Extensions\Confession\DTO\Request\ResolveAppealRequest;
@@ -52,8 +55,11 @@ final readonly class ConfessionAdminController
                 'home_url' => $this->url(ConfessionRoute::HOME->value),
                 'admin_url' => $this->url(ConfessionRoute::ADMIN_INDEX->value),
                 'confession_status_url' => $this->url(ConfessionRoute::ADMIN_CONFESSION_STATUS->value),
+                'confession_delete_url' => $this->url(ConfessionRoute::ADMIN_CONFESSION_DELETE->value),
                 'comment_status_url' => $this->url(ConfessionRoute::ADMIN_COMMENT_STATUS->value),
+                'comment_delete_url' => $this->url(ConfessionRoute::ADMIN_COMMENT_DELETE->value),
                 'appeal_status_url' => $this->url(ConfessionRoute::ADMIN_APPEAL_STATUS->value),
+                'appeal_delete_url' => $this->url(ConfessionRoute::ADMIN_APPEAL_DELETE->value),
                 'settings_update_url' => $this->url(ConfessionRoute::ADMIN_SETTINGS_UPDATE->value),
                 'bulk_moderate_url' => $this->url(ConfessionRoute::ADMIN_BULK_MODERATE->value),
             ]),
@@ -104,6 +110,26 @@ final readonly class ConfessionAdminController
         );
     }
 
+    public function deleteConfession(DeleteConfessionRequest $request, ServerRequestInterface $httpRequest): ResponseInterface
+    {
+        $this->admin->deleteConfession($request->id, $this->clientIp($httpRequest));
+        $message = $this->translator->get(ConfessionLang::MSG_CONFESSION_DELETED->value);
+        $dto = new ConfessionActionResponse(
+            action: 'confession.delete',
+            message: $message,
+            payload: ['id' => $request->id],
+        );
+
+        return $this->responder->respondOrRedirect(
+            $httpRequest,
+            $dto,
+            HttpStatus::OK,
+            $this->url(ConfessionRoute::ADMIN_INDEX->value),
+            $this->session,
+            $message,
+        );
+    }
+
     public function updateCommentStatus(ModerateCommentRequest $request, ServerRequestInterface $httpRequest): ResponseInterface
     {
         $comment = $this->admin->moderateComment($request, $this->clientIp($httpRequest));
@@ -128,6 +154,26 @@ final readonly class ConfessionAdminController
         );
     }
 
+    public function deleteComment(DeleteCommentRequest $request, ServerRequestInterface $httpRequest): ResponseInterface
+    {
+        $this->admin->deleteComment($request->id, $this->clientIp($httpRequest));
+        $message = $this->translator->get(ConfessionLang::MSG_COMMENT_DELETED->value);
+        $dto = new ConfessionActionResponse(
+            action: 'comment.delete',
+            message: $message,
+            payload: ['id' => $request->id],
+        );
+
+        return $this->responder->respondOrRedirect(
+            $httpRequest,
+            $dto,
+            HttpStatus::OK,
+            $this->url(ConfessionRoute::ADMIN_INDEX->value),
+            $this->session,
+            $message,
+        );
+    }
+
     public function updateAppealStatus(ResolveAppealRequest $request, ServerRequestInterface $httpRequest): ResponseInterface
     {
         $appeal = $this->admin->resolveAppeal($request, $this->clientIp($httpRequest));
@@ -140,6 +186,26 @@ final readonly class ConfessionAdminController
                 'tracking_code' => $appeal->trackingCode(),
                 'status' => $appeal->status()->value,
             ],
+        );
+
+        return $this->responder->respondOrRedirect(
+            $httpRequest,
+            $dto,
+            HttpStatus::OK,
+            $this->url(ConfessionRoute::ADMIN_INDEX->value),
+            $this->session,
+            $message,
+        );
+    }
+
+    public function deleteAppeal(DeleteAppealRequest $request, ServerRequestInterface $httpRequest): ResponseInterface
+    {
+        $this->admin->deleteAppeal($request->id, $this->clientIp($httpRequest));
+        $message = $this->translator->get(ConfessionLang::MSG_APPEAL_DELETED->value);
+        $dto = new ConfessionActionResponse(
+            action: 'appeal.delete',
+            message: $message,
+            payload: ['id' => $request->id],
         );
 
         return $this->responder->respondOrRedirect(

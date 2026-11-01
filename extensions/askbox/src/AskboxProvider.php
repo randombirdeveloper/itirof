@@ -124,6 +124,8 @@ final class AskboxProvider implements ExtensionProviderInterface
         $this->addAdminRoute($router, AskboxRoute::ADMIN_INDEX, HttpMethod::GET, AskboxLang::ROUTE_ADMIN_INDEX, 'index', AskboxPermission::VIEW);
         $this->addAdminRoute($router, AskboxRoute::ADMIN_STORE, HttpMethod::POST, AskboxLang::ROUTE_ADMIN_STORE, 'store', AskboxPermission::MANAGE);
         $this->addAdminRoute($router, AskboxRoute::ADMIN_TOGGLE, HttpMethod::POST, AskboxLang::ROUTE_ADMIN_TOGGLE, 'toggle', AskboxPermission::MANAGE);
+        $this->addAdminRoute($router, AskboxRoute::ADMIN_UPDATE, HttpMethod::POST, AskboxLang::ROUTE_ADMIN_UPDATE, 'update', AskboxPermission::MANAGE);
+        $this->addAdminRoute($router, AskboxRoute::ADMIN_DELETE, HttpMethod::POST, AskboxLang::ROUTE_ADMIN_DELETE, 'delete', AskboxPermission::MANAGE);
     }
 
     private function addAdminRoute(

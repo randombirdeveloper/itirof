@@ -4,6 +4,14 @@
 {% set urgency_levels = data.urgency_levels|default([]) %}
 {% set requested_actions = data.requested_actions|default([]) %}
 {% set notification_channels = data.notification_channels|default([]) %}
+{% set af = data.appeal_fields|default({}) %}
+{% set show_target_type = (props.show_target_type is defined and props.show_target_type) or (af.show_target_type|default(false)) %}
+{% set show_urgency = (props.show_urgency is defined and props.show_urgency) or (af.show_urgency|default(false)) %}
+{% set show_requested_action = (props.show_requested_action is defined and props.show_requested_action) or (af.show_requested_action|default(false)) %}
+{% set show_applicant_details = (props.show_applicant_details is defined and props.show_applicant_details) or (af.show_applicant_details|default(false)) %}
+{% set show_contact_extras = (props.show_contact_extras is defined and props.show_contact_extras) or (af.show_contact_extras|default(false)) %}
+{% set show_evidence_fields = (props.show_evidence_fields is defined and props.show_evidence_fields) or (af.show_evidence_fields|default(false)) %}
+{% set show_good_faith = (props.show_good_faith is defined and props.show_good_faith) or (af.show_good_faith|default(false)) %}
 <section id="appeal-form" class="appeal-form-card">
     <div class="section-header">
         <h2 class="section-title">{{ props.title|default(t('theme.component.appeal_form')) }}</h2>
@@ -15,72 +23,102 @@
         {{ csrf() }}
         <div class="form-grid-2">
             <div class="form-field">
-                <label for="appeal-target-type">{{ t('theme.appeal.target_content_type') }}</label>
-                {{ ui_select({id: 'appeal-target-type', name: 'target_content_type', options: target_types, required: true}) }}
-            </div>
-            <div class="form-field">
                 <label for="appeal-ref">{{ t('theme.appeal.confession_ref') }}</label>
                 {{ ui_input({id: 'appeal-ref', name: 'confession_ref', value: data.prefill_ref|default(''), required: true, minlength: 2, maxlength: 64, placeholder: t('theme.appeal.ref_placeholder')}) }}
             </div>
-        </div>
-        <div class="form-grid-2">
             <div class="form-field">
                 <label for="appeal-reason">{{ t('theme.appeal.reason') }}</label>
                 {{ ui_select({id: 'appeal-reason', name: 'reason', options: reasons, required: true}) }}
             </div>
-            <div class="form-field">
-                <label for="appeal-urgency">{{ t('theme.appeal.urgency_level') }}</label>
-                {{ ui_select({id: 'appeal-urgency', name: 'urgency_level', options: urgency_levels, required: true}) }}
-            </div>
         </div>
-        <div class="form-grid-2">
-            <div class="form-field">
-                <label for="appeal-requested-action">{{ t('theme.appeal.requested_action') }}</label>
-                {{ ui_select({id: 'appeal-requested-action', name: 'requested_action', options: requested_actions, required: true}) }}
-            </div>
-            <div class="form-field">
-                <label for="appeal-applicant">{{ t('theme.appeal.applicant_type') }}</label>
-                {{ ui_select({id: 'appeal-applicant', name: 'applicant_type', options: applicant_types, required: true}) }}
-            </div>
+        <div class="form-field">
+            <label for="appeal-email">{{ t('theme.appeal.contact_email') }}</label>
+            {{ ui_input({id: 'appeal-email', type: 'email', name: 'contact_email', required: true, maxlength: 190, placeholder: t('theme.appeal.email_placeholder')}) }}
         </div>
-        <div class="form-grid-2">
-            <div class="form-field">
-                <label for="appeal-full-name">{{ t('theme.appeal.applicant_full_name') }}</label>
-                {{ ui_input({id: 'appeal-full-name', name: 'applicant_full_name', maxlength: 160, placeholder: t('theme.appeal.full_name_placeholder')}) }}
+        {% if show_target_type or show_urgency or show_requested_action %}
+            <div class="form-grid-2">
+                {% if show_target_type %}
+                    <div class="form-field">
+                        <label for="appeal-target-type">{{ t('theme.appeal.target_content_type') }}</label>
+                        {{ ui_select({id: 'appeal-target-type', name: 'target_content_type', options: target_types, required: true}) }}
+                    </div>
+                {% else %}
+                    {{ ui_input({type: 'hidden', name: 'target_content_type', value: 'confession'}) }}
+                {% endif %}
+                {% if show_urgency %}
+                    <div class="form-field">
+                        <label for="appeal-urgency">{{ t('theme.appeal.urgency_level') }}</label>
+                        {{ ui_select({id: 'appeal-urgency', name: 'urgency_level', options: urgency_levels, required: true}) }}
+                    </div>
+                {% else %}
+                    {{ ui_input({type: 'hidden', name: 'urgency_level', value: 'normal'}) }}
+                {% endif %}
+                {% if show_requested_action %}
+                    <div class="form-field">
+                        <label for="appeal-requested-action">{{ t('theme.appeal.requested_action') }}</label>
+                        {{ ui_select({id: 'appeal-requested-action', name: 'requested_action', options: requested_actions, required: true}) }}
+                    </div>
+                {% else %}
+                    {{ ui_input({type: 'hidden', name: 'requested_action', value: 'full_removal'}) }}
+                {% endif %}
             </div>
-            <div class="form-field">
-                <label for="appeal-email">{{ t('theme.appeal.contact_email') }}</label>
-                {{ ui_input({id: 'appeal-email', type: 'email', name: 'contact_email', required: true, maxlength: 190, placeholder: t('theme.appeal.email_placeholder')}) }}
+        {% else %}
+            {{ ui_input({type: 'hidden', name: 'target_content_type', value: 'confession'}) }}
+            {{ ui_input({type: 'hidden', name: 'urgency_level', value: 'normal'}) }}
+            {{ ui_input({type: 'hidden', name: 'requested_action', value: 'full_removal'}) }}
+        {% endif %}
+        {% if show_applicant_details %}
+            <div class="form-grid-2">
+                <div class="form-field">
+                    <label for="appeal-applicant">{{ t('theme.appeal.applicant_type') }}</label>
+                    {{ ui_select({id: 'appeal-applicant', name: 'applicant_type', options: applicant_types, required: true}) }}
+                </div>
+                <div class="form-field">
+                    <label for="appeal-full-name">{{ t('theme.appeal.applicant_full_name') }}</label>
+                    {{ ui_input({id: 'appeal-full-name', name: 'applicant_full_name', maxlength: 160, placeholder: t('theme.appeal.full_name_placeholder')}) }}
+                </div>
             </div>
-        </div>
-        <div class="form-grid-2">
-            <div class="form-field">
-                <label for="appeal-phone">{{ t('theme.appeal.contact_phone') }}</label>
-                {{ ui_input({id: 'appeal-phone', type: 'tel', name: 'contact_phone', maxlength: 40, placeholder: t('theme.appeal.phone_placeholder')}) }}
+        {% else %}
+            {{ ui_input({type: 'hidden', name: 'applicant_type', value: 'affected_person'}) }}
+        {% endif %}
+        {% if show_contact_extras %}
+            <div class="form-grid-2">
+                <div class="form-field">
+                    <label for="appeal-phone">{{ t('theme.appeal.contact_phone') }}</label>
+                    {{ ui_input({id: 'appeal-phone', type: 'tel', name: 'contact_phone', maxlength: 40, placeholder: t('theme.appeal.phone_placeholder')}) }}
+                </div>
+                <div class="form-field">
+                    <label for="appeal-notification">{{ t('theme.appeal.notification_preference') }}</label>
+                    {{ ui_select({id: 'appeal-notification', name: 'notification_preference', options: notification_channels, required: true}) }}
+                </div>
             </div>
-            <div class="form-field">
-                <label for="appeal-notification">{{ t('theme.appeal.notification_preference') }}</label>
-                {{ ui_select({id: 'appeal-notification', name: 'notification_preference', options: notification_channels, required: true}) }}
+        {% else %}
+            {{ ui_input({type: 'hidden', name: 'notification_preference', value: 'email_and_code'}) }}
+        {% endif %}
+        {% if show_evidence_fields %}
+            <div class="form-grid-2">
+                <div class="form-field">
+                    <label for="appeal-content-url">{{ t('theme.appeal.content_url') }}</label>
+                    {{ ui_input({id: 'appeal-content-url', name: 'content_url', maxlength: 255, placeholder: t('theme.appeal.content_url_placeholder')}) }}
+                </div>
+                <div class="form-field">
+                    <label for="appeal-evidence-ref">{{ t('theme.appeal.evidence_reference') }}</label>
+                    {{ ui_input({id: 'appeal-evidence-ref', name: 'evidence_reference', maxlength: 255, placeholder: t('theme.appeal.evidence_placeholder')}) }}
+                </div>
             </div>
-        </div>
-        <div class="form-grid-2">
-            <div class="form-field">
-                <label for="appeal-content-url">{{ t('theme.appeal.content_url') }}</label>
-                {{ ui_input({id: 'appeal-content-url', name: 'content_url', maxlength: 255, placeholder: t('theme.appeal.content_url_placeholder')}) }}
-            </div>
-            <div class="form-field">
-                <label for="appeal-evidence-ref">{{ t('theme.appeal.evidence_reference') }}</label>
-                {{ ui_input({id: 'appeal-evidence-ref', name: 'evidence_reference', maxlength: 255, placeholder: t('theme.appeal.evidence_placeholder')}) }}
-            </div>
-        </div>
+        {% endif %}
         <div class="form-field">
             <label for="appeal-details">{{ t('theme.appeal.details') }}</label>
             {{ ui_textarea({id: 'appeal-details', name: 'details', required: true, minlength: 15, maxlength: 3000, placeholder: t('theme.appeal.details_placeholder')}) }}
         </div>
-        <label class="checkbox-row">
-            {{ ui_checkbox({name: 'good_faith_declared', value: '1', checked: true}) }}
-            <span>{{ t('theme.appeal.good_faith_label') }}</span>
-        </label>
+        {% if show_good_faith %}
+            <label class="checkbox-row">
+                {{ ui_checkbox({name: 'good_faith_declared', value: '1', checked: true}) }}
+                <span>{{ t('theme.appeal.good_faith_label') }}</span>
+            </label>
+        {% else %}
+            {{ ui_input({type: 'hidden', name: 'good_faith_declared', value: '1'}) }}
+        {% endif %}
         <label class="checkbox-row">
             {{ ui_checkbox({name: 'consent_given', value: '1', required: true}) }}
             <span>{{ t('theme.appeal.consent_label') }}</span>

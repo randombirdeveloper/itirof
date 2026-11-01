@@ -123,6 +123,8 @@ final class VersusProvider implements ExtensionProviderInterface
 
         $this->addAdminRoute($router, VersusRoute::ADMIN_INDEX, HttpMethod::GET, VersusLang::ROUTE_ADMIN_INDEX, 'index', VersusPermission::VIEW);
         $this->addAdminRoute($router, VersusRoute::ADMIN_STORE, HttpMethod::POST, VersusLang::ROUTE_ADMIN_STORE, 'store', VersusPermission::MANAGE);
+        $this->addAdminRoute($router, VersusRoute::ADMIN_UPDATE, HttpMethod::POST, VersusLang::ROUTE_ADMIN_UPDATE, 'update', VersusPermission::MANAGE);
+        $this->addAdminRoute($router, VersusRoute::ADMIN_DELETE, HttpMethod::POST, VersusLang::ROUTE_ADMIN_DELETE, 'delete', VersusPermission::MANAGE);
     }
 
     private function addAdminRoute(

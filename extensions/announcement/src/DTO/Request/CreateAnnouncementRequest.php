@@ -10,22 +10,14 @@ use App\Enums\RuleName;
 final readonly class CreateAnnouncementRequest
 {
     public function __construct(
-        #[Rule(RuleName::REQUIRED)]
-        #[Rule(RuleName::MIN_LENGTH, '3')]
         #[Rule(RuleName::MAX_LENGTH, '220')]
-        public string $title_tr,
-        #[Rule(RuleName::REQUIRED)]
-        #[Rule(RuleName::MIN_LENGTH, '3')]
+        public string $title_tr = '',
         #[Rule(RuleName::MAX_LENGTH, '220')]
-        public string $title_en,
-        #[Rule(RuleName::REQUIRED)]
-        #[Rule(RuleName::MIN_LENGTH, '5')]
+        public string $title_en = '',
         #[Rule(RuleName::MAX_LENGTH, '600')]
-        public string $body_tr,
-        #[Rule(RuleName::REQUIRED)]
-        #[Rule(RuleName::MIN_LENGTH, '5')]
+        public string $body_tr = '',
         #[Rule(RuleName::MAX_LENGTH, '600')]
-        public string $body_en,
+        public string $body_en = '',
         #[Rule(RuleName::MAX_LENGTH, '64')]
         public string $badge_tr = '',
         #[Rule(RuleName::MAX_LENGTH, '64')]

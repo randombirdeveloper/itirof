@@ -23,6 +23,6 @@ final readonly class StoreSeoMetaRuleRequest
         public string $robots = '',
         #[Rule(RuleName::MAX_LENGTH, '255')]
         public string $og_image = '',
-        public string $is_active = '0',
+        public string $is_active = '1',
     ) {}
 }

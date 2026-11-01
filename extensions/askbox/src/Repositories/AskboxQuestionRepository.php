@@ -51,4 +51,9 @@ final class AskboxQuestionRepository extends BaseRepository
     {
         $this->query()->where(AskboxColumn::ID, $questionId)->increment(AskboxColumn::ANSWER_COUNT, 1);
     }
+
+    public function deleteQuestion(AskboxQuestion $question): void
+    {
+        $question->forceDelete();
+    }
 }

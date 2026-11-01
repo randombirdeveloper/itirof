@@ -87,4 +87,18 @@ final class UserRepository extends BaseRepository implements UserRepositoryInter
     {
         $this->userRoles->assign($userId, $roleId);
     }
+
+    public function syncRoles(int $userId, array $roleIds): void
+    {
+        $this->userRoles->syncForUser($userId, $roleIds);
+    }
+
+    public function deleteUser(User $user): void
+    {
+        $userId = $user->id();
+        if ($userId !== null) {
+            $this->userRoles->deleteByUserId($userId);
+            $user->delete();
+        }
+    }
 }

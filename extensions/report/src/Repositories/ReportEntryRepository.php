@@ -29,4 +29,9 @@ final class ReportEntryRepository extends BaseRepository
     {
         return $entry->save();
     }
+
+    public function deleteByCaseId(int $caseId): int
+    {
+        return $this->query()->where(ReportColumn::CASE_ID, $caseId)->delete();
+    }
 }

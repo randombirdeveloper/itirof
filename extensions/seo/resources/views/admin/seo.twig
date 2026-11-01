@@ -1,7 +1,30 @@
 {% extends 'components/admin/shell.twig' %}
 
 {% block admin_content %}
-    <div class="admin-grid-2">
+<div class="feed-col-stack" data-admin-view-root="seo">
+    <section class="card">
+        <div class="section-header">
+            <div>
+                <h1 class="section-title">{{ t('ext.seo.admin.title', {}, 'vendor/seo') }}</h1>
+            </div>
+            <div class="admin-view-switcher" role="tablist">
+                <button type="button" class="btn btn-sm btn-primary" data-admin-view-tab="settings">
+                    <i class="fa-solid fa-gear" aria-hidden="true"></i>
+                    <span>{{ t('ext.seo.admin.tab_settings', {}, 'vendor/seo') }}</span>
+                </button>
+                <button type="button" class="btn btn-sm btn-secondary" data-admin-view-tab="redirects">
+                    <i class="fa-solid fa-arrow-right-arrow-left" aria-hidden="true"></i>
+                    <span>{{ t('ext.seo.admin.tab_redirects', {}, 'vendor/seo') }} ({{ redirects|default([])|length }})</span>
+                </button>
+                <button type="button" class="btn btn-sm btn-secondary" data-admin-view-tab="rules">
+                    <i class="fa-solid fa-list-check" aria-hidden="true"></i>
+                    <span>{{ t('ext.seo.admin.tab_rules', {}, 'vendor/seo') }} ({{ rules|default([])|length }})</span>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <div data-admin-view-panel="settings">
         {% embed 'components/admin/panel-card.twig' with {
             title: t('ext.seo.admin.tab_settings', {}, 'vendor/seo'),
             icon: 'fa-solid fa-gear'
@@ -9,46 +32,20 @@
             {% block panel_body %}
                 <form method="post" action="{{ route('admin.seo.settings.update') }}" class="admin-form-grid">
                     {{ csrf() }}
-                    {{ ui_input({
-                        name: 'title_template',
-                        label: t('ext.seo.admin.title_template_label', {}, 'vendor/seo'),
-                        value: settings.title_template|default('%title% - %site_name%'),
-                        required: true
-                    }) }}
-                    {{ ui_input({
-                        name: 'default_description',
-                        label: t('ext.seo.admin.default_description_label', {}, 'vendor/seo'),
-                        value: settings.default_description|default('')
-                    }) }}
-                    {{ ui_input({
-                        name: 'default_keywords',
-                        label: t('ext.seo.admin.default_keywords_label', {}, 'vendor/seo'),
-                        value: settings.default_keywords|default('')
-                    }) }}
-                    {{ ui_input({
-                        name: 'default_og_image',
-                        label: t('ext.seo.admin.default_og_image_label', {}, 'vendor/seo'),
-                        value: settings.default_og_image|default('')
-                    }) }}
-                    {{ ui_textarea({
-                        name: 'robots_txt',
-                        label: t('ext.seo.admin.robots_txt_label', {}, 'vendor/seo'),
-                        value: settings.robots_txt|default("User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /yonetim"),
-                        rows: 4
-                    }) }}
+                    {{ ui_input({ name: 'title_template', label: t('ext.seo.admin.title_template_label', {}, 'vendor/seo'), value: settings.title_template|default('%title% - %site_name%'), required: true }) }}
+                    {{ ui_input({ name: 'default_description', label: t('ext.seo.admin.default_description_label', {}, 'vendor/seo'), value: settings.default_description|default('') }) }}
+                    {{ ui_input({ name: 'default_keywords', label: t('ext.seo.admin.default_keywords_label', {}, 'vendor/seo'), value: settings.default_keywords|default('') }) }}
+                    {{ ui_input({ name: 'default_og_image', label: t('ext.seo.admin.default_og_image_label', {}, 'vendor/seo'), value: settings.default_og_image|default('') }) }}
+                    {{ ui_textarea({ name: 'robots_txt', label: t('ext.seo.admin.robots_txt_label', {}, 'vendor/seo'), value: settings.robots_txt|default("User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /yonetim"), rows: 4 }) }}
                     <div class="admin-form-actions">
-                        {{ ui_button({
-                            type: 'submit',
-                            variant: 'primary',
-                            size: 'sm',
-                            icon: 'fa-solid fa-check',
-                            label: t('ext.seo.admin.save_settings_btn', {}, 'vendor/seo')
-                        }) }}
+                        {{ ui_button({ type: 'submit', variant: 'primary', size: 'sm', icon: 'fa-solid fa-check', label: t('ext.seo.admin.save_settings_btn', {}, 'vendor/seo') }) }}
                     </div>
                 </form>
             {% endblock %}
         {% endembed %}
+    </div>
 
+    <div data-admin-view-panel="redirects" hidden>
         {% embed 'components/admin/panel-card.twig' with {
             title: t('ext.seo.admin.tab_redirects', {}, 'vendor/seo'),
             icon: 'fa-solid fa-arrow-right-arrow-left'
@@ -56,16 +53,8 @@
             {% block panel_body %}
                 <form method="post" action="{{ route('admin.seo.redirects.store') }}" class="admin-form-grid">
                     {{ csrf() }}
-                    {{ ui_input({
-                        name: 'source_path',
-                        label: t('ext.seo.admin.source_path_label', {}, 'vendor/seo'),
-                        required: true
-                    }) }}
-                    {{ ui_input({
-                        name: 'target_url',
-                        label: t('ext.seo.admin.target_url_label', {}, 'vendor/seo'),
-                        required: true
-                    }) }}
+                    {{ ui_input({ name: 'source_path', label: t('ext.seo.admin.source_path_label', {}, 'vendor/seo'), required: true }) }}
+                    {{ ui_input({ name: 'target_url', label: t('ext.seo.admin.target_url_label', {}, 'vendor/seo'), required: true }) }}
                     {{ ui_select({
                         name: 'status_code',
                         label: t('ext.seo.admin.status_code_label', {}, 'vendor/seo'),
@@ -76,13 +65,7 @@
                         ]
                     }) }}
                     <div class="admin-form-actions">
-                        {{ ui_button({
-                            type: 'submit',
-                            variant: 'primary',
-                            size: 'sm',
-                            icon: 'fa-solid fa-plus',
-                            label: t('ext.seo.admin.add_redirect_btn', {}, 'vendor/seo')
-                        }) }}
+                        {{ ui_button({ type: 'submit', variant: 'primary', size: 'sm', icon: 'fa-solid fa-plus', label: t('ext.seo.admin.add_redirect_btn', {}, 'vendor/seo') }) }}
                     </div>
                 </form>
 
@@ -104,21 +87,28 @@
                                 <td>{{ redirect.statusCode() }}</td>
                                 <td>{{ redirect.hitCount() }}</td>
                                 <td>
-                                    <form method="post" action="{{ route('admin.seo.redirects.delete') }}">
-                                        {{ csrf() }}
-                                        {{ ui_input({
-                                            type: 'hidden',
-                                            name: 'id',
-                                            value: redirect.id()
-                                        }) }}
-                                        {{ ui_button({
-                                            type: 'submit',
-                                            variant: 'danger',
-                                            size: 'xs',
-                                            icon: 'fa-solid fa-trash',
-                                            label: t('ext.seo.admin.delete_btn', {}, 'vendor/seo')
-                                        }) }}
-                                    </form>
+                                    <div class="admin-inline-actions">
+                                        <form method="post" action="{{ route('admin.seo.redirects.update') }}" class="admin-inline-actions">
+                                            {{ csrf() }}
+                                            {{ ui_input({ type: 'hidden', name: 'id', value: redirect.id() }) }}
+                                            {{ ui_input({ name: 'source_path', value: redirect.sourcePath(), required: true }) }}
+                                            {{ ui_input({ name: 'target_url', value: redirect.targetUrl(), required: true }) }}
+                                            {{ ui_select({
+                                                name: 'status_code',
+                                                selected: redirect.statusCode() ~ '',
+                                                options: {
+                                                    '301': t('ext.seo.admin.status_301', {}, 'vendor/seo'),
+                                                    '302': t('ext.seo.admin.status_302', {}, 'vendor/seo')
+                                                }
+                                            }) }}
+                                            {{ ui_button({ type: 'submit', variant: 'secondary', size: 'xs', icon: 'fa-solid fa-floppy-disk', label: t('ext.seo.admin.update_btn', {}, 'vendor/seo') }) }}
+                                        </form>
+                                        <form method="post" action="{{ route('admin.seo.redirects.delete') }}" class="inline-form">
+                                            {{ csrf() }}
+                                            {{ ui_input({ type: 'hidden', name: 'id', value: redirect.id() }) }}
+                                            {{ ui_button({ type: 'submit', variant: 'danger', size: 'xs', icon: 'fa-solid fa-trash', label: t('ext.seo.admin.delete_btn', {}, 'vendor/seo') }) }}
+                                        </form>
+                                    </div>
                                 </td>
                             </tr>
                         {% endfor %}
@@ -128,85 +118,68 @@
         {% endembed %}
     </div>
 
-    {% embed 'components/admin/panel-card.twig' with {
-        title: t('ext.seo.admin.tab_rules', {}, 'vendor/seo'),
-        icon: 'fa-solid fa-list-check'
-    } %}
-        {% block panel_body %}
-            <form method="post" action="{{ route('admin.seo.rules.store') }}" class="admin-form-grid">
-                {{ csrf() }}
-                <div class="admin-grid-3">
-                    {{ ui_input({
-                        name: 'path_pattern',
-                        label: t('ext.seo.admin.path_pattern_label', {}, 'vendor/seo'),
-                        required: true
-                    }) }}
-                    {{ ui_input({
-                        name: 'title',
-                        label: t('ext.seo.admin.custom_title_label', {}, 'vendor/seo')
-                    }) }}
-                    {{ ui_input({
-                        name: 'robots',
-                        label: t('ext.seo.admin.robots_meta_label', {}, 'vendor/seo')
-                    }) }}
-                </div>
-                <div class="admin-grid-2">
-                    {{ ui_input({
-                        name: 'description',
-                        label: t('ext.seo.admin.meta_description_label', {}, 'vendor/seo')
-                    }) }}
-                    {{ ui_input({
-                        name: 'keywords',
-                        label: t('ext.seo.admin.meta_keywords_label', {}, 'vendor/seo')
-                    }) }}
-                </div>
-                <div class="admin-form-actions">
-                    {{ ui_button({
-                        type: 'submit',
-                        variant: 'primary',
-                        size: 'sm',
-                        icon: 'fa-solid fa-plus',
-                        label: t('ext.seo.admin.add_rule_btn', {}, 'vendor/seo')
-                    }) }}
-                </div>
-            </form>
+    <div data-admin-view-panel="rules" hidden>
+        {% embed 'components/admin/panel-card.twig' with {
+            title: t('ext.seo.admin.tab_rules', {}, 'vendor/seo'),
+            icon: 'fa-solid fa-list-check'
+        } %}
+            {% block panel_body %}
+                <form method="post" action="{{ route('admin.seo.rules.store') }}" class="admin-form-grid">
+                    {{ csrf() }}
+                    <div class="admin-grid-3">
+                        {{ ui_input({ name: 'path_pattern', label: t('ext.seo.admin.path_pattern_label', {}, 'vendor/seo'), required: true }) }}
+                        {{ ui_input({ name: 'title', label: t('ext.seo.admin.custom_title_label', {}, 'vendor/seo') }) }}
+                        {{ ui_input({ name: 'robots', label: t('ext.seo.admin.robots_meta_label', {}, 'vendor/seo') }) }}
+                    </div>
+                    <div class="admin-grid-2">
+                        {{ ui_input({ name: 'description', label: t('ext.seo.admin.meta_description_label', {}, 'vendor/seo') }) }}
+                        {{ ui_input({ name: 'keywords', label: t('ext.seo.admin.meta_keywords_label', {}, 'vendor/seo') }) }}
+                    </div>
+                    <div class="admin-form-actions">
+                        {{ ui_button({ type: 'submit', variant: 'primary', size: 'sm', icon: 'fa-solid fa-plus', label: t('ext.seo.admin.add_rule_btn', {}, 'vendor/seo') }) }}
+                    </div>
+                </form>
 
-            {% embed 'components/admin/data-table.twig' with {
-                headers: [
-                    t('ext.seo.admin.col_pattern', {}, 'vendor/seo'),
-                    t('ext.seo.admin.col_title', {}, 'vendor/seo'),
-                    t('ext.seo.admin.col_robots', {}, 'vendor/seo'),
-                    t('ext.seo.admin.col_actions', {}, 'vendor/seo')
-                ],
-                rows: rules|default([])
-            } %}
-                {% block table_rows %}
-                    {% for rule in rules|default([]) %}
-                        <tr>
-                            <td><code>{{ rule.pathPattern() }}</code></td>
-                            <td>{{ rule.title()|default('-') }}</td>
-                            <td>{{ rule.robots()|default(t('ext.seo.admin.default_robots', {}, 'vendor/seo')) }}</td>
-                            <td>
-                                <form method="post" action="{{ route('admin.seo.rules.delete') }}">
-                                    {{ csrf() }}
-                                    {{ ui_input({
-                                        type: 'hidden',
-                                        name: 'id',
-                                        value: rule.id()
-                                    }) }}
-                                    {{ ui_button({
-                                        type: 'submit',
-                                        variant: 'danger',
-                                        size: 'xs',
-                                        icon: 'fa-solid fa-trash',
-                                        label: t('ext.seo.admin.delete_btn', {}, 'vendor/seo')
-                                    }) }}
-                                </form>
-                            </td>
-                        </tr>
-                    {% endfor %}
-                {% endblock %}
-            {% endembed %}
-        {% endblock %}
-    {% endembed %}
+                {% embed 'components/admin/data-table.twig' with {
+                    headers: [
+                        t('ext.seo.admin.col_pattern', {}, 'vendor/seo'),
+                        t('ext.seo.admin.col_title', {}, 'vendor/seo'),
+                        t('ext.seo.admin.col_robots', {}, 'vendor/seo'),
+                        t('ext.seo.admin.col_actions', {}, 'vendor/seo')
+                    ],
+                    rows: rules|default([])
+                } %}
+                    {% block table_rows %}
+                        {% for rule in rules|default([]) %}
+                            <tr>
+                                <td><code>{{ rule.pathPattern() }}</code></td>
+                                <td>{{ rule.title()|default('-') }}</td>
+                                <td>{{ rule.robots()|default(t('ext.seo.admin.default_robots', {}, 'vendor/seo')) }}</td>
+                                <td>
+                                    <div class="admin-inline-actions">
+                                        <form method="post" action="{{ route('admin.seo.rules.update') }}" class="admin-inline-actions">
+                                            {{ csrf() }}
+                                            {{ ui_input({ type: 'hidden', name: 'id', value: rule.id() }) }}
+                                            {{ ui_input({ name: 'path_pattern', value: rule.pathPattern(), required: true }) }}
+                                            {{ ui_input({ name: 'title', value: rule.title()|default(''), placeholder: t('ext.seo.admin.custom_title_label', {}, 'vendor/seo') }) }}
+                                            {{ ui_input({ name: 'description', value: rule.description()|default(''), placeholder: t('ext.seo.admin.meta_description_label', {}, 'vendor/seo') }) }}
+                                            {{ ui_input({ name: 'keywords', value: rule.keywords()|default(''), placeholder: t('ext.seo.admin.meta_keywords_label', {}, 'vendor/seo') }) }}
+                                            {{ ui_input({ name: 'robots', value: rule.robots()|default(''), placeholder: t('ext.seo.admin.robots_meta_label', {}, 'vendor/seo') }) }}
+                                            {{ ui_button({ type: 'submit', variant: 'secondary', size: 'xs', icon: 'fa-solid fa-floppy-disk', label: t('ext.seo.admin.update_btn', {}, 'vendor/seo') }) }}
+                                        </form>
+                                        <form method="post" action="{{ route('admin.seo.rules.delete') }}" class="inline-form">
+                                            {{ csrf() }}
+                                            {{ ui_input({ type: 'hidden', name: 'id', value: rule.id() }) }}
+                                            {{ ui_button({ type: 'submit', variant: 'danger', size: 'xs', icon: 'fa-solid fa-trash', label: t('ext.seo.admin.delete_btn', {}, 'vendor/seo') }) }}
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    {% endblock %}
+                {% endembed %}
+            {% endblock %}
+        {% endembed %}
+    </div>
+</div>
 {% endblock %}

@@ -43,6 +43,7 @@ enum FranchiseLang: string
     case APPROVE_BTN = 'ext.franchise.approve_btn';
     case REJECT_BTN = 'ext.franchise.reject_btn';
     case UPDATE_BTN = 'ext.franchise.update_btn';
+    case DELETE_BTN = 'ext.franchise.delete_btn';
     case STATUS_PROVISIONING = 'ext.franchise.status.provisioning';
     case STATUS_ACTIVE = 'ext.franchise.status.active';
     case STATUS_SUSPENDED = 'ext.franchise.status.suspended';
@@ -54,9 +55,11 @@ enum FranchiseLang: string
     case MSG_SETUP_SAVED = 'ext.franchise.msg.setup_saved';
     case MSG_SITE_CREATED = 'ext.franchise.msg.site_created';
     case MSG_SITE_UPDATED = 'ext.franchise.msg.site_updated';
+    case MSG_SITE_DELETED = 'ext.franchise.msg.site_deleted';
     case MSG_STATUS_UPDATED = 'ext.franchise.msg.status_updated';
     case MSG_APPLICATION_SUBMITTED = 'ext.franchise.msg.application_submitted';
     case MSG_APPLICATION_REVIEWED = 'ext.franchise.msg.application_reviewed';
+    case MSG_APPLICATION_DELETED = 'ext.franchise.msg.application_deleted';
     case MSG_SSO_AUTHENTICATED = 'ext.franchise.msg.sso_authenticated';
     case ERR_SUBDOMAIN_INVALID = 'ext.franchise.err.subdomain_invalid';
     case ERR_SUBDOMAIN_TAKEN = 'ext.franchise.err.subdomain_taken';
@@ -72,8 +75,10 @@ enum FranchiseLang: string
     case ROUTE_ADMIN_SETUP = 'ext.franchise.route.admin_setup';
     case ROUTE_ADMIN_SITE_STORE = 'ext.franchise.route.admin_site_store';
     case ROUTE_ADMIN_SITE_UPDATE = 'ext.franchise.route.admin_site_update';
+    case ROUTE_ADMIN_SITE_DELETE = 'ext.franchise.route.admin_site_delete';
     case ROUTE_ADMIN_SITE_STATUS = 'ext.franchise.route.admin_site_status';
     case ROUTE_ADMIN_APPLICATION_REVIEW = 'ext.franchise.route.admin_application_review';
+    case ROUTE_ADMIN_APPLICATION_DELETE = 'ext.franchise.route.admin_application_delete';
     case ROUTE_ADMIN_SSO = 'ext.franchise.route.admin_sso';
 
     public function label(): string

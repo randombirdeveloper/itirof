@@ -13,7 +13,10 @@ return [
     'ext.socialstudio.admin.ratio_1_1' => '1:1 Kare (1080x1080)',
     'ext.socialstudio.admin.preset_label' => 'Gradyan Temasi',
     'ext.socialstudio.admin.save_btn' => 'Sablonu Kaydet',
+    'ext.socialstudio.admin.update_btn' => 'Kaydet',
+    'ext.socialstudio.admin.delete_btn' => 'Sil',
     'ext.socialstudio.admin.templates_title' => 'Sablonlar',
     'ext.socialstudio.admin.preview_label' => 'Onizleme',
     'ext.socialstudio.flash.template_saved' => 'Sosyal kart sablonu kaydedildi.',
+    'ext.socialstudio.flash.template_deleted' => 'Sosyal kart sablonu silindi.',
 ];

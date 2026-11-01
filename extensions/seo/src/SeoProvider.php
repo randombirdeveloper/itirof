@@ -190,6 +190,19 @@ final class SeoProvider implements ExtensionProviderInterface
         ));
 
         $router->add(new RouteDefinition(
+            name: SeoRoute::ADMIN_RULES_UPDATE->value,
+            method: HttpMethod::POST,
+            slugKey: SeoLang::ROUTE_ADMIN_RULES_UPDATE->value,
+            controller: SeoAdminController::class,
+            action: 'updateRule',
+            group: MiddlewareGroup::WEB,
+            permission: SeoPermission::MANAGE->value,
+            extensionNamespace: self::EXTENSION_NAMESPACE,
+            isAdmin: true,
+            pageName: SeoRoute::ADMIN_INDEX->value,
+        ));
+
+        $router->add(new RouteDefinition(
             name: SeoRoute::ADMIN_RULES_DELETE->value,
             method: HttpMethod::POST,
             slugKey: SeoLang::ROUTE_ADMIN_RULES_DELETE->value,
@@ -208,6 +221,19 @@ final class SeoProvider implements ExtensionProviderInterface
             slugKey: SeoLang::ROUTE_ADMIN_REDIRECTS_STORE->value,
             controller: SeoAdminController::class,
             action: 'storeRedirect',
+            group: MiddlewareGroup::WEB,
+            permission: SeoPermission::MANAGE->value,
+            extensionNamespace: self::EXTENSION_NAMESPACE,
+            isAdmin: true,
+            pageName: SeoRoute::ADMIN_INDEX->value,
+        ));
+
+        $router->add(new RouteDefinition(
+            name: SeoRoute::ADMIN_REDIRECTS_UPDATE->value,
+            method: HttpMethod::POST,
+            slugKey: SeoLang::ROUTE_ADMIN_REDIRECTS_UPDATE->value,
+            controller: SeoAdminController::class,
+            action: 'updateRedirect',
             group: MiddlewareGroup::WEB,
             permission: SeoPermission::MANAGE->value,
             extensionNamespace: self::EXTENSION_NAMESPACE,

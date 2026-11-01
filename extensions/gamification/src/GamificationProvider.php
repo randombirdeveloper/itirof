@@ -116,6 +116,9 @@ final class GamificationProvider implements ExtensionProviderInterface
 
         $this->addAdminRoute($router, GamificationRoute::ADMIN_INDEX, HttpMethod::GET, GamificationLang::ROUTE_ADMIN_INDEX, 'index', GamificationPermission::VIEW);
         $this->addAdminRoute($router, GamificationRoute::ADMIN_STORE_BADGE, HttpMethod::POST, GamificationLang::ROUTE_ADMIN_STORE_BADGE, 'storeBadge', GamificationPermission::MANAGE);
+        $this->addAdminRoute($router, GamificationRoute::ADMIN_UPDATE_BADGE, HttpMethod::POST, GamificationLang::ROUTE_ADMIN_UPDATE_BADGE, 'updateBadge', GamificationPermission::MANAGE);
+        $this->addAdminRoute($router, GamificationRoute::ADMIN_DELETE_BADGE, HttpMethod::POST, GamificationLang::ROUTE_ADMIN_DELETE_BADGE, 'deleteBadge', GamificationPermission::MANAGE);
+        $this->addAdminRoute($router, GamificationRoute::ADMIN_UPDATE_PROFILE, HttpMethod::POST, GamificationLang::ROUTE_ADMIN_UPDATE_PROFILE, 'updateProfile', GamificationPermission::MANAGE);
     }
 
     private function addAdminRoute(

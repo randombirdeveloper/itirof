@@ -240,8 +240,11 @@ final class ConfessionProvider implements ExtensionProviderInterface
         $this->addRoute($router, ConfessionRoute::ACTION_APPEAL_STATUS, HttpMethod::POST, ConfessionLang::ROUTE_ACTION_APPEAL_STATUS, ConfessionActionController::class, 'lookupAppeal');
         $this->addRoute($router, ConfessionRoute::ADMIN_INDEX, HttpMethod::GET, ConfessionLang::ROUTE_ADMIN_INDEX, ConfessionAdminController::class, 'index', [], ConfessionPermission::VIEW);
         $this->addRoute($router, ConfessionRoute::ADMIN_CONFESSION_STATUS, HttpMethod::POST, ConfessionLang::ROUTE_ADMIN_CONFESSION_STATUS, ConfessionAdminController::class, 'updateConfessionStatus', [], ConfessionPermission::MODERATE);
+        $this->addRoute($router, ConfessionRoute::ADMIN_CONFESSION_DELETE, HttpMethod::POST, ConfessionLang::ROUTE_ADMIN_CONFESSION_DELETE, ConfessionAdminController::class, 'deleteConfession', [], ConfessionPermission::MODERATE);
         $this->addRoute($router, ConfessionRoute::ADMIN_COMMENT_STATUS, HttpMethod::POST, ConfessionLang::ROUTE_ADMIN_COMMENT_STATUS, ConfessionAdminController::class, 'updateCommentStatus', [], ConfessionPermission::MODERATE);
+        $this->addRoute($router, ConfessionRoute::ADMIN_COMMENT_DELETE, HttpMethod::POST, ConfessionLang::ROUTE_ADMIN_COMMENT_DELETE, ConfessionAdminController::class, 'deleteComment', [], ConfessionPermission::MODERATE);
         $this->addRoute($router, ConfessionRoute::ADMIN_APPEAL_STATUS, HttpMethod::POST, ConfessionLang::ROUTE_ADMIN_APPEAL_STATUS, ConfessionAdminController::class, 'updateAppealStatus', [], ConfessionPermission::MODERATE);
+        $this->addRoute($router, ConfessionRoute::ADMIN_APPEAL_DELETE, HttpMethod::POST, ConfessionLang::ROUTE_ADMIN_APPEAL_DELETE, ConfessionAdminController::class, 'deleteAppeal', [], ConfessionPermission::MODERATE);
         $this->addRoute($router, ConfessionRoute::ADMIN_SETTINGS_UPDATE, HttpMethod::POST, ConfessionLang::ROUTE_ADMIN_SETTINGS_UPDATE, ConfessionAdminController::class, 'updateSettings', [], ConfessionPermission::SETTINGS);
         $this->addRoute($router, ConfessionRoute::ADMIN_BULK_MODERATE, HttpMethod::POST, ConfessionLang::ROUTE_ADMIN_BULK_MODERATE, ConfessionAdminController::class, 'bulkModerate', [], ConfessionPermission::MODERATE);
     }

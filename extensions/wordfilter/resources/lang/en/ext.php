@@ -18,6 +18,7 @@ return [
     'ext.wordfilter.admin.list_title' => 'Banned Word List',
     'ext.wordfilter.admin.hits_title' => 'Recent Blocked Attempts',
     'ext.wordfilter.admin.toggle_btn' => 'Toggle Status',
+    'ext.wordfilter.admin.update_btn' => 'Update',
     'ext.wordfilter.admin.delete_btn' => 'Delete',
     'ext.wordfilter.admin.active' => 'Active',
     'ext.wordfilter.admin.inactive' => 'Inactive',

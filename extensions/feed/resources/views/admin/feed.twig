@@ -1,9 +1,27 @@
 {% extends 'components/admin/shell.twig' %}
 
 {% block admin_content %}
-    <form method="post" action="{{ route('admin.feed.update') }}">
+    <form method="post" action="{{ route('admin.feed.update') }}" class="feed-col-stack" data-admin-view-root="feed">
         {{ csrf() }}
-        <div class="admin-grid-2">
+        <section class="card">
+            <div class="section-header">
+                <div>
+                    <h1 class="section-title">{{ t('ext.feed.title', {}, 'vendor/feed') }}</h1>
+                </div>
+                <div class="admin-view-switcher" role="tablist">
+                    <button type="button" class="btn btn-sm btn-primary" data-admin-view-tab="rss">
+                        <i class="fa-solid fa-rss" aria-hidden="true"></i>
+                        <span>{{ t('ext.feed.rss_section', {}, 'vendor/feed') }}</span>
+                    </button>
+                    <button type="button" class="btn btn-sm btn-secondary" data-admin-view-tab="og">
+                        <i class="fa-solid fa-image" aria-hidden="true"></i>
+                        <span>{{ t('ext.feed.og_section', {}, 'vendor/feed') }}</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <div data-admin-view-panel="rss">
             {% embed 'components/admin/panel-card.twig' with {
                 title: t('ext.feed.rss_section', {}, 'vendor/feed'),
                 icon: 'fa-solid fa-rss'
@@ -56,7 +74,7 @@
                             required: true
                         }) }}
 
-                        <div class="admin-form-actions">
+                        <div class="admin-form-actions admin-inline-actions">
                             <a href="{{ route('feed.rss') }}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">
                                 <i class="fa-solid fa-rss" aria-hidden="true"></i> {{ t('ext.feed.preview_rss', {}, 'vendor/feed') }}
                             </a>
@@ -73,7 +91,9 @@
                     </div>
                 {% endblock %}
             {% endembed %}
+        </div>
 
+        <div data-admin-view-panel="og" hidden>
             {% embed 'components/admin/panel-card.twig' with {
                 title: t('ext.feed.og_section', {}, 'vendor/feed'),
                 icon: 'fa-solid fa-image'

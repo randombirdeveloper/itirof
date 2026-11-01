@@ -23,7 +23,9 @@ enum ViewName: string
     case ADMIN_EXTENSIONS = 'admin/extensions.twig';
     case ADMIN_THEMES = 'admin/themes.twig';
     case ADMIN_USERS = 'admin/users.twig';
+    case ADMIN_USER_FORM = 'admin/user_form.twig';
     case ADMIN_ROLES = 'admin/roles.twig';
+    case ADMIN_ROLE_FORM = 'admin/role_form.twig';
     case ADMIN_AUDIT_LOGS = 'admin/audit_logs.twig';
     case ERROR_PAGE = 'errors/error.twig';
     case ERROR_STATE = 'components/error-state.twig';

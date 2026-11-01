@@ -20,8 +20,11 @@ enum ConfessionLang: string
     case ROUTE_ACTION_APPEAL_STATUS = 'ext.confession.route.action_appeal_status';
     case ROUTE_ADMIN_INDEX = 'ext.confession.route.admin_index';
     case ROUTE_ADMIN_CONFESSION_STATUS = 'ext.confession.route.admin_confession_status';
+    case ROUTE_ADMIN_CONFESSION_DELETE = 'ext.confession.route.admin_confession_delete';
     case ROUTE_ADMIN_COMMENT_STATUS = 'ext.confession.route.admin_comment_status';
+    case ROUTE_ADMIN_COMMENT_DELETE = 'ext.confession.route.admin_comment_delete';
     case ROUTE_ADMIN_APPEAL_STATUS = 'ext.confession.route.admin_appeal_status';
+    case ROUTE_ADMIN_APPEAL_DELETE = 'ext.confession.route.admin_appeal_delete';
     case ROUTE_ADMIN_SETTINGS_UPDATE = 'ext.confession.route.admin_settings_update';
     case ROUTE_ADMIN_BULK_MODERATE = 'ext.confession.route.admin_bulk_moderate';
     case PAGE_HOME_TITLE = 'ext.confession.page.home_title';
@@ -73,8 +76,11 @@ enum ConfessionLang: string
     case MSG_APPEAL_CREATED = 'ext.confession.msg.appeal_created';
     case MSG_APPEAL_STATUS_FOUND = 'ext.confession.msg.appeal_status_found';
     case MSG_CONFESSION_MODERATED = 'ext.confession.msg.confession_moderated';
+    case MSG_CONFESSION_DELETED = 'ext.confession.msg.confession_deleted';
     case MSG_COMMENT_MODERATED = 'ext.confession.msg.comment_moderated';
+    case MSG_COMMENT_DELETED = 'ext.confession.msg.comment_deleted';
     case MSG_APPEAL_MODERATED = 'ext.confession.msg.appeal_moderated';
+    case MSG_APPEAL_DELETED = 'ext.confession.msg.appeal_deleted';
     case MSG_SETTING_UPDATED = 'ext.confession.msg.setting_updated';
     case MSG_BULK_MODERATED = 'ext.confession.msg.bulk_moderated';
     case ERROR_NOT_FOUND = 'ext.confession.error.not_found';

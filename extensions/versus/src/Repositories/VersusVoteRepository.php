@@ -29,4 +29,9 @@ final class VersusVoteRepository extends BaseRepository
     {
         return $vote->save();
     }
+
+    public function deleteByDuelId(int $duelId): void
+    {
+        $this->query()->where(VersusColumn::DUEL_ID, $duelId)->delete();
+    }
 }

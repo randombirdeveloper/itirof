@@ -112,6 +112,9 @@ final class SecurityServiceProvider implements ServiceProviderInterface
         $container->singleton(PasswordResetService::class);
         $container->singleton(EmailVerificationService::class);
         $container->singleton(UserService::class);
+        $container->singleton(\App\Services\Admin\PermissionCatalogService::class);
+        $container->singleton(\App\Services\Admin\AdminRoleManagementService::class);
+        $container->singleton(\App\Services\Admin\AdminUserManagementService::class);
         $container->singleton(AdminDashboardService::class);
         $container->singleton(AdminAccessService::class);
         $container->singleton(AdminAuthService::class);

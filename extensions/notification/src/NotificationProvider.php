@@ -123,6 +123,7 @@ final class NotificationProvider implements ExtensionProviderInterface
         $this->addAdminRoute($router, NotificationRoute::ADMIN_INDEX, HttpMethod::GET, NotificationLang::ROUTE_ADMIN_INDEX, 'index', NotificationPermission::VIEW);
         $this->addAdminRoute($router, NotificationRoute::ADMIN_BROADCAST, HttpMethod::POST, NotificationLang::ROUTE_ADMIN_BROADCAST, 'broadcast', NotificationPermission::MANAGE);
         $this->addAdminRoute($router, NotificationRoute::ADMIN_SETTINGS, HttpMethod::POST, NotificationLang::ROUTE_ADMIN_SETTINGS, 'updateSettings', NotificationPermission::MANAGE);
+        $this->addAdminRoute($router, NotificationRoute::ADMIN_DELETE, HttpMethod::POST, NotificationLang::ROUTE_ADMIN_DELETE, 'delete', NotificationPermission::MANAGE);
     }
 
     private function addUserRoute(RouterInterface $router, NotificationRoute $name, HttpMethod $method, NotificationLang $slugKey, string $action): void

@@ -163,4 +163,63 @@ final class CampusExpansionExtensionsFeatureTest extends TestCase
         self::assertInstanceOf(\Extensions\Versus\Controllers\VersusAdminController::class, $versusAdmin);
         self::assertSame(200, $versusAdmin->index()->getStatusCode());
     }
+
+    public function testCampusExpansionAdminUpdateAndDeleteOperationsAndPermissionCatalog(): void
+    {
+        $askbox = new AskboxService();
+        $q = $askbox->storeQuestion(new StoreAskboxQuestionRequest('Eski soru metni nedir?'));
+        $qid = is_int($q['id'] ?? null) ? $q['id'] : 0;
+        $updatedQ = $askbox->updateQuestion(new \Extensions\Askbox\DTO\Request\UpdateAskboxQuestionRequest($qid, 'Yeni guncel soru metni nedir?', 0));
+        self::assertSame('Yeni guncel soru metni nedir?', $updatedQ['question_text'] ?? '');
+        self::assertFalse((bool) ($updatedQ['is_active'] ?? true));
+        $askbox->deleteQuestion(new \Extensions\Askbox\DTO\Request\DeleteAskboxQuestionRequest($qid));
+
+        $gamification = new GamificationService();
+        $badge = $gamification->storeBadge(new StoreGamificationBadgeRequest('DenemeRozeti', 25));
+        $badgeId = is_int($badge['id'] ?? null) ? $badge['id'] : 0;
+        $updatedBadge = $gamification->updateBadge(new \Extensions\Gamification\DTO\Request\UpdateGamificationBadgeRequest($badgeId, 'UstaRozeti', 75));
+        self::assertSame('UstaRozeti', $updatedBadge['title'] ?? '');
+        self::assertSame(75, $updatedBadge['min_karma'] ?? 0);
+        $gamification->deleteBadge(new \Extensions\Gamification\DTO\Request\DeleteGamificationBadgeRequest($badgeId));
+
+        $awarded = $gamification->awardKarma('ProfilTestUser', 10);
+        $profileId = $awarded !== null && $awarded->id() !== null ? (int) $awarded->id() : 0;
+        self::assertGreaterThan(0, $profileId);
+        $updatedProf = $gamification->updateProfile(new \Extensions\Gamification\DTO\Request\UpdateGamificationProfileRequest($profileId, 120, 9));
+        self::assertSame(120, $updatedProf['karma_points'] ?? 0);
+        self::assertSame(9, $updatedProf['streak_days'] ?? 0);
+
+        $board = new CampusboardService();
+        $listing = $board->storeListing(new StoreCampusboardListingRequest('lost_found', 'Kayip Saat', 'Kutuphanede unutuldu.', 'Merkez Kutuphane', 'Ogrenci1'));
+        $listingId = is_int($listing['id'] ?? null) ? $listing['id'] : 0;
+        $updatedListing = $board->updateListing(new \Extensions\Campusboard\DTO\Request\UpdateCampusboardListingRequest($listingId, 'roommate', 'Ev Arkadasi', 'Muhendislik'));
+        self::assertSame('roommate', $updatedListing['board_type'] ?? '');
+        self::assertSame('Ev Arkadasi', $updatedListing['title'] ?? '');
+        $board->deleteListing(new \Extensions\Campusboard\DTO\Request\DeleteCampusboardListingRequest($listingId));
+
+        $studio = new SocialstudioService();
+        $tpl = $studio->storeTemplate(new StoreSocialstudioTemplateRequest('Old Theme', '1:1', 'midnight'));
+        $tplId = is_int($tpl['id'] ?? null) ? $tpl['id'] : 0;
+        $updatedTpl = $studio->updateTemplate(new \Extensions\Socialstudio\DTO\Request\UpdateSocialstudioTemplateRequest($tplId, 'Ocean Story', '9:16', 'ocean'));
+        self::assertSame('Ocean Story', $updatedTpl['title'] ?? '');
+        self::assertSame('9:16', $updatedTpl['aspect_ratio'] ?? '');
+        self::assertSame('ocean', $updatedTpl['gradient_preset'] ?? '');
+        $studio->deleteTemplate(new \Extensions\Socialstudio\DTO\Request\DeleteSocialstudioTemplateRequest($tplId));
+
+        $versus = new VersusService();
+        $duel = $versus->storeDuel(new StoreVersusDuelRequest('Eski Baslik', 'Secenek 1', 'Secenek 2'));
+        $duelId = is_int($duel['id'] ?? null) ? $duel['id'] : 0;
+        $updatedDuel = $versus->updateDuel(new \Extensions\Versus\DTO\Request\UpdateVersusDuelRequest($duelId, 'Yeni Baslik', 'Secenek A', 'Secenek B', 0));
+        self::assertSame('Yeni Baslik', $updatedDuel['title'] ?? '');
+        self::assertFalse((bool) ($updatedDuel['is_active'] ?? true));
+        $versus->deleteDuel(new \Extensions\Versus\DTO\Request\DeleteVersusDuelRequest($duelId));
+
+        $catalogService = $this->app->container()->get(\App\Services\Admin\PermissionCatalogService::class);
+        self::assertInstanceOf(\App\Services\Admin\PermissionCatalogService::class, $catalogService);
+        self::assertSame('Editorial Manager', $catalogService->roleTitle('editor', 'editor'));
+        self::assertSame('Guest Visitor', $catalogService->roleTitle('guest', 'guest'));
+        $built = $catalogService->buildCatalog(['admin.access', 'user.view']);
+        self::assertSame(2, $built['granted_count']);
+        self::assertSame(1, $built['active_categories_count']);
+    }
 }

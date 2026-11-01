@@ -27,5 +27,9 @@ interface UserRepositoryInterface
 
     public function assignRole(int $userId, int $roleId): void;
 
+    public function syncRoles(int $userId, array $roleIds): void;
+
+    public function deleteUser(User $user): void;
+
     public function count(): int;
 }

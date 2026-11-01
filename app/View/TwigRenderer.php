@@ -157,6 +157,7 @@ final class TwigRenderer implements ViewRendererInterface
             'active_theme_font' => $active['font'] ?? 'dynamic',
             'active_theme_nav' => $active['nav'] ?? 'header',
             'active_theme_columns' => $active['columns'] ?? 'double',
+            'multilingual_content' => (bool) ($defaults['multilingual_content'] ?? true),
         ], $context);
 
         return $this->environment()->render($templateName, $normalizedContext);
@@ -224,7 +225,7 @@ final class TwigRenderer implements ViewRendererInterface
         $env = new Environment($loader, [
             'autoescape' => 'html',
             'cache' => $this->fileConfig->path(FileConfig::STORAGE_CACHE, 'twig'),
-            'auto_reload' => !$useDisk,
+            'auto_reload' => true,
             'strict_variables' => false,
         ]);
         $this->registerFunctions($env);

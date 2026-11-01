@@ -22,5 +22,8 @@ return [
     'ext.campusboard.admin.col_status' => 'Durum',
     'ext.campusboard.admin.col_action' => 'Islem',
     'ext.campusboard.admin.resolve_btn' => 'Cozuldu Durumu',
+    'ext.campusboard.admin.update_btn' => 'Kaydet',
+    'ext.campusboard.admin.delete_btn' => 'Sil',
     'ext.campusboard.flash.listing_saved' => 'Kampus panosu ilani guncellendi.',
+    'ext.campusboard.flash.listing_deleted' => 'Kampus panosu ilani silindi.',
 ];

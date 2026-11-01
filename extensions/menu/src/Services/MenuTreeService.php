@@ -239,9 +239,18 @@ final readonly class MenuTreeService
 
     private function saveLabels(int $itemId, array $labels): void
     {
+        $fallback = '';
         foreach ($labels as $locale => $label) {
             if (is_string($locale) && \App\Enums\Locale::tryFrom($locale) !== null && is_string($label) && trim($label) !== '') {
-                $this->translations->upsert($itemId, $locale, mb_substr(trim($label), 0, 120));
+                $fallback = mb_substr(trim($label), 0, 120);
+                break;
+            }
+        }
+        foreach (\App\Enums\Locale::cases() as $locCase) {
+            $raw = $labels[$locCase->value] ?? '';
+            $clean = is_string($raw) && trim($raw) !== '' ? mb_substr(trim($raw), 0, 120) : $fallback;
+            if ($clean !== '') {
+                $this->translations->upsert($itemId, $locCase->value, $clean);
             }
         }
     }

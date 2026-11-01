@@ -147,7 +147,11 @@ final readonly class HttpKernel implements HttpKernelInterface
                 $arguments[$parameter->getName()] = $request;
                 continue;
             }
-            if (str_starts_with($typeName, 'App\\DTO\\Request\\') || str_contains($typeName, '\\DTO\\Request\\')) {
+            if (
+                str_starts_with($typeName, 'App\\DTO\\Request\\')
+                || str_contains($typeName, '\\DTO\\Request\\')
+                || (str_contains($typeName, '\\DTO\\') && str_ends_with($typeName, 'Request'))
+            ) {
                 $arguments[$parameter->getName()] = $this->dtoFactory->fromRequest($typeName, $request);
             }
         }

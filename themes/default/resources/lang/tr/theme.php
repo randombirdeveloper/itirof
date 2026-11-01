@@ -193,4 +193,12 @@ return [
         'seed_database' => 'Entity tabloları oluşturulduktan sonra Çekirdek ve Eklenti Seeder verilerini çalıştır',
         'run_submit' => 'Tabloları Oluştur, Seedle ve Kurulumu Tamamla',
     ],
+    'ocean' => [
+        'edition_badge' => 'Okyanus Sürümü',
+    ],
+    'file' => [
+        'choose' => 'Dosya Seç',
+        'empty' => 'Dosya seçilmedi',
+        'clear' => 'Temizle',
+    ],
 ];

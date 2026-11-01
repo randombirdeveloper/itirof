@@ -1,78 +1,134 @@
 {% extends 'components/admin/shell.twig' %}
 
 {% block admin_content %}
-    {% embed 'components/admin/panel-card.twig' with {
-        title: page_title,
-        icon: 'fa-solid fa-wand-magic-sparkles'
-    } %}
-        {% block panel_body %}
-            <form method="post" action="{{ route('ext.socialstudio.admin.store') }}" class="admin-form-grid">
-                {{ csrf() }}
-                {{ ui_input({
-                    name: 'title',
-                    label: t('ext.socialstudio.admin.title_label', {}, 'vendor/socialstudio'),
-                    required: true
-                }) }}
-                {{ ui_select({
-                    name: 'aspect_ratio',
-                    label: t('ext.socialstudio.admin.ratio_label', {}, 'vendor/socialstudio'),
-                    value: '9:16',
-                    options: [
-                        { value: '9:16', label: t('ext.socialstudio.admin.ratio_9_16', {}, 'vendor/socialstudio') },
-                        { value: '1:1', label: t('ext.socialstudio.admin.ratio_1_1', {}, 'vendor/socialstudio') }
-                    ]
-                }) }}
-                {{ ui_input({
-                    name: 'gradient_preset',
-                    label: t('ext.socialstudio.admin.preset_label', {}, 'vendor/socialstudio'),
-                    value: 'crimson',
-                    required: true
-                }) }}
-                <div class="admin-form-actions">
-                    {{ ui_button({
-                        type: 'submit',
-                        variant: 'primary',
-                        size: 'sm',
-                        icon: 'fa-solid fa-plus',
-                        label: t('ext.socialstudio.admin.save_btn', {}, 'vendor/socialstudio')
-                    }) }}
-                </div>
-            </form>
-        {% endblock %}
-    {% endembed %}
+<div class="feed-col-stack" data-admin-view-root="socialstudio">
+    <section class="card">
+        <div class="section-header">
+            <div>
+                <h1 class="section-title">{{ page_title }}</h1>
+            </div>
+            <div class="admin-view-switcher" role="tablist">
+                <button type="button" class="btn btn-sm btn-primary" data-admin-view-tab="list">
+                    <i class="fa-solid fa-palette" aria-hidden="true"></i>
+                    <span>{{ t('ext.socialstudio.admin.templates_title', {}, 'vendor/socialstudio') }} ({{ templates|default([])|length }})</span>
+                </button>
+                <button type="button" class="btn btn-sm btn-secondary" data-admin-view-tab="create">
+                    <i class="fa-solid fa-plus" aria-hidden="true"></i>
+                    <span>{{ t('common.view_create') }}</span>
+                </button>
+            </div>
+        </div>
+    </section>
 
-    {% embed 'components/admin/panel-card.twig' with {
-        title: t('ext.socialstudio.admin.templates_title', {}, 'vendor/socialstudio'),
-        icon: 'fa-solid fa-palette'
-    } %}
-        {% block panel_body %}
-            {% embed 'components/admin/data-table.twig' with {
-                headers: [
-                    '#',
-                    t('ext.socialstudio.admin.title_label', {}, 'vendor/socialstudio'),
-                    t('ext.socialstudio.admin.ratio_label', {}, 'vendor/socialstudio'),
-                    t('ext.socialstudio.admin.preset_label', {}, 'vendor/socialstudio'),
-                    t('ext.socialstudio.admin.preview_label', {}, 'vendor/socialstudio')
-                ],
-                rows: templates|default([])
-            } %}
-                {% block table_rows %}
-                    {% for tpl in rows %}
-                        <tr>
-                            <td>{{ tpl.id }}</td>
-                            <td>{{ tpl.title }}</td>
-                            <td>{{ tpl.aspect_ratio }}</td>
-                            <td>{{ tpl.gradient_preset }}</td>
-                            <td>
-                                <a href="{{ route('ext.socialstudio.card', { id: tpl.id }) }}?ratio={{ tpl.aspect_ratio|url_encode }}" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm">
-                                    <i class="fa-solid fa-eye" aria-hidden="true"></i>
-                                    {{ t('ext.socialstudio.admin.preview_label', {}, 'vendor/socialstudio') }}
-                                </a>
-                            </td>
-                        </tr>
-                    {% endfor %}
-                {% endblock %}
-            {% endembed %}
-        {% endblock %}
-    {% endembed %}
+    <div data-admin-view-panel="create" hidden>
+        {% embed 'components/admin/panel-card.twig' with {
+            title: page_title,
+            icon: 'fa-solid fa-wand-magic-sparkles'
+        } %}
+            {% block panel_body %}
+                <form method="post" action="{{ route('ext.socialstudio.admin.store') }}" class="admin-form-grid">
+                    {{ csrf() }}
+                    {{ ui_input({
+                        name: 'title',
+                        label: t('ext.socialstudio.admin.title_label', {}, 'vendor/socialstudio'),
+                        required: true
+                    }) }}
+                    {{ ui_select({
+                        name: 'aspect_ratio',
+                        label: t('ext.socialstudio.admin.ratio_label', {}, 'vendor/socialstudio'),
+                        value: '9:16',
+                        options: [
+                            { value: '9:16', label: t('ext.socialstudio.admin.ratio_9_16', {}, 'vendor/socialstudio') },
+                            { value: '1:1', label: t('ext.socialstudio.admin.ratio_1_1', {}, 'vendor/socialstudio') }
+                        ]
+                    }) }}
+                    {{ ui_input({
+                        name: 'gradient_preset',
+                        label: t('ext.socialstudio.admin.preset_label', {}, 'vendor/socialstudio'),
+                        value: 'crimson',
+                        required: true
+                    }) }}
+                    <div class="admin-form-actions">
+                        {{ ui_button({
+                            type: 'submit',
+                            variant: 'primary',
+                            size: 'sm',
+                            icon: 'fa-solid fa-plus',
+                            label: t('ext.socialstudio.admin.save_btn', {}, 'vendor/socialstudio')
+                        }) }}
+                    </div>
+                </form>
+            {% endblock %}
+        {% endembed %}
+    </div>
+
+    <div data-admin-view-panel="list">
+        {% embed 'components/admin/panel-card.twig' with {
+            title: t('ext.socialstudio.admin.templates_title', {}, 'vendor/socialstudio'),
+            icon: 'fa-solid fa-palette'
+        } %}
+            {% block panel_body %}
+                {% embed 'components/admin/data-table.twig' with {
+                    headers: [
+                        '#',
+                        t('ext.socialstudio.admin.title_label', {}, 'vendor/socialstudio'),
+                        t('ext.socialstudio.admin.ratio_label', {}, 'vendor/socialstudio'),
+                        t('ext.socialstudio.admin.preset_label', {}, 'vendor/socialstudio'),
+                        t('ext.socialstudio.admin.preview_label', {}, 'vendor/socialstudio')
+                    ],
+                    rows: templates|default([])
+                } %}
+                    {% block table_rows %}
+                        {% for tpl in rows %}
+                            <tr>
+                                <td>{{ tpl.id }}</td>
+                                <td><strong>{{ tpl.title }}</strong></td>
+                                <td>{{ tpl.aspect_ratio }}</td>
+                                <td><span class="admin-badge">{{ tpl.gradient_preset }}</span></td>
+                                <td>
+                                    <div class="admin-inline-actions">
+                                        <form method="post" action="{{ route('ext.socialstudio.admin.update') }}" class="admin-inline-actions">
+                                            {{ csrf() }}
+                                            {{ ui_input({type: 'hidden', name: 'template_id', value: tpl.id}) }}
+                                            {{ ui_input({name: 'title', value: tpl.title, required: true}) }}
+                                            {{ ui_select({
+                                                name: 'aspect_ratio',
+                                                selected: tpl.aspect_ratio,
+                                                options: {
+                                                    '9:16': t('ext.socialstudio.admin.ratio_9_16', {}, 'vendor/socialstudio'),
+                                                    '1:1': t('ext.socialstudio.admin.ratio_1_1', {}, 'vendor/socialstudio')
+                                                }
+                                            }) }}
+                                            {{ ui_input({name: 'gradient_preset', value: tpl.gradient_preset, required: true}) }}
+                                            {{ ui_button({
+                                                type: 'submit',
+                                                variant: 'secondary btn-sm',
+                                                icon: 'fa-solid fa-floppy-disk',
+                                                label: t('ext.socialstudio.admin.update_btn', {}, 'vendor/socialstudio')
+                                            }) }}
+                                        </form>
+                                        <a href="{{ route('ext.socialstudio.card', { id: tpl.id }) }}?ratio={{ tpl.aspect_ratio|url_encode }}" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm">
+                                            <i class="fa-solid fa-eye" aria-hidden="true"></i>
+                                            {{ t('ext.socialstudio.admin.preview_label', {}, 'vendor/socialstudio') }}
+                                        </a>
+                                        <form method="post" action="{{ route('ext.socialstudio.admin.delete') }}" class="inline-form">
+                                            {{ csrf() }}
+                                            {{ ui_input({type: 'hidden', name: 'template_id', value: tpl.id}) }}
+                                            {{ ui_button({
+                                                type: 'submit',
+                                                variant: 'danger btn-sm',
+                                                icon: 'fa-solid fa-trash-can',
+                                                label: t('ext.socialstudio.admin.delete_btn', {}, 'vendor/socialstudio')
+                                            }) }}
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    {% endblock %}
+                {% endembed %}
+            {% endblock %}
+        {% endembed %}
+    </div>
+</div>
 {% endblock %}

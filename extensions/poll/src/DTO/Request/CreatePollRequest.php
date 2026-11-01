@@ -10,30 +10,18 @@ use App\Enums\RuleName;
 final readonly class CreatePollRequest
 {
     public function __construct(
-        #[Rule(RuleName::REQUIRED)]
-        #[Rule(RuleName::MIN_LENGTH, '5')]
         #[Rule(RuleName::MAX_LENGTH, '240')]
-        public string $question_tr,
-        #[Rule(RuleName::REQUIRED)]
-        #[Rule(RuleName::MIN_LENGTH, '5')]
+        public string $question_tr = '',
         #[Rule(RuleName::MAX_LENGTH, '240')]
-        public string $question_en,
-        #[Rule(RuleName::REQUIRED)]
-        #[Rule(RuleName::MIN_LENGTH, '1')]
+        public string $question_en = '',
         #[Rule(RuleName::MAX_LENGTH, '160')]
-        public string $option_1_tr,
-        #[Rule(RuleName::REQUIRED)]
-        #[Rule(RuleName::MIN_LENGTH, '1')]
+        public string $option_1_tr = '',
         #[Rule(RuleName::MAX_LENGTH, '160')]
-        public string $option_1_en,
-        #[Rule(RuleName::REQUIRED)]
-        #[Rule(RuleName::MIN_LENGTH, '1')]
+        public string $option_1_en = '',
         #[Rule(RuleName::MAX_LENGTH, '160')]
-        public string $option_2_tr,
-        #[Rule(RuleName::REQUIRED)]
-        #[Rule(RuleName::MIN_LENGTH, '1')]
+        public string $option_2_tr = '',
         #[Rule(RuleName::MAX_LENGTH, '160')]
-        public string $option_2_en,
+        public string $option_2_en = '',
         #[Rule(RuleName::MAX_LENGTH, '160')]
         public string $option_3_tr = '',
         #[Rule(RuleName::MAX_LENGTH, '160')]

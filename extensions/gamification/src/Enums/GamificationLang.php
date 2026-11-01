@@ -16,7 +16,12 @@ enum GamificationLang: string
     case ROUTE_INDEX = 'ext.gamification.route.index';
     case ROUTE_ADMIN_INDEX = 'ext.gamification.route.admin_index';
     case ROUTE_ADMIN_STORE_BADGE = 'ext.gamification.route.admin_store_badge';
+    case ROUTE_ADMIN_UPDATE_BADGE = 'ext.gamification.route.admin_update_badge';
+    case ROUTE_ADMIN_DELETE_BADGE = 'ext.gamification.route.admin_delete_badge';
+    case ROUTE_ADMIN_UPDATE_PROFILE = 'ext.gamification.route.admin_update_profile';
     case FLASH_BADGE_SAVED = 'ext.gamification.flash.badge_saved';
+    case FLASH_BADGE_DELETED = 'ext.gamification.flash.badge_deleted';
+    case FLASH_PROFILE_SAVED = 'ext.gamification.flash.profile_saved';
 
     public function label(): string
     {

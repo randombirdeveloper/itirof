@@ -193,4 +193,12 @@ return [
         'seed_database' => 'Run Core & Extension Database Seeders after creating entity tables',
         'run_submit' => 'Create Tables, Seed & Complete Installation',
     ],
+    'ocean' => [
+        'edition_badge' => 'Ocean Edition',
+    ],
+    'file' => [
+        'choose' => 'Choose File',
+        'empty' => 'No file chosen',
+        'clear' => 'Clear',
+    ],
 ];

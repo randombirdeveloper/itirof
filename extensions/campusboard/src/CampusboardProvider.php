@@ -122,6 +122,8 @@ final class CampusboardProvider implements ExtensionProviderInterface
 
         $this->addAdminRoute($router, CampusboardRoute::ADMIN_INDEX, HttpMethod::GET, CampusboardLang::ROUTE_ADMIN_INDEX, 'index', CampusboardPermission::VIEW);
         $this->addAdminRoute($router, CampusboardRoute::ADMIN_RESOLVE, HttpMethod::POST, CampusboardLang::ROUTE_ADMIN_RESOLVE, 'resolve', CampusboardPermission::MANAGE);
+        $this->addAdminRoute($router, CampusboardRoute::ADMIN_UPDATE, HttpMethod::POST, CampusboardLang::ROUTE_ADMIN_UPDATE, 'update', CampusboardPermission::MANAGE);
+        $this->addAdminRoute($router, CampusboardRoute::ADMIN_DELETE, HttpMethod::POST, CampusboardLang::ROUTE_ADMIN_DELETE, 'delete', CampusboardPermission::MANAGE);
     }
 
     private function addAdminRoute(

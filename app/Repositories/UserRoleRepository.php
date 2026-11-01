@@ -38,4 +38,38 @@ final class UserRoleRepository extends BaseRepository
             PivotColumn::ROLE_ID->value => $roleId,
         ]))->save();
     }
+
+    public function revoke(int $userId, int $roleId): int
+    {
+        return $this->query()
+            ->where(PivotColumn::USER_ID, $userId)
+            ->where(PivotColumn::ROLE_ID, $roleId)
+            ->forceDelete();
+    }
+
+    public function deleteByRoleId(int $roleId): int
+    {
+        return $this->query()
+            ->where(PivotColumn::ROLE_ID, $roleId)
+            ->forceDelete();
+    }
+
+    public function deleteByUserId(int $userId): int
+    {
+        return $this->query()
+            ->where(PivotColumn::USER_ID, $userId)
+            ->forceDelete();
+    }
+
+    public function syncForUser(int $userId, array $roleIds): void
+    {
+        $this->deleteByUserId($userId);
+        $seen = [];
+        foreach ($roleIds as $roleId) {
+            if (is_int($roleId) && $roleId > 0 && !isset($seen[$roleId])) {
+                $seen[$roleId] = true;
+                $this->assign($userId, $roleId);
+            }
+        }
+    }
 }

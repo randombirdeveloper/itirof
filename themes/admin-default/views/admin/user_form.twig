@@ -1,0 +1,146 @@
+{% extends 'components/admin/shell.twig' %}
+
+{% block admin_content %}
+    {% set form_action = is_edit|default(false) ? route('admin.users.update') : route('admin.users.store') %}
+    <form method="post" action="{{ form_action }}" class="admin-diagnostic-form" data-module="AdminRoleEditor" data-user-editor-form>
+        {{ csrf() }}
+        {% if is_edit|default(false) and user.id is defined and user.id %}
+            {{ ui_input({type: 'hidden', name: 'user_id', value: user.id}) }}
+        {% endif %}
+
+        {% embed 'components/admin/panel-card.twig' with {
+            title: t('theme.admin.user_identity_section'),
+            icon: 'fa-solid fa-user-gear'
+        } %}
+            {% block panel_actions %}
+                <div class="admin-toolbar-actions">
+                    <a href="{{ route('admin.users') }}" class="btn btn-ghost btn-sm">
+                        <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+                        <span>{{ t('theme.admin.user_back_btn') }}</span>
+                    </a>
+                    {{ ui_button({
+                        type: 'submit',
+                        variant: 'primary btn-sm',
+                        icon: 'fa-solid fa-floppy-disk',
+                        label: t('theme.admin.user_save_btn')
+                    }) }}
+                </div>
+            {% endblock %}
+            {% block panel_body %}
+                <div class="admin-form-grid-2">
+                    <div class="form-group">
+                        <label class="form-label" for="user_name_input">{{ t('theme.admin.col_name') }}</label>
+                        {{ ui_input({
+                            id: 'user_name_input',
+                            name: 'name',
+                            value: user.name|default(''),
+                            required: true,
+                            placeholder: 'Ada Lovelace'
+                        }) }}
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="user_email_input">{{ t('theme.admin.col_email') }}</label>
+                        {{ ui_input({
+                            id: 'user_email_input',
+                            type: 'email',
+                            name: 'email',
+                            value: user.email|default(''),
+                            required: true,
+                            placeholder: 'user@example.com'
+                        }) }}
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="user_password_input">{{ t('theme.admin.user_password_label') }}</label>
+                        {{ ui_input({
+                            id: 'user_password_input',
+                            type: 'password',
+                            name: 'password',
+                            required: not is_edit|default(false),
+                            autocomplete: 'new-password'
+                        }) }}
+                        <span class="admin-field-hint">
+                            {{ is_edit|default(false) ? t('theme.admin.user_password_edit_hint') : t('theme.admin.user_password_create_hint') }}
+                        </span>
+                    </div>
+                    <div class="admin-form-grid-2">
+                        <div class="form-group">
+                            <label class="form-label">{{ t('theme.admin.col_status') }}</label>
+                            {{ ui_select({
+                                name: 'status',
+                                options: status_options|default({}),
+                                selected: user.status|default('active'),
+                                aria_label: t('theme.admin.col_status')
+                            }) }}
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">{{ t('theme.admin.user_locale_label') }}</label>
+                            {{ ui_select({
+                                name: 'locale',
+                                options: locale_options|default({'tr': 'Türkçe (TR)', 'en': 'English (EN)'}),
+                                selected: user.locale|default('tr'),
+                                aria_label: t('theme.admin.user_locale_label')
+                            }) }}
+                        </div>
+                    </div>
+                </div>
+            {% endblock %}
+        {% endembed %}
+
+        {% embed 'components/admin/panel-card.twig' with {
+            title: t('theme.admin.user_roles_section'),
+            icon: 'fa-solid fa-user-shield'
+        } %}
+            {% block panel_body %}
+                <p class="admin-section-lead">{{ t('theme.admin.user_roles_hint') }}</p>
+                <div class="admin-diag-grid">
+                    {% for r in roles|default([]) %}
+                        <article class="admin-diag-card{% if r.checked %} is-granted{% endif %}" data-role-perm-card="{{ r.slug }}">
+                            <div class="admin-diag-card-top">
+                                <div class="admin-diag-card-heading">
+                                    <span class="admin-diag-type-icon" aria-hidden="true">
+                                        <i class="fa-solid fa-user-shield"></i>
+                                    </span>
+                                    <div>
+                                        <h4 class="admin-diag-card-title">{{ r.title }}</h4>
+                                        <code class="admin-code-pill">{{ r.slug }}</code>
+                                    </div>
+                                </div>
+                                <div class="admin-diag-card-switch">
+                                    {{ ui_checkbox({
+                                        name: 'roles[]',
+                                        value: r.slug,
+                                        checked: r.checked,
+                                        switch: true,
+                                        aria_label: r.title,
+                                        data: {'role-perm-checkbox': r.slug}
+                                    }) }}
+                                </div>
+                            </div>
+                            <p class="admin-diag-card-desc">{{ r.description }}</p>
+                            <footer class="admin-diag-card-meta">
+                                <span class="admin-diag-meta-badge">
+                                    <i class="fa-solid fa-key" aria-hidden="true"></i>
+                                    <span>{{ r.permissions_count }} {{ t('theme.admin.role_perms_count') }}</span>
+                                </span>
+                            </footer>
+                        </article>
+                    {% endfor %}
+                </div>
+            {% endblock %}
+            {% block panel_footer %}
+                <footer class="admin-panel-footer-bar">
+                    <a href="{{ route('admin.users') }}" class="btn btn-ghost btn-sm">
+                        <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+                        <span>{{ t('theme.admin.user_back_btn') }}</span>
+                    </a>
+                    {{ ui_button({
+                        type: 'submit',
+                        variant: 'primary',
+                        icon: 'fa-solid fa-floppy-disk',
+                        label: t('theme.admin.user_save_btn')
+                    }) }}
+                </footer>
+            {% endblock %}
+        {% endembed %}
+    </form>
+{% endblock %}

@@ -15,7 +15,10 @@ enum CampusboardLang: string
     case ROUTE_STORE = 'ext.campusboard.route.store';
     case ROUTE_ADMIN_INDEX = 'ext.campusboard.route.admin_index';
     case ROUTE_ADMIN_RESOLVE = 'ext.campusboard.route.admin_resolve';
+    case ROUTE_ADMIN_UPDATE = 'ext.campusboard.route.admin_update';
+    case ROUTE_ADMIN_DELETE = 'ext.campusboard.route.admin_delete';
     case FLASH_LISTING_SAVED = 'ext.campusboard.flash.listing_saved';
+    case FLASH_LISTING_DELETED = 'ext.campusboard.flash.listing_deleted';
 
     public function label(): string
     {

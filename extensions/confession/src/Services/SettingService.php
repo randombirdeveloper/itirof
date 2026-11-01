@@ -72,6 +72,21 @@ final readonly class SettingService
             || $this->get(self::KEY_REQUIRE_APPROVAL, '0', Locale::EN) === '1';
     }
 
+    public function appealFieldConfig(?Locale $locale = null): array
+    {
+        $map = $this->all($locale);
+
+        return [
+            'show_target_type' => ($map['appeal.show_target_type'] ?? '0') === '1',
+            'show_urgency' => ($map['appeal.show_urgency'] ?? '0') === '1',
+            'show_requested_action' => ($map['appeal.show_requested_action'] ?? '0') === '1',
+            'show_applicant_details' => ($map['appeal.show_applicant_details'] ?? '0') === '1',
+            'show_contact_extras' => ($map['appeal.show_contact_extras'] ?? '0') === '1',
+            'show_evidence_fields' => ($map['appeal.show_evidence_fields'] ?? '0') === '1',
+            'show_good_faith' => ($map['appeal.show_good_faith'] ?? '0') === '1',
+        ];
+    }
+
     public function set(string $keyName, string $valueText, ?Locale $locale = null, string $groupKey = 'general'): Setting
     {
         $setting = $this->settings->findByKeyName($keyName);

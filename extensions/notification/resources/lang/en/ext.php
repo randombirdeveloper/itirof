@@ -24,6 +24,7 @@ return [
     'ext.notification.admin.col_status' => 'Status',
     'ext.notification.admin.status_read' => 'Read',
     'ext.notification.admin.status_unread' => 'Unread',
+    'ext.notification.admin.delete_btn' => 'Delete',
     'ext.notification.admin.yes' => 'Enabled',
     'ext.notification.admin.no' => 'Disabled',
     'ext.notification.ui.bell_title' => 'Notifications',
@@ -32,4 +33,5 @@ return [
     'ext.notification.flash.broadcast_sent' => 'Notification broadcast dispatched successfully.',
     'ext.notification.flash.settings_saved' => 'Notification settings saved.',
     'ext.notification.flash.updated' => 'Notification status updated.',
+    'ext.notification.flash.deleted' => 'Notification deleted.',
 ];

@@ -1,11 +1,21 @@
 {% extends 'components/admin/shell.twig' %}
 
 {% block admin_content %}
+{% set raw_slot_label = t(layout.slot_key|default('ext.pagebuilder.slots.' ~ (layout.slot|replace({'.': '_', '-': '_'})))) %}
+{% set slot_title = (raw_slot_label != (layout.slot_key|default(''))) ? raw_slot_label : (layout.slot_fallback|default(layout.slot)) %}
 <section class="pb-admin-preview card" data-layout-id="{{ layout.id }}" data-slot="{{ layout.slot }}">
     <div class="card-body">
-        <h1>{{ t('ext.pagebuilder.ui.preview') }}: {{ layout.slot }}</h1>
+        <div class="pb-editor-topbar">
+            <div>
+                <h1 class="pb-editor-title">{{ t('ext.pagebuilder.ui.preview') }}: {{ slot_title }}</h1>
+                <code class="pb-slot-code">{{ layout.slot }}</code>
+            </div>
+            <a href="{{ route('ext.pagebuilder.admin.editor', {id: layout.id}) }}" class="btn btn-secondary btn-sm">
+                <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+                <span>{{ t('ext.pagebuilder.ui.editor') }}</span>
+            </a>
+        </div>
         <div class="pb-preview-stage">{{ rendered_html }}</div>
-        <a href="{{ route('ext.pagebuilder.admin.editor', {id: layout.id}) }}">{{ t('ext.pagebuilder.ui.editor') }}</a>
     </div>
 </section>
 {% endblock %}

@@ -94,6 +94,16 @@ final class TranslatorAndLocaleTest extends TestCase
             }
         }
 
+        $enPerms = $loader->loadPhpArray($fileConfig->path(FileConfig::THEMES, 'admin-default/resources/lang/en/permissions.php'));
+        $trPerms = $loader->loadPhpArray($fileConfig->path(FileConfig::THEMES, 'admin-default/resources/lang/tr/permissions.php'));
+        self::assertNotEmpty($enPerms);
+        self::assertSame(array_keys($enPerms), array_keys($trPerms));
+        self::assertArrayHasKey('theme.permissions', $enPerms);
+        self::assertArrayHasKey('theme.permissions', $trPerms);
+        if (is_array($enPerms['theme.permissions']) && is_array($trPerms['theme.permissions'])) {
+            self::assertSame(array_keys($enPerms['theme.permissions']), array_keys($trPerms['theme.permissions']));
+        }
+
         $shellTwig = (string) file_get_contents($fileConfig->path(FileConfig::THEMES, 'admin-default/views/components/admin/shell.twig'));
         self::assertStringContainsString('{{ admin_sidebar(', $shellTwig);
         self::assertDoesNotMatchRegularExpression('/<(?:ul|li)\b/i', $shellTwig);

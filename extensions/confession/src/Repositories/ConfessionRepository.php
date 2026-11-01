@@ -245,6 +245,16 @@ final class ConfessionRepository extends BaseRepository
         return $confession->save();
     }
 
+    public function deleteById(int $id): bool
+    {
+        $entity = $this->findById($id);
+        if ($entity === null) {
+            return false;
+        }
+
+        return $entity->delete();
+    }
+
     public function findLatestPendingByTitleAndBody(string $title, string $body): ?Confession
     {
         $entity = $this->query()

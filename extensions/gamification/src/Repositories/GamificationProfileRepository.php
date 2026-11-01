@@ -17,6 +17,13 @@ final class GamificationProfileRepository extends BaseRepository
         return GamificationProfile::class;
     }
 
+    public function findById(int $id): ?GamificationProfile
+    {
+        $found = $this->query()->find($id);
+
+        return $found instanceof GamificationProfile ? $found : null;
+    }
+
     public function findTopKarma(int $limit = 25): EntityCollection
     {
         return $this->query()

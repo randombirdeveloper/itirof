@@ -18,5 +18,11 @@ final readonly class ModerateConfessionRequest
         #[Rule(RuleName::MIN_LENGTH, '3')]
         #[Rule(RuleName::MAX_LENGTH, '32')]
         public string $status,
+        #[Rule(RuleName::MAX_LENGTH, '180')]
+        public ?string $title = null,
+        #[Rule(RuleName::MAX_LENGTH, '5000')]
+        public ?string $body = null,
+        #[Rule(RuleName::MAX_LENGTH, '80')]
+        public ?string $author_alias = null,
     ) {}
 }

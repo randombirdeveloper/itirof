@@ -8,4 +8,6 @@ return [
     'ext.askbox.route.admin_index' => 'soru-kutusu',
     'ext.askbox.route.admin_store' => 'soru-kutusu/ekle',
     'ext.askbox.route.admin_toggle' => 'soru-kutusu/durum',
+    'ext.askbox.route.admin_update' => 'soru-kutusu/guncelle',
+    'ext.askbox.route.admin_delete' => 'soru-kutusu/sil',
 ];

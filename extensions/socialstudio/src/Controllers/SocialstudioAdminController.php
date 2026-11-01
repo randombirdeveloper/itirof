@@ -10,7 +10,9 @@ use App\Contracts\TranslatorInterface;
 use App\Contracts\ViewRendererInterface;
 use App\Enums\HttpStatus;
 use App\Http\JsonResponder;
+use Extensions\Socialstudio\DTO\Request\DeleteSocialstudioTemplateRequest;
 use Extensions\Socialstudio\DTO\Request\StoreSocialstudioTemplateRequest;
+use Extensions\Socialstudio\DTO\Request\UpdateSocialstudioTemplateRequest;
 use Extensions\Socialstudio\DTO\Response\SocialstudioActionResponse;
 use Extensions\Socialstudio\Enums\SocialstudioLang;
 use Extensions\Socialstudio\Enums\SocialstudioRoute;
@@ -58,5 +60,31 @@ final readonly class SocialstudioAdminController
             : '';
 
         return $this->responder->respondOrRedirect($httpRequest, $dto, HttpStatus::CREATED, $url, $this->session, $message);
+    }
+
+    public function update(UpdateSocialstudioTemplateRequest $request, ServerRequestInterface $httpRequest): ResponseInterface
+    {
+        $locale = $this->translator->locale();
+        $saved = $this->service->updateTemplate($request);
+        $message = $this->translator->get(SocialstudioLang::FLASH_TEMPLATE_SAVED->value, [], $locale, SocialstudioProvider::VENDOR_NAMESPACE);
+        $dto = new SocialstudioActionResponse(SocialstudioRoute::ADMIN_UPDATE->value, $message, $saved);
+        $url = $this->router !== null && isset($this->router->routes()[SocialstudioRoute::ADMIN_INDEX->value])
+            ? $this->router->url(SocialstudioRoute::ADMIN_INDEX->value, [], $locale)
+            : '';
+
+        return $this->responder->respondOrRedirect($httpRequest, $dto, HttpStatus::OK, $url, $this->session, $message);
+    }
+
+    public function delete(DeleteSocialstudioTemplateRequest $request, ServerRequestInterface $httpRequest): ResponseInterface
+    {
+        $locale = $this->translator->locale();
+        $this->service->deleteTemplate($request);
+        $message = $this->translator->get(SocialstudioLang::FLASH_TEMPLATE_DELETED->value, [], $locale, SocialstudioProvider::VENDOR_NAMESPACE);
+        $dto = new SocialstudioActionResponse(SocialstudioRoute::ADMIN_DELETE->value, $message, ['id' => $request->template_id]);
+        $url = $this->router !== null && isset($this->router->routes()[SocialstudioRoute::ADMIN_INDEX->value])
+            ? $this->router->url(SocialstudioRoute::ADMIN_INDEX->value, [], $locale)
+            : '';
+
+        return $this->responder->respondOrRedirect($httpRequest, $dto, HttpStatus::OK, $url, $this->session, $message);
     }
 }

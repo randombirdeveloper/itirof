@@ -1,39 +1,75 @@
 {% extends 'components/admin/shell.twig' %}
 
 {% block admin_content %}
-    {% embed 'components/admin/panel-card.twig' with {
-        title: t('theme.admin.audit_stream'),
-        icon: 'fa-solid fa-clipboard-list'
-    } %}
-        {% block panel_body %}
-            {% embed 'components/admin/data-table.twig' with {
-                headers: [
-                    t('theme.admin.col_id'),
-                    t('theme.admin.col_event'),
-                    t('theme.admin.col_actor'),
-                    t('theme.admin.col_ip'),
-                    t('theme.admin.col_date')
-                ],
-                rows: audit_logs|default([])
-            } %}
-                {% block table_rows %}
-                    {% for item in audit_logs|default([]) %}
-                        <tr data-audit-row="{{ item.id }}">
-                            <td>#{{ item.id }}</td>
-                            <td>
-                                {% include 'components/admin/badge.twig' with {
-                                    label: item.event,
-                                    variant: 'primary',
-                                    icon: 'fa-solid fa-shield-halved'
-                                } only %}
-                            </td>
-                            <td>{{ item.actor_id|default('-') }}</td>
-                            <td>{{ item.ip_address|default('-') }}</td>
-                            <td>{{ item.created_at|default('-') }}</td>
-                        </tr>
-                    {% endfor %}
-                {% endblock %}
-            {% endembed %}
-        {% endblock %}
-    {% endembed %}
+    <div data-module="AdminRoleEditor">
+        {% embed 'components/admin/panel-card.twig' with {
+            title: t('theme.admin.audit_stream'),
+            icon: 'fa-solid fa-clipboard-list'
+        } %}
+            {% block panel_actions %}
+                <div class="admin-toolbar-actions">
+                    {{ ui_input({
+                        type: 'search',
+                        name: 'audit_table_search',
+                        value: filter_q|default(''),
+                        placeholder: t('theme.admin.audit_search_placeholder'),
+                        class: 'admin-toolbar-search',
+                        data: {'admin-table-search': 'audit'}
+                    }) }}
+                    {{ ui_select({
+                        name: 'audit_event_filter',
+                        options: filter_event_options|default({'all': t('theme.admin.audit_filter_all_events')}),
+                        selected: filter_event|default('all'),
+                        aria_label: t('theme.admin.col_event'),
+                        data: {'admin-table-filter': 'audit'}
+                    }) }}
+                </div>
+            {% endblock %}
+            {% block panel_body %}
+                {% embed 'components/admin/data-table.twig' with {
+                    headers: [
+                        t('theme.admin.col_id'),
+                        t('theme.admin.col_event'),
+                        t('theme.admin.col_actor'),
+                        t('theme.admin.col_ip'),
+                        t('theme.admin.col_context'),
+                        t('theme.admin.col_date')
+                    ],
+                    rows: audit_logs|default([])
+                } %}
+                    {% block table_rows %}
+                        {% for item in audit_logs|default([]) %}
+                            <tr
+                                data-audit-row="{{ item.id }}"
+                                data-audit-event="{{ item.event }}"
+                                data-admin-filter-row="audit"
+                                data-filter-status="{{ item.event }}"
+                                data-filter-text="{{ (item.id ~ ' ' ~ item.event ~ ' ' ~ t(item.event) ~ ' ' ~ (item.actor_id|default('')) ~ ' ' ~ (item.ip_address|default('')) ~ ' ' ~ (item.context_json|default('')))|lower }}"
+                            >
+                                <td>#{{ item.id }}</td>
+                                <td>
+                                    {% include 'components/admin/badge.twig' with {
+                                        label: t(item.event),
+                                        variant: 'primary',
+                                        icon: 'fa-solid fa-shield-halved'
+                                    } only %}
+                                </td>
+                                <td>{{ item.actor_id|default('-') }}</td>
+                                <td>{{ item.ip_address|default('-') }}</td>
+                                <td>
+                                    {% if item.context_json|default('') != '' %}
+                                        <code class="admin-code-pill">{{ item.context_json }}</code>
+                                    {% else %}
+                                        -
+                                    {% endif %}
+                                </td>
+                                <td>{{ item.created_at|default('-') }}</td>
+                            </tr>
+                        {% endfor %}
+                    {% endblock %}
+                {% endembed %}
+            {% endblock %}
+        {% endembed %}
+    </div>
 {% endblock %}
+

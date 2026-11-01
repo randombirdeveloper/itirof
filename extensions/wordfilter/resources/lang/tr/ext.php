@@ -18,6 +18,7 @@ return [
     'ext.wordfilter.admin.list_title' => 'Yasaklı Kelime Listesi',
     'ext.wordfilter.admin.hits_title' => 'Son Engellenen Denemeler',
     'ext.wordfilter.admin.toggle_btn' => 'Durumu Değiştir',
+    'ext.wordfilter.admin.update_btn' => 'Güncelle',
     'ext.wordfilter.admin.delete_btn' => 'Sil',
     'ext.wordfilter.admin.active' => 'Aktif',
     'ext.wordfilter.admin.inactive' => 'Pasif',

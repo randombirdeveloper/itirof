@@ -21,5 +21,21 @@ final readonly class UpdatePollStatusRequest
         public string $placement = '',
         #[Rule(RuleName::MAX_LENGTH, '32')]
         public string $page_scope = '',
+        #[Rule(RuleName::MAX_LENGTH, '240')]
+        public ?string $question_tr = null,
+        #[Rule(RuleName::MAX_LENGTH, '240')]
+        public ?string $question_en = null,
+        #[Rule(RuleName::MAX_LENGTH, '400')]
+        public ?string $description_tr = null,
+        #[Rule(RuleName::MAX_LENGTH, '400')]
+        public ?string $description_en = null,
+        #[Rule(RuleName::MAX_LENGTH, '64')]
+        public ?string $badge_tr = null,
+        #[Rule(RuleName::MAX_LENGTH, '64')]
+        public ?string $badge_en = null,
+        #[Rule(RuleName::INTEGER)]
+        public ?int $is_pinned = null,
+        #[Rule(RuleName::INTEGER)]
+        public ?int $allow_multiple = null,
     ) {}
 }

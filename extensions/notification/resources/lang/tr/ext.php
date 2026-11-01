@@ -24,6 +24,7 @@ return [
     'ext.notification.admin.col_status' => 'Durum',
     'ext.notification.admin.status_read' => 'Okundu',
     'ext.notification.admin.status_unread' => 'Okunmadı',
+    'ext.notification.admin.delete_btn' => 'Sil',
     'ext.notification.admin.yes' => 'Etkin',
     'ext.notification.admin.no' => 'Devre Dışı',
     'ext.notification.ui.bell_title' => 'Bildirimler',
@@ -32,4 +33,5 @@ return [
     'ext.notification.flash.broadcast_sent' => 'Bildirim duyurusu başarıyla gönderildi.',
     'ext.notification.flash.settings_saved' => 'Bildirim ayarları kaydedildi.',
     'ext.notification.flash.updated' => 'Bildirim durumu güncellendi.',
+    'ext.notification.flash.deleted' => 'Bildirim silindi.',
 ];

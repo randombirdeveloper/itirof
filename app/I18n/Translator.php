@@ -132,7 +132,7 @@ final class Translator implements TranslatorInterface
                 }
             }
         } elseif (str_starts_with($rawKey, 'theme.')) {
-            foreach (array_keys($this->namespaces) as $registeredNs) {
+            foreach (array_reverse(array_keys($this->namespaces)) as $registeredNs) {
                 if (is_string($registeredNs) && $registeredNs !== $namespace && ($registeredNs === 'theme' || str_starts_with($registeredNs, 'theme.'))) {
                     $val = $this->loadCatalog($locale, $registeredNs)[$rawKey] ?? null;
                     if (is_string($val)) {
@@ -181,13 +181,9 @@ final class Translator implements TranslatorInterface
             $this->loadDiskCache();
         }
         $sharedKey = $cacheKey . '::' . $baseDir;
-        if ($useDisk && isset(self::$sharedCatalogs[$sharedKey]) && is_array(self::$sharedCatalogs[$sharedKey])) {
-            return $this->catalogCache[$cacheKey] = self::$sharedCatalogs[$sharedKey];
-        }
-
         $localeDir = $baseDir . '/' . $locale->value;
         $files = is_dir($localeDir) ? glob($localeDir . '/*.php') : false;
-        if (!is_array($files)) {
+        if (!is_array($files) || $files === []) {
             if ($useDisk) {
                 self::$sharedCatalogs[$sharedKey] = [];
                 $this->saveDiskCache();
@@ -196,12 +192,20 @@ final class Translator implements TranslatorInterface
             return $this->catalogCache[$cacheKey] = [];
         }
         sort($files);
+        $maxMtime = 0;
+        foreach ($files as $f) {
+            $maxMtime = max($maxMtime, (int) filemtime($f));
+        }
+        $sharedKey .= '::' . $maxMtime;
+        if ($useDisk && isset(self::$sharedCatalogs[$sharedKey]) && is_array(self::$sharedCatalogs[$sharedKey])) {
+            return $this->catalogCache[$cacheKey] = self::$sharedCatalogs[$sharedKey];
+        }
 
         $merged = [];
         foreach ($files as $file) {
             $fileGroup = basename($file, '.php');
             $entries = $this->fileLoader->loadPhpArray($file);
-            $this->flattenEntries($entries, '', $fileGroup, $merged);
+            $this->flattenEntries($entries, '', $fileGroup, $merged, $namespace);
         }
         if ($useDisk) {
             self::$sharedCatalogs[$sharedKey] = $merged;
@@ -241,8 +245,9 @@ final class Translator implements TranslatorInterface
         });
     }
 
-    private function flattenEntries(array $entries, string $prefix, string $fileGroup, array &$merged): void
+    private function flattenEntries(array $entries, string $prefix, string $fileGroup, array &$merged, string $namespace = ''): void
     {
+        $extSlug = str_starts_with($namespace, 'vendor/') ? substr($namespace, 7) : '';
         foreach ($entries as $entryKey => $entryVal) {
             if (!is_string($entryKey)) {
                 continue;
@@ -253,8 +258,12 @@ final class Translator implements TranslatorInterface
                 if (!str_starts_with($fullKey, $fileGroup . '.') && !str_starts_with($fullKey, 'ext.') && !str_starts_with($fullKey, 'theme.')) {
                     $merged[$fileGroup . '.' . $fullKey] ??= $entryVal;
                 }
+                if ($extSlug !== '' && $fileGroup === 'ext' && !str_starts_with($fullKey, 'ext.')) {
+                    $merged['ext.' . $extSlug . '.' . $fullKey] ??= $entryVal;
+                    $merged['ext.' . str_replace(['-', '_'], '', $extSlug) . '.' . $fullKey] ??= $entryVal;
+                }
             } elseif (is_array($entryVal)) {
-                $this->flattenEntries($entryVal, $fullKey, $fileGroup, $merged);
+                $this->flattenEntries($entryVal, $fullKey, $fileGroup, $merged, $namespace);
             }
         }
     }

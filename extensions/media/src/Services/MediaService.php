@@ -72,8 +72,8 @@ final readonly class MediaService
             $altTr = is_string($meta['alt_text_tr'] ?? null) ? trim($meta['alt_text_tr']) : '';
             $capEn = is_string($meta['caption_en'] ?? null) ? trim($meta['caption_en']) : '';
             $capTr = is_string($meta['caption_tr'] ?? null) ? trim($meta['caption_tr']) : '';
-            $this->translations->upsert($itemId, Locale::EN->value, $altEn, $capEn);
-            $this->translations->upsert($itemId, Locale::TR->value, $altTr, $capTr);
+            $this->translations->upsert($itemId, Locale::EN->value, $altEn !== '' ? $altEn : $altTr, $capEn !== '' ? $capEn : $capTr);
+            $this->translations->upsert($itemId, Locale::TR->value, $altTr !== '' ? $altTr : $altEn, $capTr !== '' ? $capTr : $capEn);
 
             if ($genVariants && str_starts_with($mime, 'image/')) {
                 if ($this->queue !== null) {
@@ -98,15 +98,7 @@ final readonly class MediaService
         if ($variants === []) {
             $w = $item->width() ?? 320;
             $h = $item->height() ?? 240;
-            $this->variants->upsertVariant(
-                $itemId,
-                'thumb',
-                $item->filename(),
-                $item->mimeType(),
-                min(320, max(1, $w)),
-                min(240, max(1, $h)),
-                $item->sizeBytes(),
-            );
+            $this->variants->upsertVariant($itemId, 'thumb', $item->filename(), $item->mimeType(), min(320, max(1, $w)), min(240, max(1, $h)), $item->sizeBytes());
 
             return;
         }
@@ -115,21 +107,14 @@ final readonly class MediaService
             if (!is_array($v)) {
                 continue;
             }
-            $vKey = is_string($v['key'] ?? null) ? $v['key'] : '';
-            $vFilename = is_string($v['filename'] ?? null) ? $v['filename'] : '';
-            $vMime = is_string($v['mime'] ?? null) ? $v['mime'] : 'image/webp';
-            $vWidth = is_int($v['width'] ?? null) ? $v['width'] : 320;
-            $vHeight = is_int($v['height'] ?? null) ? $v['height'] : 240;
-            $vSize = is_int($v['size'] ?? null) ? $v['size'] : 0;
-
             $this->variants->upsertVariant(
                 $itemId,
-                $vKey,
-                $vFilename,
-                $vMime,
-                $vWidth,
-                $vHeight,
-                $vSize,
+                is_string($v['key'] ?? null) ? $v['key'] : '',
+                is_string($v['filename'] ?? null) ? $v['filename'] : '',
+                is_string($v['mime'] ?? null) ? $v['mime'] : 'image/webp',
+                is_int($v['width'] ?? null) ? $v['width'] : 320,
+                is_int($v['height'] ?? null) ? $v['height'] : 240,
+                is_int($v['size'] ?? null) ? $v['size'] : 0,
             );
         }
     }
@@ -141,8 +126,12 @@ final readonly class MediaService
             throw new NotFoundException(LangKey::ERROR_NOT_FOUND);
         }
         $itemId = (int) $item->id();
-        $this->translations->upsert($itemId, Locale::EN->value, $request->alt_text_en, $request->caption_en);
-        $this->translations->upsert($itemId, Locale::TR->value, $request->alt_text_tr, $request->caption_tr);
+        $altEn = trim($request->alt_text_en);
+        $altTr = trim($request->alt_text_tr);
+        $capEn = trim($request->caption_en);
+        $capTr = trim($request->caption_tr);
+        $this->translations->upsert($itemId, Locale::EN->value, $altEn !== '' ? $altEn : $altTr, $capEn !== '' ? $capEn : $capTr);
+        $this->translations->upsert($itemId, Locale::TR->value, $altTr !== '' ? $altTr : $altEn, $capTr !== '' ? $capTr : $capEn);
 
         return $this->formatItem($item);
     }

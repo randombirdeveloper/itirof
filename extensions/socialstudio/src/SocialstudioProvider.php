@@ -113,6 +113,8 @@ final class SocialstudioProvider implements ExtensionProviderInterface
 
         $this->addAdminRoute($router, SocialstudioRoute::ADMIN_INDEX, HttpMethod::GET, SocialstudioLang::ROUTE_ADMIN_INDEX, 'index', SocialstudioPermission::VIEW);
         $this->addAdminRoute($router, SocialstudioRoute::ADMIN_STORE, HttpMethod::POST, SocialstudioLang::ROUTE_ADMIN_STORE, 'store', SocialstudioPermission::MANAGE);
+        $this->addAdminRoute($router, SocialstudioRoute::ADMIN_UPDATE, HttpMethod::POST, SocialstudioLang::ROUTE_ADMIN_UPDATE, 'update', SocialstudioPermission::MANAGE);
+        $this->addAdminRoute($router, SocialstudioRoute::ADMIN_DELETE, HttpMethod::POST, SocialstudioLang::ROUTE_ADMIN_DELETE, 'delete', SocialstudioPermission::MANAGE);
     }
 
     private function addAdminRoute(

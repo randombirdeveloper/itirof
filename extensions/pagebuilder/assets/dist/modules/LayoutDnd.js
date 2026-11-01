@@ -184,12 +184,32 @@ const bindSortableLists = (root) => {
   });
 };
 
+const bindNodeDrawers = (root) => {
+  root.addEventListener("click", (event) => {
+    const btn = event.target instanceof HTMLElement ? event.target.closest("[data-pb-node-toggle]") : null;
+    if (!btn) {
+      return;
+    }
+    event.preventDefault();
+    const key = btn.dataset.pbNodeToggle || "";
+    if (!key) {
+      return;
+    }
+    const drawer = root.querySelector(`[data-pb-drawer="${CSS.escape(key)}"]`);
+    if (drawer) {
+      drawer.hidden = !drawer.hidden;
+      btn.classList.toggle("is-active", !drawer.hidden);
+    }
+  });
+};
+
 export function init(root) {
   if (!root || !root.dataset) {
     return;
   }
   bindSortableLists(root);
   bindKeyboardMove(root);
+  bindNodeDrawers(root);
 }
 
 export { init as mount };

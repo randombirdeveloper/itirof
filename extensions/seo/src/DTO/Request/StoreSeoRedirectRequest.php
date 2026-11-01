@@ -18,6 +18,6 @@ final readonly class StoreSeoRedirectRequest
         public string $target_url = '',
         #[Rule(RuleName::INTEGER)]
         public int $status_code = 301,
-        public string $is_active = '0',
+        public string $is_active = '1',
     ) {}
 }

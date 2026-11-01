@@ -52,4 +52,11 @@ final class FranchiseApplicationRepository extends BaseRepository
 
         return $existing->save();
     }
+
+    public function deleteById(int $id): bool
+    {
+        return $this->query()
+            ->where(EntityMetadataColumn::ID, $id)
+            ->delete() > 0;
+    }
 }

@@ -22,21 +22,57 @@
                         <tr>
                             <td>#{{ item.id }}</td>
                             <td>{{ t('ext.campusboard.type.' ~ item.board_type, {}, 'vendor/campusboard') }}</td>
-                            <td>{{ item.title }}</td>
+                            <td><strong>{{ item.title }}</strong></td>
                             <td>{{ item.location }}</td>
-                            <td>{{ item.is_resolved ? t('ext.campusboard.status.resolved', {}, 'vendor/campusboard') : t('ext.campusboard.status.open', {}, 'vendor/campusboard') }}</td>
                             <td>
-                                <form method="post" action="{{ route('ext.campusboard.admin.resolve') }}">
-                                    {{ csrf() }}
-                                    {{ ui_input({ name: 'listing_id', type: 'hidden', value: item.id }) }}
-                                    {{ ui_button({
-                                        type: 'submit',
-                                        variant: 'ghost',
-                                        size: 'sm',
-                                        icon: 'fa-solid fa-check',
-                                        label: t('ext.campusboard.admin.resolve_btn', {}, 'vendor/campusboard')
-                                    }) }}
-                                </form>
+                                <span class="admin-badge {{ item.is_resolved ? 'admin-badge-success' : '' }}">
+                                    {{ item.is_resolved ? t('ext.campusboard.status.resolved', {}, 'vendor/campusboard') : t('ext.campusboard.status.open', {}, 'vendor/campusboard') }}
+                                </span>
+                            </td>
+                            <td>
+                                <div class="admin-inline-actions">
+                                    <form method="post" action="{{ route('ext.campusboard.admin.update') }}" class="admin-inline-actions">
+                                        {{ csrf() }}
+                                        {{ ui_input({ name: 'listing_id', type: 'hidden', value: item.id }) }}
+                                        {{ ui_select({
+                                            name: 'board_type',
+                                            selected: item.board_type,
+                                            options: {
+                                                'lost_found': t('ext.campusboard.type.lost_found', {}, 'vendor/campusboard'),
+                                                'roommate': t('ext.campusboard.type.roommate', {}, 'vendor/campusboard'),
+                                                'course_notes': t('ext.campusboard.type.course_notes', {}, 'vendor/campusboard')
+                                            }
+                                        }) }}
+                                        {{ ui_input({ name: 'title', value: item.title, required: true }) }}
+                                        {{ ui_input({ name: 'location', value: item.location, required: true }) }}
+                                        {{ ui_button({
+                                            type: 'submit',
+                                            variant: 'secondary btn-sm',
+                                            icon: 'fa-solid fa-floppy-disk',
+                                            label: t('ext.campusboard.admin.update_btn', {}, 'vendor/campusboard')
+                                        }) }}
+                                    </form>
+                                    <form method="post" action="{{ route('ext.campusboard.admin.resolve') }}" class="inline-form">
+                                        {{ csrf() }}
+                                        {{ ui_input({ name: 'listing_id', type: 'hidden', value: item.id }) }}
+                                        {{ ui_button({
+                                            type: 'submit',
+                                            variant: 'ghost btn-sm',
+                                            icon: 'fa-solid fa-check',
+                                            label: t('ext.campusboard.admin.resolve_btn', {}, 'vendor/campusboard')
+                                        }) }}
+                                    </form>
+                                    <form method="post" action="{{ route('ext.campusboard.admin.delete') }}" class="inline-form">
+                                        {{ csrf() }}
+                                        {{ ui_input({ name: 'listing_id', type: 'hidden', value: item.id }) }}
+                                        {{ ui_button({
+                                            type: 'submit',
+                                            variant: 'danger btn-sm',
+                                            icon: 'fa-solid fa-trash-can',
+                                            label: t('ext.campusboard.admin.delete_btn', {}, 'vendor/campusboard')
+                                        }) }}
+                                    </form>
+                                </div>
                             </td>
                         </tr>
                     {% endfor %}

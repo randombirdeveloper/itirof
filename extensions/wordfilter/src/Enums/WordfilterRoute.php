@@ -8,6 +8,7 @@ enum WordfilterRoute: string
 {
     case ADMIN_INDEX = 'wordfilter.admin.index';
     case ADMIN_STORE = 'wordfilter.admin.store';
+    case ADMIN_UPDATE = 'wordfilter.admin.update';
     case ADMIN_TOGGLE = 'wordfilter.admin.toggle';
     case ADMIN_DELETE = 'wordfilter.admin.delete';
     case ADMIN_SETTINGS = 'wordfilter.admin.settings';

@@ -43,8 +43,9 @@ return [
     'ext.report.msg.submitted' => 'Teşekkürler. Bildiriminiz moderatör incelemesi için alındı.',
     'ext.report.msg.already_reported' => 'Bu içeriği daha önce bildirdiniz.',
     'ext.report.msg.case_updated' => 'Rapor dosyası güncellendi.',
+    'ext.report.msg.case_deleted' => 'Rapor dosyası silindi.',
     'ext.report.msg.category_created' => 'Rapor kategorisi kaydedildi.',
-    'ext.report.msg.category_updated' => 'Rapor kategorisi durumu güncellendi.',
+    'ext.report.msg.category_updated' => 'Rapor kategorisi güncellendi.',
     'ext.report.msg.category_deleted' => 'Rapor kategorisi silindi.',
     'ext.report.msg.settings_saved' => 'Raporlama ayarları kaydedildi.',
 ];

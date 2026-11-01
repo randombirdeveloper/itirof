@@ -16,6 +16,7 @@ final class RoleRepository extends BaseRepository implements RoleRepositoryInter
     public function __construct(
         ?ConnectionInterface $connection = null,
         private readonly RolePermissionRepository $rolePermissions = new RolePermissionRepository(),
+        private readonly UserRoleRepository $userRoles = new UserRoleRepository(),
     ) {
         parent::__construct($connection);
     }
@@ -32,6 +33,13 @@ final class RoleRepository extends BaseRepository implements RoleRepositoryInter
         return $entity instanceof Role ? $entity : null;
     }
 
+    public function findWithPermissions(int $id): ?Role
+    {
+        $entity = $this->query()->with([RoleRelation::PERMISSIONS, RoleRelation::USERS])->find($id);
+
+        return $entity instanceof Role ? $entity : null;
+    }
+
     public function findBySlug(string $slug): ?Role
     {
         $entity = $this->query()->where(RoleColumn::SLUG, $slug)->first();
@@ -42,6 +50,11 @@ final class RoleRepository extends BaseRepository implements RoleRepositoryInter
     public function findAllWithPermissions(): EntityCollection
     {
         return $this->query()->with([RoleRelation::PERMISSIONS])->findAll();
+    }
+
+    public function findAllWithPermissionsAndUsers(): EntityCollection
+    {
+        return $this->query()->with([RoleRelation::PERMISSIONS, RoleRelation::USERS])->findAll();
     }
 
     public function save(Role $role): Role
@@ -57,5 +70,20 @@ final class RoleRepository extends BaseRepository implements RoleRepositoryInter
     public function revokePermission(int $roleId, int $permissionId): void
     {
         $this->rolePermissions->revoke($roleId, $permissionId);
+    }
+
+    public function syncPermissions(int $roleId, array $permissionIds): void
+    {
+        $this->rolePermissions->syncForRole($roleId, $permissionIds);
+    }
+
+    public function deleteRole(Role $role): void
+    {
+        $roleId = $role->id();
+        if ($roleId !== null) {
+            $this->rolePermissions->deleteByRoleId($roleId);
+            $this->userRoles->deleteByRoleId($roleId);
+            $role->forceDelete();
+        }
     }
 }

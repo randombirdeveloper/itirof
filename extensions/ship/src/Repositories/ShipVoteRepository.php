@@ -33,4 +33,11 @@ final class ShipVoteRepository extends BaseRepository
     {
         return $vote->delete();
     }
+
+    public function deleteByShipId(int $shipId): int
+    {
+        return $this->query()
+            ->where(ShipColumn::SHIP_ID, $shipId)
+            ->delete();
+    }
 }

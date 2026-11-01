@@ -22,5 +22,8 @@ return [
     'ext.campusboard.admin.col_status' => 'Status',
     'ext.campusboard.admin.col_action' => 'Action',
     'ext.campusboard.admin.resolve_btn' => 'Toggle Resolved',
+    'ext.campusboard.admin.update_btn' => 'Save',
+    'ext.campusboard.admin.delete_btn' => 'Delete',
     'ext.campusboard.flash.listing_saved' => 'Campus board listing updated.',
+    'ext.campusboard.flash.listing_deleted' => 'Campus board listing deleted.',
 ];

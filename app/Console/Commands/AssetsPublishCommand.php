@@ -93,14 +93,24 @@ final readonly class AssetsPublishCommand implements CommandInterface
         if ($this->fileLoader->exists($adminThemeJson)) {
             $adminManifest = $this->fileLoader->loadJson($adminThemeJson);
             $adminAssets = is_array($adminManifest['assets'] ?? null) ? $adminManifest['assets'] : [];
-            $adminCss = is_array($adminAssets['css'] ?? null) ? $adminAssets['css'] : [];
-            $adminJs = is_array($adminAssets['js'] ?? null) ? $adminAssets['js'] : [];
+            $adminCss = array_values(array_filter(is_array($adminAssets['css'] ?? null) ? $adminAssets['css'] : [], 'is_string'));
+            $adminJs = array_values(array_filter(is_array($adminAssets['js'] ?? null) ? $adminAssets['js'] : [], 'is_string'));
+            $oceanJson = $this->fileConfig->path(FileConfig::THEMES, 'admin-ocean/theme.json');
+            if ($this->fileLoader->exists($oceanJson)) {
+                $oceanManifest = $this->fileLoader->loadJson($oceanJson);
+                $oceanAssets = is_array($oceanManifest['assets'] ?? null) ? $oceanManifest['assets'] : [];
+                foreach (is_array($oceanAssets['css'] ?? null) ? $oceanAssets['css'] : [] as $oceanCss) {
+                    if (is_string($oceanCss) && $oceanCss !== '') {
+                        $adminCss[] = $oceanCss;
+                    }
+                }
+            }
             if ($adminCss !== []) {
-                $bundledAdmin = array_merge($themeCss, $adminCss);
+                $bundledAdmin = array_merge($themeCss, array_values(array_unique($adminCss)), array_values(array_unique($extensionCss)));
                 $this->bundler->bundleCss($bundledAdmin, FileConfig::BUNDLE_ADMIN_CSS);
             }
             if ($adminJs !== []) {
-                $bundledAdminJs = array_merge(['loader.js'], $themeJs, $adminJs);
+                $bundledAdminJs = array_merge(['loader.js'], $themeJs, $adminJs, array_values(array_unique($extensionJs)));
                 $this->bundler->bundleModuleRegistry($bundledAdminJs, FileConfig::BUNDLE_ADMIN_JS);
             }
         }

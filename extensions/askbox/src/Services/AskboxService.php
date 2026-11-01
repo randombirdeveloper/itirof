@@ -14,9 +14,11 @@ use App\Enums\Locale;
 use App\Exceptions\NotFoundException;
 use App\Support\Sanitizer;
 use App\Support\Slugger;
+use Extensions\Askbox\DTO\Request\DeleteAskboxQuestionRequest;
 use Extensions\Askbox\DTO\Request\StoreAskboxQuestionRequest;
 use Extensions\Askbox\DTO\Request\SubmitAskboxAnswerRequest;
 use Extensions\Askbox\DTO\Request\ToggleAskboxQuestionRequest;
+use Extensions\Askbox\DTO\Request\UpdateAskboxQuestionRequest;
 use Extensions\Askbox\Entities\AskboxAnswer;
 use Extensions\Askbox\Entities\AskboxQuestion;
 use Extensions\Askbox\Enums\AskboxColumn;
@@ -134,6 +136,28 @@ final readonly class AskboxService
         $question->fill([AskboxColumn::IS_ACTIVE->value => $question->isActive() ? 0 : 1]);
 
         return $this->formatQuestion($this->questions->save($question));
+    }
+
+    public function updateQuestion(UpdateAskboxQuestionRequest $request): array
+    {
+        $question = $this->questions->findById($request->question_id);
+        if (!$question instanceof AskboxQuestion || $question->id() === null) {
+            throw new NotFoundException(LangKey::ERROR_NOT_FOUND);
+        }
+        $question->set(AskboxColumn::QUESTION_TEXT, $this->sanitizer->cleanText($request->question_text));
+        $question->set(AskboxColumn::IS_ACTIVE, $request->is_active === 0 ? 0 : 1);
+
+        return $this->formatQuestion($this->questions->save($question));
+    }
+
+    public function deleteQuestion(DeleteAskboxQuestionRequest $request): void
+    {
+        $question = $this->questions->findById($request->question_id);
+        if (!$question instanceof AskboxQuestion || $question->id() === null) {
+            throw new NotFoundException(LangKey::ERROR_NOT_FOUND);
+        }
+        $this->answers->deleteByQuestionId((int) $question->id());
+        $this->questions->deleteQuestion($question);
     }
 
     public function listForAdmin(): array

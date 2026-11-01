@@ -23,7 +23,10 @@
                     {% include 'components/admin/page-header.twig' with {
                         title: page_title,
                         subtitle: page_subtitle|default(''),
-                        icon: page_icon|default('fa-solid fa-gauge-high')
+                        icon: page_icon|default('fa-solid fa-gauge-high'),
+                        action_href: page_action_href|default(''),
+                        action_label: page_action_label|default(''),
+                        action_icon: page_action_icon|default('')
                     } only %}
                 {% endif %}
                 {% if alert_message is defined and alert_message %}
@@ -35,10 +38,10 @@
                 {% block admin_content %}{% endblock %}
             </main>
         </div>
+        {% include 'components/admin/sweet-confirm.twig' %}
     </div>
     <div id="toastNotice" class="toast-notice" role="status" aria-live="polite"></div>
     {% include 'partials/theme-widget.twig' %}
-    <script type="module" src="{{ asset('loader.js') }}" defer{% if csp_nonce is defined and csp_nonce %} nonce="{{ csp_nonce }}"{% endif %}></script>
     {{ asset_scripts(csp_nonce|default(null)) }}
     {{ hook('body.end', {nonce: csp_nonce|default(null)}) }}
 </body>

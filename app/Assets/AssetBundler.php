@@ -80,8 +80,10 @@ final readonly class AssetBundler
                 continue;
             }
             $modName = basename($rel, '.js');
-            $c = preg_replace('/export\s+default\s+function\s+/', 'function defaultInit_', $content);
-            $c = preg_replace('/export\s+default\s+class\s+/', 'class DefaultClass_', is_string($c) ? $c : $content);
+            $c = preg_replace('/export\s+default\s+function\s+([A-Za-z_$][A-Za-z0-9_$]*)\s*\(/', 'const defaultInit_ = $1; function $1(', $content);
+            $c = preg_replace('/export\s+default\s+function\s*\(/', 'function defaultInit_(', is_string($c) ? $c : $content);
+            $c = preg_replace('/export\s+default\s+class\s+([A-Za-z_$][A-Za-z0-9_$]*)/', 'const DefaultClass_ = class $1', is_string($c) ? $c : $content);
+            $c = preg_replace('/export\s+default\s+class\b/', 'class DefaultClass_', is_string($c) ? $c : $content);
             $c = preg_replace('/export\s+default\s+/', 'const __expDefault = ', is_string($c) ? $c : $content);
             $c = preg_replace('/export\s+(function|const|let|var|class)\s+/', '$1 ', is_string($c) ? $c : $content);
             $c = preg_replace('/export\s*\{[^}]*\};?/', '', is_string($c) ? $c : $content);

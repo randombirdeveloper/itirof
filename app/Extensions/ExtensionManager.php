@@ -6,21 +6,28 @@ namespace App\Extensions;
 
 use App\Config\FileConfig;
 use App\Contracts\AuditLoggerInterface;
+use App\Contracts\AuthorizerInterface;
 use App\Contracts\ContainerInterface;
 use App\Contracts\ExtensionRepositoryInterface;
 use App\Contracts\PermissionRepositoryInterface;
+use App\Contracts\RoleRepositoryInterface;
 use App\Database\MigrationRunner;
+use App\Entities\EntityCollection;
 use App\Entities\ExtensionRecord;
 use App\Entities\Permission;
+use App\Entities\User;
 use App\Enums\ExtensionColumn;
 use App\Enums\ExtensionStatus;
 use App\Enums\LangKey;
 use App\Enums\PermissionColumn;
+use App\Enums\PermissionKey;
+use App\Enums\RoleRelation;
 use App\Enums\SecurityEvent;
 use App\Exceptions\ExtensionException;
 use App\Kernel\Container;
 use App\Repositories\ExtensionRepository;
 use App\Repositories\PermissionRepository;
+use App\Repositories\RoleRepository;
 use App\Services\AuditLogger;
 
 final class ExtensionManager
@@ -37,6 +44,8 @@ final class ExtensionManager
         private readonly ?MigrationRunner $migrationRunner = null,
         ?ExtensionDependencyGuard $dependencyGuard = null,
         private readonly MigrationRunner $fallbackRunner = new MigrationRunner(),
+        private readonly RoleRepositoryInterface $roles = new RoleRepository(),
+        private readonly ?AuthorizerInterface $authorizer = null,
     ) {
         $this->guard = $dependencyGuard ?? new ExtensionDependencyGuard($this->extensions, $this->registrar);
     }
@@ -81,6 +90,7 @@ final class ExtensionManager
         $record = $this->requireRecord($name);
 
         $this->guard()->assertCanAttach($manifest);
+        $this->syncPermissions($name, $manifest);
         $this->registrar->attach($slug, $manifest);
 
         $record->set(ExtensionColumn::STATUS, ExtensionStatus::ATTACHED);
@@ -137,6 +147,11 @@ final class ExtensionManager
         return $saved;
     }
 
+    public function syncExtension(string $slug): ExtensionRecord
+    {
+        return $this->update($slug);
+    }
+
     private function requireRecord(string $name): ExtensionRecord
     {
         return $this->extensions->findByName($name)
@@ -153,15 +168,34 @@ final class ExtensionManager
         return $this->guard;
     }
 
-    private function syncPermissions(string $extensionName, array $manifest): void
+    public function syncPermissions(string $extensionName, array $manifest): void
     {
-        $corePerms = array_map(static fn(\App\Enums\PermissionKey $k): string => $k->value, \App\Enums\PermissionKey::cases());
+        $corePerms = array_map(static fn(PermissionKey $k): string => $k->value, PermissionKey::cases());
+        $adminRole = $this->roles->findBySlug('admin');
+        $adminRoleId = $adminRole?->id();
+
         foreach (is_array($manifest['permissions'] ?? null) ? $manifest['permissions'] : [] as $permKey) {
-            if (is_string($permKey) && $permKey !== '' && !in_array($permKey, $corePerms, true) && $this->permissions->findByKey($permKey) === null) {
-                $this->permissions->save(new Permission([
-                    PermissionColumn::KEY_NAME->value => $permKey,
-                    PermissionColumn::EXTENSION->value => $extensionName,
-                ]));
+            if (!is_string($permKey) || $permKey === '' || in_array($permKey, $corePerms, true)) {
+                continue;
+            }
+            $perm = $this->permissions->findByKey($permKey) ?? $this->permissions->save(new Permission([
+                PermissionColumn::KEY_NAME->value => $permKey,
+                PermissionColumn::EXTENSION->value => $extensionName,
+            ]));
+            if ($adminRoleId !== null && $perm->id() !== null) {
+                $this->roles->grantPermission($adminRoleId, $perm->id());
+            }
+        }
+
+        if ($adminRoleId !== null && $this->authorizer !== null) {
+            $roleWithUsers = $this->roles->findWithPermissions($adminRoleId);
+            $users = $roleWithUsers?->relation(RoleRelation::USERS);
+            if ($users instanceof EntityCollection) {
+                foreach ($users as $user) {
+                    if ($user instanceof User && $user->id() !== null) {
+                        $this->authorizer->invalidateUser($user->id());
+                    }
+                }
             }
         }
     }

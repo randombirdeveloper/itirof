@@ -93,6 +93,25 @@ final readonly class NotificationAdminController
         );
     }
 
+    public function delete(\Extensions\Notification\DTO\Request\DeleteNotificationItemRequest $request, ServerRequestInterface $httpRequest): ResponseInterface
+    {
+        $this->service->deleteItem($request);
+        $this->audit?->record(SecurityEvent::EXTENSION_ACTION, $this->actorId($httpRequest), ['action' => 'notification.delete', 'id' => $request->id]);
+
+        $locale = $this->translator->locale();
+        $msg = $this->translator->get(NotificationLang::FLASH_DELETED->value, [], $locale, NotificationProvider::VENDOR_NAMESPACE);
+        $dto = new NotificationActionResponse(NotificationRoute::ADMIN_DELETE->value, $msg, ['id' => $request->id]);
+
+        return $this->responder->respondOrRedirect(
+            $httpRequest,
+            $dto,
+            HttpStatus::OK,
+            $this->url(NotificationRoute::ADMIN_INDEX->value),
+            $this->session,
+            $msg,
+        );
+    }
+
     private function actorId(ServerRequestInterface $request): ?int
     {
         $id = $request->getAttribute('auth_user_id');

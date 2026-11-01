@@ -16,8 +16,11 @@ return [
     'ext.confession.route.action_appeal_status' => 'appeal-removal/status',
     'ext.confession.route.admin_index' => 'confessions',
     'ext.confession.route.admin_confession_status' => 'confessions/status',
+    'ext.confession.route.admin_confession_delete' => 'confessions/delete',
     'ext.confession.route.admin_comment_status' => 'confessions/comments/status',
+    'ext.confession.route.admin_comment_delete' => 'confessions/comments/delete',
     'ext.confession.route.admin_appeal_status' => 'confessions/appeals/status',
+    'ext.confession.route.admin_appeal_delete' => 'confessions/appeals/delete',
     'ext.confession.route.admin_settings_update' => 'confessions/settings',
     'ext.confession.route.admin_bulk_moderate' => 'confessions/bulk-moderate',
 ];

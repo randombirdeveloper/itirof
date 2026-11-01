@@ -30,4 +30,9 @@ final class AskboxAnswerRepository extends BaseRepository
     {
         return $answer->save();
     }
+
+    public function deleteByQuestionId(int $questionId): void
+    {
+        $this->query()->where(AskboxColumn::QUESTION_ID, $questionId)->delete();
+    }
 }

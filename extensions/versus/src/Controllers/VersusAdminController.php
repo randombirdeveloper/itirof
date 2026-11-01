@@ -10,7 +10,9 @@ use App\Contracts\TranslatorInterface;
 use App\Contracts\ViewRendererInterface;
 use App\Enums\HttpStatus;
 use App\Http\JsonResponder;
+use Extensions\Versus\DTO\Request\DeleteVersusDuelRequest;
 use Extensions\Versus\DTO\Request\StoreVersusDuelRequest;
+use Extensions\Versus\DTO\Request\UpdateVersusDuelRequest;
 use Extensions\Versus\DTO\Response\VersusActionResponse;
 use Extensions\Versus\Enums\VersusLang;
 use Extensions\Versus\Enums\VersusRoute;
@@ -58,5 +60,31 @@ final readonly class VersusAdminController
             : '';
 
         return $this->responder->respondOrRedirect($httpRequest, $dto, HttpStatus::CREATED, $url, $this->session, $message);
+    }
+
+    public function update(UpdateVersusDuelRequest $request, ServerRequestInterface $httpRequest): ResponseInterface
+    {
+        $locale = $this->translator->locale();
+        $saved = $this->service->updateDuel($request);
+        $message = $this->translator->get(VersusLang::FLASH_DUEL_SAVED->value, [], $locale, VersusProvider::VENDOR_NAMESPACE);
+        $dto = new VersusActionResponse(VersusRoute::ADMIN_UPDATE->value, $message, $saved);
+        $url = $this->router !== null && isset($this->router->routes()[VersusRoute::ADMIN_INDEX->value])
+            ? $this->router->url(VersusRoute::ADMIN_INDEX->value, [], $locale)
+            : '';
+
+        return $this->responder->respondOrRedirect($httpRequest, $dto, HttpStatus::OK, $url, $this->session, $message);
+    }
+
+    public function delete(DeleteVersusDuelRequest $request, ServerRequestInterface $httpRequest): ResponseInterface
+    {
+        $locale = $this->translator->locale();
+        $this->service->deleteDuel($request);
+        $message = $this->translator->get(VersusLang::FLASH_DUEL_DELETED->value, [], $locale, VersusProvider::VENDOR_NAMESPACE);
+        $dto = new VersusActionResponse(VersusRoute::ADMIN_DELETE->value, $message, ['id' => $request->duel_id]);
+        $url = $this->router !== null && isset($this->router->routes()[VersusRoute::ADMIN_INDEX->value])
+            ? $this->router->url(VersusRoute::ADMIN_INDEX->value, [], $locale)
+            : '';
+
+        return $this->responder->respondOrRedirect($httpRequest, $dto, HttpStatus::OK, $url, $this->session, $message);
     }
 }

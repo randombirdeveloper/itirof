@@ -17,6 +17,13 @@ final class GamificationBadgeRepository extends BaseRepository
         return GamificationBadge::class;
     }
 
+    public function findById(int $id): ?GamificationBadge
+    {
+        $found = $this->query()->find($id);
+
+        return $found instanceof GamificationBadge ? $found : null;
+    }
+
     public function findAllOrdered(): EntityCollection
     {
         return $this->query()
@@ -27,5 +34,10 @@ final class GamificationBadgeRepository extends BaseRepository
     public function save(GamificationBadge $badge): GamificationBadge
     {
         return $badge->save();
+    }
+
+    public function deleteBadge(GamificationBadge $badge): void
+    {
+        $badge->forceDelete();
     }
 }

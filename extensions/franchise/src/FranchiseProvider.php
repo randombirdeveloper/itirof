@@ -203,8 +203,10 @@ final class FranchiseProvider implements ExtensionProviderInterface
         $this->addAdminRoute($router, FranchiseRoute::ADMIN_SETUP, HttpMethod::POST, FranchiseLang::ROUTE_ADMIN_SETUP, 'saveSetup', FranchisePermission::SETTINGS);
         $this->addAdminRoute($router, FranchiseRoute::ADMIN_SITE_STORE, HttpMethod::POST, FranchiseLang::ROUTE_ADMIN_SITE_STORE, 'storeSite', FranchisePermission::MANAGE);
         $this->addAdminRoute($router, FranchiseRoute::ADMIN_SITE_UPDATE, HttpMethod::POST, FranchiseLang::ROUTE_ADMIN_SITE_UPDATE, 'updateSite', FranchisePermission::MANAGE);
+        $this->addAdminRoute($router, FranchiseRoute::ADMIN_SITE_DELETE, HttpMethod::POST, FranchiseLang::ROUTE_ADMIN_SITE_DELETE, 'deleteSite', FranchisePermission::MANAGE);
         $this->addAdminRoute($router, FranchiseRoute::ADMIN_SITE_STATUS, HttpMethod::POST, FranchiseLang::ROUTE_ADMIN_SITE_STATUS, 'updateStatus', FranchisePermission::MANAGE);
         $this->addAdminRoute($router, FranchiseRoute::ADMIN_APPLICATION_REVIEW, HttpMethod::POST, FranchiseLang::ROUTE_ADMIN_APPLICATION_REVIEW, 'reviewApplication', FranchisePermission::MANAGE);
+        $this->addAdminRoute($router, FranchiseRoute::ADMIN_APPLICATION_DELETE, HttpMethod::POST, FranchiseLang::ROUTE_ADMIN_APPLICATION_DELETE, 'deleteApplication', FranchisePermission::MANAGE);
         $this->addAdminRoute($router, FranchiseRoute::ADMIN_SSO, HttpMethod::POST, FranchiseLang::ROUTE_ADMIN_SSO, 'generateSso', FranchisePermission::MANAGE);
     }
 

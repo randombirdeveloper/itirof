@@ -6,9 +6,14 @@ namespace Extensions\Gamification\Services;
 
 use App\Contracts\SanitizerInterface;
 use App\Contracts\SluggerInterface;
+use App\Enums\LangKey;
+use App\Exceptions\NotFoundException;
 use App\Support\Sanitizer;
 use App\Support\Slugger;
+use Extensions\Gamification\DTO\Request\DeleteGamificationBadgeRequest;
 use Extensions\Gamification\DTO\Request\StoreGamificationBadgeRequest;
+use Extensions\Gamification\DTO\Request\UpdateGamificationBadgeRequest;
+use Extensions\Gamification\DTO\Request\UpdateGamificationProfileRequest;
 use Extensions\Gamification\Entities\GamificationBadge;
 use Extensions\Gamification\Entities\GamificationProfile;
 use Extensions\Gamification\Enums\GamificationColumn;
@@ -72,6 +77,60 @@ final readonly class GamificationService
             'slug' => $saved->slug(),
             'title' => $saved->title(),
             'min_karma' => $saved->minKarma(),
+        ];
+    }
+
+    public function updateBadge(UpdateGamificationBadgeRequest $request): array
+    {
+        $badge = $this->badges->findById($request->badge_id);
+        if (!$badge instanceof GamificationBadge || $badge->id() === null) {
+            throw new NotFoundException(LangKey::ERROR_NOT_FOUND);
+        }
+        $badge->set(GamificationColumn::TITLE, $this->sanitizer->cleanText($request->title));
+        $badge->set(GamificationColumn::MIN_KARMA, max(0, $request->min_karma));
+        $saved = $this->badges->save($badge);
+
+        return [
+            'id' => (int) ($saved->id() ?? 0),
+            'slug' => $saved->slug(),
+            'title' => $saved->title(),
+            'min_karma' => $saved->minKarma(),
+        ];
+    }
+
+    public function deleteBadge(DeleteGamificationBadgeRequest $request): void
+    {
+        $badge = $this->badges->findById($request->badge_id);
+        if (!$badge instanceof GamificationBadge || $badge->id() === null) {
+            throw new NotFoundException(LangKey::ERROR_NOT_FOUND);
+        }
+        $this->badges->deleteBadge($badge);
+    }
+
+    public function updateProfile(UpdateGamificationProfileRequest $request): array
+    {
+        $profile = $this->profiles->findById($request->profile_id);
+        if (!$profile instanceof GamificationProfile || $profile->id() === null) {
+            throw new NotFoundException(LangKey::ERROR_NOT_FOUND);
+        }
+        $newKarma = max(0, $request->karma_points);
+        $bestBadge = $profile->badgeSlug();
+        foreach ($this->badges->findAllOrdered() as $badge) {
+            if ($badge instanceof GamificationBadge && $badge->minKarma() <= $newKarma) {
+                $bestBadge = $badge->slug();
+            }
+        }
+        $profile->set(GamificationColumn::KARMA_POINTS, $newKarma);
+        $profile->set(GamificationColumn::STREAK_DAYS, max(0, $request->streak_days));
+        $profile->set(GamificationColumn::BADGE_SLUG, $bestBadge);
+        $saved = $this->profiles->save($profile);
+
+        return [
+            'id' => (int) ($saved->id() ?? 0),
+            'alias_name' => $saved->aliasName(),
+            'karma_points' => $saved->karmaPoints(),
+            'streak_days' => $saved->streakDays(),
+            'badge_slug' => $saved->badgeSlug(),
         ];
     }
 

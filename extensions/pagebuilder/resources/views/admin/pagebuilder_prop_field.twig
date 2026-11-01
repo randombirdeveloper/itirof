@@ -1,21 +1,40 @@
 <div class="pb-prop-field" data-prop-name="{{ prop.name }}" data-prop-type="{{ prop.type }}">
     <span class="pb-prop-label">{{ t(prop.label) }}</span>
     {% if prop.translatable %}
-        <div class="pb-locale-tabs" role="tablist" data-module="WidgetTabs">
-            {% for loc in locales %}
-                {% set loc_val = (current_value is iterable and current_value[loc] is defined) ? current_value[loc] : (prop.default ?? '') %}
-                <div class="pb-locale-panel" data-locale-tab="{{ loc }}">
-                    <label>
-                        <span>{{ loc|upper }}</span>
-                        {% if prop.type == 'text' %}
-                            {{ ui_textarea({name: 'props[' ~ prop.name ~ '][' ~ loc ~ ']', value: loc_val, maxlength: prop.max}) }}
-                        {% else %}
-                            {{ ui_input({name: 'props[' ~ prop.name ~ '][' ~ loc ~ ']', value: loc_val, maxlength: prop.max}) }}
-                        {% endif %}
-                    </label>
+        {% set is_multi = multilingual_content is not defined or multilingual_content %}
+        {% set primary_loc = (locale is defined and locale in locales) ? locale : (locales|first|default('en')) %}
+        {% if is_multi %}
+            <div class="pb-locale-tabs admin-locale-tabs" data-module="WidgetTabs">
+                <div class="admin-locale-tablist" role="tablist">
+                    {% for loc in locales %}
+                        <button type="button" class="admin-locale-tab{% if loc == primary_loc %} is-active{% endif %}" role="tab" aria-selected="{{ (loc == primary_loc) ? 'true' : 'false' }}" data-tab-target="{{ loc }}">
+                            <i class="fa-solid fa-language" aria-hidden="true"></i>
+                            <span>{{ loc|upper }}</span>
+                        </button>
+                    {% endfor %}
                 </div>
-            {% endfor %}
-        </div>
+                {% for loc in locales %}
+                    {% set is_active_loc = (loc == primary_loc) %}
+                    {% set loc_val = (current_value is iterable and current_value[loc] is defined) ? current_value[loc] : (prop.default ?? '') %}
+                    <div class="pb-locale-panel admin-locale-panel{% if not is_active_loc %} is-hidden{% endif %}" role="tabpanel" data-tab-panel="{{ loc }}" data-locale-tab="{{ loc }}"{% if not is_active_loc %} hidden{% endif %}>
+                        {% if prop.type == 'text' %}
+                            {{ ui_textarea({name: 'props[' ~ prop.name ~ '][' ~ loc ~ ']', value: loc_val, maxlength: prop.max, aria_label: t(prop.label) ~ ' (' ~ (loc|upper) ~ ')'}) }}
+                        {% else %}
+                            {{ ui_input({name: 'props[' ~ prop.name ~ '][' ~ loc ~ ']', value: loc_val, maxlength: prop.max, aria_label: t(prop.label) ~ ' (' ~ (loc|upper) ~ ')'}) }}
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            {% set single_val = (current_value is iterable and current_value[primary_loc] is defined and current_value[primary_loc] != '') ? current_value[primary_loc] : ((current_value is iterable and current_value|length > 0) ? (current_value|first) : (prop.default ?? '')) %}
+            <div class="pb-single-locale-field">
+                {% if prop.type == 'text' %}
+                    {{ ui_textarea({name: 'props[' ~ prop.name ~ '][' ~ primary_loc ~ ']', value: single_val, maxlength: prop.max, aria_label: t(prop.label)}) }}
+                {% else %}
+                    {{ ui_input({name: 'props[' ~ prop.name ~ '][' ~ primary_loc ~ ']', value: single_val, maxlength: prop.max, aria_label: t(prop.label)}) }}
+                {% endif %}
+            </div>
+        {% endif %}
     {% else %}
         {% set scalar_val = current_value is defined and current_value is not null and current_value is not iterable ? current_value : (prop.default ?? '') %}
         {% if prop.type == 'text' %}

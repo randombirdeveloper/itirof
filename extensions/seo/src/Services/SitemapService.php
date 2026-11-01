@@ -12,6 +12,8 @@ use App\Enums\ConfigKey;
 use App\Enums\HookName;
 use Extensions\Seo\DTO\Request\StoreSeoMetaRuleRequest;
 use Extensions\Seo\DTO\Request\StoreSeoRedirectRequest;
+use Extensions\Seo\DTO\Request\UpdateSeoMetaRuleRequest;
+use Extensions\Seo\DTO\Request\UpdateSeoRedirectRequest;
 use Extensions\Seo\DTO\Request\UpdateSeoSettingsRequest;
 use Extensions\Seo\DTO\SitemapEntry;
 use Extensions\Seo\Entities\SeoMetaRule;
@@ -63,6 +65,27 @@ final readonly class SitemapService
         ]));
     }
 
+    public function updateRule(UpdateSeoMetaRuleRequest $dto): ?SeoMetaRule
+    {
+        $rule = $this->metaRuleRepo->findById($dto->id);
+        $pattern = trim($dto->path_pattern);
+        if (!$rule instanceof SeoMetaRule || $pattern === '') {
+            return null;
+        }
+
+        $rule->fill([
+            SeoColumn::PATH_PATTERN->value => '/' . ltrim($pattern, '/'),
+            SeoColumn::TITLE->value => $this->nullableTrim($dto->title),
+            SeoColumn::DESCRIPTION->value => $this->nullableTrim($dto->description),
+            SeoColumn::KEYWORDS->value => $this->nullableTrim($dto->keywords),
+            SeoColumn::ROBOTS->value => $this->nullableTrim($dto->robots),
+            SeoColumn::OG_IMAGE->value => $this->nullableTrim($dto->og_image),
+            SeoColumn::IS_ACTIVE->value => in_array(strtolower(trim($dto->is_active)), ['1', 'true', 'yes', 'on'], true),
+        ]);
+
+        return $this->metaRuleRepo->save($rule);
+    }
+
     public function deleteRule(int $id): bool
     {
         return $this->metaRuleRepo->deleteById($id);
@@ -91,6 +114,38 @@ final readonly class SitemapService
             SeoColumn::STATUS_CODE->value => $status,
             SeoColumn::IS_ACTIVE->value => in_array(strtolower(trim($dto->is_active)), ['1', 'true', 'yes', 'on'], true),
         ]));
+    }
+
+    public function updateRedirect(UpdateSeoRedirectRequest $dto): ?SeoRedirect
+    {
+        $redirect = $this->redirectRepo->findById($dto->id);
+        if (!$redirect instanceof SeoRedirect) {
+            return null;
+        }
+
+        $cleanSrc = (string) preg_replace('/[\x00-\x1F\x7F]/', '', trim($dto->source_path));
+        $cleanTarget = (string) preg_replace('/[\x00-\x1F\x7F]/', '', trim($dto->target_url));
+        if ($cleanSrc === '' || $cleanTarget === '') {
+            return null;
+        }
+
+        $normalizedSrc = '/' . ltrim($cleanSrc, '/');
+        $isSafeTarget = (str_starts_with($cleanTarget, '/') && preg_match('#^/[\s/\\\\]#', $cleanTarget) !== 1)
+            || preg_match('#^https?://#i', $cleanTarget) === 1;
+        if (!$isSafeTarget || $cleanTarget === $normalizedSrc) {
+            return null;
+        }
+
+        $status = in_array($dto->status_code, [301, 302, 307, 308], true) ? $dto->status_code : 301;
+
+        $redirect->fill([
+            SeoColumn::SOURCE_PATH->value => $normalizedSrc,
+            SeoColumn::TARGET_URL->value => $cleanTarget,
+            SeoColumn::STATUS_CODE->value => $status,
+            SeoColumn::IS_ACTIVE->value => in_array(strtolower(trim($dto->is_active)), ['1', 'true', 'yes', 'on'], true),
+        ]);
+
+        return $this->redirectRepo->save($redirect);
     }
 
     public function deleteRedirect(int $id): bool

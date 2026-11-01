@@ -139,6 +139,10 @@ final class ShipProvider implements ExtensionProviderInterface
 
         $this->addAdminRoute($router, ShipRoute::ADMIN_INDEX, HttpMethod::GET, ShipLang::ROUTE_ADMIN_INDEX, 'index', ShipPermission::VIEW);
         $this->addAdminRoute($router, ShipRoute::ADMIN_STATUS, HttpMethod::POST, ShipLang::ROUTE_ADMIN_STATUS, 'updateStatus', ShipPermission::MODERATE);
+        $this->addAdminRoute($router, ShipRoute::ADMIN_PAIR_DELETE, HttpMethod::POST, ShipLang::ROUTE_ADMIN_PAIR_DELETE, 'deletePair', ShipPermission::MODERATE);
+        $this->addAdminRoute($router, ShipRoute::ADMIN_NAME_STORE, HttpMethod::POST, ShipLang::ROUTE_ADMIN_NAME_STORE, 'storeName', ShipPermission::SETTINGS);
+        $this->addAdminRoute($router, ShipRoute::ADMIN_NAME_UPDATE, HttpMethod::POST, ShipLang::ROUTE_ADMIN_NAME_UPDATE, 'updateName', ShipPermission::SETTINGS);
+        $this->addAdminRoute($router, ShipRoute::ADMIN_NAME_DELETE, HttpMethod::POST, ShipLang::ROUTE_ADMIN_NAME_DELETE, 'deleteName', ShipPermission::SETTINGS);
         $this->addAdminRoute($router, ShipRoute::ADMIN_NAME_TOGGLE, HttpMethod::POST, ShipLang::ROUTE_ADMIN_NAME_TOGGLE, 'toggleName', ShipPermission::SETTINGS);
         $this->addAdminRoute($router, ShipRoute::ADMIN_SETTINGS, HttpMethod::POST, ShipLang::ROUTE_ADMIN_SETTINGS, 'updateSettings', ShipPermission::SETTINGS);
     }

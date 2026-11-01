@@ -18,9 +18,6 @@ final readonly class CreateAppealRequest
         #[Rule(RuleName::MAX_LENGTH, '32')]
         public string $reason,
         #[Rule(RuleName::REQUIRED)]
-        #[Rule(RuleName::MAX_LENGTH, '32')]
-        public string $applicant_type,
-        #[Rule(RuleName::REQUIRED)]
         #[Rule(RuleName::EMAIL)]
         #[Rule(RuleName::MAX_LENGTH, '190')]
         public string $contact_email,
@@ -32,6 +29,8 @@ final readonly class CreateAppealRequest
         #[Rule(RuleName::INTEGER)]
         #[Rule(RuleName::POSITIVE)]
         public int $consent_given,
+        #[Rule(RuleName::MAX_LENGTH, '32')]
+        public string $applicant_type = 'affected_person',
         #[Rule(RuleName::MAX_LENGTH, '32')]
         public string $target_content_type = 'confession',
         #[Rule(RuleName::MAX_LENGTH, '32')]

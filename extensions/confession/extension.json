@@ -181,7 +181,14 @@
       "props": [
         {"name": "title", "type": "string", "label": "theme.prop.title", "translatable": true, "max": 160},
         {"name": "subtitle", "type": "string", "label": "theme.prop.subtitle", "translatable": true, "max": 200},
-        {"name": "submit_label", "type": "string", "label": "theme.prop.submit_label", "translatable": true, "max": 80}
+        {"name": "submit_label", "type": "string", "label": "theme.prop.submit_label", "translatable": true, "max": 80},
+        {"name": "show_target_type", "type": "bool", "label": "theme.prop.show_target_type", "default": false},
+        {"name": "show_urgency", "type": "bool", "label": "theme.prop.show_urgency", "default": false},
+        {"name": "show_requested_action", "type": "bool", "label": "theme.prop.show_requested_action", "default": false},
+        {"name": "show_applicant_details", "type": "bool", "label": "theme.prop.show_applicant_details", "default": false},
+        {"name": "show_contact_extras", "type": "bool", "label": "theme.prop.show_contact_extras", "default": false},
+        {"name": "show_evidence_fields", "type": "bool", "label": "theme.prop.show_evidence_fields", "default": false},
+        {"name": "show_good_faith", "type": "bool", "label": "theme.prop.show_good_faith", "default": false}
       ]
     },
     {

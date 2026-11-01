@@ -7,4 +7,6 @@ return [
     'ext.versus.route.vote' => 'karsilastirma/oy-ver',
     'ext.versus.route.admin_index' => 'karsilastirma',
     'ext.versus.route.admin_store' => 'karsilastirma/ekle',
+    'ext.versus.route.admin_update' => 'karsilastirma/guncelle',
+    'ext.versus.route.admin_delete' => 'karsilastirma/sil',
 ];

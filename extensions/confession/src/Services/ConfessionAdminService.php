@@ -48,47 +48,29 @@ final readonly class ConfessionAdminService
     {
         $filter = $statusFilter !== null && $statusFilter !== '' ? $statusFilter : null;
         $confessionItems = [];
-        foreach ($this->confessions->findRecentForAdmin(25, $filter !== null ? ConfessionStatus::tryFrom($filter) : null) as $confession) {
-            if ($confession instanceof Confession) {
-                $confessionItems[] = [
-                    'id' => $confession->id() ?? 0, 'serial_code' => $confession->serialCode(), 'slug' => $confession->slug(),
-                    'author_alias' => $confession->authorAlias(),
-                    'title' => $confession->title() !== '' ? $confession->title() : $confession->excerpt(),
-                    'body' => $confession->body(),
-                    'status' => $confession->status()->value, 'status_label' => $this->translator->get($confession->status()->label()),
-                    'view_count' => $confession->viewCount(), 'upvote_count' => $confession->upvoteCount(), 'comment_count' => $confession->commentCount(),
-                ];
+        foreach ($this->confessions->findRecentForAdmin(25, $filter !== null ? ConfessionStatus::tryFrom($filter) : null) as $c) {
+            if ($c instanceof Confession) {
+                $confessionItems[] = ['id' => $c->id() ?? 0, 'serial_code' => $c->serialCode(), 'slug' => $c->slug(), 'author_alias' => $c->authorAlias(), 'title' => $c->title() !== '' ? $c->title() : $c->excerpt(), 'body' => $c->body(), 'status' => $c->status()->value, 'status_label' => $this->translator->get($c->status()->label()), 'view_count' => $c->viewCount(), 'upvote_count' => $c->upvoteCount(), 'comment_count' => $c->commentCount()];
             }
         }
-
         $commentItems = [];
-        foreach ($this->comments->findRecentForAdmin(25, $filter !== null ? CommentStatus::tryFrom($filter) : null) as $comment) {
-            if ($comment instanceof Comment) {
-                $parent = $comment->relation(ConfessionRelation::CONFESSION);
-                $commentItems[] = [
-                    'id' => $comment->id() ?? 0, 'confession_id' => $comment->confessionId(),
-                    'confession_serial' => $parent instanceof Confession ? $parent->serialCode() : '',
-                    'author_alias' => $comment->authorAlias(), 'body' => $comment->body(),
-                    'status' => $comment->status()->value, 'status_label' => $this->translator->get($comment->status()->label()),
-                ];
+        foreach ($this->comments->findRecentForAdmin(25, $filter !== null ? CommentStatus::tryFrom($filter) : null) as $cm) {
+            if ($cm instanceof Comment) {
+                $parent = $cm->relation(ConfessionRelation::CONFESSION);
+                $commentItems[] = ['id' => $cm->id() ?? 0, 'confession_id' => $cm->confessionId(), 'confession_serial' => $parent instanceof Confession ? $parent->serialCode() : '', 'author_alias' => $cm->authorAlias(), 'body' => $cm->body(), 'status' => $cm->status()->value, 'status_label' => $this->translator->get($cm->status()->label())];
             }
         }
-
         $appealItems = [];
-        foreach ($this->appeals->findRecentForAdmin(25, $filter !== null ? AppealStatus::tryFrom($filter) : null) as $appeal) {
-            if ($appeal instanceof Appeal) {
-                $appealItems[] = [
-                    'id' => $appeal->id() ?? 0, 'tracking_code' => $appeal->trackingCode(), 'confession_ref' => $appeal->confessionRef(),
-                    'reason' => $appeal->reason(), 'contact_email' => $appeal->contactEmail(),
-                    'status' => $appeal->status()->value, 'status_label' => $this->translator->get($appeal->status()->label()),
-                ];
+        foreach ($this->appeals->findRecentForAdmin(25, $filter !== null ? AppealStatus::tryFrom($filter) : null) as $ap) {
+            if ($ap instanceof Appeal) {
+                $appealItems[] = ['id' => $ap->id() ?? 0, 'tracking_code' => $ap->trackingCode(), 'confession_ref' => $ap->confessionRef(), 'reason' => $ap->reason(), 'contact_email' => $ap->contactEmail(), 'status' => $ap->status()->value, 'status_label' => $this->translator->get($ap->status()->label())];
             }
         }
 
         return [
             'confessions' => $confessionItems, 'comments' => $commentItems, 'appeals' => $appealItems,
-            'active_status_filter' => $filter ?? '',
-            'settings' => $this->settings->all(), 'require_approval' => $this->settings->isModerationRequired(),
+            'active_status_filter' => $filter ?? '', 'settings' => $this->settings->all(), 'require_approval' => $this->settings->isModerationRequired(),
+            'appeal_fields' => $this->settings->appealFieldConfig(),
             'confession_statuses' => array_map(fn(ConfessionStatus $s): array => ['value' => $s->value, 'label' => $this->translator->get($s->label())], ConfessionStatus::cases()),
             'comment_statuses' => array_map(fn(CommentStatus $s): array => ['value' => $s->value, 'label' => $this->translator->get($s->label())], CommentStatus::cases()),
             'appeal_statuses' => array_map(fn(AppealStatus $s): array => ['value' => $s->value, 'label' => $this->translator->get($s->label())], AppealStatus::cases()),
@@ -97,21 +79,28 @@ final readonly class ConfessionAdminService
 
     public function moderateConfession(ModerateConfessionRequest $dto, ?string $ipAddress = null): Confession
     {
-        $status = ConfessionStatus::tryFrom(strtolower(trim($dto->status)))
-            ?? throw new ValidationException(['status' => [ConfessionLang::ERROR_INVALID_TARGET->value]]);
-        $confession = $this->confessions->findById($dto->id)
-            ?? throw new NotFoundException(LangKey::ERROR_NOT_FOUND, ['confession' => ConfessionLang::ERROR_NOT_FOUND->value]);
-
+        $status = ConfessionStatus::tryFrom(strtolower(trim($dto->status))) ?? throw new ValidationException(['status' => [ConfessionLang::ERROR_INVALID_TARGET->value]]);
+        $confession = $this->confessions->findById($dto->id) ?? throw new NotFoundException(LangKey::ERROR_NOT_FOUND, ['confession' => ConfessionLang::ERROR_NOT_FOUND->value]);
         $moderatorId = $this->auth?->currentUser()?->id();
         $confession->set(ConfessionColumn::STATUS, $status->value);
+        if ($dto->title !== null && trim($dto->title) !== '') {
+            $confession->set(ConfessionColumn::TITLE, trim($dto->title));
+        }
+        if ($dto->body !== null && trim($dto->body) !== '') {
+            $cleanBody = trim($dto->body);
+            $confession->set(ConfessionColumn::BODY, $cleanBody);
+            $confession->set(ConfessionColumn::EXCERPT, mb_substr($cleanBody, 0, 220));
+        }
+        if ($dto->author_alias !== null && trim($dto->author_alias) !== '') {
+            $confession->set(ConfessionColumn::AUTHOR_ALIAS, trim($dto->author_alias));
+        }
         if ($moderatorId !== null) {
             $confession->set(ConfessionColumn::MODERATED_BY, $moderatorId);
         }
         if (in_array($status, [ConfessionStatus::PUBLISHED, ConfessionStatus::FEATURED], true) && $confession->publishedAt() === null) {
             $confession->set(ConfessionColumn::PUBLISHED_AT, gmdate('Y-m-d H:i:s'));
         }
-        $confession->set(ConfessionColumn::IS_FEATURED, $status === ConfessionStatus::FEATURED ? 1 : ($confession->isFeatured() ? 1 : 0));
-
+        $confession->set(ConfessionColumn::IS_FEATURED, $status === ConfessionStatus::FEATURED || $confession->isFeatured() ? 1 : 0);
         $saved = $this->confessions->save($confession);
         $this->settings->flushViewCache();
         $this->audit?->record(SecurityEvent::EXTENSION_ACTION, $moderatorId, ['action' => 'confession.moderate', 'confession_id' => $saved->id(), 'status' => $status->value], $ipAddress);
@@ -119,26 +108,42 @@ final readonly class ConfessionAdminService
         return $saved;
     }
 
+    public function deleteConfession(int $id, ?string $ipAddress = null): void
+    {
+        $confession = $this->confessions->findById($id) ?? throw new NotFoundException(LangKey::ERROR_NOT_FOUND, ['confession' => ConfessionLang::ERROR_NOT_FOUND->value]);
+        $this->comments->deleteByConfessionId($id);
+        $this->confessions->deleteById($id);
+        $this->settings->flushViewCache();
+        $this->audit?->record(SecurityEvent::EXTENSION_ACTION, $this->auth?->currentUser()?->id(), ['action' => 'confession.delete', 'confession_id' => $id, 'serial_code' => $confession->serialCode()], $ipAddress);
+    }
+
     public function moderateComment(ModerateCommentRequest $dto, ?string $ipAddress = null): Comment
     {
-        $status = CommentStatus::tryFrom(strtolower(trim($dto->status)))
-            ?? throw new ValidationException(['status' => [ConfessionLang::ERROR_INVALID_TARGET->value]]);
-        $comment = $this->comments->findById($dto->id)
-            ?? throw new NotFoundException(LangKey::ERROR_NOT_FOUND);
-
+        $status = CommentStatus::tryFrom(strtolower(trim($dto->status))) ?? throw new ValidationException(['status' => [ConfessionLang::ERROR_INVALID_TARGET->value]]);
+        $comment = $this->comments->findById($dto->id) ?? throw new NotFoundException(LangKey::ERROR_NOT_FOUND);
         $comment->set(ConfessionColumn::STATUS, $status->value);
-        $saved = $this->comments->save($comment);
-
-        $confession = $this->confessions->findById($saved->confessionId());
-        if ($confession !== null) {
-            $confession->set(ConfessionColumn::COMMENT_COUNT, $this->comments->countPublishedForConfession($saved->confessionId()));
-            $this->confessions->save($confession);
+        if ($dto->body !== null && trim($dto->body) !== '') {
+            $comment->set(ConfessionColumn::BODY, trim($dto->body));
         }
-
+        if ($dto->author_alias !== null && trim($dto->author_alias) !== '') {
+            $comment->set(ConfessionColumn::AUTHOR_ALIAS, trim($dto->author_alias));
+        }
+        $saved = $this->comments->save($comment);
+        $this->syncCommentCount($saved->confessionId());
         $this->settings->flushViewCache();
         $this->audit?->record(SecurityEvent::EXTENSION_ACTION, $this->auth?->currentUser()?->id(), ['action' => 'comment.moderate', 'comment_id' => $saved->id(), 'status' => $status->value], $ipAddress);
 
         return $saved;
+    }
+
+    public function deleteComment(int $id, ?string $ipAddress = null): void
+    {
+        $comment = $this->comments->findById($id) ?? throw new NotFoundException(LangKey::ERROR_NOT_FOUND);
+        $confessionId = $comment->confessionId();
+        $this->comments->deleteById($id);
+        $this->syncCommentCount($confessionId);
+        $this->settings->flushViewCache();
+        $this->audit?->record(SecurityEvent::EXTENSION_ACTION, $this->auth?->currentUser()?->id(), ['action' => 'comment.delete', 'comment_id' => $id], $ipAddress);
     }
 
     public function bulkModerate(BulkModerateRequest $dto, ?string $ipAddress = null): int
@@ -146,12 +151,11 @@ final readonly class ConfessionAdminService
         $rawIds = array_filter(array_map('trim', explode(',', $dto->ids)), 'ctype_digit');
         $count = 0;
         foreach (array_slice($rawIds, 0, 50) as $rawId) {
-            $id = (int) $rawId;
             try {
                 if ($dto->target_type === 'comment') {
-                    $this->moderateComment(new ModerateCommentRequest($id, $dto->status), $ipAddress);
+                    $this->moderateComment(new ModerateCommentRequest((int) $rawId, $dto->status), $ipAddress);
                 } else {
-                    $this->moderateConfession(new ModerateConfessionRequest($id, $dto->status), $ipAddress);
+                    $this->moderateConfession(new ModerateConfessionRequest((int) $rawId, $dto->status), $ipAddress);
                 }
                 $count++;
             } catch (Throwable) {
@@ -164,32 +168,31 @@ final readonly class ConfessionAdminService
 
     public function resolveAppeal(ResolveAppealRequest $dto, ?string $ipAddress = null): Appeal
     {
-        $status = AppealStatus::tryFrom(strtolower(trim($dto->status)))
-            ?? throw new ValidationException(['status' => [ConfessionLang::ERROR_INVALID_TARGET->value]]);
-        $appeal = $this->appeals->findById($dto->id)
-            ?? throw new NotFoundException(LangKey::ERROR_NOT_FOUND);
-
+        $status = AppealStatus::tryFrom(strtolower(trim($dto->status))) ?? throw new ValidationException(['status' => [ConfessionLang::ERROR_INVALID_TARGET->value]]);
+        $appeal = $this->appeals->findById($dto->id) ?? throw new NotFoundException(LangKey::ERROR_NOT_FOUND);
         $appeal->set(ConfessionColumn::STATUS, $status->value);
         $saved = $this->appeals->save($appeal);
         $this->settings->flushViewCache();
-        $this->audit?->record(SecurityEvent::EXTENSION_ACTION, $this->auth?->currentUser()?->id(), [
-            'action' => 'appeal.resolve', 'appeal_id' => $saved->id(), 'tracking_code' => $saved->trackingCode(), 'status' => $status->value,
-        ], $ipAddress);
+        $this->audit?->record(SecurityEvent::EXTENSION_ACTION, $this->auth?->currentUser()?->id(), ['action' => 'appeal.resolve', 'appeal_id' => $saved->id(), 'tracking_code' => $saved->trackingCode(), 'status' => $status->value], $ipAddress);
 
         return $saved;
+    }
+
+    public function deleteAppeal(int $id, ?string $ipAddress = null): void
+    {
+        $appeal = $this->appeals->findById($id) ?? throw new NotFoundException(LangKey::ERROR_NOT_FOUND);
+        $this->appeals->deleteById($id);
+        $this->settings->flushViewCache();
+        $this->audit?->record(SecurityEvent::EXTENSION_ACTION, $this->auth?->currentUser()?->id(), ['action' => 'appeal.delete', 'appeal_id' => $id, 'tracking_code' => $appeal->trackingCode()], $ipAddress);
     }
 
     public function updateSetting(UpdateConfessionSettingRequest $dto, ?string $ipAddress = null): Setting
     {
         $keyName = trim($dto->key_name);
-        $locale = $keyName === SettingService::KEY_REQUIRE_APPROVAL
-            ? null
-            : ($dto->locale !== '' ? Locale::tryFrom(strtolower(trim($dto->locale))) : null);
+        $locale = $keyName === SettingService::KEY_REQUIRE_APPROVAL ? null : ($dto->locale !== '' ? Locale::tryFrom(strtolower(trim($dto->locale))) : null);
         $groupKey = trim($dto->group_key) !== '' ? trim($dto->group_key) : 'general';
         $saved = $this->settings->set($keyName, $dto->value_text, $locale, $groupKey);
-        $this->audit?->record(SecurityEvent::EXTENSION_ACTION, $this->auth?->currentUser()?->id(), [
-            'action' => 'setting.update', 'key_name' => $keyName, 'locale' => $locale !== null ? $locale->value : 'all',
-        ], $ipAddress);
+        $this->audit?->record(SecurityEvent::EXTENSION_ACTION, $this->auth?->currentUser()?->id(), ['action' => 'setting.update', 'key_name' => $keyName, 'locale' => $locale !== null ? $locale->value : 'all'], $ipAddress);
 
         return $saved;
     }
@@ -202,18 +205,12 @@ final readonly class ConfessionAdminService
         if ($targetType === 'confession') {
             $item = $this->confessions->findById($targetId);
 
-            return $item === null ? null : [
-                'exists' => true, 'target_type' => 'confession', 'target_id' => $targetId, 'reference' => $item->serialCode(),
-                'excerpt' => $item->excerpt() !== '' ? $item->excerpt() : mb_substr($item->body(), 0, 180), 'status' => $item->status()->value,
-            ];
+            return $item === null ? null : ['exists' => true, 'target_type' => 'confession', 'target_id' => $targetId, 'reference' => $item->serialCode(), 'excerpt' => $item->excerpt() !== '' ? $item->excerpt() : mb_substr($item->body(), 0, 180), 'status' => $item->status()->value];
         }
         if ($targetType === 'comment') {
             $item = $this->comments->findById($targetId);
 
-            return $item === null ? null : [
-                'exists' => true, 'target_type' => 'comment', 'target_id' => $targetId, 'reference' => '#' . $targetId . ' (' . $item->authorAlias() . ')',
-                'excerpt' => mb_substr($item->body(), 0, 180), 'status' => $item->status()->value,
-            ];
+            return $item === null ? null : ['exists' => true, 'target_type' => 'comment', 'target_id' => $targetId, 'reference' => '#' . $targetId . ' (' . $item->authorAlias() . ')', 'excerpt' => mb_substr($item->body(), 0, 180), 'status' => $item->status()->value];
         }
 
         return null;
@@ -260,28 +257,30 @@ final readonly class ConfessionAdminService
         if ($action === '') {
             return false;
         }
-
+        $resolvedId = $targetId !== null && $targetId > 0 ? $targetId : null;
         if ($context === 'confession.create') {
-            $resolvedId = $targetId !== null && $targetId > 0 ? $targetId : null;
-            if ($resolvedId === null) {
-                $title = is_string($fields['title'] ?? null) ? trim($fields['title']) : '';
-                $body = is_string($fields['body'] ?? null) ? trim($fields['body']) : '';
-                $resolvedId = ($title !== '' && $body !== '') ? $this->confessions->findLatestPendingByTitleAndBody($title, $body)?->id() : null;
-            }
+            $title = is_string($fields['title'] ?? null) ? trim($fields['title']) : '';
+            $body = is_string($fields['body'] ?? null) ? trim($fields['body']) : '';
+            $resolvedId ??= ($title !== '' && $body !== '') ? $this->confessions->findLatestPendingByTitleAndBody($title, $body)?->id() : null;
 
-            return $resolvedId !== null ? $this->moderateReportTarget('confession', $resolvedId, $action) : false;
+            return $resolvedId !== null && $this->moderateReportTarget('confession', $resolvedId, $action);
         }
-
         if ($context === 'comment.create') {
-            $resolvedId = $targetId !== null && $targetId > 0 ? $targetId : null;
-            if ($resolvedId === null) {
-                $body = is_string($fields['body'] ?? null) ? trim($fields['body']) : '';
-                $resolvedId = $body !== '' ? $this->comments->findLatestPendingByBody($body)?->id() : null;
-            }
+            $body = is_string($fields['body'] ?? null) ? trim($fields['body']) : '';
+            $resolvedId ??= $body !== '' ? $this->comments->findLatestPendingByBody($body)?->id() : null;
 
-            return $resolvedId !== null ? $this->moderateReportTarget('comment', $resolvedId, $action) : false;
+            return $resolvedId !== null && $this->moderateReportTarget('comment', $resolvedId, $action);
         }
 
         return false;
+    }
+
+    private function syncCommentCount(int $confessionId): void
+    {
+        $confession = $this->confessions->findById($confessionId);
+        if ($confession !== null) {
+            $confession->set(ConfessionColumn::COMMENT_COUNT, $this->comments->countPublishedForConfession($confessionId));
+            $this->confessions->save($confession);
+        }
     }
 }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services\Admin;
 
+use App\Contracts\AdminNavigationRegistryInterface;
 use App\Contracts\AuditLoggerInterface;
 use App\Contracts\AuditLogRepositoryInterface;
 use App\Contracts\AuthorizerInterface;
@@ -11,6 +12,7 @@ use App\Contracts\AuthServiceInterface;
 use App\Contracts\ExtensionRepositoryInterface;
 use App\Contracts\HookDispatcherInterface;
 use App\Contracts\RoleRepositoryInterface;
+use App\Contracts\RouterInterface;
 use App\Contracts\ThemePreferenceServiceInterface;
 use App\Contracts\TranslatorInterface;
 use App\Contracts\UserRepositoryInterface;
@@ -28,10 +30,13 @@ use App\Enums\HookName;
 use App\Enums\LangKey;
 use App\Enums\SecurityEvent;
 use App\Exceptions\ValidationException;
+use App\Extensions\AdminNavigationRegistry;
+use App\Extensions\AdminNavItem;
 use App\Extensions\ExtensionManager;
 use App\Extensions\ExtensionRegistrar;
 use App\Extensions\ThemeManager;
 use App\Hooks\HookDispatcher;
+use App\Http\Routing\Router;
 use App\I18n\Translator;
 use App\Repositories\AuditLogRepository;
 use App\Repositories\ExtensionRepository;
@@ -56,6 +61,8 @@ final readonly class AdminDashboardService
         private ThemePreferenceServiceInterface $themePreferences = new ThemePreferenceService(),
         private HookDispatcherInterface $hooks = new HookDispatcher(),
         private ?AuthorizerInterface $authorizer = null,
+        private AdminNavigationRegistryInterface $adminNavigation = new AdminNavigationRegistry(),
+        private RouterInterface $router = new Router(),
     ) {}
 
     public function dashboardViewData(): array
@@ -140,6 +147,12 @@ final readonly class AdminDashboardService
     public function extensionsViewData(): array
     {
         $manifests = $this->registrar->discoverManifests();
+        $navByNamespace = [];
+        foreach ($this->adminNavigation->all() as $item) {
+            if ($item instanceof AdminNavItem && $item->extensionNamespace !== null && !isset($navByNamespace[$item->extensionNamespace])) {
+                $navByNamespace[$item->extensionNamespace] = $item;
+            }
+        }
         $rows = [];
 
         foreach ($manifests as $slug => $manifest) {
@@ -148,6 +161,9 @@ final readonly class AdminDashboardService
             }
             $name = is_string($manifest['name'] ?? null) ? $manifest['name'] : $slug;
             $version = is_string($manifest['version'] ?? null) ? $manifest['version'] : '1.0.0';
+            $namespace = is_string($manifest['namespace'] ?? null) ? $manifest['namespace'] : '';
+            $descKey = is_string($manifest['description_key'] ?? null) ? $manifest['description_key'] : '';
+            $perms = is_array($manifest['permissions'] ?? null) ? array_values(array_filter($manifest['permissions'], 'is_string')) : [];
             $record = $this->extensions->findByName($name);
             $status = $record instanceof ExtensionRecord
                 ? $record->status()
@@ -155,14 +171,26 @@ final readonly class AdminDashboardService
             $isAttached = $status === ExtensionStatus::ATTACHED || $this->registrar->isAttached($slug);
             $isInstalled = $record instanceof ExtensionRecord || $isAttached;
 
+            $navItem = $namespace !== '' ? ($navByNamespace[$namespace] ?? null) : null;
+            $manageUrl = ($isAttached && $navItem instanceof AdminNavItem && isset($this->router->routes()[$navItem->resolvedRouteName]))
+                ? $this->router->url($navItem->resolvedRouteName)
+                : null;
+            $displayName = ($descKey !== '' && $this->translator->has($descKey))
+                ? $this->translator->get($descKey)
+                : ucfirst($slug);
+
             $rows[] = [
                 'slug' => $slug,
                 'name' => $name,
+                'display_name' => $displayName,
                 'version' => $version,
                 'status' => $status->value,
                 'status_label' => $this->translator->get($status->label()),
                 'installed' => $isInstalled,
                 'attached' => $isAttached,
+                'manage_url' => $manageUrl,
+                'icon' => $navItem instanceof AdminNavItem ? $navItem->iconClass : AdminPageName::EXTENSIONS->icon()->value,
+                'permissions_count' => count($perms),
             ];
         }
 
@@ -182,6 +210,7 @@ final readonly class AdminDashboardService
             'attach' => $this->extensionManager->attach($slug),
             'detach' => $this->extensionManager->detach($slug),
             'uninstall' => $this->extensionManager->uninstall($slug),
+            'update' => $this->extensionManager->syncExtension($slug),
             default => throw new ValidationException(['operation' => [LangKey::ERROR_VALIDATION->value]]),
         };
 

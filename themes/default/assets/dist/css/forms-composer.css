@@ -66,6 +66,18 @@
   border-color: var(--color-border-accent);
 }
 
+.btn-danger {
+  background: color-mix(in srgb, var(--crimson-500) 12%, var(--color-surface-elevated));
+  color: var(--crimson-500);
+  border-color: color-mix(in srgb, var(--crimson-500) 35%, var(--color-border));
+}
+
+.btn-danger:hover {
+  background: var(--crimson-500);
+  color: #ffffff;
+  border-color: var(--crimson-500);
+}
+
 .ui-textarea-shell {
   display: flex;
   flex-direction: column;
@@ -199,4 +211,16 @@
 .ui-check-native:checked + .ui-switch-track .ui-switch-thumb {
   transform: translateX(16px);
   background: var(--color-primary-on);
+}
+
+.ui-check-shell:hover .ui-check-box,
+.ui-check-shell:hover .ui-switch-track {
+  border-color: var(--color-primary);
+}
+
+.ui-check-text {
+  font-size: 0.86rem;
+  font-weight: 500;
+  color: var(--color-text);
+  line-height: 1.4;
 }

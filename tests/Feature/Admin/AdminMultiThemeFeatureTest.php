@@ -148,6 +148,8 @@ final class AdminMultiThemeFeatureTest extends TestCase
         self::assertFileExists(FileConfig::resolve(FileConfig::PUBLIC_ASSETS_DIST . '/webfonts/outfit-latin-ext.woff2'));
         self::assertFileExists(FileConfig::resolve(FileConfig::PUBLIC_ASSETS_DIST . '/webfonts/caveat-latin.woff2'));
         self::assertFileExists(FileConfig::resolve(FileConfig::PUBLIC_ASSETS_DIST . '/webfonts/caveat-latin-ext.woff2'));
+        self::assertStringContainsString('data-admin-theme-variant="ocean"', (string) file_get_contents(FileConfig::resolve(FileConfig::PUBLIC_ASSETS_DIST . '/' . FileConfig::BUNDLE_ADMIN_CSS)));
+        self::assertStringContainsString('const defaultInit_ = initAnnouncementBar; function initAnnouncementBar(', (string) file_get_contents(FileConfig::resolve(FileConfig::PUBLIC_ASSETS_DIST . '/' . FileConfig::BUNDLE_ADMIN_JS)));
     }
 
     public function test_admin_default_theme_settings_persist_and_user_cookies_override_on_ssr(): void

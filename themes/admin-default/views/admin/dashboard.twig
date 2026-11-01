@@ -107,11 +107,11 @@
             } %}
                 {% block table_rows %}
                     {% for log in recent_audits|default([]) %}
-                        <tr>
+                        <tr data-audit-event="{{ log.event }}">
                             <td>#{{ log.id }}</td>
                             <td>
                                 {% include 'components/admin/badge.twig' with {
-                                    label: log.event,
+                                    label: t(log.event),
                                     variant: 'primary',
                                     icon: 'fa-solid fa-shield-halved'
                                 } only %}

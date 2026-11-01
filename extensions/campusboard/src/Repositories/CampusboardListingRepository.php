@@ -36,4 +36,9 @@ final class CampusboardListingRepository extends BaseRepository
     {
         return $listing->save();
     }
+
+    public function deleteListing(CampusboardListing $listing): void
+    {
+        $listing->forceDelete();
+    }
 }

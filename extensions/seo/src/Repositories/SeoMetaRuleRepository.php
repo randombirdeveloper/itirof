@@ -46,6 +46,13 @@ final class SeoMetaRuleRepository extends BaseRepository
         return null;
     }
 
+    public function findById(int $id): ?SeoMetaRule
+    {
+        $rule = $this->find($id);
+
+        return $rule instanceof SeoMetaRule ? $rule : null;
+    }
+
     public function save(SeoMetaRule $rule): SeoMetaRule
     {
         $rule->save();

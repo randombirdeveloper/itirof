@@ -1,28 +1,46 @@
 {% extends 'components/admin/shell.twig' %}
 
 {% block admin_content %}
-<section class="menu-admin-index card">
-    <div class="card-body">
-        <h1>{{ t('ext.menu.ui.heading', {}, 'vendor/menu') }}</h1>
-        <form method="post" action="{{ route('ext.menu.admin.store') }}" class="menu-create-form">
-            {{ csrf() }}
-            <label>
-                <span>{{ t('ext.menu.ui.slug_label', {}, 'vendor/menu') }}</span>
-                {{ ui_input({name: 'slug', required: true, maxlength: 64}) }}
-            </label>
-            {{ ui_button({type: 'submit', variant: 'btn-primary', label: t('ext.menu.ui.create_button', {}, 'vendor/menu'), icon: 'fa-solid fa-plus'}) }}
-        </form>
-        {% if menus is iterable and menus|length > 0 %}
-            <ul class="menu-admin-list">
-                {% for menu in menus %}
-                    <li data-menu-id="{{ menu.id }}">
-                        <a href="{{ route('ext.menu.admin.edit', {id: menu.id}) }}">{{ menu.slug }}</a>
-                    </li>
-                {% endfor %}
-            </ul>
-        {% else %}
-            <p>{{ t('ext.menu.ui.empty', {}, 'vendor/menu') }}</p>
-        {% endif %}
-    </div>
-</section>
+<div class="feed-col-stack" data-admin-view-root="menu-index">
+    <section class="menu-admin-index card">
+        <div class="card-body">
+            <div class="section-header">
+                <h1>{{ t('ext.menu.ui.heading', {}, 'vendor/menu') }}</h1>
+                <div class="admin-view-switcher" role="tablist">
+                    <button type="button" class="btn btn-sm btn-primary" data-admin-view-tab="list">
+                        <i class="fa-solid fa-list" aria-hidden="true"></i>
+                        <span>{{ t('common.view_list') }} ({{ menus|default([])|length }})</span>
+                    </button>
+                    <button type="button" class="btn btn-sm btn-secondary" data-admin-view-tab="create">
+                        <i class="fa-solid fa-plus" aria-hidden="true"></i>
+                        <span>{{ t('common.view_create') }}</span>
+                    </button>
+                </div>
+            </div>
+            <div data-admin-view-panel="create" hidden>
+                <form method="post" action="{{ route('ext.menu.admin.store') }}" class="menu-create-form admin-inline-actions">
+                    {{ csrf() }}
+                    <label>
+                        <span>{{ t('ext.menu.ui.slug_label', {}, 'vendor/menu') }}</span>
+                        {{ ui_input({name: 'slug', required: true, maxlength: 64}) }}
+                    </label>
+                    {{ ui_button({type: 'submit', variant: 'btn-primary', label: t('ext.menu.ui.create_button', {}, 'vendor/menu'), icon: 'fa-solid fa-plus'}) }}
+                </form>
+            </div>
+            <div data-admin-view-panel="list">
+                {% if menus is iterable and menus|length > 0 %}
+                    <ul class="menu-admin-list">
+                        {% for menu in menus %}
+                            <li data-menu-id="{{ menu.id }}">
+                                <a href="{{ route('ext.menu.admin.edit', {id: menu.id}) }}">{{ menu.slug }}</a>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p>{{ t('ext.menu.ui.empty', {}, 'vendor/menu') }}</p>
+                {% endif %}
+            </div>
+        </div>
+    </section>
+</div>
 {% endblock %}

@@ -10,7 +10,10 @@ use App\Contracts\TranslatorInterface;
 use App\Contracts\ViewRendererInterface;
 use App\Enums\HttpStatus;
 use App\Http\JsonResponder;
+use Extensions\Gamification\DTO\Request\DeleteGamificationBadgeRequest;
 use Extensions\Gamification\DTO\Request\StoreGamificationBadgeRequest;
+use Extensions\Gamification\DTO\Request\UpdateGamificationBadgeRequest;
+use Extensions\Gamification\DTO\Request\UpdateGamificationProfileRequest;
 use Extensions\Gamification\DTO\Response\GamificationActionResponse;
 use Extensions\Gamification\Enums\GamificationLang;
 use Extensions\Gamification\Enums\GamificationRoute;
@@ -59,5 +62,44 @@ final readonly class GamificationAdminController
             : '';
 
         return $this->responder->respondOrRedirect($httpRequest, $dto, HttpStatus::CREATED, $url, $this->session, $message);
+    }
+
+    public function updateBadge(UpdateGamificationBadgeRequest $request, ServerRequestInterface $httpRequest): ResponseInterface
+    {
+        $locale = $this->translator->locale();
+        $saved = $this->service->updateBadge($request);
+        $message = $this->translator->get(GamificationLang::FLASH_BADGE_SAVED->value, [], $locale, GamificationProvider::VENDOR_NAMESPACE);
+        $dto = new GamificationActionResponse(GamificationRoute::ADMIN_UPDATE_BADGE->value, $message, $saved);
+        $url = $this->router !== null && isset($this->router->routes()[GamificationRoute::ADMIN_INDEX->value])
+            ? $this->router->url(GamificationRoute::ADMIN_INDEX->value, [], $locale)
+            : '';
+
+        return $this->responder->respondOrRedirect($httpRequest, $dto, HttpStatus::OK, $url, $this->session, $message);
+    }
+
+    public function deleteBadge(DeleteGamificationBadgeRequest $request, ServerRequestInterface $httpRequest): ResponseInterface
+    {
+        $locale = $this->translator->locale();
+        $this->service->deleteBadge($request);
+        $message = $this->translator->get(GamificationLang::FLASH_BADGE_DELETED->value, [], $locale, GamificationProvider::VENDOR_NAMESPACE);
+        $dto = new GamificationActionResponse(GamificationRoute::ADMIN_DELETE_BADGE->value, $message, ['id' => $request->badge_id]);
+        $url = $this->router !== null && isset($this->router->routes()[GamificationRoute::ADMIN_INDEX->value])
+            ? $this->router->url(GamificationRoute::ADMIN_INDEX->value, [], $locale)
+            : '';
+
+        return $this->responder->respondOrRedirect($httpRequest, $dto, HttpStatus::OK, $url, $this->session, $message);
+    }
+
+    public function updateProfile(UpdateGamificationProfileRequest $request, ServerRequestInterface $httpRequest): ResponseInterface
+    {
+        $locale = $this->translator->locale();
+        $saved = $this->service->updateProfile($request);
+        $message = $this->translator->get(GamificationLang::FLASH_PROFILE_SAVED->value, [], $locale, GamificationProvider::VENDOR_NAMESPACE);
+        $dto = new GamificationActionResponse(GamificationRoute::ADMIN_UPDATE_PROFILE->value, $message, $saved);
+        $url = $this->router !== null && isset($this->router->routes()[GamificationRoute::ADMIN_INDEX->value])
+            ? $this->router->url(GamificationRoute::ADMIN_INDEX->value, [], $locale)
+            : '';
+
+        return $this->responder->respondOrRedirect($httpRequest, $dto, HttpStatus::OK, $url, $this->session, $message);
     }
 }

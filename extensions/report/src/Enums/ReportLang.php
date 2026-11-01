@@ -46,6 +46,7 @@ enum ReportLang: string
     case MSG_SUBMITTED = 'ext.report.msg.submitted';
     case MSG_ALREADY_REPORTED = 'ext.report.msg.already_reported';
     case MSG_CASE_UPDATED = 'ext.report.msg.case_updated';
+    case MSG_CASE_DELETED = 'ext.report.msg.case_deleted';
     case MSG_CATEGORY_CREATED = 'ext.report.msg.category_created';
     case MSG_CATEGORY_UPDATED = 'ext.report.msg.category_updated';
     case MSG_CATEGORY_DELETED = 'ext.report.msg.category_deleted';
@@ -53,7 +54,9 @@ enum ReportLang: string
     case ROUTE_SUBMIT = 'ext.report.route.submit';
     case ROUTE_ADMIN_INDEX = 'ext.report.route.admin_index';
     case ROUTE_ADMIN_RESOLVE = 'ext.report.route.admin_resolve';
+    case ROUTE_ADMIN_CASE_DELETE = 'ext.report.route.admin_case_delete';
     case ROUTE_ADMIN_CATEGORY_STORE = 'ext.report.route.admin_category_store';
+    case ROUTE_ADMIN_CATEGORY_UPDATE = 'ext.report.route.admin_category_update';
     case ROUTE_ADMIN_CATEGORY_TOGGLE = 'ext.report.route.admin_category_toggle';
     case ROUTE_ADMIN_CATEGORY_DELETE = 'ext.report.route.admin_category_delete';
     case ROUTE_ADMIN_SETTINGS = 'ext.report.route.admin_settings';

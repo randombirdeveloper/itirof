@@ -21,6 +21,11 @@ return [
     'ext.askbox.admin.col_answers' => 'Yanit Sayisi',
     'ext.askbox.admin.col_status' => 'Durum',
     'ext.askbox.admin.toggle_btn' => 'Durumu Degistir',
+    'ext.askbox.admin.update_btn' => 'Kaydet',
+    'ext.askbox.admin.delete_btn' => 'Sil',
+    'ext.askbox.admin.status_active' => 'Aktif',
+    'ext.askbox.admin.status_closed' => 'Kapali',
     'ext.askbox.flash.answer_saved' => 'Yanitiniz yayinlandi.',
     'ext.askbox.flash.question_saved' => 'Soru basariyla guncellendi.',
+    'ext.askbox.flash.question_deleted' => 'Soru basariyla silindi.',
 ];

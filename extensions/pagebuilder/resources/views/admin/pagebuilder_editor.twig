@@ -1,43 +1,75 @@
 {% extends 'components/admin/shell.twig' %}
 
-{% macro render_nodes(nodes, parent_id, layout, components_by_name, locales, depth) %}
+{% macro render_nodes(nodes, parent_id, layout, components_by_name, locales, is_multilingual, active_locale, depth) %}
     {% if depth <= 8 %}
         <ul class="pb-node-list" data-pb-list data-parent-id="{{ parent_id }}">
             {% for node in nodes %}
                 {% set comp = components_by_name[node.type]|default(null) %}
+                {% set comp_title = comp ? t(comp.label) : node.type %}
                 <li class="pb-node-item" data-pb-node data-node-id="{{ node.id }}" data-node-type="{{ node.type }}" tabindex="0">
                     <div class="pb-node-header">
-                        <button type="button" class="pb-drag-handle" data-pb-handle>{{ node.type }} ({{ node.id }})</button>
+                        <div class="pb-node-title-group">
+                            <button type="button" class="pb-drag-handle" data-pb-handle>
+                                <i class="fa-solid fa-grip-vertical" aria-hidden="true"></i>
+                                <span class="pb-node-comp-label">{{ comp_title }}</span>
+                                <code class="pb-slot-code">{{ node.type }}</code>
+                                <code class="pb-node-id-badge">{{ node.id }}</code>
+                            </button>
+                        </div>
+                        <div class="pb-node-actions admin-inline-actions">
+                            {% if comp and comp.props|length > 0 %}
+                                <button type="button" class="btn btn-secondary btn-sm" data-pb-node-toggle="props-{{ node.id }}">
+                                    <i class="fa-solid fa-sliders" aria-hidden="true"></i>
+                                    <span>{{ t('ext.pagebuilder.ui.toggle_props') }} ({{ comp.props|length }})</span>
+                                </button>
+                            {% endif %}
+                            <button type="button" class="btn btn-ghost btn-sm" data-pb-node-toggle="move-{{ node.id }}">
+                                <i class="fa-solid fa-arrow-right-arrow-left" aria-hidden="true"></i>
+                                <span>{{ t('ext.pagebuilder.ui.toggle_move') }}</span>
+                            </button>
+                            <form method="post" action="{{ route('ext.pagebuilder.admin.node.delete', {id: layout.id, nodeId: node.id}) }}" class="pb-node-delete-form">
+                                {{ csrf() }}
+                                {{ ui_input({type: 'hidden', name: 'version', value: layout.version, data: {'version-input': true}}) }}
+                                {{ ui_button({type: 'submit', variant: 'btn-ghost', size: 'btn-sm', label: t('ext.pagebuilder.ui.delete_node'), icon: 'fa-solid fa-trash'}) }}
+                            </form>
+                        </div>
                     </div>
                     {% if comp %}
-                        <form method="post" action="{{ route('ext.pagebuilder.admin.node.update', {id: layout.id, nodeId: node.id}) }}" class="pb-node-update-form">
+                        <div class="pb-node-drawer" data-pb-drawer="props-{{ node.id }}" hidden>
+                            <form method="post" action="{{ route('ext.pagebuilder.admin.node.update', {id: layout.id, nodeId: node.id}) }}" class="pb-node-update-form admin-form">
+                                {{ csrf() }}
+                                {{ ui_input({type: 'hidden', name: 'version', value: layout.version, data: {'version-input': true}}) }}
+                                <div class="pb-props-grid">
+                                    {% for prop in comp.props %}
+                                        {% include 'admin/pagebuilder_prop_field.twig' with {
+                                            prop: prop,
+                                            current_value: node.props[prop.name]|default(prop.default),
+                                            locales: locales,
+                                            multilingual_content: is_multilingual,
+                                            locale: active_locale
+                                        } only %}
+                                    {% endfor %}
+                                </div>
+                                <div class="admin-inline-actions">
+                                    {{ ui_button({type: 'submit', variant: 'btn-primary', size: 'btn-sm', label: t('ext.pagebuilder.ui.update_props'), icon: 'fa-solid fa-floppy-disk'}) }}
+                                </div>
+                            </form>
+                        </div>
+                    {% endif %}
+                    <div class="pb-node-drawer" data-pb-drawer="move-{{ node.id }}" hidden>
+                        <form method="post" action="{{ route('ext.pagebuilder.admin.node.move', {id: layout.id}) }}" class="pb-node-move-form admin-inline-actions">
                             {{ csrf() }}
                             {{ ui_input({type: 'hidden', name: 'version', value: layout.version, data: {'version-input': true}}) }}
-                            {% for prop in comp.props %}
-                                {% include 'admin/pagebuilder_prop_field.twig' with {
-                                    prop: prop,
-                                    current_value: node.props[prop.name]|default(prop.default),
-                                    locales: locales
-                                } only %}
-                            {% endfor %}
-                            {{ ui_button({type: 'submit', variant: 'btn-secondary', size: 'btn-sm', label: t('ext.pagebuilder.ui.update_props'), icon: 'fa-solid fa-floppy-disk'}) }}
+                            {{ ui_input({type: 'hidden', name: 'node', value: node.id}) }}
+                            {{ ui_input({name: 'parent', value: parent_id, placeholder: t('ext.pagebuilder.ui.parent_node')}) }}
+                            {{ ui_input({type: 'number', name: 'index', value: loop.index0, min: 0}) }}
+                            {{ ui_button({type: 'submit', variant: 'btn-secondary', size: 'btn-sm', label: t('ext.pagebuilder.ui.move_node'), icon: 'fa-solid fa-arrows-rotate'}) }}
                         </form>
-                    {% endif %}
-                    <form method="post" action="{{ route('ext.pagebuilder.admin.node.move', {id: layout.id}) }}" class="pb-node-move-form">
-                        {{ csrf() }}
-                        {{ ui_input({type: 'hidden', name: 'version', value: layout.version, data: {'version-input': true}}) }}
-                        {{ ui_input({type: 'hidden', name: 'node', value: node.id}) }}
-                        {{ ui_input({name: 'parent', value: parent_id}) }}
-                        {{ ui_input({type: 'number', name: 'index', value: loop.index0, min: 0}) }}
-                        {{ ui_button({type: 'submit', variant: 'btn-ghost', size: 'btn-sm', label: t('ext.pagebuilder.ui.move_node')}) }}
-                    </form>
-                    <form method="post" action="{{ route('ext.pagebuilder.admin.node.delete', {id: layout.id, nodeId: node.id}) }}" class="pb-node-delete-form">
-                        {{ csrf() }}
-                        {{ ui_input({type: 'hidden', name: 'version', value: layout.version, data: {'version-input': true}}) }}
-                        {{ ui_button({type: 'submit', variant: 'btn-ghost', size: 'btn-sm', label: t('ext.pagebuilder.ui.delete_node'), icon: 'fa-solid fa-trash'}) }}
-                    </form>
+                    </div>
                     {% if comp and comp.accepts|length > 0 %}
-                        {{ _self.render_nodes(node.children|default([]), node.id, layout, components_by_name, locales, depth + 1) }}
+                        <div class="pb-node-children-wrap">
+                            {{ _self.render_nodes(node.children|default([]), node.id, layout, components_by_name, locales, is_multilingual, active_locale, depth + 1) }}
+                        </div>
                     {% endif %}
                 </li>
             {% endfor %}
@@ -46,6 +78,10 @@
 {% endmacro %}
 
 {% block admin_content %}
+{% set is_multilingual = multilingual_content is not defined or multilingual_content %}
+{% set active_locale = locale|default('en') %}
+{% set raw_slot_label = t(layout.slot_key|default('ext.pagebuilder.slots.' ~ (layout.slot|replace({'.': '_', '-': '_'})))) %}
+{% set slot_title = (raw_slot_label != (layout.slot_key|default(''))) ? raw_slot_label : (layout.slot_fallback|default(layout.slot)) %}
 <section class="pb-admin-editor card"
     data-module="LayoutDnd"
     data-layout-id="{{ layout.id }}"
@@ -60,52 +96,102 @@
     data-msg-moved="{{ t('ext.pagebuilder.ui.dnd_moved') }}"
     data-msg-rejected="{{ t('ext.pagebuilder.ui.dnd_rejected') }}">
     <div class="card-body">
-        <h1>{{ t('ext.pagebuilder.ui.editor') }}: {{ layout.slot }}</h1>
+        <div class="pb-editor-topbar">
+            <div class="pb-editor-heading">
+                <h1 class="pb-editor-title">{{ slot_title }}</h1>
+                <div class="pb-slot-card-meta">
+                    <code class="pb-slot-code">{{ layout.slot }}</code>
+                    <span class="admin-badge admin-badge-neutral">v{{ layout.version }}</span>
+                </div>
+            </div>
+            <div class="pb-editor-toolbar admin-inline-actions">
+                <form method="post" action="{{ route('ext.pagebuilder.admin.publish', {id: layout.id}) }}" class="pb-publish-form admin-inline-actions">
+                    {{ csrf() }}
+                    {{ ui_input({name: 'note', maxlength: 255, placeholder: t('ext.pagebuilder.ui.note')}) }}
+                    {{ ui_button({type: 'submit', variant: 'btn-primary', size: 'btn-sm', label: t('ext.pagebuilder.ui.publish'), icon: 'fa-solid fa-paper-plane'}) }}
+                </form>
+                <a href="{{ route('ext.pagebuilder.admin.preview', {id: layout.id}) }}" class="btn btn-secondary btn-sm">
+                    <i class="fa-solid fa-eye" aria-hidden="true"></i>
+                    <span>{{ t('ext.pagebuilder.ui.preview') }}</span>
+                </a>
+                <a href="{{ route('ext.pagebuilder.admin.versions', {id: layout.id}) }}" class="btn btn-ghost btn-sm">
+                    <i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i>
+                    <span>{{ t('ext.pagebuilder.ui.versions') }}</span>
+                </a>
+                <button type="button" class="btn btn-ghost btn-sm" data-pb-node-toggle="raw-json">
+                    <i class="fa-solid fa-code" aria-hidden="true"></i>
+                    <span>{{ t('ext.pagebuilder.ui.toggle_json') }}</span>
+                </button>
+                <a href="{{ route('ext.pagebuilder.admin.index') }}" class="btn btn-ghost btn-sm">
+                    <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+                    <span>{{ t('ext.pagebuilder.ui.back_to_slots') }}</span>
+                </a>
+            </div>
+        </div>
+
         <div data-pb-live aria-live="polite" class="pb-live-region"></div>
         {% if missing_types is iterable and missing_types|length > 0 %}
             <div class="pb-missing-banner" role="alert" data-missing-components="{{ missing_types|join(',') }}">
                 <p>{{ t('ext.pagebuilder.ui.missing_components_banner') }} ({{ missing_types|join(', ') }})</p>
             </div>
         {% endif %}
-        <aside class="pb-palette">
-            <h2>{{ t('ext.pagebuilder.ui.palette') }}</h2>
-            {% for comp in palette %}
-                <form method="post" action="{{ route('ext.pagebuilder.admin.node.add', {id: layout.id}) }}" class="pb-palette-add-form" data-palette-component="{{ comp.name }}">
-                    {{ csrf() }}
-                    {{ ui_input({type: 'hidden', name: 'version', value: layout.version, data: {'version-input': true}}) }}
-                    {{ ui_input({type: 'hidden', name: 'type', value: comp.name}) }}
-                    {{ ui_input({name: 'parent', value: ''}) }}
-                    {{ ui_input({type: 'number', name: 'index', value: 0, min: 0}) }}
-                    <h3>{{ t(comp.label) }}</h3>
-                    {% for prop in comp.props %}
-                        {% include 'admin/pagebuilder_prop_field.twig' with {
-                            prop: prop,
-                            current_value: prop.default,
-                            locales: locales
-                        } only %}
-                    {% endfor %}
-                    {{ ui_button({type: 'submit', variant: 'btn-primary', size: 'btn-sm', label: t('ext.pagebuilder.ui.add_node'), icon: 'fa-solid fa-plus'}) }}
-                </form>
-            {% endfor %}
-        </aside>
-        <div class="pb-canvas">
-            {{ _self.render_nodes(tree, '', layout, components_by_name, locales, 1) }}
+
+        <div class="pb-node-drawer" data-pb-drawer="raw-json" hidden>
+            <form method="post" action="{{ route('ext.pagebuilder.admin.draft.save', {id: layout.id}) }}" class="pb-save-draft-form admin-form">
+                {{ csrf() }}
+                {{ ui_input({type: 'hidden', name: 'version', value: layout.version, data: {'version-input': true}}) }}
+                {{ ui_textarea({name: 'tree_json', value: layout.draft_tree_json, rows: 6}) }}
+                <div class="admin-inline-actions">
+                    {{ ui_button({type: 'submit', variant: 'btn-secondary', size: 'btn-sm', label: t('ext.pagebuilder.ui.save_draft'), icon: 'fa-solid fa-floppy-disk'}) }}
+                </div>
+            </form>
         </div>
-        <form method="post" action="{{ route('ext.pagebuilder.admin.draft.save', {id: layout.id}) }}" class="pb-save-draft-form">
-            {{ csrf() }}
-            {{ ui_input({type: 'hidden', name: 'version', value: layout.version, data: {'version-input': true}}) }}
-            {{ ui_textarea({name: 'tree_json', value: layout.draft_tree_json}) }}
-            {{ ui_button({type: 'submit', variant: 'btn-secondary', size: 'btn-sm', label: t('ext.pagebuilder.ui.save_draft'), icon: 'fa-solid fa-floppy-disk'}) }}
-        </form>
-        <form method="post" action="{{ route('ext.pagebuilder.admin.publish', {id: layout.id}) }}" class="pb-publish-form">
-            {{ csrf() }}
-            {{ ui_input({name: 'note', maxlength: 255, placeholder: t('ext.pagebuilder.ui.note')}) }}
-            {{ ui_button({type: 'submit', variant: 'btn-primary', size: 'btn-sm', label: t('ext.pagebuilder.ui.publish'), icon: 'fa-solid fa-paper-plane'}) }}
-        </form>
-        <nav class="pb-editor-links">
-            <a href="{{ route('ext.pagebuilder.admin.versions', {id: layout.id}) }}">{{ t('ext.pagebuilder.ui.versions') }}</a>
-            <a href="{{ route('ext.pagebuilder.admin.preview', {id: layout.id}) }}">{{ t('ext.pagebuilder.ui.preview') }}</a>
-        </nav>
+
+        <div class="pb-workspace-grid">
+            <aside class="pb-palette">
+                <h2 class="pb-section-heading"><i class="fa-solid fa-cubes" aria-hidden="true"></i> {{ t('ext.pagebuilder.ui.palette') }}</h2>
+                <div class="pb-palette-list">
+                    {% for comp in palette %}
+                        <form method="post" action="{{ route('ext.pagebuilder.admin.node.add', {id: layout.id}) }}" class="pb-palette-add-form" data-palette-component="{{ comp.name }}">
+                            {{ csrf() }}
+                            {{ ui_input({type: 'hidden', name: 'version', value: layout.version, data: {'version-input': true}}) }}
+                            {{ ui_input({type: 'hidden', name: 'type', value: comp.name}) }}
+                            <div class="pb-palette-card-header">
+                                <div>
+                                    <h3 class="pb-palette-title">{{ t(comp.label) }}</h3>
+                                    <code class="pb-slot-code">{{ comp.name }}</code>
+                                </div>
+                                <div class="admin-inline-actions">
+                                    <button type="button" class="btn btn-ghost btn-sm" data-pb-node-toggle="palette-{{ comp.name }}">
+                                        <i class="fa-solid fa-sliders" aria-hidden="true"></i>
+                                    </button>
+                                    {{ ui_button({type: 'submit', variant: 'btn-primary', size: 'btn-sm', label: t('ext.pagebuilder.ui.add_node'), icon: 'fa-solid fa-plus'}) }}
+                                </div>
+                            </div>
+                            <div class="pb-node-drawer" data-pb-drawer="palette-{{ comp.name }}" hidden>
+                                <div class="pb-props-grid">
+                                    {{ ui_input({name: 'parent', value: '', label: t('ext.pagebuilder.ui.parent_node')}) }}
+                                    {{ ui_input({type: 'number', name: 'index', value: 0, min: 0, label: t('ext.pagebuilder.ui.position_index')}) }}
+                                    {% for prop in comp.props %}
+                                        {% include 'admin/pagebuilder_prop_field.twig' with {
+                                            prop: prop,
+                                            current_value: prop.default,
+                                            locales: locales,
+                                            multilingual_content: is_multilingual,
+                                            locale: active_locale
+                                        } only %}
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </form>
+                    {% endfor %}
+                </div>
+            </aside>
+            <div class="pb-canvas">
+                <h2 class="pb-section-heading"><i class="fa-solid fa-sitemap" aria-hidden="true"></i> {{ t('ext.pagebuilder.ui.canvas_title') }}</h2>
+                {{ _self.render_nodes(tree, '', layout, components_by_name, locales, is_multilingual, active_locale, 1) }}
+            </div>
+        </div>
     </div>
 </section>
 {% endblock %}

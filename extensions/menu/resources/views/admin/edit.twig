@@ -1,33 +1,47 @@
 {% extends 'components/admin/shell.twig' %}
 
-{% macro render_editor_items(items, menu_id, locales, target_types, level) %}
+{% macro render_editor_items(items, menu_id, locales, target_types, level, is_multilingual) %}
     {% if items is iterable and items|length > 0 and level <= 5 %}
         <ul class="menu-editor-list" data-level="{{ level }}">
             {% for item in items %}
                 <li class="menu-editor-item" data-item-id="{{ item.id }}">
-                    <form method="post" action="{{ route('ext.menu.admin.item.update', {id: menu_id, item_id: item.id}) }}" class="menu-item-update-form">
+                    <form method="post" action="{{ route('ext.menu.admin.item.update', {id: menu_id, item_id: item.id}) }}" class="menu-item-update-form admin-inline-actions">
                         {{ csrf() }}
                         {{ ui_select({name: 'target_type', options: target_types, selected: item.target_type, use_scalar_options: true}) }}
                         {{ ui_input({name: 'target_value', value: item.url, required: true, maxlength: 512}) }}
-                        {% for loc in locales %}
-                            {{ ui_input({name: 'labels[' ~ loc ~ ']', value: item.labels[loc]|default(''), maxlength: 255}) }}
-                        {% endfor %}
+                        {% if is_multilingual %}
+                            <div class="admin-locale-tabs" data-module="WidgetTabs">
+                                <div class="admin-locale-tablist" role="tablist">
+                                    {% for loc in locales %}
+                                        <button type="button" class="admin-locale-tab {{ loop.first ? 'is-active' : '' }}" data-tab-target="{{ loc }}" aria-selected="{{ loop.first ? 'true' : 'false' }}">{{ loc|upper }}</button>
+                                    {% endfor %}
+                                </div>
+                                {% for loc in locales %}
+                                    <div class="admin-locale-panel" data-tab-panel="{{ loc }}" {% if not loop.first %}hidden{% endif %}>
+                                        {{ ui_input({name: 'labels[' ~ loc ~ ']', value: item.labels[loc]|default(''), maxlength: 255, placeholder: loc|upper}) }}
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            {% set first_loc = locales|first|default('tr') %}
+                            {{ ui_input({name: 'labels[' ~ first_loc ~ ']', value: item.labels[first_loc]|default(''), maxlength: 255}) }}
+                        {% endif %}
                         {{ ui_button({type: 'submit', variant: 'btn-secondary', size: 'btn-sm', label: t('ext.menu.ui.save_item_button', {}, 'vendor/menu'), icon: 'fa-solid fa-floppy-disk'}) }}
                     </form>
-                    <div class="menu-item-actions">
+                    <div class="menu-item-actions admin-inline-actions">
                         {% for dir in ['up', 'down', 'in', 'out'] %}
-                            <form method="post" action="{{ route('ext.menu.admin.item.move', {id: menu_id, item_id: item.id}) }}">
+                            <form method="post" action="{{ route('ext.menu.admin.item.move', {id: menu_id, item_id: item.id}) }}" class="inline-form">
                                 {{ csrf() }}
                                 {{ ui_input({type: 'hidden', name: 'direction', value: dir}) }}
                                 {{ ui_button({type: 'submit', variant: 'btn-ghost', size: 'btn-sm', label: t('ext.menu.ui.move_' ~ dir, {}, 'vendor/menu')}) }}
                             </form>
                         {% endfor %}
-                        <form method="post" action="{{ route('ext.menu.admin.item.delete', {id: menu_id, item_id: item.id}) }}">
+                        <form method="post" action="{{ route('ext.menu.admin.item.delete', {id: menu_id, item_id: item.id}) }}" class="inline-form">
                             {{ csrf() }}
                             {{ ui_button({type: 'submit', variant: 'btn-ghost', size: 'btn-sm', label: t('ext.menu.ui.delete_button', {}, 'vendor/menu'), icon: 'fa-solid fa-trash'}) }}
                         </form>
                     </div>
-                    {{ _self.render_editor_items(item.children, menu_id, locales, target_types, level + 1) }}
+                    {{ _self.render_editor_items(item.children, menu_id, locales, target_types, level + 1, is_multilingual) }}
                 </li>
             {% endfor %}
         </ul>
@@ -35,29 +49,68 @@
 {% endmacro %}
 
 {% block admin_content %}
-<section class="menu-admin-edit card" data-menu-id="{{ menu.id }}">
+{% set is_multilingual = multilingual_content is not defined or multilingual_content %}
+<section class="menu-admin-edit card" data-menu-id="{{ menu.id }}" data-admin-view-root="menu-edit">
     <div class="card-body">
-        <h1>{{ t('ext.menu.ui.title', {}, 'vendor/menu') }}: {{ menu.slug }}</h1>
-        <form method="post" action="{{ route('ext.menu.admin.rename', {id: menu.id}) }}" class="menu-rename-form">
-            {{ csrf() }}
-            {{ ui_input({name: 'slug', value: menu.slug, required: true, maxlength: 64}) }}
-            {{ ui_button({type: 'submit', variant: 'btn-secondary', size: 'btn-sm', label: t('ext.menu.ui.rename_button', {}, 'vendor/menu'), icon: 'fa-solid fa-floppy-disk'}) }}
-        </form>
-        <form method="post" action="{{ route('ext.menu.admin.delete', {id: menu.id}) }}" class="menu-delete-form">
-            {{ csrf() }}
-            {{ ui_button({type: 'submit', variant: 'btn-ghost', size: 'btn-sm', label: t('ext.menu.ui.delete_button', {}, 'vendor/menu'), icon: 'fa-solid fa-trash'}) }}
-        </form>
-        <form method="post" action="{{ route('ext.menu.admin.item.store', {id: menu.id}) }}" class="menu-item-add-form">
-            {{ csrf() }}
-            {{ ui_input({type: 'hidden', name: 'parent_id', value: ''}) }}
-            {{ ui_select({name: 'target_type', options: target_types, use_scalar_options: true}) }}
-            {{ ui_input({name: 'target_value', required: true, maxlength: 512}) }}
-            {% for loc in locales %}
-                {{ ui_input({name: 'labels[' ~ loc ~ ']', maxlength: 255}) }}
-            {% endfor %}
-            {{ ui_button({type: 'submit', variant: 'btn-primary', size: 'btn-sm', label: t('ext.menu.ui.add_item_button', {}, 'vendor/menu'), icon: 'fa-solid fa-plus'}) }}
-        </form>
-        {{ _self.render_editor_items(items, menu.id, locales, target_types, 1) }}
+        <div class="section-header">
+            <h1>{{ t('ext.menu.ui.title', {}, 'vendor/menu') }}: {{ menu.slug }}</h1>
+            <div class="admin-view-switcher" role="tablist">
+                <button type="button" class="btn btn-sm btn-primary" data-admin-view-tab="list">
+                    <i class="fa-solid fa-sitemap" aria-hidden="true"></i>
+                    <span>{{ t('common.view_list') }}</span>
+                </button>
+                <button type="button" class="btn btn-sm btn-secondary" data-admin-view-tab="create">
+                    <i class="fa-solid fa-plus" aria-hidden="true"></i>
+                    <span>{{ t('ext.menu.ui.add_item_button', {}, 'vendor/menu') }}</span>
+                </button>
+                <button type="button" class="btn btn-sm btn-secondary" data-admin-view-tab="settings">
+                    <i class="fa-solid fa-sliders" aria-hidden="true"></i>
+                    <span>{{ t('common.view_settings') }}</span>
+                </button>
+            </div>
+        </div>
+        <div data-admin-view-panel="settings" hidden>
+            <div class="admin-inline-actions">
+                <form method="post" action="{{ route('ext.menu.admin.rename', {id: menu.id}) }}" class="menu-rename-form admin-inline-actions">
+                    {{ csrf() }}
+                    {{ ui_input({name: 'slug', value: menu.slug, required: true, maxlength: 64}) }}
+                    {{ ui_button({type: 'submit', variant: 'btn-secondary', size: 'btn-sm', label: t('ext.menu.ui.rename_button', {}, 'vendor/menu'), icon: 'fa-solid fa-floppy-disk'}) }}
+                </form>
+                <form method="post" action="{{ route('ext.menu.admin.delete', {id: menu.id}) }}" class="menu-delete-form inline-form">
+                    {{ csrf() }}
+                    {{ ui_button({type: 'submit', variant: 'btn-ghost', size: 'btn-sm', label: t('ext.menu.ui.delete_button', {}, 'vendor/menu'), icon: 'fa-solid fa-trash'}) }}
+                </form>
+            </div>
+        </div>
+        <div data-admin-view-panel="create" hidden>
+            <form method="post" action="{{ route('ext.menu.admin.item.store', {id: menu.id}) }}" class="menu-item-add-form admin-inline-actions">
+                {{ csrf() }}
+                {{ ui_input({type: 'hidden', name: 'parent_id', value: ''}) }}
+                {{ ui_select({name: 'target_type', options: target_types, use_scalar_options: true}) }}
+                {{ ui_input({name: 'target_value', required: true, maxlength: 512}) }}
+                {% if is_multilingual %}
+                    <div class="admin-locale-tabs" data-module="WidgetTabs">
+                        <div class="admin-locale-tablist" role="tablist">
+                            {% for loc in locales %}
+                                <button type="button" class="admin-locale-tab {{ loop.first ? 'is-active' : '' }}" data-tab-target="{{ loc }}" aria-selected="{{ loop.first ? 'true' : 'false' }}">{{ loc|upper }}</button>
+                            {% endfor %}
+                        </div>
+                        {% for loc in locales %}
+                            <div class="admin-locale-panel" data-tab-panel="{{ loc }}" {% if not loop.first %}hidden{% endif %}>
+                                {{ ui_input({name: 'labels[' ~ loc ~ ']', maxlength: 255, placeholder: loc|upper}) }}
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    {% set first_loc = locales|first|default('tr') %}
+                    {{ ui_input({name: 'labels[' ~ first_loc ~ ']', maxlength: 255}) }}
+                {% endif %}
+                {{ ui_button({type: 'submit', variant: 'btn-primary', size: 'btn-sm', label: t('ext.menu.ui.add_item_button', {}, 'vendor/menu'), icon: 'fa-solid fa-plus'}) }}
+            </form>
+        </div>
+        <div data-admin-view-panel="list">
+            {{ _self.render_editor_items(items, menu.id, locales, target_types, 1, is_multilingual) }}
+        </div>
     </div>
 </section>
 {% endblock %}

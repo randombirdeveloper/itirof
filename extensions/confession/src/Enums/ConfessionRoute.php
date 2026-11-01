@@ -21,8 +21,11 @@ enum ConfessionRoute: string
     case ACTION_APPEAL_STATUS = 'confession.action.appeal_status';
     case ADMIN_INDEX = 'confession.admin.index';
     case ADMIN_CONFESSION_STATUS = 'confession.admin.confession_status';
+    case ADMIN_CONFESSION_DELETE = 'confession.admin.confession_delete';
     case ADMIN_COMMENT_STATUS = 'confession.admin.comment_status';
+    case ADMIN_COMMENT_DELETE = 'confession.admin.comment_delete';
     case ADMIN_APPEAL_STATUS = 'confession.admin.appeal_status';
+    case ADMIN_APPEAL_DELETE = 'confession.admin.appeal_delete';
     case ADMIN_SETTINGS_UPDATE = 'confession.admin.settings_update';
     case ADMIN_BULK_MODERATE = 'confession.admin.bulk_moderate';
 

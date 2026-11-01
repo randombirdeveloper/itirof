@@ -21,6 +21,7 @@ enum WordfilterLang: string
     case ADMIN_LIST_TITLE = 'ext.wordfilter.admin.list_title';
     case ADMIN_HITS_TITLE = 'ext.wordfilter.admin.hits_title';
     case ADMIN_TOGGLE_BTN = 'ext.wordfilter.admin.toggle_btn';
+    case ADMIN_UPDATE_BTN = 'ext.wordfilter.admin.update_btn';
     case ADMIN_DELETE_BTN = 'ext.wordfilter.admin.delete_btn';
     case ADMIN_ACTIVE = 'ext.wordfilter.admin.active';
     case ADMIN_INACTIVE = 'ext.wordfilter.admin.inactive';
@@ -38,6 +39,7 @@ enum WordfilterLang: string
     case ERROR_REJECTED_REVEALED = 'ext.wordfilter.error.rejected_revealed';
     case ROUTE_ADMIN_INDEX = 'ext.wordfilter.route.admin_index';
     case ROUTE_ADMIN_STORE = 'ext.wordfilter.route.admin_store';
+    case ROUTE_ADMIN_UPDATE = 'ext.wordfilter.route.admin_update';
     case ROUTE_ADMIN_TOGGLE = 'ext.wordfilter.route.admin_toggle';
     case ROUTE_ADMIN_DELETE = 'ext.wordfilter.route.admin_delete';
     case ROUTE_ADMIN_SETTINGS = 'ext.wordfilter.route.admin_settings';

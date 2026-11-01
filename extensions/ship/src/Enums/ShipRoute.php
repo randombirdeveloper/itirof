@@ -11,6 +11,10 @@ enum ShipRoute: string
     case VOTE = 'ship.vote';
     case ADMIN_INDEX = 'ship.admin.index';
     case ADMIN_STATUS = 'ship.admin.status';
+    case ADMIN_PAIR_DELETE = 'ship.admin.pair_delete';
+    case ADMIN_NAME_STORE = 'ship.admin.name_store';
+    case ADMIN_NAME_UPDATE = 'ship.admin.name_update';
+    case ADMIN_NAME_DELETE = 'ship.admin.name_delete';
     case ADMIN_NAME_TOGGLE = 'ship.admin.name_toggle';
     case ADMIN_SETTINGS = 'ship.admin.settings';
 
