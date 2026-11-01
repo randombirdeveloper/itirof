@@ -2,20 +2,19 @@
 
 declare(strict_types=1);
 
-namespace App\I18n;
+namespace App\Cache;
 
 use App\Config\FileConfig;
 
-final class CatalogStore
+final class RevalidatingStore
 {
-    private const string FILE_NAME = 'i18n_catalogs.json';
-
     private static array $entries = [];
     private static array $dirty = [];
     private static bool $flushRegistered = false;
 
     public function __construct(
-        private readonly FileConfig $fileConfig = new FileConfig(),
+        private readonly FileConfig $fileConfig,
+        private readonly string $fileName,
         private readonly int $revalidateSeconds = 60,
     ) {}
 
@@ -45,15 +44,15 @@ final class CatalogStore
 
     public function put(string $key, int $stamp, array $data): void
     {
-        $this->store($key, new CatalogEntry($stamp, time(), $data));
+        $this->store($key, new RevalidationEntry($stamp, time(), $data));
     }
 
-    private function lookup(string $key): ?CatalogEntry
+    private function lookup(string $key): ?RevalidationEntry
     {
-        return CatalogEntry::tryFrom($this->entries()[$key] ?? null);
+        return RevalidationEntry::tryFrom($this->entries()[$key] ?? null);
     }
 
-    private function store(string $key, CatalogEntry $entry): void
+    private function store(string $key, RevalidationEntry $entry): void
     {
         $path = $this->path();
         $entries = $this->entries();
@@ -75,7 +74,7 @@ final class CatalogStore
     {
         $decoded = is_file($path) ? json_decode((string) file_get_contents($path), true) : null;
 
-        return is_array($decoded) ? array_filter($decoded, static fn(mixed $raw): bool => CatalogEntry::tryFrom($raw) !== null) : [];
+        return is_array($decoded) ? array_filter($decoded, static fn(mixed $raw): bool => RevalidationEntry::tryFrom($raw) !== null) : [];
     }
 
     private static function registerFlush(): void
@@ -106,6 +105,6 @@ final class CatalogStore
 
     private function path(): string
     {
-        return $this->fileConfig->path(FileConfig::STORAGE_CACHE, self::FILE_NAME);
+        return $this->fileConfig->path(FileConfig::STORAGE_CACHE, $this->fileName);
     }
 }

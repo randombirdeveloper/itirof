@@ -27,6 +27,7 @@ final readonly class CacheOptimizer implements CacheWarmerInterface
         'i18n_catalogs.json',
         'component_manifests.json',
         'twig_map.json',
+        'twig_freshness.json',
         'routes.json',
     ];
 

@@ -41,6 +41,8 @@ final class FileConfig
     public const string BUNDLE_THEME_JS = 'bundle-theme.min.js';
     public const string BUNDLE_ADMIN_JS = 'bundle-admin.min.js';
     public const string BUNDLE_APP_JS = 'bundle-app.min.js';
+    public const string CACHE_FILE_I18N = 'i18n_catalogs.json';
+    public const string CACHE_FILE_TWIG_FRESHNESS = 'twig_freshness.json';
     public const string TESTS = 'tests';
     public const string DOCKER = 'docker';
     public const string DEPLOY = 'deploy';

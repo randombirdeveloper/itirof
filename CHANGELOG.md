@@ -14,7 +14,7 @@ Rules for agents:
 ## [Unreleased]
 
 ### Changed
-- Translation catalogs are revalidated at most every `CACHE_REVALIDATE_SECONDS` seconds (default `60`, `3600` in production) through `CatalogStore`, removing about 250 ms of per-request filesystem checks on bind-mounted setups.
+- Translation catalogs are revalidated at most every `CACHE_REVALIDATE_SECONDS` seconds (default `60`, `3600` in production) through `RevalidatingStore`, removing about 250 ms of per-request filesystem checks on bind-mounted setups. Twig templates use the same window through `CachedTemplateLoader`, so editing a template can take up to that long to show unless `bin/console optimize:clear` runs.
 
 ## [2.4.1] - 2026-10-31
 

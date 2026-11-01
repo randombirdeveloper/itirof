@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\I18n;
 
+use App\Cache\RevalidatingStore;
 use App\Config\ConfigRepository;
 use App\Config\FileConfig;
 use App\Config\FileLoader;
@@ -24,7 +25,7 @@ final class Translator implements TranslatorInterface
     private Locale $currentLocale;
     private array $namespaces = [];
     private array $catalogCache = [];
-    private ?CatalogStore $store = null;
+    private ?RevalidatingStore $store = null;
 
     public function __construct(
         private readonly ConfigInterface $config = new ConfigRepository(),
@@ -199,7 +200,7 @@ final class Translator implements TranslatorInterface
         return $this->catalogCache[$cacheKey] = $merged;
     }
 
-    private function diskStore(): ?CatalogStore
+    private function diskStore(): ?RevalidatingStore
     {
         if ($this->store !== null) {
             return $this->store;
@@ -209,7 +210,7 @@ final class Translator implements TranslatorInterface
             && $this->fileConfig->root() === FileConfig::rootPath();
 
         return $useDisk
-            ? $this->store = new CatalogStore($this->fileConfig, $this->config->getInt(ConfigKey::CACHE_REVALIDATE_SECONDS, 60))
+            ? $this->store = new RevalidatingStore($this->fileConfig, FileConfig::CACHE_FILE_I18N, $this->config->getInt(ConfigKey::CACHE_REVALIDATE_SECONDS, 60))
             : null;
     }
     private function flattenEntries(array $entries, string $prefix, string $fileGroup, array &$merged, string $namespace = ''): void

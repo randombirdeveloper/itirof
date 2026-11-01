@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\View;
 
+use App\Cache\RevalidatingStore;
 use App\Config\ConfigRepository;
 use App\Config\FileConfig;
 use App\Contracts\ConfigInterface;
@@ -29,7 +30,6 @@ use Closure;
 use DateTimeInterface;
 use Psr\Http\Message\ResponseInterface;
 use Twig\Environment;
-use Twig\Loader\FilesystemLoader;
 use Twig\Markup;
 use Twig\TwigFunction;
 
@@ -186,42 +186,8 @@ final class TwigRenderer implements ViewRendererInterface
         $useDisk = $this->config->environment() !== AppEnv::TESTING && $this->fileConfig->root() === FileConfig::rootPath();
         $mapFile = $useDisk ? $this->fileConfig->path(FileConfig::STORAGE_CACHE, 'twig_map.json') : '';
         $pathKey = hash('sha256', implode('|', $validPaths));
-        $loader = new class ($validPaths, $mapFile, $pathKey) extends FilesystemLoader {
-            private array $map = [];
-            private bool $dirty = false;
-
-            public function __construct(array $paths, private readonly string $mapFile, private readonly string $pathKey)
-            {
-                parent::__construct([], FileConfig::rootPath());
-                $this->paths[self::MAIN_NAMESPACE] = array_values(array_filter($paths, 'is_string'));
-                if ($this->mapFile !== '' && is_file($this->mapFile) && (time() - (int) filemtime($this->mapFile)) < 3600) {
-                    $decoded = json_decode((string) file_get_contents($this->mapFile), true);
-                    $this->map = is_array($decoded) && is_array($decoded[$this->pathKey] ?? null) ? $decoded[$this->pathKey] : [];
-                }
-            }
-
-            protected function findTemplate(string $name, bool $throw = true): ?string
-            {
-                if (isset($this->map[$name]) && is_string($this->map[$name])) {
-                    return $this->map[$name];
-                }
-                $found = parent::findTemplate($name, $throw);
-                if ($found !== null && $this->mapFile !== '') {
-                    $this->map[$name] = $found;
-                    if (!$this->dirty) {
-                        $this->dirty = true;
-                        register_shutdown_function(function (): void {
-                            $decoded = is_file($this->mapFile) ? json_decode((string) file_get_contents($this->mapFile), true) : [];
-                            $all = is_array($decoded) ? $decoded : [];
-                            $all[$this->pathKey] = $this->map;
-                            file_put_contents($this->mapFile, (string) json_encode($all), LOCK_EX);
-                        });
-                    }
-                }
-
-                return $found;
-            }
-        };
+        $freshness = $useDisk ? new RevalidatingStore($this->fileConfig, FileConfig::CACHE_FILE_TWIG_FRESHNESS, $this->config->getInt(ConfigKey::CACHE_REVALIDATE_SECONDS, 60)) : null;
+        $loader = new CachedTemplateLoader($validPaths, $mapFile, $pathKey, $freshness);
         $env = new Environment($loader, [
             'autoescape' => 'html',
             'cache' => $this->fileConfig->path(FileConfig::STORAGE_CACHE, 'twig'),

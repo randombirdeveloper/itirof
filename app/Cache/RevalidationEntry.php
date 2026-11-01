@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace App\I18n;
+namespace App\Cache;
 
-final readonly class CatalogEntry
+final readonly class RevalidationEntry
 {
     public function __construct(
         public int $stamp,
