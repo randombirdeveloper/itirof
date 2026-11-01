@@ -12,6 +12,7 @@ use App\Contracts\ContainerInterface;
 use App\Contracts\ExtensionRepositoryInterface;
 use App\Contracts\PasswordResetRepositoryInterface;
 use App\Contracts\PermissionRepositoryInterface;
+use App\Contracts\RememberTokenRepositoryInterface;
 use App\Contracts\RoleRepositoryInterface;
 use App\Contracts\ServiceProviderInterface;
 use App\Contracts\SiteContextInterface;
@@ -27,6 +28,7 @@ use App\Repositories\ExtensionRepository;
 use App\Repositories\MigrationRepository;
 use App\Repositories\PasswordResetRepository;
 use App\Repositories\PermissionRepository;
+use App\Repositories\RememberTokenRepository;
 use App\Repositories\RolePermissionRepository;
 use App\Repositories\RoleRepository;
 use App\Repositories\UserRepository;
@@ -73,6 +75,9 @@ final class DatabaseServiceProvider implements ServiceProviderInterface
 
         $container->singleton(PasswordResetRepository::class);
         $container->singleton(PasswordResetRepositoryInterface::class, PasswordResetRepository::class);
+
+        $container->singleton(RememberTokenRepository::class);
+        $container->singleton(RememberTokenRepositoryInterface::class, RememberTokenRepository::class);
     }
 
     public function boot(ContainerInterface $container): void

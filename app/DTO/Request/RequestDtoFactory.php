@@ -196,7 +196,7 @@ final readonly class RequestDtoFactory
             return match ($typeName) {
                 'int' => is_numeric($value) ? (int) $value : throw new ValidationException(),
                 'float' => is_numeric($value) ? (float) $value : throw new ValidationException(),
-                'bool' => is_bool($value) ? $value : in_array(strtolower((string) (is_scalar($value) ? $value : '')), ['1', 'true'], true),
+                'bool' => is_bool($value) ? $value : in_array(strtolower((string) (is_scalar($value) ? $value : '')), ['1', 'true', 'on'], true),
                 'string' => is_scalar($value) ? (string) $value : throw new ValidationException(),
                 'array' => is_array($value) ? $value : throw new ValidationException(),
                 default => $value,

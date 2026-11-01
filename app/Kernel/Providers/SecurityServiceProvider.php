@@ -28,6 +28,7 @@ use App\Security\CspNonce;
 use App\Security\CsrfGuard;
 use App\Security\ProofOfWorkGuard;
 use App\Security\RateLimiter;
+use App\Security\RememberMeService;
 use App\Security\SessionManager;
 use App\Services\Admin\AdminAccessService;
 use App\Services\Admin\AdminAuthService;
@@ -103,6 +104,7 @@ final class SecurityServiceProvider implements ServiceProviderInterface
         $container->singleton(AuditLogger::class);
         $container->singleton(AuditLoggerInterface::class, AuditLogger::class);
 
+        $container->singleton(RememberMeService::class);
         $container->singleton(AuthService::class);
         $container->singleton(AuthServiceInterface::class, AuthService::class);
 

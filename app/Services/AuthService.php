@@ -19,6 +19,7 @@ use App\Enums\UserColumn;
 use App\Enums\UserStatus;
 use App\Exceptions\AuthenticationException;
 use App\Repositories\UserRepository;
+use App\Security\RememberMeService;
 
 final readonly class AuthService implements AuthServiceInterface
 {
@@ -36,6 +37,7 @@ final readonly class AuthService implements AuthServiceInterface
         private UserRepositoryInterface $users = new UserRepository(),
         private AuditLoggerInterface $audit = new AuditLogger(),
         private ?HookDispatcherInterface $hooks = null,
+        private RememberMeService $rememberMe = new RememberMeService(),
     ) {}
 
     public function hashPassword(string $plainPassword): string
@@ -105,6 +107,9 @@ final readonly class AuthService implements AuthServiceInterface
     {
         $userId = $this->session->get(SessionKey::USER_ID);
         $uid = is_numeric($userId) ? (int) $userId : null;
+        if ($uid !== null) {
+            $this->rememberMe->revokeAllForUser($uid);
+        }
 
         $this->session->destroy();
         $this->session->start();

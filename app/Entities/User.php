@@ -74,4 +74,9 @@ final class User extends BaseEntity
     {
         return $this->hasOne(PasswordResetToken::class, PivotColumn::USER_ID, UserColumn::ID);
     }
+
+    public function rememberTokens(): Relation
+    {
+        return $this->hasMany(UserRememberToken::class, PivotColumn::USER_ID, UserColumn::ID);
+    }
 }

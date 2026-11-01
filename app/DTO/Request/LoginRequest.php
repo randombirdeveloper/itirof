@@ -14,5 +14,6 @@ final readonly class LoginRequest
         public string $email,
         #[Rule(RuleName::MIN_LENGTH, 1), Rule(RuleName::MAX_LENGTH, 255)]
         public string $password,
+        public bool $remember = false,
     ) {}
 }

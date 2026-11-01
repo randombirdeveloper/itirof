@@ -41,7 +41,14 @@ final readonly class AuthorizationMiddleware implements MiddlewareInterface
             }
             $requiredPermission = $match?->route->permission;
             $routeName = $match?->route->routeName ?? '';
-            $isPublicAdminAuth = in_array($routeName, [RouteName::ADMIN_LOGIN->value, RouteName::ADMIN_LOGIN_ACTION->value], true);
+            $isPublicAdminAuth = in_array($routeName, [
+                RouteName::ADMIN_LOGIN->value,
+                RouteName::ADMIN_LOGIN_ACTION->value,
+                RouteName::ADMIN_FORGOT_PASSWORD->value,
+                RouteName::ADMIN_FORGOT_PASSWORD_ACTION->value,
+                RouteName::ADMIN_RESET_PASSWORD->value,
+                RouteName::ADMIN_RESET_PASSWORD_ACTION->value,
+            ], true);
             if ((!is_string($requiredPermission) || $requiredPermission === '') && $match?->route->isAdmin === true && !$isPublicAdminAuth) {
                 $requiredPermission = PermissionKey::ADMIN_ACCESS->value;
             }

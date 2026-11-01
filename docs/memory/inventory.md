@@ -42,6 +42,7 @@
 | `UserRole`, `RolePermission`, `MigrationRecord` | `TableName::{USER_ROLES,ROLE_PERMISSIONS,MIGRATIONS}` | Pivot / migration tracking entities | Direct ORM via `UserRoleRepository`, `RolePermissionRepository`, `MigrationRepository` |
 | `AuditLog` | `TableName::AUDIT_LOGS` | `user` (`belongsTo`) | Lazy or eager via `AuditLogRepository` |
 | `PasswordResetToken` | `TableName::PASSWORD_RESETS` | `user` (`belongsTo`) | Direct ORM via `PasswordResetRepository` |
+| `UserRememberToken` | `TableName::REMEMBER_TOKENS` (`user_remember_tokens`) | `user` (`belongsTo`) | Direct ORM via `RememberTokenRepository` |
 | `ExtensionRecord` | `TableName::EXTENSIONS` | — | Direct ORM via `ExtensionRepository` |
 | `ExampleItem` | `ExampleTable::ITEMS` | — | Direct ORM via `ExampleItemRepository` |
 | `AuthSetting` | `AuthTable::SETTINGS` (`au_settings`) | — | Direct ORM via `AuthSettingRepository` |

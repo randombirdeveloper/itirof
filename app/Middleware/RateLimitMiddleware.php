@@ -26,6 +26,8 @@ final readonly class RateLimitMiddleware implements MiddlewareInterface
         RouteName::AUTH_REGISTER->value,
         RouteName::AUTH_LOGOUT->value,
         RouteName::ADMIN_LOGIN_ACTION->value,
+        RouteName::ADMIN_FORGOT_PASSWORD_ACTION->value,
+        RouteName::ADMIN_RESET_PASSWORD_ACTION->value,
     ];
 
     public function __construct(

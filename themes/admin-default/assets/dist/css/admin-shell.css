@@ -235,6 +235,27 @@
   gap: 16px;
 }
 
+.admin-auth-options {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 0.85rem;
+}
+
+.admin-auth-forgot-link {
+  color: var(--color-primary);
+  text-decoration: none;
+  font-weight: 500;
+  transition: opacity 0.15s ease;
+}
+
+.admin-auth-forgot-link:hover {
+  text-decoration: underline;
+  opacity: 0.85;
+}
+
 .admin-auth-submit .btn {
   width: 100%;
   justify-content: center;

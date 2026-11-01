@@ -119,6 +119,10 @@ final class HttpServiceProvider implements ServiceProviderInterface
         $routes = [
             [RouteName::ADMIN_LOGIN, HttpMethod::GET, LangKey::ROUTE_ADMIN_LOGIN, AdminAuthController::class, 'showLogin', null, AdminPageName::LOGIN->value, []],
             [RouteName::ADMIN_LOGIN_ACTION, HttpMethod::POST, LangKey::ROUTE_ADMIN_LOGIN_ACTION, AdminAuthController::class, 'login', null, AdminPageName::LOGIN->value, []],
+            [RouteName::ADMIN_FORGOT_PASSWORD, HttpMethod::GET, LangKey::ROUTE_ADMIN_FORGOT_PASSWORD, AdminAuthController::class, 'showForgotPassword', null, AdminPageName::LOGIN->value, []],
+            [RouteName::ADMIN_FORGOT_PASSWORD_ACTION, HttpMethod::POST, LangKey::ROUTE_ADMIN_FORGOT_PASSWORD_ACTION, AdminAuthController::class, 'requestPasswordReset', null, AdminPageName::LOGIN->value, []],
+            [RouteName::ADMIN_RESET_PASSWORD, HttpMethod::GET, LangKey::ROUTE_ADMIN_RESET_PASSWORD, AdminAuthController::class, 'showResetPassword', null, AdminPageName::LOGIN->value, []],
+            [RouteName::ADMIN_RESET_PASSWORD_ACTION, HttpMethod::POST, LangKey::ROUTE_ADMIN_RESET_PASSWORD_ACTION, AdminAuthController::class, 'confirmPasswordReset', null, AdminPageName::LOGIN->value, []],
             [RouteName::ADMIN_LOGOUT, HttpMethod::POST, LangKey::ROUTE_ADMIN_LOGOUT, AdminAuthController::class, 'logout', PermissionKey::ADMIN_ACCESS->value, AdminPageName::LOGIN->value, []],
             [RouteName::ADMIN_SESSION_PING, HttpMethod::GET, LangKey::ROUTE_ADMIN_SESSION_PING, AdminAuthController::class, 'ping', PermissionKey::ADMIN_ACCESS->value, AdminPageName::DASHBOARD->value, []],
             [RouteName::ADMIN_DASHBOARD, HttpMethod::GET, LangKey::ROUTE_ADMIN_DASHBOARD, AdminDashboardController::class, 'index', PermissionKey::ADMIN_ACCESS->value, AdminPageName::DASHBOARD->value, []],

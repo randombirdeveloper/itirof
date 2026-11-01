@@ -13,6 +13,7 @@ use App\Contracts\HookDispatcherInterface;
 use App\Contracts\RouterInterface;
 use App\Contracts\SessionInterface;
 use App\Contracts\TranslatorInterface;
+use App\Contracts\UserRepositoryInterface;
 use App\DTO\Request\LoginRequest;
 use App\DTO\Response\AdminSessionPingResponse;
 use App\DTO\Response\AuthStatusResponse;
@@ -26,9 +27,12 @@ use App\Enums\PermissionKey;
 use App\Enums\RouteName;
 use App\Enums\SessionKey;
 use App\Exceptions\AuthorizationException;
+use App\Exceptions\ValidationException;
 use App\Http\Routing\Router;
 use App\I18n\Translator;
 use App\Mappers\UserMapper;
+use App\Repositories\UserRepository;
+use App\Services\PasswordResetService;
 
 final readonly class AdminAuthService
 {
@@ -42,6 +46,8 @@ final readonly class AdminAuthService
         private ?SessionInterface $session = null,
         private ?CsrfGuardInterface $csrf = null,
         private ConfigInterface $config = new ConfigRepository(),
+        private ?PasswordResetService $passwordResets = null,
+        private UserRepositoryInterface $users = new UserRepository(),
     ) {}
 
     public function isAuthenticatedAdmin(): bool
@@ -65,6 +71,9 @@ final readonly class AdminAuthService
         $homeUrl = isset($routes[RouteName::HOME->value])
             ? $this->router->url(RouteName::HOME, [], $locale)
             : '/' . $locale->value;
+        $forgotPasswordUrl = isset($routes[RouteName::ADMIN_FORGOT_PASSWORD->value])
+            ? $this->router->url(RouteName::ADMIN_FORGOT_PASSWORD, [], $locale)
+            : '/' . $locale->value . '/admin/forgot-password';
 
         return [
             'page_name' => AdminPageName::LOGIN->value,
@@ -72,6 +81,7 @@ final readonly class AdminAuthService
             'page_subtitle' => $this->translator->get(LangKey::ADMIN_LOGIN_SUBTITLE),
             'login_badge' => $this->translator->get(LangKey::ADMIN_LOGIN_BADGE),
             'login_action_url' => $loginActionUrl,
+            'forgot_password_url' => $forgotPasswordUrl,
             'home_url' => $homeUrl,
             'switch_locale_url' => $switchLocaleUrl,
             'switch_locale_label' => strtoupper($otherLocale->value),
@@ -122,5 +132,102 @@ final readonly class AdminAuthService
             remainingSeconds: $idleTtl,
             csrfToken: $token,
         );
+    }
+
+    public function forgotPasswordViewData(Locale $locale, ?string $errorMessage = null, ?string $infoMessage = null, ?string $devLink = null): array
+    {
+        $routes = $this->router->routes();
+        $otherLocale = $locale === Locale::EN ? Locale::TR : Locale::EN;
+        $actionUrl = isset($routes[RouteName::ADMIN_FORGOT_PASSWORD_ACTION->value])
+            ? $this->router->url(RouteName::ADMIN_FORGOT_PASSWORD_ACTION, [], $locale)
+            : '/' . $locale->value . '/admin/forgot-password/submit';
+        $loginUrl = isset($routes[RouteName::ADMIN_LOGIN->value])
+            ? $this->router->url(RouteName::ADMIN_LOGIN, [], $locale)
+            : '/' . $locale->value . '/admin/sign-in';
+        $homeUrl = isset($routes[RouteName::HOME->value])
+            ? $this->router->url(RouteName::HOME, [], $locale)
+            : '/' . $locale->value;
+        $switchLocaleUrl = isset($routes[RouteName::ADMIN_FORGOT_PASSWORD->value])
+            ? $this->router->url(RouteName::ADMIN_FORGOT_PASSWORD, [], $otherLocale)
+            : null;
+
+        return [
+            'page_name' => AdminPageName::LOGIN->value,
+            'page_title' => $this->translator->get(LangKey::ADMIN_FORGOT_PASSWORD_TITLE),
+            'page_subtitle' => $this->translator->get(LangKey::ADMIN_FORGOT_PASSWORD_SUBTITLE),
+            'login_badge' => $this->translator->get(LangKey::ADMIN_LOGIN_BADGE),
+            'action_url' => $actionUrl,
+            'login_url' => $loginUrl,
+            'home_url' => $homeUrl,
+            'switch_locale_url' => $switchLocaleUrl,
+            'switch_locale_label' => strtoupper($otherLocale->value),
+            'error_message' => $errorMessage,
+            'info_message' => $infoMessage,
+            'dev_link' => $devLink,
+        ];
+    }
+
+    public function resetPasswordViewData(Locale $locale, string $token, ?string $errorMessage = null): array
+    {
+        $routes = $this->router->routes();
+        $otherLocale = $locale === Locale::EN ? Locale::TR : Locale::EN;
+        $actionUrl = isset($routes[RouteName::ADMIN_RESET_PASSWORD_ACTION->value])
+            ? $this->router->url(RouteName::ADMIN_RESET_PASSWORD_ACTION, [], $locale)
+            : '/' . $locale->value . '/admin/reset-password/submit';
+        $loginUrl = isset($routes[RouteName::ADMIN_LOGIN->value])
+            ? $this->router->url(RouteName::ADMIN_LOGIN, [], $locale)
+            : '/' . $locale->value . '/admin/sign-in';
+        $homeUrl = isset($routes[RouteName::HOME->value])
+            ? $this->router->url(RouteName::HOME, [], $locale)
+            : '/' . $locale->value;
+        $switchLocaleUrl = isset($routes[RouteName::ADMIN_RESET_PASSWORD->value])
+            ? $this->router->url(RouteName::ADMIN_RESET_PASSWORD, ['token' => $token], $otherLocale)
+            : null;
+
+        return [
+            'page_name' => AdminPageName::LOGIN->value,
+            'page_title' => $this->translator->get(LangKey::ADMIN_RESET_PASSWORD_TITLE),
+            'page_subtitle' => $this->translator->get(LangKey::ADMIN_RESET_PASSWORD_SUBTITLE),
+            'login_badge' => $this->translator->get(LangKey::ADMIN_LOGIN_BADGE),
+            'action_url' => $actionUrl,
+            'token' => $token,
+            'login_url' => $loginUrl,
+            'home_url' => $homeUrl,
+            'switch_locale_url' => $switchLocaleUrl,
+            'switch_locale_label' => strtoupper($otherLocale->value),
+            'error_message' => $errorMessage,
+        ];
+    }
+
+    public function requestPasswordReset(string $email, ?string $ip = null): ?string
+    {
+        $normalizedEmail = strtolower(trim($email));
+        $user = $this->users->findByEmail($normalizedEmail);
+        if ($user === null || $user->id() === null) {
+            return null;
+        }
+
+        if (!$this->authorizer->can($user->id(), PermissionKey::ADMIN_ACCESS)) {
+            return null;
+        }
+
+        if ($this->passwordResets === null) {
+            return null;
+        }
+
+        return $this->passwordResets->issueToken($normalizedEmail, 1800, $ip);
+    }
+
+    public function confirmPasswordReset(string $token, string $password, string $confirmPassword, ?string $ip = null): void
+    {
+        if ($password !== $confirmPassword) {
+            throw new ValidationException(['password' => [$this->translator->get(LangKey::ADMIN_RESET_PASSWORD_MISMATCH)]]);
+        }
+
+        if ($this->passwordResets === null) {
+            throw new ValidationException(['password' => [$this->translator->get(LangKey::ERROR_INTERNAL)]]);
+        }
+
+        $this->passwordResets->resetPassword($token, $password, $ip);
     }
 }

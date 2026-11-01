@@ -17,6 +17,7 @@ enum TableName: string
     case MIGRATIONS = 'migrations';
     case QUEUE_JOBS = 'queue_jobs';
     case FAILED_JOBS = 'failed_jobs';
+    case REMEMBER_TOKENS = 'user_remember_tokens';
 
     public function label(): string
     {

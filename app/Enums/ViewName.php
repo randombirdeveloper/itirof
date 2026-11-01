@@ -19,6 +19,8 @@ enum ViewName: string
     case ADMIN_LOGIN_CARD = 'components/admin/login-card.twig';
     case ADMIN_SIDEBAR = 'components/admin/sidebar.twig';
     case ADMIN_LOGIN = 'admin/login.twig';
+    case ADMIN_FORGOT_PASSWORD = 'admin/forgot_password.twig';
+    case ADMIN_RESET_PASSWORD = 'admin/reset_password.twig';
     case ADMIN_DASHBOARD = 'admin/dashboard.twig';
     case ADMIN_EXTENSIONS = 'admin/extensions.twig';
     case ADMIN_THEMES = 'admin/themes.twig';

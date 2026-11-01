@@ -41,6 +41,16 @@
                 label: t('common.admin.login_password'),
                 required: true
             }) }}
+            <div class="admin-auth-options">
+                {{ ui_checkbox({
+                    name: 'remember',
+                    value: '1',
+                    label: t('common.auth.remember_me')
+                }) }}
+                <a href="{{ forgot_password_url|default(route('admin.forgot_password')) }}" class="admin-auth-forgot-link">
+                    {{ t('common.admin.forgot_password') }}
+                </a>
+            </div>
             <div class="admin-auth-submit">
                 {{ ui_button({
                     type: 'submit',

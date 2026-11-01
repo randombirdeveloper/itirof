@@ -14,6 +14,7 @@ use App\Enums\HttpStatus;
 use App\Enums\Locale;
 use App\Enums\RouteName;
 use App\Http\JsonResponder;
+use App\Security\RememberMeService;
 use Extensions\Auth\DTO\Request\PasswordResetConfirmRequest;
 use Extensions\Auth\DTO\Request\PasswordResetLinkRequest;
 use Extensions\Auth\DTO\Request\UpdateAuthSettingsRequest;
@@ -35,6 +36,7 @@ final readonly class AuthPortalController
         private ?RouterInterface $router = null,
         private JsonResponder $responder = new JsonResponder(),
         private ?SessionInterface $session = null,
+        private RememberMeService $rememberMe = new RememberMeService(),
     ) {}
 
     public function showLogin(): ResponseInterface
@@ -53,12 +55,13 @@ final readonly class AuthPortalController
         );
     }
 
-    public function showForgotPassword(): ResponseInterface
+    public function showForgotPassword(?ServerRequestInterface $httpRequest = null): ResponseInterface
     {
-        return $this->view->renderResponse(
-            AuthView::FORGOT->value,
-            $this->sharedViewData($this->translator->get(AuthLang::PAGE_FORGOT_TITLE->value), AuthRoute::FORGOT_PAGE->value),
-        );
+        $token = is_string($httpRequest?->getQueryParams()['token'] ?? null) ? trim($httpRequest->getQueryParams()['token']) : '';
+        $data = $this->sharedViewData($this->translator->get(AuthLang::PAGE_FORGOT_TITLE->value), AuthRoute::FORGOT_PAGE->value);
+        $data['token'] = $token;
+
+        return $this->view->renderResponse(AuthView::FORGOT->value, $data);
     }
 
     public function adminIndex(): ResponseInterface
@@ -142,41 +145,42 @@ final readonly class AuthPortalController
     {
         $payload = $this->portal->login($request, $this->clientIp($httpRequest));
         $message = $this->translator->get(AuthLang::MSG_LOGGED_IN->value);
-        $dto = new AuthPortalResponse(
-            action: 'auth.login',
-            message: $message,
-            payload: $payload,
-        );
+        $dto = new AuthPortalResponse(action: 'auth.login', message: $message, payload: $payload);
         $homeUrl = $this->url(RouteName::HOME->value);
+        $target = $homeUrl !== '' ? $homeUrl : $this->url(AuthRoute::LOGIN_PAGE->value);
 
-        return $this->responder->respondOrRedirect(
-            $httpRequest,
-            $dto,
-            HttpStatus::OK,
-            $homeUrl !== '' ? $homeUrl : $this->url(AuthRoute::LOGIN_PAGE->value),
-            $this->session,
-            $message,
-        );
+        $response = $this->responder->respondOrRedirect($httpRequest, $dto, HttpStatus::OK, $target, $this->session, $message);
+        $userPayload = is_array($payload['user'] ?? null) ? $payload['user'] : [];
+        $userId = $userPayload['id'] ?? ($payload['id'] ?? null);
+        if ($request->remember && is_numeric($userId)) {
+            $server = $httpRequest->getServerParams();
+            $ua = is_string($server['HTTP_USER_AGENT'] ?? null) ? $server['HTTP_USER_AGENT'] : null;
+            $token = $this->rememberMe->createToken((int) $userId, $this->clientIp($httpRequest), $ua);
+            $isHttps = $httpRequest->getUri()->getScheme() === 'https'
+                || strtolower(trim($httpRequest->getHeaderLine('X-Forwarded-Proto'))) === 'https';
+            $response = $response->withAddedHeader('Set-Cookie', $this->rememberMe->cookieHeader($token, $isHttps));
+        }
+
+        return $response;
     }
 
     public function logout(ServerRequestInterface $httpRequest): ResponseInterface
     {
+        $cookies = $httpRequest->getCookieParams();
+        $rememberCookie = $cookies[RememberMeService::COOKIE_NAME] ?? null;
+        if (is_string($rememberCookie) && $rememberCookie !== '') {
+            $this->rememberMe->revoke($rememberCookie);
+        }
+
         $payload = $this->portal->logout($this->clientIp($httpRequest));
         $message = $this->translator->get(AuthLang::MSG_LOGGED_OUT->value);
-        $dto = new AuthPortalResponse(
-            action: 'auth.logout',
-            message: $message,
-            payload: $payload,
-        );
+        $dto = new AuthPortalResponse(action: 'auth.logout', message: $message, payload: $payload);
+        $response = $this->responder->respondOrRedirect($httpRequest, $dto, HttpStatus::OK, $this->url(AuthRoute::LOGIN_PAGE->value), $this->session, $message);
 
-        return $this->responder->respondOrRedirect(
-            $httpRequest,
-            $dto,
-            HttpStatus::OK,
-            $this->url(AuthRoute::LOGIN_PAGE->value),
-            $this->session,
-            $message,
-        );
+        $isHttps = $httpRequest->getUri()->getScheme() === 'https'
+            || strtolower(trim($httpRequest->getHeaderLine('X-Forwarded-Proto'))) === 'https';
+
+        return $response->withAddedHeader('Set-Cookie', $this->rememberMe->clearCookieHeader($isHttps));
     }
 
     public function requestPasswordReset(PasswordResetLinkRequest $request, ServerRequestInterface $httpRequest): ResponseInterface

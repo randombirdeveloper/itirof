@@ -128,7 +128,10 @@ final readonly class ErrorHandlingMiddleware implements MiddlewareInterface
             }
         }
         if ($isAdminPath && isset($routes[RouteName::ADMIN_LOGIN->value])) {
-            $loginUrl = $this->router->url(RouteName::ADMIN_LOGIN, [], $locale);
+            $baseLoginUrl = $this->router->url(RouteName::ADMIN_LOGIN, [], $locale);
+            $loginUrl = (!str_contains($requestPath, 'sign-in') && !str_contains($requestPath, 'oturum-ac'))
+                ? $baseLoginUrl . '?redirect=' . urlencode($requestPath)
+                : $baseLoginUrl;
         } elseif ($publicLoginRoute !== null) {
             $loginUrl = $this->router->url($publicLoginRoute, [], $locale);
         } elseif (isset($routes[RouteName::ADMIN_LOGIN->value])) {

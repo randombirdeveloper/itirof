@@ -43,6 +43,10 @@ enum RouteName: string
     case ADMIN_LOGIN_ACTION = 'admin.login.action';
     case ADMIN_LOGOUT = 'admin.logout';
     case ADMIN_SESSION_PING = 'admin.session.ping';
+    case ADMIN_FORGOT_PASSWORD = 'admin.forgot_password';
+    case ADMIN_FORGOT_PASSWORD_ACTION = 'admin.forgot_password.action';
+    case ADMIN_RESET_PASSWORD = 'admin.reset_password';
+    case ADMIN_RESET_PASSWORD_ACTION = 'admin.reset_password.action';
 
     public function slugKey(): LangKey
     {
@@ -84,6 +88,10 @@ enum RouteName: string
             self::ADMIN_LOGIN_ACTION => LangKey::ROUTE_ADMIN_LOGIN_ACTION,
             self::ADMIN_LOGOUT => LangKey::ROUTE_ADMIN_LOGOUT,
             self::ADMIN_SESSION_PING => LangKey::ROUTE_ADMIN_SESSION_PING,
+            self::ADMIN_FORGOT_PASSWORD => LangKey::ROUTE_ADMIN_FORGOT_PASSWORD,
+            self::ADMIN_FORGOT_PASSWORD_ACTION => LangKey::ROUTE_ADMIN_FORGOT_PASSWORD_ACTION,
+            self::ADMIN_RESET_PASSWORD => LangKey::ROUTE_ADMIN_RESET_PASSWORD,
+            self::ADMIN_RESET_PASSWORD_ACTION => LangKey::ROUTE_ADMIN_RESET_PASSWORD_ACTION,
         };
     }
 
