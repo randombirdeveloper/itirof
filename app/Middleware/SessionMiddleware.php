@@ -5,10 +5,7 @@ declare(strict_types=1);
 namespace App\Middleware;
 
 use App\Attributes\MiddlewareMeta;
-use App\Config\ConfigRepository;
-use App\Contracts\ConfigInterface;
 use App\Contracts\SessionInterface;
-use App\Enums\Environment;
 use App\Enums\MiddlewareGroup;
 use App\Enums\MiddlewareName;
 use App\Enums\SessionKey;
@@ -22,7 +19,6 @@ final readonly class SessionMiddleware implements MiddlewareInterface
 {
     public function __construct(
         private SessionInterface $session,
-        private ConfigInterface $config = new ConfigRepository(),
     ) {}
 
     public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
@@ -49,13 +45,23 @@ final readonly class SessionMiddleware implements MiddlewareInterface
             return $response;
         }
 
-        if ($incomingId !== null && $incomingId === $this->session->id()) {
+        $now = time();
+        $lastCookieTime = $this->session->get('_last_cookie_ts');
+        $isNewSession = $incomingId === null || $incomingId !== $this->session->id();
+        $shouldSlideCookie = is_numeric($userId)
+            && (!is_numeric($lastCookieTime) || ($now - (int) $lastCookieTime) >= 300);
+
+        if (!$isNewSession && !$shouldSlideCookie) {
             return $response;
         }
 
-        $isSecure = $this->config->environment() === Environment::PRODUCTION
-            || $request->getUri()->getScheme() === 'https';
+        if (is_numeric($userId)) {
+            $this->session->set('_last_cookie_ts', $now);
+        }
 
-        return $response->withAddedHeader('Set-Cookie', $this->session->cookieHeader($isSecure));
+        $isHttps = $request->getUri()->getScheme() === 'https'
+            || strtolower(trim($request->getHeaderLine('X-Forwarded-Proto'))) === 'https';
+
+        return $response->withAddedHeader('Set-Cookie', $this->session->cookieHeader($isHttps));
     }
 }

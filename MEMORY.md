@@ -3,8 +3,8 @@
 > Read this file first on every command. Update it after every command. Detailed split sections live in `docs/memory/inventory.md`, `docs/memory/testing.md`, and `docs/memory/decisions.md`.
 
 - **Last updated:** 2026-11-01
-- **Current roadmap phase:** Phase 127 complete (`v2.4.5` — Admin Panel Dropdown Bugfix, Accordion Closed-by-Default State, Left Alignment Normalization, and Dashboard Metric Cache Optimization); Phase 126 complete
-- **Last commit:** `a9ea513`
+- **Current roadmap phase:** Phase 128 (`v2.4.6` — Admin Login & Session Stabilization); Phase 127 complete
+- **Last commit:** `f73e846`
 
 ## 1. Project Summary
 
@@ -16,7 +16,7 @@ Domain-agnostic PHP platform (`itirof/itirof`, root namespace `App\`). No fixed 
 |---|---|---|
 | PHP / MariaDB / Redis | PHP `8.5.11` CLI (`8.4.1-fpm-alpine3.20`), MariaDB `11.4.4`, Redis `7.4.1` | Strict PSR-4 (`App\`) + dynamic `Extensions\*` |
 | Twig / Composer | Twig `v3.30.0` (autoescape on), Composer `2.10.3` | Zero inline styles/scripts (`data-*` only) |
-| QA Suite | PHPUnit `12.5.40` (`223` tests, `894,437` assertions), PHPStan `2.3.1` (`level: max`, 0 errors), PHP-CS-Fixer `v3.75.0` (`@PER-CS2.0`) | Zero errors, zero warnings, zero comments |
+| QA Suite | PHPUnit `12.5.40` (`224` tests, `894,451` assertions), PHPStan `2.3.1` (`level: max`, 0 errors), PHP-CS-Fixer `v3.75.0` (`@PER-CS2.0`) | Zero errors, zero warnings, zero comments |
 
 ## 3. Directory Map
 
@@ -142,3 +142,4 @@ See [`docs/memory/decisions.md`](docs/memory/decisions.md) and [`docs/memory/tes
 | 2026-11-01 | Localize confession extension admin sidebar navigation item & dashboard widget label (`ConfessionLang::ADMIN_NAV_LABEL`, `ext.confession.admin.nav_label`: `Confessions` in EN, `İtiraflar` in TR) | `extensions/confession/src/Enums/ConfessionLang.php`, `extensions/confession/src/ConfessionProvider.php`, `extensions/confession/resources/lang/{en,tr}/ext.php`, `extensions/confession/tests/Feature/ConfessionAdminAndModerationFeatureTest.php`, `tests/Feature/Admin/AdminUxAndMultilingualOverhaulFeatureTest.php`, `MEMORY.md` | `15f5a9e` |
 | 2026-11-01 | Phase 126 (`v2.4.4`): Admin UX Overhaul, Topbar User Dropdown Menu, Accordion Sidebar Navigation, and Core Site Settings Page (`/admin/settings`, `SiteSettingService`, `UpdateSiteSettingsRequest`, `AdminSettingsController`, `AdminSettingsFeatureTest`, Identity, Appearance, Multilingual Toggles, and Demo Mode) | `app/*`, `config/*`, `resources/*`, `themes/{default,admin-default,admin-ocean}/*`, `tests/*`, `MEMORY.md` | `16e8379`..`a9ea513` |
 | 2026-11-01 | Phase 127 (`v2.4.5`): Admin Panel UX Bugfix & Performance Optimization — Fix topbar user dropdown and sidebar group accordion toggle reliability (`AdminSidebar.js`, `admin-components.css`, `admin-sidebar.css`), enforce closed/collapsed default accordion state on load (`sidebar-group.twig`), normalize strict left-alignment across all dropdown menus, list items, headers and form action buttons (`.admin-dropdown-menu`, `.admin-dropdown-link`, `.admin-logout-action`, `.admin-sidebar-group-toggle`), and eliminate MariaDB query storm on dashboard load via 60s cache memoization of `$stats` and `$widgets` (`AdminDashboardService::resolveStats()`, `resolveExtensionWidgets()`, `docker/php/php.dev.ini`) | `app/Services/Admin/AdminDashboardService.php`, `themes/admin-default/assets/dist/css/{admin-sidebar,admin-components}.css`, `themes/admin-default/assets/dist/modules/AdminSidebar.js`, `themes/admin-default/views/components/admin/sidebar-group.twig`, `resources/views/components/admin/sidebar-group.twig`, `public/assets/dist/*`, `docker/php/php.dev.ini`, `MEMORY.md` | `546b099` |
+| 2026-11-01 | Phase 128 (`v2.4.6`): Admin Panel Login & Session Stabilization — Configurable session TTL defaults (12h-24h session, 4h-12h idle), active session sliding cookie refresh in `SessionMiddleware` (refreshes browser cookie Max-Age every 5 minutes during active usage), HTTPS/HTTP scheme cookie security auto-detection (no invalid `__Host-` on plain HTTP), admin session keepalive heartbeat endpoint (`/admin/session/ping`, `AdminSessionPingResponse`), `SessionGuard.js` active background keep-alive ping and CSRF token sync, and `AdminSessionStabilizationFeatureTest` | `app/*`, `config/app.php`, `resources/lang/{en,tr}/routes.php`, `themes/admin-default/*`, `public/assets/dist/*`, `tests/Feature/Admin/AdminSessionStabilizationFeatureTest.php`, `MEMORY.md` | `pending` |

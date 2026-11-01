@@ -50,8 +50,8 @@ return [
     ConfigKey::SECURITY_TRUSTED_PROXIES->value => array_values(array_filter(array_map('trim', explode(',', $env->get('SECURITY_TRUSTED_PROXIES', ''))))),
     ConfigKey::SECURITY_RATE_LIMIT->value => 60,
     ConfigKey::SECURITY_AUTH_RATE_LIMIT->value => 5,
-    ConfigKey::SECURITY_SESSION_TTL->value => 7200,
-    ConfigKey::SECURITY_SESSION_IDLE_TTL->value => 1800,
+    ConfigKey::SECURITY_SESSION_TTL->value => max(7200, (int) $env->get('SESSION_TTL', $isProduction ? '43200' : '86400')),
+    ConfigKey::SECURITY_SESSION_IDLE_TTL->value => max(1800, (int) $env->get('SESSION_IDLE_TTL', $isProduction ? '14400' : '43200')),
     ConfigKey::VIEW_ACTIVE_THEME->value => $env->get('VIEW_ACTIVE_THEME', 'default'),
     ConfigKey::VIEW_ADMIN_THEME->value => $env->get('VIEW_ADMIN_THEME', 'admin-default'),
     ConfigKey::VIEW_THEME_DEFAULTS->value => [

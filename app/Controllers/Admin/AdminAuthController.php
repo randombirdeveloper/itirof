@@ -10,9 +10,11 @@ use App\Contracts\TranslatorInterface;
 use App\Contracts\ViewRendererInterface;
 use App\DTO\Request\LoginRequest;
 use App\Enums\HttpStatus;
+use App\Enums\LangKey;
 use App\Enums\Locale;
 use App\Enums\RouteName;
 use App\Enums\ViewName;
+use App\Exceptions\AuthenticationException;
 use App\Http\JsonResponder;
 use App\Http\Message\Response;
 use App\Http\Routing\Router;
@@ -76,6 +78,17 @@ final readonly class AdminAuthController
 
             return new Response(HttpStatus::FOUND->value, ['Location' => $target]);
         }
+
+        return $this->responder->respond($responseDto, HttpStatus::OK);
+    }
+
+    public function ping(ServerRequestInterface $request): ResponseInterface
+    {
+        if (!$this->authService->isAuthenticatedAdmin()) {
+            throw new AuthenticationException(LangKey::ERROR_UNAUTHORIZED);
+        }
+
+        $responseDto = $this->authService->pingSession();
 
         return $this->responder->respond($responseDto, HttpStatus::OK);
     }

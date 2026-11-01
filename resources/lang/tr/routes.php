@@ -31,6 +31,7 @@ return [
     'routes.admin.login' => 'oturum-ac',
     'routes.admin.login.action' => 'oturum-ac/onay',
     'routes.admin.logout' => 'oturum-kapat',
+    'routes.admin.session_ping' => 'oturum/ping',
     'routes.about' => 'hakkimizda',
     'routes.health' => 'saglik',
     'routes.install' => 'kurulum',

@@ -31,6 +31,7 @@ return [
     'routes.admin.login' => 'sign-in',
     'routes.admin.login.action' => 'sign-in/submit',
     'routes.admin.logout' => 'sign-out',
+    'routes.admin.session_ping' => 'session/ping',
     'routes.about' => 'about',
     'routes.health' => 'health',
     'routes.install' => 'install',

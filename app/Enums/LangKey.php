@@ -187,6 +187,7 @@ enum LangKey: string
     case ROUTE_ADMIN_LOGIN = 'routes.admin.login';
     case ROUTE_ADMIN_LOGIN_ACTION = 'routes.admin.login.action';
     case ROUTE_ADMIN_LOGOUT = 'routes.admin.logout';
+    case ROUTE_ADMIN_SESSION_PING = 'routes.admin.session_ping';
     case ROUTE_ABOUT = 'routes.about';
     case ROUTE_HEALTH = 'routes.health';
     case ROUTE_INSTALL = 'routes.install';

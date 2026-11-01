@@ -42,6 +42,7 @@ enum RouteName: string
     case ADMIN_LOGIN = 'admin.login';
     case ADMIN_LOGIN_ACTION = 'admin.login.action';
     case ADMIN_LOGOUT = 'admin.logout';
+    case ADMIN_SESSION_PING = 'admin.session.ping';
 
     public function slugKey(): LangKey
     {
@@ -82,6 +83,7 @@ enum RouteName: string
             self::ADMIN_LOGIN => LangKey::ROUTE_ADMIN_LOGIN,
             self::ADMIN_LOGIN_ACTION => LangKey::ROUTE_ADMIN_LOGIN_ACTION,
             self::ADMIN_LOGOUT => LangKey::ROUTE_ADMIN_LOGOUT,
+            self::ADMIN_SESSION_PING => LangKey::ROUTE_ADMIN_SESSION_PING,
         };
     }
 

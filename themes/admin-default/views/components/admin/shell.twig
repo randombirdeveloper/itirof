@@ -4,6 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta name="admin-session-ping-url" content="{{ route('admin.session.ping') }}">
     <title>{% block title %}{{ page_title|default(t('common.admin.title')) }} - {{ t('theme.shell.brand_name') }}{% endblock %}</title>
     {{ asset_styles(csp_nonce|default(null)) }}
     {{ hook('head.end', {nonce: csp_nonce|default(null)}) }}
@@ -11,6 +12,7 @@
 <body class="theme-default theme-admin" data-module="DialogModal" data-open-class="is-open">
     {{ hook('body.start') }}
     <div class="admin-shell" data-module="AdminSidebar" data-sidebar-state="{{ sidebar_state|default('expanded') }}" data-admin-active-page="{{ page_name|default('') }}">
+        <div data-module="SessionGuard" hidden></div>
         {% include 'components/admin/topbar.twig' %}
         <div class="admin-workspace">
             <div class="admin-sidebar-backdrop" data-sidebar-backdrop></div>

@@ -120,6 +120,7 @@ final class HttpServiceProvider implements ServiceProviderInterface
             [RouteName::ADMIN_LOGIN, HttpMethod::GET, LangKey::ROUTE_ADMIN_LOGIN, AdminAuthController::class, 'showLogin', null, AdminPageName::LOGIN->value, []],
             [RouteName::ADMIN_LOGIN_ACTION, HttpMethod::POST, LangKey::ROUTE_ADMIN_LOGIN_ACTION, AdminAuthController::class, 'login', null, AdminPageName::LOGIN->value, []],
             [RouteName::ADMIN_LOGOUT, HttpMethod::POST, LangKey::ROUTE_ADMIN_LOGOUT, AdminAuthController::class, 'logout', PermissionKey::ADMIN_ACCESS->value, AdminPageName::LOGIN->value, []],
+            [RouteName::ADMIN_SESSION_PING, HttpMethod::GET, LangKey::ROUTE_ADMIN_SESSION_PING, AdminAuthController::class, 'ping', PermissionKey::ADMIN_ACCESS->value, AdminPageName::DASHBOARD->value, []],
             [RouteName::ADMIN_DASHBOARD, HttpMethod::GET, LangKey::ROUTE_ADMIN_DASHBOARD, AdminDashboardController::class, 'index', PermissionKey::ADMIN_ACCESS->value, AdminPageName::DASHBOARD->value, []],
             [RouteName::ADMIN_EXTENSIONS, HttpMethod::GET, LangKey::ROUTE_ADMIN_EXTENSIONS, AdminExtensionController::class, 'index', PermissionKey::EXTENSION_MANAGE->value, AdminPageName::EXTENSIONS->value, []],
             [RouteName::ADMIN_EXTENSION_ACTION, HttpMethod::POST, LangKey::ROUTE_ADMIN_EXTENSION_ACTION, AdminExtensionController::class, 'action', PermissionKey::EXTENSION_MANAGE->value, AdminPageName::EXTENSIONS->value, []],

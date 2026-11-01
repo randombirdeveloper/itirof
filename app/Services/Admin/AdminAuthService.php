@@ -4,20 +4,27 @@ declare(strict_types=1);
 
 namespace App\Services\Admin;
 
+use App\Config\ConfigRepository;
 use App\Contracts\AuthorizerInterface;
 use App\Contracts\AuthServiceInterface;
+use App\Contracts\ConfigInterface;
+use App\Contracts\CsrfGuardInterface;
 use App\Contracts\HookDispatcherInterface;
 use App\Contracts\RouterInterface;
+use App\Contracts\SessionInterface;
 use App\Contracts\TranslatorInterface;
 use App\DTO\Request\LoginRequest;
+use App\DTO\Response\AdminSessionPingResponse;
 use App\DTO\Response\AuthStatusResponse;
 use App\DTO\Response\UserResponse;
 use App\Enums\AdminPageName;
+use App\Enums\ConfigKey;
 use App\Enums\HookName;
 use App\Enums\LangKey;
 use App\Enums\Locale;
 use App\Enums\PermissionKey;
 use App\Enums\RouteName;
+use App\Enums\SessionKey;
 use App\Exceptions\AuthorizationException;
 use App\Http\Routing\Router;
 use App\I18n\Translator;
@@ -32,6 +39,9 @@ final readonly class AdminAuthService
         private RouterInterface $router = new Router(),
         private UserMapper $mapper = new UserMapper(),
         private ?HookDispatcherInterface $hooks = null,
+        private ?SessionInterface $session = null,
+        private ?CsrfGuardInterface $csrf = null,
+        private ConfigInterface $config = new ConfigRepository(),
     ) {}
 
     public function isAuthenticatedAdmin(): bool
@@ -96,5 +106,21 @@ final readonly class AdminAuthService
         $this->auth->logout($ipAddress);
 
         return new AuthStatusResponse('ok', LangKey::AUTH_LOGOUT_DONE->value);
+    }
+
+    public function pingSession(): AdminSessionPingResponse
+    {
+        $now = time();
+        if ($this->session !== null) {
+            $this->session->set(SessionKey::LAST_ACTIVE_AT, $now);
+        }
+        $idleTtl = $this->config->getInt(ConfigKey::SECURITY_SESSION_IDLE_TTL, 14400);
+        $token = $this->csrf !== null ? $this->csrf->token() : '';
+
+        return new AdminSessionPingResponse(
+            status: 'ok',
+            remainingSeconds: $idleTtl,
+            csrfToken: $token,
+        );
     }
 }

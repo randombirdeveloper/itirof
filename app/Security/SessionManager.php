@@ -26,8 +26,8 @@ final class SessionManager implements SessionInterface
     public function start(?string $incomingId = null, ?int $nowTimestamp = null): string
     {
         $now = $nowTimestamp ?? time();
-        $absoluteTtl = $this->config->getInt(ConfigKey::SECURITY_SESSION_TTL, 7200);
-        $idleTtl = $this->config->getInt(ConfigKey::SECURITY_SESSION_IDLE_TTL, 1800);
+        $absoluteTtl = $this->config->getInt(ConfigKey::SECURITY_SESSION_TTL, 43200);
+        $idleTtl = $this->config->getInt(ConfigKey::SECURITY_SESSION_IDLE_TTL, 14400);
 
         if ($incomingId !== null && $this->isValidIdFormat($incomingId)) {
             $stored = $this->cache->getScoped(CacheKey::SESSION, $incomingId);
@@ -138,7 +138,7 @@ final class SessionManager implements SessionInterface
     public function cookieHeader(bool $secure = true): string
     {
         $id = $this->id();
-        $ttl = $this->config->getInt(ConfigKey::SECURITY_SESSION_TTL, 7200);
+        $ttl = $this->config->getInt(ConfigKey::SECURITY_SESSION_TTL, 43200);
         $cookieName = $secure ? '__Host-sid' : 'sid';
         $flags = ['Path=/', 'Max-Age=' . $ttl, 'HttpOnly', 'SameSite=Lax'];
         if ($secure) {
@@ -186,7 +186,7 @@ final class SessionManager implements SessionInterface
 
     private function persist(): void
     {
-        $ttl = $this->config->getInt(ConfigKey::SECURITY_SESSION_TTL, 7200);
+        $ttl = $this->config->getInt(ConfigKey::SECURITY_SESSION_TTL, 43200);
         $this->cache->setScoped(CacheKey::SESSION, $this->sessionId, $this->data, $ttl);
         $this->persisted = true;
     }
