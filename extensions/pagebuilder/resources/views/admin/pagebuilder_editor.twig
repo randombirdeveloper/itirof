@@ -58,12 +58,18 @@
                             </form>
                         </div>
                     {% endif %}
+                    {% set node_parent_options = [] %}
+                    {% for popt in parent_options %}
+                        {% if popt.value != node.id %}
+                            {% set node_parent_options = node_parent_options|merge([popt]) %}
+                        {% endif %}
+                    {% endfor %}
                     <div class="pb-node-drawer" data-pb-drawer="move-{{ node.id }}" hidden>
                         <form method="post" action="{{ route('ext.pagebuilder.admin.node.move', {id: layout.id}) }}" class="pb-node-move-form admin-inline-actions">
                             {{ csrf() }}
                             {{ ui_input({type: 'hidden', name: 'version', value: layout.version, data: {'version-input': true}}) }}
                             {{ ui_input({type: 'hidden', name: 'node', value: node.id}) }}
-                            {{ ui_select({name: 'parent', label: t('ext.pagebuilder.ui.parent_node'), value: parent_id, options: parent_options}) }}
+                            {{ ui_select({name: 'parent', label: t('ext.pagebuilder.ui.parent_node'), value: parent_id, options: node_parent_options}) }}
                             {{ ui_input({type: 'number', name: 'index', label: t('ext.pagebuilder.ui.position_index'), value: loop.index0, min: 0}) }}
                             {{ ui_button({type: 'submit', variant: 'btn-secondary', size: 'btn-sm', label: t('ext.pagebuilder.ui.move_node'), icon: 'fa-solid fa-arrows-rotate'}) }}
                         </form>
@@ -201,10 +207,12 @@
             </aside>
             <div class="pb-canvas">
                 <h2 class="pb-section-heading"><i class="fa-solid fa-sitemap" aria-hidden="true"></i> {{ t('ext.pagebuilder.ui.canvas_title') }}</h2>
-                {% if tree is empty %}
-                    <p class="admin-empty-state" data-pb-empty>{{ t('ext.pagebuilder.ui.canvas_empty') }}</p>
-                {% endif %}
-                {{ _self.render_nodes(tree, '', layout, components_by_name, locales, is_multilingual, active_locale, parent_options, 1) }}
+                <div class="pb-canvas-stage">
+                    {% if tree is empty %}
+                        <p class="admin-empty-state" data-pb-empty>{{ t('ext.pagebuilder.ui.canvas_empty') }}</p>
+                    {% endif %}
+                    {{ _self.render_nodes(tree, '', layout, components_by_name, locales, is_multilingual, active_locale, parent_options, 1) }}
+                </div>
             </div>
         </div>
     </div>

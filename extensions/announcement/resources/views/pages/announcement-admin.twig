@@ -100,7 +100,7 @@
                 <div class="form-grid-2">
                     <div class="form-field">
                         <label>{{ t('ext.announcement.admin.badge_label', {}, 'vendor/announcement') }}</label>
-                        {{ ui_input({name: 'badge_tr', placeholder: 'DUYURU', maxlength: 64}) }}
+                        {{ ui_input({name: 'badge_tr', placeholder: (locale|default('tr') == 'en' ? 'ANNOUNCEMENT' : 'DUYURU'), maxlength: 64}) }}
                     </div>
                     <div class="form-field">
                         <label>{{ t('ext.announcement.admin.cta_label', {}, 'vendor/announcement') }}</label>

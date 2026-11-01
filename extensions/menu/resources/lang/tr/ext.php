@@ -27,7 +27,11 @@ return [
         'slugs' => [
             'primary' => 'Ana Üst Gezinme Menüsü',
             'header' => 'Üst Başlık Menüsü',
+            'header-main' => 'Üst Gezinme Menüsü',
             'footer' => 'Alt Bilgi (Footer) Menüsü',
+            'footer-sections' => 'Alt Bilgi Bölümler Menüsü',
+            'footer-legal' => 'Alt Bilgi Hukuk ve KVKK Menüsü',
+            'footer-contact' => 'Alt Bilgi İtiraz ve İletişim Menüsü',
             'sidebar' => 'Kenar Çubuğu Menüsü',
             'mobile' => 'Mobil Hızlı Menü',
         ],

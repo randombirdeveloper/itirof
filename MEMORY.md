@@ -16,7 +16,7 @@ Domain-agnostic PHP platform (`itirof/itirof`, root namespace `App\`). No fixed 
 |---|---|---|
 | PHP / MariaDB / Redis | PHP `8.5.11` CLI (`8.4.1-fpm-alpine3.20`), MariaDB `11.4.4`, Redis `7.4.1` | Strict PSR-4 (`App\`) + dynamic `Extensions\*` |
 | Twig / Composer | Twig `v3.30.0` (autoescape on), Composer `2.10.3` | Zero inline styles/scripts (`data-*` only) |
-| QA Suite | PHPUnit `12.5.40` (`211` tests, `881,606` assertions), PHPStan `2.3.1` (`level: max`, 0 errors across 1201 files), PHP-CS-Fixer `v3.75.0` (`@PER-CS2.0`) | Zero errors, zero warnings, zero comments |
+| QA Suite | PHPUnit `12.5.40` (`211` tests, `882,761` assertions), PHPStan `2.3.1` (`level: max`, 0 errors across 1201 files), PHP-CS-Fixer `v3.75.0` (`@PER-CS2.0`) | Zero errors, zero warnings, zero comments |
 
 ## 3. Directory Map
 
@@ -51,7 +51,7 @@ See [`docs/memory/inventory.md`](docs/memory/inventory.md) for the full Layer Ma
 
 ## 12. Test Inventory & 13. Architectural Decisions
 
-See [`docs/memory/decisions.md`](docs/memory/decisions.md) and [`docs/memory/testing.md`](docs/memory/testing.md) (`211` tests, `881,606` assertions).
+See [`docs/memory/decisions.md`](docs/memory/decisions.md) and [`docs/memory/testing.md`](docs/memory/testing.md) (`211` tests, `882,761` assertions).
 
 ## 14. Open Tasks & 15. Known Issues
 

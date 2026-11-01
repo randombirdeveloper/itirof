@@ -167,6 +167,8 @@ final class PagebuilderDndFeatureTest extends TestCase
         $moveData = json_decode((string) $moveResp->getBody(), true);
         self::assertIsArray($moveData);
         self::assertSame(4, $moveData['version'] ?? null);
+        self::assertIsString($moveData['draft_tree_json'] ?? null);
+        self::assertStringContainsString($secBId, (string) $moveData['draft_tree_json']);
 
         $staleMoveResp = $this->post('/en/admin/pagebuilder/' . $layoutId . '/nodes/move', [
             'version' => 3,

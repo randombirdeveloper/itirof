@@ -24,9 +24,13 @@
                 </button>
                 <button type="button" class="btn btn-sm btn-secondary" data-admin-view-tab="create">
                     <i class="fa-solid fa-plus" aria-hidden="true"></i>
-                    <span>{{ t('common.view_create') }}</span>
+                    <span>{{ t('ext.seo.admin.add_redirect_btn', {}, 'vendor/seo') }}</span>
                 </button>
-                <button type="button" class="btn btn-sm btn-secondary" data-admin-view-tab="edit">
+                <button type="button" class="btn btn-sm btn-secondary" data-admin-view-tab="create-rule">
+                    <i class="fa-solid fa-plus" aria-hidden="true"></i>
+                    <span>{{ t('ext.seo.admin.add_rule_btn', {}, 'vendor/seo') }}</span>
+                </button>
+                <button type="button" class="btn btn-sm btn-secondary" data-admin-view-tab="edit" hidden>
                     <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>
                     <span>{{ t('common.edit') }}</span>
                 </button>
@@ -56,55 +60,55 @@
     </div>
 
     <div data-admin-view-panel="create" hidden>
-        <div class="feed-col-stack">
-            {% embed 'components/admin/panel-card.twig' with {
-                title: t('ext.seo.admin.add_redirect_btn', {}, 'vendor/seo'),
-                icon: 'fa-solid fa-arrow-right-arrow-left'
-            } %}
-                {% block panel_body %}
-                    <form method="post" action="{{ route('admin.seo.redirects.store') }}" class="admin-form-grid">
-                        {{ csrf() }}
-                        {{ ui_input({ name: 'source_path', label: t('ext.seo.admin.source_path_label', {}, 'vendor/seo'), required: true }) }}
-                        {{ ui_input({ name: 'target_url', label: t('ext.seo.admin.target_url_label', {}, 'vendor/seo'), required: true }) }}
-                        {{ ui_select({
-                            name: 'status_code',
-                            label: t('ext.seo.admin.status_code_label', {}, 'vendor/seo'),
-                            value: '301',
-                            options: [
-                                { value: '301', label: t('ext.seo.admin.status_301', {}, 'vendor/seo') },
-                                { value: '302', label: t('ext.seo.admin.status_302', {}, 'vendor/seo') }
-                            ]
-                        }) }}
-                        <div class="admin-form-actions">
-                            {{ ui_button({ type: 'submit', variant: 'primary', size: 'sm', icon: 'fa-solid fa-plus', label: t('ext.seo.admin.add_redirect_btn', {}, 'vendor/seo') }) }}
-                        </div>
-                    </form>
-                {% endblock %}
-            {% endembed %}
+        {% embed 'components/admin/panel-card.twig' with {
+            title: t('ext.seo.admin.add_redirect_btn', {}, 'vendor/seo'),
+            icon: 'fa-solid fa-arrow-right-arrow-left'
+        } %}
+            {% block panel_body %}
+                <form method="post" action="{{ route('admin.seo.redirects.store') }}" class="admin-form-grid">
+                    {{ csrf() }}
+                    {{ ui_input({ name: 'source_path', label: t('ext.seo.admin.source_path_label', {}, 'vendor/seo'), required: true }) }}
+                    {{ ui_input({ name: 'target_url', label: t('ext.seo.admin.target_url_label', {}, 'vendor/seo'), required: true }) }}
+                    {{ ui_select({
+                        name: 'status_code',
+                        label: t('ext.seo.admin.status_code_label', {}, 'vendor/seo'),
+                        value: '301',
+                        options: [
+                            { value: '301', label: t('ext.seo.admin.status_301', {}, 'vendor/seo') },
+                            { value: '302', label: t('ext.seo.admin.status_302', {}, 'vendor/seo') }
+                        ]
+                    }) }}
+                    <div class="admin-form-actions">
+                        {{ ui_button({ type: 'submit', variant: 'primary', size: 'sm', icon: 'fa-solid fa-plus', label: t('ext.seo.admin.add_redirect_btn', {}, 'vendor/seo') }) }}
+                    </div>
+                </form>
+            {% endblock %}
+        {% endembed %}
+    </div>
 
-            {% embed 'components/admin/panel-card.twig' with {
-                title: t('ext.seo.admin.add_rule_btn', {}, 'vendor/seo'),
-                icon: 'fa-solid fa-list-check'
-            } %}
-                {% block panel_body %}
-                    <form method="post" action="{{ route('admin.seo.rules.store') }}" class="admin-form-grid">
-                        {{ csrf() }}
-                        <div class="admin-grid-3">
-                            {{ ui_input({ name: 'path_pattern', label: t('ext.seo.admin.path_pattern_label', {}, 'vendor/seo'), required: true }) }}
-                            {{ ui_input({ name: 'title', label: t('ext.seo.admin.custom_title_label', {}, 'vendor/seo') }) }}
-                            {{ ui_input({ name: 'robots', label: t('ext.seo.admin.robots_meta_label', {}, 'vendor/seo') }) }}
-                        </div>
-                        <div class="admin-grid-2">
-                            {{ ui_input({ name: 'description', label: t('ext.seo.admin.meta_description_label', {}, 'vendor/seo') }) }}
-                            {{ ui_input({ name: 'keywords', label: t('ext.seo.admin.meta_keywords_label', {}, 'vendor/seo') }) }}
-                        </div>
-                        <div class="admin-form-actions">
-                            {{ ui_button({ type: 'submit', variant: 'primary', size: 'sm', icon: 'fa-solid fa-plus', label: t('ext.seo.admin.add_rule_btn', {}, 'vendor/seo') }) }}
-                        </div>
-                    </form>
-                {% endblock %}
-            {% endembed %}
-        </div>
+    <div data-admin-view-panel="create-rule" hidden>
+        {% embed 'components/admin/panel-card.twig' with {
+            title: t('ext.seo.admin.add_rule_btn', {}, 'vendor/seo'),
+            icon: 'fa-solid fa-list-check'
+        } %}
+            {% block panel_body %}
+                <form method="post" action="{{ route('admin.seo.rules.store') }}" class="admin-form-grid">
+                    {{ csrf() }}
+                    <div class="admin-grid-3">
+                        {{ ui_input({ name: 'path_pattern', label: t('ext.seo.admin.path_pattern_label', {}, 'vendor/seo'), required: true }) }}
+                        {{ ui_input({ name: 'title', label: t('ext.seo.admin.custom_title_label', {}, 'vendor/seo') }) }}
+                        {{ ui_input({ name: 'robots', label: t('ext.seo.admin.robots_meta_label', {}, 'vendor/seo') }) }}
+                    </div>
+                    <div class="admin-grid-2">
+                        {{ ui_input({ name: 'description', label: t('ext.seo.admin.meta_description_label', {}, 'vendor/seo') }) }}
+                        {{ ui_input({ name: 'keywords', label: t('ext.seo.admin.meta_keywords_label', {}, 'vendor/seo') }) }}
+                    </div>
+                    <div class="admin-form-actions">
+                        {{ ui_button({ type: 'submit', variant: 'primary', size: 'sm', icon: 'fa-solid fa-plus', label: t('ext.seo.admin.add_rule_btn', {}, 'vendor/seo') }) }}
+                    </div>
+                </form>
+            {% endblock %}
+        {% endembed %}
     </div>
 
     <div data-admin-view-panel="redirects" hidden>

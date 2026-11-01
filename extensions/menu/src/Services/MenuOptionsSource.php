@@ -30,6 +30,6 @@ final readonly class MenuOptionsSource implements PropOptionsSourceInterface
             }
         }
 
-        return $options;
+        return $options !== [] ? $options : ['header-main' => 'header-main'];
     }
 }

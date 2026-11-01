@@ -2,13 +2,13 @@
 
 {% block admin_page_header %}{% endblock %}
 
-{% macro render_editor_items(items, menu_id, locales, target_types, level, is_multilingual) %}
+{% macro render_editor_items(items, menu_id, locales, target_types, level, is_multilingual, active_locale) %}
     {% set move_icons = {'up': 'fa-solid fa-arrow-up', 'down': 'fa-solid fa-arrow-down', 'in': 'fa-solid fa-indent', 'out': 'fa-solid fa-outdent'} %}
     {% if items is iterable and items|length > 0 and level <= 5 %}
         <ul class="menu-editor-list feed-col-stack" data-level="{{ level }}">
             {% for item in items %}
                 {% set first_loc = locales|first|default('tr') %}
-                {% set item_title = item.labels[first_loc]|default(item.url) %}
+                {% set item_title = item.labels[active_locale]|default(item.labels[first_loc]|default(item.url)) %}
                 <li class="menu-editor-item confession-card" data-item-id="{{ item.id }}">
                     <div class="section-header">
                         <div class="card-meta">
@@ -34,21 +34,21 @@
                             </form>
                         </div>
                     </div>
-                    {{ _self.render_editor_items(item.children, menu_id, locales, target_types, level + 1, is_multilingual) }}
+                    {{ _self.render_editor_items(item.children, menu_id, locales, target_types, level + 1, is_multilingual, active_locale) }}
                 </li>
             {% endfor %}
         </ul>
     {% endif %}
 {% endmacro %}
 
-{% macro render_editor_edit_cards(items, menu_id, locales, target_types, level, is_multilingual) %}
+{% macro render_editor_edit_cards(items, menu_id, locales, target_types, level, is_multilingual, active_locale) %}
     {% if items is iterable and items|length > 0 and level <= 5 %}
         {% for item in items %}
             {% set first_loc = locales|first|default('tr') %}
             <div class="confession-card admin-edit-card" data-admin-edit-card="menuitem-{{ item.id }}" hidden>
                 <div class="admin-edit-card-header">
                     <div class="card-meta">
-                        <span class="serial-badge">{{ item.labels[first_loc]|default(item.url) }}</span>
+                        <span class="serial-badge">{{ item.labels[active_locale]|default(item.labels[first_loc]|default(item.url)) }}</span>
                         <code class="pb-slot-code">{{ item.url }}</code>
                     </div>
                     <button type="button" class="btn btn-sm btn-secondary" data-admin-edit-back="list">
@@ -59,8 +59,8 @@
                 <form method="post" action="{{ route('ext.menu.admin.item.update', {id: menu_id, item_id: item.id}) }}" class="menu-item-update-form composer-form-side">
                     {{ csrf() }}
                     <div class="form-grid-2">
-                        {{ ui_select({name: 'target_type', options: target_types, selected: item.target_type, use_scalar_options: true}) }}
-                        {{ ui_input({name: 'target_value', value: item.url, required: true, maxlength: 512}) }}
+                        {{ ui_select({name: 'target_type', label: t('ext.menu.ui.target_type', {}, 'vendor/menu'), options: target_types, selected: item.target_type, use_scalar_options: true}) }}
+                        {{ ui_input({name: 'target_value', label: t('ext.menu.ui.target_value', {}, 'vendor/menu'), value: item.url, required: true, maxlength: 512}) }}
                     </div>
                     {% if is_multilingual %}
                         <div class="admin-locale-tabs" data-module="WidgetTabs">
@@ -71,29 +71,36 @@
                             </div>
                             {% for loc in locales %}
                                 <div class="admin-locale-panel" data-tab-panel="{{ loc }}" {% if not loop.first %}hidden{% endif %}>
-                                    {{ ui_input({name: 'labels[' ~ loc ~ ']', value: item.labels[loc]|default(''), maxlength: 255, placeholder: loc|upper}) }}
+                                    {{ ui_input({name: 'labels[' ~ loc ~ ']', label: t('ext.menu.ui.item_label', {}, 'vendor/menu') ~ ' (' ~ (loc|upper) ~ ')', value: item.labels[loc]|default(''), maxlength: 255, placeholder: loc|upper}) }}
                                 </div>
                             {% endfor %}
                         </div>
                     {% else %}
-                        {{ ui_input({name: 'labels[' ~ first_loc ~ ']', value: item.labels[first_loc]|default(''), maxlength: 255}) }}
+                        {{ ui_input({name: 'labels[' ~ active_locale ~ ']', label: t('ext.menu.ui.item_label', {}, 'vendor/menu'), value: item.labels[active_locale]|default(item.labels[first_loc]|default('')), maxlength: 255}) }}
                     {% endif %}
                     <div>
                         {{ ui_button({type: 'submit', variant: 'btn-primary', size: 'btn-sm', label: t('ext.menu.ui.save_item_button', {}, 'vendor/menu'), icon: 'fa-solid fa-floppy-disk'}) }}
                     </div>
                 </form>
             </div>
-            {{ _self.render_editor_edit_cards(item.children, menu_id, locales, target_types, level + 1, is_multilingual) }}
+            {{ _self.render_editor_edit_cards(item.children, menu_id, locales, target_types, level + 1, is_multilingual, active_locale) }}
         {% endfor %}
     {% endif %}
 {% endmacro %}
 
 {% block admin_content %}
 {% set is_multilingual = multilingual_content is not defined or multilingual_content %}
+{% set active_locale = locale|default('en') %}
+{% set slug_key = 'ext.menu.slugs.' ~ menu.slug %}
+{% set raw_slug_label = t(slug_key, {}, 'vendor/menu') %}
+{% set menu_title = (raw_slug_label != slug_key) ? raw_slug_label : (menu.slug|replace({'-': ' ', '_': ' '})|title) %}
 <section class="menu-admin-edit card" data-menu-id="{{ menu.id }}" data-admin-view-root="menu-edit">
     <div class="card-body">
         <div class="section-header">
-            <h1>{{ t('ext.menu.ui.title', {}, 'vendor/menu') }}: {{ menu.slug }}</h1>
+            <div>
+                <h1 class="section-title">{{ t('ext.menu.ui.title', {}, 'vendor/menu') }}: {{ menu_title }}</h1>
+                <code class="pb-slot-code">{{ menu.slug }}</code>
+            </div>
             <div class="admin-view-switcher" role="tablist">
                 <button type="button" class="btn btn-sm btn-primary" data-admin-view-tab="list">
                     <i class="fa-solid fa-sitemap" aria-hidden="true"></i>
@@ -103,7 +110,7 @@
                     <i class="fa-solid fa-plus" aria-hidden="true"></i>
                     <span>{{ t('ext.menu.ui.add_item_button', {}, 'vendor/menu') }}</span>
                 </button>
-                <button type="button" class="btn btn-sm btn-secondary" data-admin-view-tab="edit">
+                <button type="button" class="btn btn-sm btn-secondary" data-admin-view-tab="edit" hidden>
                     <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>
                     <span>{{ t('common.edit') }}</span>
                 </button>
@@ -117,7 +124,7 @@
             <div class="admin-inline-actions">
                 <form method="post" action="{{ route('ext.menu.admin.rename', {id: menu.id}) }}" class="menu-rename-form admin-inline-actions">
                     {{ csrf() }}
-                    {{ ui_input({name: 'slug', value: menu.slug, required: true, maxlength: 64}) }}
+                    {{ ui_input({name: 'slug', label: t('ext.menu.ui.slug_label', {}, 'vendor/menu'), value: menu.slug, required: true, maxlength: 64}) }}
                     {{ ui_button({type: 'submit', variant: 'btn-secondary', size: 'btn-sm', label: t('ext.menu.ui.rename_button', {}, 'vendor/menu'), icon: 'fa-solid fa-floppy-disk'}) }}
                 </form>
                 <form method="post" action="{{ route('ext.menu.admin.delete', {id: menu.id}) }}" class="menu-delete-form inline-form">
@@ -131,8 +138,8 @@
                 {{ csrf() }}
                 {{ ui_input({type: 'hidden', name: 'parent_id', value: ''}) }}
                 <div class="form-grid-2">
-                    {{ ui_select({name: 'target_type', options: target_types, use_scalar_options: true}) }}
-                    {{ ui_input({name: 'target_value', required: true, maxlength: 512}) }}
+                    {{ ui_select({name: 'target_type', label: t('ext.menu.ui.target_type', {}, 'vendor/menu'), options: target_types, use_scalar_options: true}) }}
+                    {{ ui_input({name: 'target_value', label: t('ext.menu.ui.target_value', {}, 'vendor/menu'), required: true, maxlength: 512}) }}
                 </div>
                 {% if is_multilingual %}
                     <div class="admin-locale-tabs" data-module="WidgetTabs">
@@ -143,13 +150,12 @@
                         </div>
                         {% for loc in locales %}
                             <div class="admin-locale-panel" data-tab-panel="{{ loc }}" {% if not loop.first %}hidden{% endif %}>
-                                {{ ui_input({name: 'labels[' ~ loc ~ ']', maxlength: 255, placeholder: loc|upper}) }}
+                                {{ ui_input({name: 'labels[' ~ loc ~ ']', label: t('ext.menu.ui.item_label', {}, 'vendor/menu') ~ ' (' ~ (loc|upper) ~ ')', maxlength: 255, placeholder: loc|upper}) }}
                             </div>
                         {% endfor %}
                     </div>
                 {% else %}
-                    {% set first_loc = locales|first|default('tr') %}
-                    {{ ui_input({name: 'labels[' ~ first_loc ~ ']', maxlength: 255}) }}
+                    {{ ui_input({name: 'labels[' ~ active_locale ~ ']', label: t('ext.menu.ui.item_label', {}, 'vendor/menu'), maxlength: 255}) }}
                 {% endif %}
                 <div>
                     {{ ui_button({type: 'submit', variant: 'btn-primary', size: 'btn-sm', label: t('ext.menu.ui.add_item_button', {}, 'vendor/menu'), icon: 'fa-solid fa-plus'}) }}
@@ -157,12 +163,12 @@
             </form>
         </div>
         <div data-admin-view-panel="list">
-            {{ _self.render_editor_items(items, menu.id, locales, target_types, 1, is_multilingual) }}
+            {{ _self.render_editor_items(items, menu.id, locales, target_types, 1, is_multilingual, active_locale) }}
         </div>
         <div data-admin-view-panel="edit" hidden>
             <p class="section-subtitle" data-admin-edit-empty>{{ t('common.select_item_to_edit') }}</p>
             <div class="feed-col-stack">
-                {{ _self.render_editor_edit_cards(items, menu.id, locales, target_types, 1, is_multilingual) }}
+                {{ _self.render_editor_edit_cards(items, menu.id, locales, target_types, 1, is_multilingual, active_locale) }}
             </div>
         </div>
     </div>

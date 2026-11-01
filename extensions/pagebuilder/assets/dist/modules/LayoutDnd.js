@@ -17,12 +17,17 @@ const announce = (root, text) => {
   }
 };
 
-const syncVersionInputs = (root, nextVersion) => {
+const syncVersionInputs = (root, nextVersion, nextTreeJson) => {
   root.dataset.version = String(nextVersion);
   const selector = root.dataset.versionSelector || "[data-version-input]";
   root.querySelectorAll(selector).forEach((el) => {
     el.value = String(nextVersion);
   });
+  if (typeof nextTreeJson === "string" && nextTreeJson !== "") {
+    root.querySelectorAll('[name="tree_json"]').forEach((el) => {
+      el.value = nextTreeJson;
+    });
+  }
 };
 
 const readCsrfToken = (root) => {
@@ -68,7 +73,7 @@ const submitMove = async (root, item, fromList, oldIndex, toList, newIndex) => {
 
     const data = await response.json();
     if (data && typeof data.version === "number") {
-      syncVersionInputs(root, data.version);
+      syncVersionInputs(root, data.version, data.draft_tree_json);
     }
     announce(root, root.dataset.msgMoved || "");
     return true;
@@ -207,6 +212,8 @@ const bindSortableLists = (root) => {
     SortableRef.create(paletteEl, {
       group: { name: groupName, pull: "clone", put: false },
       draggable: "[data-palette-component]",
+      filter: ".pb-node-drawer, button, input, textarea, select, .ui-select-shell",
+      preventOnFilter: false,
       sort: false,
       animation: 150,
     });

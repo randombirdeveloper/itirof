@@ -27,7 +27,11 @@ return [
         'slugs' => [
             'primary' => 'Primary Header Navigation',
             'header' => 'Top Header Menu',
+            'header-main' => 'Main Header Navigation',
             'footer' => 'Footer Links Menu',
+            'footer-sections' => 'Footer Sections Menu',
+            'footer-legal' => 'Footer Legal & KVKK Menu',
+            'footer-contact' => 'Footer Takedown & Contact Menu',
             'sidebar' => 'Sidebar Navigation Menu',
             'mobile' => 'Mobile Quick Menu',
         ],

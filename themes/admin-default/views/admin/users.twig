@@ -1,5 +1,7 @@
 {% extends 'components/admin/shell.twig' %}
 
+{% block admin_page_header %}{% endblock %}
+
 {% block admin_content %}
     <div data-module="AdminRoleEditor">
         {% embed 'components/admin/panel-card.twig' with {
@@ -65,17 +67,11 @@
                                 </td>
                                 <td>{{ u.email }}</td>
                                 <td>
-                                    <form method="post" action="{{ route('admin.users.status') }}" class="admin-inline-actions">
-                                        {{ csrf() }}
-                                        {{ ui_input({type: 'hidden', name: 'user_id', value: u.id}) }}
-                                        {{ ui_select({
-                                            name: 'status',
-                                            options: status_options|default({'active': 'active', 'pending': 'pending', 'banned': 'banned'}),
-                                            selected: u.status,
-                                            aria_label: t('theme.admin.col_status')
-                                        }) }}
-                                        {{ ui_button({type: 'submit', variant: 'secondary btn-sm', icon: 'fa-solid fa-floppy-disk', label: t('common.admin.save')}) }}
-                                    </form>
+                                    {% include 'components/admin/badge.twig' with {
+                                        label: status_options[u.status]|default(u.status),
+                                        variant: u.status == 'active' ? 'success' : (u.status == 'banned' ? 'danger' : 'warning'),
+                                        icon: u.status == 'active' ? 'fa-solid fa-circle-check' : (u.status == 'banned' ? 'fa-solid fa-ban' : 'fa-solid fa-clock')
+                                    } only %}
                                 </td>
                                 <td>
                                     <div class="admin-inline-actions">

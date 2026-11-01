@@ -1,5 +1,7 @@
 {% extends 'components/admin/shell.twig' %}
 
+{% block admin_page_header %}{% endblock %}
+
 {% block admin_content %}
 {% set raw_slot_label = t(layout.slot_key|default('ext.pagebuilder.slots.' ~ (layout.slot|replace({'.': '_', '-': '_'})))) %}
 {% set slot_title = (raw_slot_label != (layout.slot_key|default(''))) ? raw_slot_label : (layout.slot_fallback|default(layout.slot)) %}

@@ -236,6 +236,7 @@ final readonly class LayoutEditorService
             $layout->version(),
             $nodeId,
             $layout->publishedVersionId(),
+            $layout->draftTree(),
         );
     }
 

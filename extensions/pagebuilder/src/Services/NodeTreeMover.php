@@ -29,7 +29,7 @@ final readonly class NodeTreeMover
         $newNode = [
             'id' => $nodeId ?? self::generateNodeId(),
             'type' => $type,
-            'props' => $props,
+            'props' => $this->validator->seedRequiredDefaults($type, $props),
             'children' => [],
         ];
 

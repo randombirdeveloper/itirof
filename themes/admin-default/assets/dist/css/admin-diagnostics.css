@@ -235,6 +235,11 @@
 .pb-node-drawer { padding: 0.85rem; margin-top: 0.5rem; border-radius: var(--radius-md); border: 1px dashed var(--color-border); background: var(--color-surface); }
 .pb-node-drawer[hidden], .pb-raw-json-drawer[hidden] { display: none !important; }
 .pb-node-children-wrap, .pb-children-wrap { margin-top: 0.6rem; padding-top: 0.6rem; padding-left: 0.85rem; border-top: 1px dashed var(--color-border); border-left: 2px solid var(--color-border); }
+.pb-canvas-stage { display: grid; }
+.pb-canvas-stage > [data-pb-empty], .pb-canvas-stage > .pb-node-list { grid-area: 1 / 1; }
+.pb-canvas-stage > [data-pb-empty] { pointer-events: none; margin: 0; }
+.pb-node-list { min-height: 2.5rem; }
+.pb-node-children-wrap > .pb-node-list:empty { border: 1px dashed var(--color-border-accent); border-radius: var(--radius-md); padding: 0.5rem; }
 .pb-sortable-ghost { opacity: 0.45; border: 2px dashed var(--color-primary) !important; }
 .pb-sortable-chosen { box-shadow: var(--shadow-md); }
 .pb-version-card { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; }

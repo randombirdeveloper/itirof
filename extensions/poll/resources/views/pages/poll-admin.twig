@@ -78,7 +78,7 @@
                     </div>
                     <div class="form-field">
                         <label>{{ t('theme.poll.badge_label', {}, 'vendor/poll') }}</label>
-                        {{ ui_input({name: 'badge_tr', maxlength: 64, placeholder: 'TOPLULUK ANKETİ'}) }}
+                        {{ ui_input({name: 'badge_tr', maxlength: 64, placeholder: (locale|default('tr') == 'en' ? 'COMMUNITY POLL' : 'TOPLULUK ANKETİ')}) }}
                     </div>
                 </div>
                 <div class="form-grid-2">

@@ -5,8 +5,11 @@ declare(strict_types=1);
 namespace Extensions\Pagebuilder\Services;
 
 use App\Contracts\ThemeComponentRegistryInterface;
+use App\Enums\Locale;
+use App\Enums\PropType;
 use App\Exceptions\ValidationException;
 use App\Extensions\ComponentDefinition;
+use App\Extensions\PropDefinition;
 use Extensions\Pagebuilder\Enums\PagebuilderLang;
 
 final readonly class NodeTreeValidator
@@ -24,6 +27,63 @@ final readonly class NodeTreeValidator
         ?PropValueCoercer $coercer = null,
     ) {
         $this->coercer = $coercer ?? new PropValueCoercer($this->registry);
+    }
+
+    public function seedRequiredDefaults(string $type, array $props): array
+    {
+        $definition = $this->registry->find($type);
+        if (!$definition instanceof ComponentDefinition) {
+            return $props;
+        }
+        $fallbackLabel = ucwords(str_replace(['-', '_'], ' ', $definition->name));
+        foreach ($definition->props as $propDef) {
+            if (!$propDef instanceof PropDefinition || !$propDef->required) {
+                continue;
+            }
+            $current = $props[$propDef->name] ?? null;
+            if ($propDef->translatable) {
+                $hasNonEmpty = false;
+                if (is_array($current)) {
+                    foreach ($current as $val) {
+                        if (is_scalar($val) && trim((string) $val) !== '') {
+                            $hasNonEmpty = true;
+                            break;
+                        }
+                    }
+                }
+                if (!$hasNonEmpty) {
+                    $seed = $propDef->type === PropType::URL ? '/' : $fallbackLabel;
+                    $props[$propDef->name] = [
+                        Locale::EN->value => $seed,
+                        Locale::TR->value => $seed,
+                    ];
+                }
+                continue;
+            }
+            if ($current === null || (is_string($current) && trim($current) === '')) {
+                if ($propDef->default !== null) {
+                    $props[$propDef->name] = $propDef->default;
+                } elseif ($propDef->type === PropType::CHOICE && $propDef->source !== null) {
+                    $choices = $this->registry->optionsFor($propDef->source);
+                    $firstKey = array_key_first($choices);
+                    if ($firstKey !== null) {
+                        $props[$propDef->name] = (string) $firstKey;
+                    }
+                } elseif ($propDef->type === PropType::ENUM && isset($propDef->options[0]) && is_scalar($propDef->options[0])) {
+                    $props[$propDef->name] = (string) $propDef->options[0];
+                } elseif ($propDef->type === PropType::URL) {
+                    $props[$propDef->name] = '/';
+                } elseif ($propDef->type === PropType::INT) {
+                    $props[$propDef->name] = 0;
+                } elseif ($propDef->type === PropType::BOOL) {
+                    $props[$propDef->name] = false;
+                } else {
+                    $props[$propDef->name] = $fallbackLabel;
+                }
+            }
+        }
+
+        return $props;
     }
 
     public function validateAndNormalizeJson(string $rawJson): array

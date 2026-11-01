@@ -15,11 +15,12 @@ final readonly class PagebuilderActionResponse implements ResponseDtoInterface
         public int $version,
         public ?string $nodeId = null,
         public ?int $publishedVersionId = null,
+        public ?string $draftTreeJson = null,
     ) {}
 
     public function toArray(): array
     {
-        return [
+        $payload = [
             'action' => $this->action,
             'layout_id' => $this->layoutId,
             'slot' => $this->slot,
@@ -27,5 +28,10 @@ final readonly class PagebuilderActionResponse implements ResponseDtoInterface
             'node_id' => $this->nodeId,
             'published_version_id' => $this->publishedVersionId,
         ];
+        if ($this->draftTreeJson !== null) {
+            $payload['draft_tree_json'] = $this->draftTreeJson;
+        }
+
+        return $payload;
     }
 }

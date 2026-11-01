@@ -143,7 +143,10 @@ final class AdminUxAndMultilingualOverhaulFeatureTest extends TestCase
         $annSingleLangHtml = (string) $this->get('/en/admin/announcements')->getBody();
         self::assertStringNotContainsString('admin-locale-tabs', $annSingleLangHtml);
         self::assertStringNotContainsString('Title (TR)', $annSingleLangHtml);
-        self::assertStringNotContainsString('Question (TR)', (string) $this->get('/en/admin/polls')->getBody());
+        self::assertStringContainsString('placeholder="ANNOUNCEMENT"', $annSingleLangHtml);
+        $pollSingleLangHtml = (string) $this->get('/en/admin/polls')->getBody();
+        self::assertStringNotContainsString('Question (TR)', $pollSingleLangHtml);
+        self::assertStringContainsString('placeholder="COMMUNITY POLL"', $pollSingleLangHtml);
         self::assertStringNotContainsString('Category name (TR)', (string) $this->get('/en/admin/reports')->getBody());
 
         $updateAnnSingle = $this->post('/en/admin/announcements/status', ['announcement_id' => (string) $createdAnnId, 'status' => 'active', 'placement' => 'both', 'page_scope' => 'all', 'variant' => 'primary', 'title_tr' => 'Guncel Tek Dilli Baslik', 'body_tr' => 'Guncel Tek Dilli Metin']);
@@ -155,6 +158,9 @@ final class AdminUxAndMultilingualOverhaulFeatureTest extends TestCase
         self::assertStringContainsString('data-admin-view-panel="edit"', $mediaHtml);
         self::assertStringNotContainsString('Alt text (TR)', $mediaHtml);
         self::assertStringContainsString('pb-slot-code', (string) $this->get('/en/admin/menus')->getBody());
+        $menuEditHtml = (string) $this->get('/en/admin/menus/1')->getBody();
+        self::assertStringContainsString('Main Header Navigation', $menuEditHtml);
+        self::assertStringContainsString('<code class="pb-slot-code">header-main</code>', $menuEditHtml);
 
         $pbIndexHtml = (string) $this->get('/en/admin/pagebuilder')->getBody();
         self::assertStringContainsString('class="pb-admin-index" data-admin-view-root', $pbIndexHtml);
@@ -166,6 +172,15 @@ final class AdminUxAndMultilingualOverhaulFeatureTest extends TestCase
         self::assertStringContainsString('pb-single-locale-field', $pbEditorSingleHtml);
         self::assertStringContainsString('data-palette-component=', $pbEditorSingleHtml);
         self::assertStringContainsString('Save Draft', $pbEditorSingleHtml);
+
+        $dndAddHeading = $this->post('/en/admin/pagebuilder/10/nodes', ['version' => 2, 'type' => 'heading', 'parent' => '', 'index' => 0, 'props' => []]);
+        self::assertSame(HttpStatus::CREATED->value, $dndAddHeading->getStatusCode());
+        $dndAddButton = $this->post('/en/admin/pagebuilder/10/nodes', ['version' => 3, 'type' => 'button', 'parent' => '', 'index' => 1, 'props' => []]);
+        self::assertSame(HttpStatus::CREATED->value, $dndAddButton->getStatusCode());
+        $dndAddCard = $this->post('/en/admin/pagebuilder/10/nodes', ['version' => 4, 'type' => 'card', 'parent' => '', 'index' => 2, 'props' => []]);
+        self::assertSame(HttpStatus::CREATED->value, $dndAddCard->getStatusCode());
+        $dndAddMenu = $this->post('/en/admin/pagebuilder/10/nodes', ['version' => 5, 'type' => 'menu', 'parent' => '', 'index' => 3, 'props' => []]);
+        self::assertSame(HttpStatus::CREATED->value, $dndAddMenu->getStatusCode());
 
         $pbPreviewHtml = (string) $this->get('/en/admin/pagebuilder/10/preview')->getBody();
         self::assertStringContainsString('Appeal &amp; Takedown Page — Official Appeal Form', $pbPreviewHtml);
