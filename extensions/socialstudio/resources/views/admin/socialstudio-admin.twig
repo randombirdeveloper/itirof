@@ -1,5 +1,7 @@
 {% extends 'components/admin/shell.twig' %}
 
+{% block admin_page_header %}{% endblock %}
+
 {% block admin_content %}
 <div class="feed-col-stack" data-admin-view-root="socialstudio">
     <section class="card">
@@ -15,6 +17,10 @@
                 <button type="button" class="btn btn-sm btn-secondary" data-admin-view-tab="create">
                     <i class="fa-solid fa-plus" aria-hidden="true"></i>
                     <span>{{ t('common.view_create') }}</span>
+                </button>
+                <button type="button" class="btn btn-sm btn-secondary" data-admin-view-tab="edit">
+                    <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>
+                    <span>{{ t('common.edit') }}</span>
                 </button>
             </div>
         </div>
@@ -87,26 +93,10 @@
                                 <td><span class="admin-badge">{{ tpl.gradient_preset }}</span></td>
                                 <td>
                                     <div class="admin-inline-actions">
-                                        <form method="post" action="{{ route('ext.socialstudio.admin.update') }}" class="admin-inline-actions">
-                                            {{ csrf() }}
-                                            {{ ui_input({type: 'hidden', name: 'template_id', value: tpl.id}) }}
-                                            {{ ui_input({name: 'title', value: tpl.title, required: true}) }}
-                                            {{ ui_select({
-                                                name: 'aspect_ratio',
-                                                selected: tpl.aspect_ratio,
-                                                options: {
-                                                    '9:16': t('ext.socialstudio.admin.ratio_9_16', {}, 'vendor/socialstudio'),
-                                                    '1:1': t('ext.socialstudio.admin.ratio_1_1', {}, 'vendor/socialstudio')
-                                                }
-                                            }) }}
-                                            {{ ui_input({name: 'gradient_preset', value: tpl.gradient_preset, required: true}) }}
-                                            {{ ui_button({
-                                                type: 'submit',
-                                                variant: 'secondary btn-sm',
-                                                icon: 'fa-solid fa-floppy-disk',
-                                                label: t('ext.socialstudio.admin.update_btn', {}, 'vendor/socialstudio')
-                                            }) }}
-                                        </form>
+                                        <button type="button" class="btn btn-sm btn-secondary" data-admin-edit-open="card-{{ tpl.id }}">
+                                            <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>
+                                            <span>{{ t('common.edit') }}</span>
+                                        </button>
                                         <a href="{{ route('ext.socialstudio.card', { id: tpl.id }) }}?ratio={{ tpl.aspect_ratio|url_encode }}" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm">
                                             <i class="fa-solid fa-eye" aria-hidden="true"></i>
                                             {{ t('ext.socialstudio.admin.preview_label', {}, 'vendor/socialstudio') }}
@@ -130,5 +120,52 @@
             {% endblock %}
         {% endembed %}
     </div>
+
+    <section class="card" data-admin-view-panel="edit" hidden>
+        <h2 class="section-title">{{ t('common.edit') }}</h2>
+        <p class="section-subtitle" data-admin-edit-empty>{{ t('common.select_item_to_edit') }}</p>
+        <div class="feed-col-stack">
+            {% for tpl in templates|default([]) %}
+                <div class="confession-card admin-edit-card" data-admin-edit-card="card-{{ tpl.id }}" hidden>
+                    <div class="admin-edit-card-header">
+                        <div class="card-meta">
+                            <span class="serial-badge">#{{ tpl.id }}</span>
+                            <span class="status-badge">{{ tpl.title }}</span>
+                        </div>
+                        <button type="button" class="btn btn-sm btn-secondary" data-admin-edit-back="list">
+                            <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+                            <span>{{ t('common.back_to_list') }}</span>
+                        </button>
+                    </div>
+                    <form method="post" action="{{ route('ext.socialstudio.admin.update') }}" class="composer-form-side">
+                        {{ csrf() }}
+                        {{ ui_input({type: 'hidden', name: 'template_id', value: tpl.id}) }}
+                        <div class="form-grid-3">
+                            {{ ui_input({name: 'title', label: t('ext.socialstudio.admin.title_label', {}, 'vendor/socialstudio'), value: tpl.title, required: true}) }}
+                            {{ ui_select({
+                                name: 'aspect_ratio',
+                                label: t('ext.socialstudio.admin.ratio_label', {}, 'vendor/socialstudio'),
+                                selected: tpl.aspect_ratio,
+                                options: {
+                                    '9:16': t('ext.socialstudio.admin.ratio_9_16', {}, 'vendor/socialstudio'),
+                                    '1:1': t('ext.socialstudio.admin.ratio_1_1', {}, 'vendor/socialstudio')
+                                }
+                            }) }}
+                            {{ ui_input({name: 'gradient_preset', label: t('ext.socialstudio.admin.preset_label', {}, 'vendor/socialstudio'), value: tpl.gradient_preset, required: true}) }}
+                        </div>
+                        <div>
+                            {{ ui_button({
+                                type: 'submit',
+                                variant: 'primary',
+                                size: 'sm',
+                                icon: 'fa-solid fa-floppy-disk',
+                                label: t('ext.socialstudio.admin.update_btn', {}, 'vendor/socialstudio')
+                            }) }}
+                        </div>
+                    </form>
+                </div>
+            {% endfor %}
+        </div>
+    </section>
 </div>
 {% endblock %}

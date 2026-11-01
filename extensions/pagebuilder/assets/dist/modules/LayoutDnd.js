@@ -150,27 +150,93 @@ const bindKeyboardMove = (root) => {
   });
 };
 
+const submitPaletteAdd = async (root, compType, toList, newIndex) => {
+  const addUrl = root.dataset.addUrl || "";
+  const parentId = toList && toList.dataset ? toList.dataset.parentId || "" : "";
+  const version = Number.parseInt(root.dataset.version || "1", 10);
+  if (!addUrl || !compType) {
+    return false;
+  }
+  try {
+    const response = await fetch(addUrl, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-CSRF-Token": readCsrfToken(root),
+      },
+      body: JSON.stringify({
+        version,
+        type: compType,
+        parent: parentId !== "" ? parentId : null,
+        index: newIndex,
+        props: {},
+      }),
+    });
+    if (!response.ok) {
+      announce(root, root.dataset.msgRejected || "");
+      return false;
+    }
+    const data = await response.json();
+    if (data && typeof data.version === "number") {
+      syncVersionInputs(root, data.version);
+    }
+    announce(root, root.dataset.msgMoved || "");
+    if (typeof window !== "undefined" && window.location && typeof window.location.reload === "function") {
+      window.location.reload();
+    }
+    return true;
+  } catch {
+    announce(root, root.dataset.msgRejected || "");
+    return false;
+  }
+};
+
 const bindSortableLists = (root) => {
   const SortableRef = typeof globalThis !== "undefined" ? globalThis.Sortable : null;
   const listSelector = root.dataset.listSelector || "";
   const itemSelector = root.dataset.itemSelector || "";
   const handleSelector = root.dataset.handleSelector || "";
+  const groupName = root.dataset.module || "LayoutDnd";
 
   if (!SortableRef || typeof SortableRef.create !== "function" || !listSelector) {
     return;
   }
 
+  const paletteEl = root.querySelector(root.dataset.paletteSelector || ".pb-palette-list");
+  if (paletteEl) {
+    SortableRef.create(paletteEl, {
+      group: { name: groupName, pull: "clone", put: false },
+      draggable: "[data-palette-component]",
+      sort: false,
+      animation: 150,
+    });
+  }
+
   const lists = root.querySelectorAll(listSelector);
   lists.forEach((list) => {
     SortableRef.create(list, {
-      group: root.dataset.module || "LayoutDnd",
+      group: { name: groupName, pull: true, put: true },
       draggable: itemSelector,
       handle: handleSelector,
       animation: 150,
       fallbackOnBody: true,
       swapThreshold: 0.65,
+      onAdd: async (evt) => {
+        const compType = evt && evt.item && evt.item.dataset ? evt.item.dataset.paletteComponent || "" : "";
+        if (!compType) {
+          return;
+        }
+        if (evt.item && typeof evt.item.remove === "function") {
+          evt.item.remove();
+        }
+        const newIdx = typeof evt.newIndex === "number" ? evt.newIndex : 0;
+        await submitPaletteAdd(root, compType, evt.to, newIdx);
+      },
       onEnd: async (evt) => {
         if (!evt || !evt.item || !evt.from || !evt.to) {
+          return;
+        }
+        if (evt.item.dataset && evt.item.dataset.paletteComponent) {
           return;
         }
         const oldIdx = typeof evt.oldIndex === "number" ? evt.oldIndex : 0;
@@ -186,6 +252,17 @@ const bindSortableLists = (root) => {
 
 const bindNodeDrawers = (root) => {
   root.addEventListener("click", (event) => {
+    const saveBtn = event.target instanceof HTMLElement ? event.target.closest("[data-pb-save-draft]") : null;
+    if (saveBtn) {
+      event.preventDefault();
+      const form = root.querySelector(`#${CSS.escape(saveBtn.dataset.pbSaveDraft || "pb-save-draft-form")}`);
+      if (form && typeof form.requestSubmit === "function") {
+        form.requestSubmit();
+      } else if (form && typeof form.submit === "function") {
+        form.submit();
+      }
+      return;
+    }
     const btn = event.target instanceof HTMLElement ? event.target.closest("[data-pb-node-toggle]") : null;
     if (!btn) {
       return;

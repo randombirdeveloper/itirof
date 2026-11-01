@@ -89,14 +89,14 @@ final readonly class AssetBundler
             $c = preg_replace('/export\s*\{[^}]*\};?/', '', is_string($c) ? $c : $content);
             $min = $this->minifyJs(is_string($c) ? $c : $content);
 
-            $buffer[] = "window.__modules['{$modName}'] = (function() {\n{$min}\nif (typeof init === 'function') return { init: init };\nif (typeof defaultInit_ === 'function') return { init: defaultInit_ };\nif (typeof DefaultClass_ !== 'undefined' && typeof DefaultClass_.init === 'function') return { init: (el) => DefaultClass_.init(el) };\nreturn {};\n})();";
+            $buffer[] = "window.__modules['{$modName}'] = (function() {{$min};if (typeof init === 'function') return { init: init };if (typeof defaultInit_ === 'function') return { init: defaultInit_ };if (typeof DefaultClass_ !== 'undefined' && typeof DefaultClass_.init === 'function') return { init: (el) => DefaultClass_.init(el) };return {};})();";
         }
 
         if ($loaderCode !== '') {
             $buffer[] = $loaderCode;
         }
 
-        $bundled = implode("\n;\n", $buffer);
+        $bundled = implode("\n", $buffer);
         $this->writeDistArtifacts($outputDistPath, $bundled);
 
         return [
@@ -133,8 +133,10 @@ final readonly class AssetBundler
         $joined = implode("\n", $cleanLines);
         $semi = (string) preg_replace('/;\s*\n\s*/', ';', $joined);
         $openBrace = (string) preg_replace('/\{\s*\n\s*/', '{', $semi);
+        $closeBrace = (string) preg_replace('/\}\s*\n\s*/', '}', $openBrace);
+        $comma = (string) preg_replace('/,\s*\n\s*/', ',', $closeBrace);
 
-        return (string) preg_replace('/\}\s*\n\s*/', '}', $openBrace);
+        return (string) preg_replace('/\(\s*\n\s*/', '(', $comma);
     }
 
     private function resolveSourceFile(string $relativePath): ?string

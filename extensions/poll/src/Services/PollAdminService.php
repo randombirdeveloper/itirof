@@ -53,30 +53,21 @@ final readonly class PollAdminService
         $totalVotesSum = 0;
 
         foreach ($this->polls->findAllOrdered() as $poll) {
-            if ($poll instanceof Poll) {
-                $formatted = $this->pollService->formatPoll($poll, $activeLocale);
-                $items[] = $formatted;
-                $totalVotesSum += $poll->totalVotes();
-                if ($poll->status() === PollStatus::ACTIVE) {
-                    ++$activeCount;
-                }
-                if (in_array($poll->placement(), [PollPlacement::SIDEBAR, PollPlacement::BOTH], true)) {
-                    ++$sidebarCount;
-                }
-                if (in_array($poll->placement(), [PollPlacement::FORUM, PollPlacement::BOTH], true)) {
-                    ++$forumCount;
-                }
+            if (!$poll instanceof Poll) {
+                continue;
             }
+            $items[] = $this->pollService->formatPoll($poll, $activeLocale);
+            $totalVotesSum += $poll->totalVotes();
+            $activeCount += $poll->status() === PollStatus::ACTIVE ? 1 : 0;
+            $sidebarCount += in_array($poll->placement(), [PollPlacement::SIDEBAR, PollPlacement::BOTH], true) ? 1 : 0;
+            $forumCount += in_array($poll->placement(), [PollPlacement::FORUM, PollPlacement::BOTH], true) ? 1 : 0;
         }
 
         return [
             'polls' => $items,
             'stats' => [
-                'total_polls' => count($items),
-                'active_polls' => $activeCount,
-                'sidebar_polls' => $sidebarCount,
-                'forum_polls' => $forumCount,
-                'total_votes' => $totalVotesSum,
+                'total_polls' => count($items), 'active_polls' => $activeCount,
+                'sidebar_polls' => $sidebarCount, 'forum_polls' => $forumCount, 'total_votes' => $totalVotesSum,
             ],
             'placements' => $this->enumOptions(PollPlacement::cases(), $activeLocale),
             'page_scopes' => $this->enumOptions(PollPageScope::cases(), $activeLocale),
@@ -97,7 +88,6 @@ final readonly class PollAdminService
             [trim($this->sanitizer->cleanText($dto->option_4_tr)), trim($this->sanitizer->cleanText($dto->option_4_en))],
         ];
         $optionPairs = array_map(static fn(array $p): array => [$p[0] !== '' ? $p[0] : $p[1], $p[1] !== '' ? $p[1] : $p[0]], $rawOptionPairs);
-
         $validPairs = array_values(array_filter($optionPairs, static fn(array $pair): bool => $pair[0] !== '' && $pair[1] !== ''));
         if (count($validPairs) < 2) {
             throw new ValidationException(['option_1_tr' => [PollLang::ERROR_INSUFFICIENT_OPTIONS->value]]);
@@ -114,44 +104,34 @@ final readonly class PollAdminService
         $slug = ($slugBase !== '' ? $slugBase : 'poll') . '-' . substr(bin2hex(random_bytes(2)), 0, 4);
 
         $poll = $this->polls->save(new Poll([
-            PollColumn::SLUG->value => $slug,
-            PollColumn::CONFESSION_ID->value => $dto->confession_id > 0 ? $dto->confession_id : null,
-            PollColumn::PLACEMENT->value => $placement->value,
-            PollColumn::PAGE_SCOPE->value => $scope->value,
-            PollColumn::STATUS->value => $status->value,
-            PollColumn::ALLOW_MULTIPLE->value => $dto->allow_multiple === 1 ? 1 : 0,
-            PollColumn::IS_PINNED->value => $dto->is_pinned === 1 ? 1 : 0,
-            PollColumn::TOTAL_VOTES->value => 0,
-            PollColumn::SORT_ORDER->value => $dto->is_pinned === 1 ? 1 : 10,
-            PollColumn::VERSION->value => 1,
+            PollColumn::SLUG->value => $slug, PollColumn::CONFESSION_ID->value => $dto->confession_id > 0 ? $dto->confession_id : null,
+            PollColumn::PLACEMENT->value => $placement->value, PollColumn::PAGE_SCOPE->value => $scope->value,
+            PollColumn::STATUS->value => $status->value, PollColumn::ALLOW_MULTIPLE->value => $dto->allow_multiple === 1 ? 1 : 0,
+            PollColumn::IS_PINNED->value => $dto->is_pinned === 1 ? 1 : 0, PollColumn::TOTAL_VOTES->value => 0,
+            PollColumn::SORT_ORDER->value => $dto->is_pinned === 1 ? 1 : 10, PollColumn::VERSION->value => 1,
         ]));
 
         $pollId = $poll->id() ?? 0;
         $descTr = trim($this->sanitizer->cleanText($dto->description_tr));
         $descEn = trim($this->sanitizer->cleanText($dto->description_en));
-        $badgeTr = trim($this->sanitizer->cleanText($dto->badge_tr));
-        $badgeEn = trim($this->sanitizer->cleanText($dto->badge_en));
-        $this->pollTranslations->saveTranslation($pollId, Locale::TR, $qTr, $descTr !== '' ? $descTr : $descEn, $badgeTr !== '' ? $badgeTr : $badgeEn);
-        $this->pollTranslations->saveTranslation($pollId, Locale::EN, $qEn, $descEn !== '' ? $descEn : $descTr, $badgeEn !== '' ? $badgeEn : $badgeTr);
+        $rawBadgeTr = trim($this->sanitizer->cleanText($dto->badge_tr));
+        $rawBadgeEn = trim($this->sanitizer->cleanText($dto->badge_en));
+        $badgeTr = $rawBadgeTr !== '' ? $rawBadgeTr : ($rawBadgeEn !== '' ? $rawBadgeEn : 'TOPLULUK ANKETİ');
+        $badgeEn = $rawBadgeEn !== '' ? $rawBadgeEn : ($rawBadgeTr !== '' ? $rawBadgeTr : 'COMMUNITY POLL');
+        $this->pollTranslations->saveTranslation($pollId, Locale::TR, $qTr, $descTr !== '' ? $descTr : $descEn, $badgeTr);
+        $this->pollTranslations->saveTranslation($pollId, Locale::EN, $qEn, $descEn !== '' ? $descEn : $descTr, $badgeEn);
 
         foreach ($validPairs as $idx => $pair) {
             $opt = $this->options->save(new PollOption([
-                PollColumn::POLL_ID->value => $pollId,
-                PollColumn::VOTE_COUNT->value => 0,
-                PollColumn::SORT_ORDER->value => $idx + 1,
-                PollColumn::VERSION->value => 1,
+                PollColumn::POLL_ID->value => $pollId, PollColumn::VOTE_COUNT->value => 0,
+                PollColumn::SORT_ORDER->value => $idx + 1, PollColumn::VERSION->value => 1,
             ]));
             $optId = $opt->id() ?? 0;
             $this->optionTranslations->saveTranslation($optId, Locale::TR, $pair[0]);
             $this->optionTranslations->saveTranslation($optId, Locale::EN, $pair[1]);
         }
 
-        $this->audit->record(
-            SecurityEvent::EXTENSION_ACTION,
-            $userId,
-            ['extension' => PollProvider::VENDOR_NAMESPACE, 'action' => 'poll.create', 'poll_id' => $pollId, 'slug' => $slug],
-            $ip,
-        );
+        $this->audit->record(SecurityEvent::EXTENSION_ACTION, $userId, ['extension' => PollProvider::VENDOR_NAMESPACE, 'action' => 'poll.create', 'poll_id' => $pollId, 'slug' => $slug], $ip);
 
         return $this->polls->findById($pollId) ?? $poll;
     }
@@ -176,9 +156,13 @@ final readonly class PollAdminService
         if ($scope !== null) {
             $updates[PollColumn::PAGE_SCOPE->value] = $scope->value;
         }
+        $hasOptionFields = $dto->option_1_tr !== null || $dto->option_1_en !== null
+            || $dto->option_2_tr !== null || $dto->option_2_en !== null
+            || $dto->option_3_tr !== null || $dto->option_3_en !== null
+            || $dto->option_4_tr !== null || $dto->option_4_en !== null;
         $hasContentFields = $dto->question_tr !== null || $dto->question_en !== null
             || $dto->description_tr !== null || $dto->description_en !== null
-            || $dto->badge_tr !== null || $dto->badge_en !== null;
+            || $dto->badge_tr !== null || $dto->badge_en !== null || $hasOptionFields;
 
         if ($dto->is_pinned !== null || $hasContentFields) {
             $pinned = ($dto->is_pinned ?? 0) === 1 ? 1 : 0;
@@ -211,6 +195,12 @@ final readonly class PollAdminService
             if ($qTr !== '') {
                 $this->pollTranslations->saveTranslation($pollId, Locale::TR, $qTr, $descTr !== '' ? $descTr : $descEn, $badgeTr !== '' ? $badgeTr : $badgeEn);
                 $this->pollTranslations->saveTranslation($pollId, Locale::EN, $qEn, $descEn !== '' ? $descEn : $descTr, $badgeEn !== '' ? $badgeEn : $badgeTr);
+            }
+            if ($hasOptionFields) {
+                $this->syncEditedOptions($pollId, [
+                    [$dto->option_1_tr, $dto->option_1_en], [$dto->option_2_tr, $dto->option_2_en],
+                    [$dto->option_3_tr, $dto->option_3_en], [$dto->option_4_tr, $dto->option_4_en],
+                ]);
             }
             $saved = $this->polls->findById($pollId) ?? $saved;
         }
@@ -252,6 +242,37 @@ final readonly class PollAdminService
         );
     }
 
+    private function syncEditedOptions(int $pollId, array $rawPairs): void
+    {
+        $existing = [];
+        foreach ($this->options->findByPollIdOrdered($pollId) as $opt) {
+            if ($opt instanceof PollOption) {
+                $existing[] = $opt;
+            }
+        }
+        foreach ($rawPairs as $idx => $pair) {
+            if (!is_array($pair) || ($pair[0] === null && $pair[1] === null)) {
+                continue;
+            }
+            $tr = trim($this->sanitizer->cleanText(is_string($pair[0] ?? null) ? $pair[0] : ''));
+            $en = trim($this->sanitizer->cleanText(is_string($pair[1] ?? null) ? $pair[1] : ''));
+            $finalTr = $tr !== '' ? $tr : $en;
+            $finalEn = $en !== '' ? $en : $tr;
+            if ($finalTr === '') {
+                continue;
+            }
+            $opt = $existing[$idx] ?? $this->options->save(new PollOption([
+                PollColumn::POLL_ID->value => $pollId, PollColumn::VOTE_COUNT->value => 0,
+                PollColumn::SORT_ORDER->value => (int) $idx + 1, PollColumn::VERSION->value => 1,
+            ]));
+            $optId = $opt->id() ?? 0;
+            if ($optId > 0) {
+                $this->optionTranslations->saveTranslation($optId, Locale::TR, $finalTr);
+                $this->optionTranslations->saveTranslation($optId, Locale::EN, $finalEn);
+            }
+        }
+    }
+
     private function enumOptions(array $cases, Locale $locale): array
     {
         $list = [];
@@ -259,10 +280,7 @@ final readonly class PollAdminService
             if ($case instanceof \BackedEnum && method_exists($case, 'label')) {
                 $rawLabel = $case->label();
                 $key = is_string($rawLabel) ? $rawLabel : (string) $case->value;
-                $list[] = [
-                    'value' => (string) $case->value,
-                    'label' => $this->translator->get($key, [], $locale, PollProvider::VENDOR_NAMESPACE),
-                ];
+                $list[] = ['value' => (string) $case->value, 'label' => $this->translator->get($key, [], $locale, PollProvider::VENDOR_NAMESPACE)];
             }
         }
 

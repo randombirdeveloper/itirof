@@ -1,17 +1,26 @@
 {% extends 'components/admin/shell.twig' %}
 
+{% block admin_page_header %}{% endblock %}
+
 {% block admin_content %}
-<div class="pb-admin-index" data-admin-view-root>
-    <div class="admin-view-switcher" role="tablist">
-        <button type="button" class="admin-view-tab is-active" data-admin-view-tab="list">
-            <i class="fa-solid fa-layer-group" aria-hidden="true"></i>
-            <span>{{ t('ext.pagebuilder.ui.title') }} ({{ layouts|default([])|length }})</span>
-        </button>
-        <button type="button" class="admin-view-tab" data-admin-view-tab="create">
-            <i class="fa-solid fa-circle-plus" aria-hidden="true"></i>
-            <span>{{ t('ext.pagebuilder.ui.create_slot') }}</span>
-        </button>
-    </div>
+<div class="pb-admin-index" data-admin-view-root="pagebuilder">
+    <section class="card">
+        <div class="section-header">
+            <div>
+                <h1 class="section-title"><i class="fa-solid fa-table-columns" aria-hidden="true"></i> {{ t('ext.pagebuilder.ui.title') }}</h1>
+            </div>
+            <div class="admin-view-switcher" role="tablist">
+                <button type="button" class="btn btn-sm btn-primary is-active" data-admin-view-tab="list">
+                    <i class="fa-solid fa-layer-group" aria-hidden="true"></i>
+                    <span>{{ t('ext.pagebuilder.ui.title') }} ({{ layouts|default([])|length }})</span>
+                </button>
+                <button type="button" class="btn btn-sm btn-secondary" data-admin-view-tab="create">
+                    <i class="fa-solid fa-circle-plus" aria-hidden="true"></i>
+                    <span>{{ t('ext.pagebuilder.ui.create_slot') }}</span>
+                </button>
+            </div>
+        </div>
+    </section>
 
     <div data-admin-view-panel="list">
         {% embed 'components/admin/panel-card.twig' with {

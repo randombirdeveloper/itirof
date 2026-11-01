@@ -14,6 +14,8 @@ return [
         'frontend_theme' => 'Önyüz Teması',
         'admin_theme' => 'Yönetim Teması',
         'parent_theme' => 'Üst Tema',
+        'target_frontend' => 'Önyüz',
+        'target_admin' => 'Yönetim Paneli',
         'user_directory' => 'Kullanıcı Dizini',
         'role_matrix' => 'Rol ve Yetki Matrisi',
         'audit_stream' => 'Güvenlik Denetim Akışı',

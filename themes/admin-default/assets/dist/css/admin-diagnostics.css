@@ -196,6 +196,13 @@
 }
 
 .admin-view-switcher { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem; }
+.admin-main:has([data-admin-view-root] > .card > .section-header, .pb-admin-index > .card > .section-header, .pb-admin-editor, .menu-admin-index, .menu-admin-edit, [data-admin-auth-settings]) > .admin-page-header { display: none; }
+.admin-edit-card { display: flex; flex-direction: column; gap: var(--space-4); }
+.admin-edit-card[hidden] { display: none !important; }
+.admin-edit-card-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); padding-bottom: var(--space-3); margin-bottom: var(--space-3); border-bottom: 1px solid var(--color-border); }
+.admin-edit-card-title { margin: 0; font-size: var(--text-base); font-weight: 700; color: var(--color-text); display: inline-flex; align-items: center; gap: 0.5rem; }
+.pb-palette-card[data-palette-component] { cursor: grab; }
+.pb-palette-card[data-palette-component]:active { cursor: grabbing; }
 .admin-locale-tabs { display: flex; flex-direction: column; gap: 0.7rem; padding: 0.85rem; border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-surface); }
 .admin-locale-tablist, .admin-locale-tab-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; padding-bottom: 0.55rem; border-bottom: 1px solid var(--color-border); }
 .admin-locale-tab, .admin-locale-tab-btn { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.3rem 0.75rem; border-radius: var(--radius-md); border: 1px solid var(--color-border); background: var(--color-surface-elevated); color: var(--color-text-secondary); font-size: 0.76rem; font-weight: 700; cursor: pointer; transition: all var(--transition-fast); }

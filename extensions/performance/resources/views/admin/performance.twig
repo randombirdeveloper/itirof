@@ -1,5 +1,7 @@
 {% extends 'components/admin/shell.twig' %}
 
+{% block admin_page_header %}{% endblock %}
+
 {% block admin_content %}
 <div class="feed-col-stack" data-admin-view-root="performance">
     <section class="card">
@@ -124,11 +126,11 @@
                                 <td>{{ m.metricValue() }}</td>
                                 <td>
                                     <span class="badge badge-{{ m.rating() == 'good' ? 'success' : (m.rating() == 'poor' ? 'danger' : 'warning') }}">
-                                        {{ m.rating() }}
+                                        {{ t('ext.performance.admin.rating_' ~ (m.rating()|replace({'-': '_'})), {}, 'vendor/performance') }}
                                     </span>
                                 </td>
                                 <td><code>{{ m.path() }}</code></td>
-                                <td>{{ m.device() }}</td>
+                                <td>{{ t('ext.performance.admin.device_' ~ m.device(), {}, 'vendor/performance') }}</td>
                             </tr>
                         {% endfor %}
                     {% endblock %}

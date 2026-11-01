@@ -21,5 +21,19 @@ final readonly class UpdateConfessionSettingRequest
         public string $locale = '',
         #[Rule(RuleName::MAX_LENGTH, '64')]
         public string $group_key = 'general',
+        #[Rule(RuleName::INTEGER)]
+        public ?int $show_target_type = null,
+        #[Rule(RuleName::INTEGER)]
+        public ?int $show_urgency = null,
+        #[Rule(RuleName::INTEGER)]
+        public ?int $show_requested_action = null,
+        #[Rule(RuleName::INTEGER)]
+        public ?int $show_applicant_details = null,
+        #[Rule(RuleName::INTEGER)]
+        public ?int $show_contact_extras = null,
+        #[Rule(RuleName::INTEGER)]
+        public ?int $show_evidence_fields = null,
+        #[Rule(RuleName::INTEGER)]
+        public ?int $show_good_faith = null,
     ) {}
 }

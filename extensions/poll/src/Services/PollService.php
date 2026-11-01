@@ -223,13 +223,21 @@ final readonly class PollService
         $resultsHidden = $hideResultsUntilVoted && $votedOptionId === null && $poll->status() === PollStatus::ACTIVE;
 
         $optionItems = [];
+        $optTrList = [];
+        $optEnList = [];
         foreach ($this->options->findByPollIdOrdered($pollId) as $option) {
             if ($option instanceof PollOption) {
                 $votes = $resultsHidden ? 0 : $option->voteCount();
                 $percent = (!$resultsHidden && $totalVotes > 0) ? (int) round(($votes / $totalVotes) * 100) : 0;
+                $lblTr = $this->options->resolveLabel($option, Locale::TR);
+                $lblEn = $this->options->resolveLabel($option, Locale::EN);
+                $optTrList[] = $lblTr;
+                $optEnList[] = $lblEn;
                 $optionItems[] = [
                     'id' => $option->id() ?? 0,
                     'label' => $this->options->resolveLabel($option, $locale),
+                    'label_tr' => $lblTr,
+                    'label_en' => $lblEn,
                     'vote_count' => $votes,
                     'percentage' => $percent,
                     'is_voted' => $votedOptionId !== null && $votedOptionId === ($option->id() ?? 0),
@@ -248,8 +256,10 @@ final readonly class PollService
 
         return [
             'id' => $pollId, 'slug' => $poll->slug(), 'confession_id' => $poll->confessionId(),
-            'placement' => $poll->placement()->value, 'page_scope' => $poll->pageScope()->value,
-            'status' => $poll->status()->value, 'allow_multiple' => $poll->allowMultiple(),
+            'placement' => $poll->placement()->value, 'placement_label' => 'ext.poll.placement.' . $poll->placement()->value,
+            'page_scope' => $poll->pageScope()->value, 'page_scope_label' => 'ext.poll.scope.' . $poll->pageScope()->value,
+            'status' => $poll->status()->value, 'status_label' => 'ext.poll.status.' . $poll->status()->value,
+            'allow_multiple' => $poll->allowMultiple(),
             'is_pinned' => $poll->isPinned(), 'total_votes' => $resultsHidden ? 0 : $totalVotes,
             'results_hidden' => $resultsHidden,
             'question' => $this->polls->resolveQuestion($poll, $locale),
@@ -261,6 +271,10 @@ final readonly class PollService
             'description_en' => $this->polls->resolveDescription($poll, Locale::EN),
             'badge_tr' => $this->polls->resolveBadgeLabel($poll, Locale::TR),
             'badge_en' => $this->polls->resolveBadgeLabel($poll, Locale::EN),
+            'option_1_tr' => $optTrList[0] ?? '', 'option_1_en' => $optEnList[0] ?? '',
+            'option_2_tr' => $optTrList[1] ?? '', 'option_2_en' => $optEnList[1] ?? '',
+            'option_3_tr' => $optTrList[2] ?? '', 'option_3_en' => $optEnList[2] ?? '',
+            'option_4_tr' => $optTrList[3] ?? '', 'option_4_en' => $optEnList[3] ?? '',
             'voted_option_id' => $votedOptionId, 'options' => $optionItems, 'vote_url' => $voteUrl,
         ];
     }

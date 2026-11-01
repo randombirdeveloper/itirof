@@ -20,7 +20,16 @@ return [
             'target_type' => 'Target Type',
             'target_value' => 'Target Value',
             'item_label' => 'Item Label',
+            'edit_button' => 'Edit Menu',
+            'items_heading' => 'Menu Hierarchy & Items',
             'empty' => 'No menu items defined.',
+        ],
+        'slugs' => [
+            'primary' => 'Primary Header Navigation',
+            'header' => 'Top Header Menu',
+            'footer' => 'Footer Links Menu',
+            'sidebar' => 'Sidebar Navigation Menu',
+            'mobile' => 'Mobile Quick Menu',
         ],
         'error' => [
             'not_found' => 'The requested menu or menu item was not found.',

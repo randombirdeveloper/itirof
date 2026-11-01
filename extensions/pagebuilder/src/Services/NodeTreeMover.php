@@ -125,6 +125,30 @@ final readonly class NodeTreeMover
         return null;
     }
 
+    public function collectContainerNodes(array $nodes, array $paletteByName): array
+    {
+        $containers = [];
+        foreach ($nodes as $node) {
+            if (!is_array($node)) {
+                continue;
+            }
+            $id = is_string($node['id'] ?? null) ? $node['id'] : '';
+            $type = is_string($node['type'] ?? null) ? $node['type'] : '';
+            $children = is_array($node['children'] ?? null) ? $node['children'] : [];
+            $compDef = $type !== '' && is_array($paletteByName[$type] ?? null) ? $paletteByName[$type] : null;
+            $accepts = is_array($compDef['accepts'] ?? null) ? $compDef['accepts'] : [];
+            if ($id !== '' && ($accepts !== [] || $children !== [])) {
+                $label = is_string($compDef['label'] ?? null) && $compDef['label'] !== '' ? $compDef['label'] : $type;
+                $containers[] = ['id' => $id, 'type' => $type, 'label' => $label];
+            }
+            if ($children !== []) {
+                $containers = array_merge($containers, $this->collectContainerNodes($children, $paletteByName));
+            }
+        }
+
+        return $containers;
+    }
+
     private function spliceIntoList(array $list, array $node, ?int $index): array
     {
         $values = array_values($list);

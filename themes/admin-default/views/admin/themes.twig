@@ -1,5 +1,7 @@
 {% extends 'components/admin/shell.twig' %}
 
+{% block admin_page_header %}{% endblock %}
+
 {% block admin_content %}
 <div class="feed-col-stack" data-admin-view-root="themes">
     <section class="card">
@@ -45,19 +47,20 @@
                                 <td>{{ thm.parent|default('-') }}</td>
                                 <td>{{ thm.version }}</td>
                                 <td>
-                                    {% if thm.active %}
+                                    <div class="admin-inline-actions">
                                         {% include 'components/admin/badge.twig' with {
-                                            label: t('common.admin.theme_active'),
-                                            variant: 'success',
-                                            icon: 'fa-solid fa-circle-check'
-                                        } only %}
-                                    {% else %}
-                                        {% include 'components/admin/badge.twig' with {
-                                            label: thm.target|default('frontend'),
+                                            label: t('theme.admin.target_' ~ (thm.target|default('frontend'))),
                                             variant: 'neutral',
                                             icon: 'fa-solid fa-layer-group'
                                         } only %}
-                                    {% endif %}
+                                        {% if thm.active %}
+                                            {% include 'components/admin/badge.twig' with {
+                                                label: t('common.admin.theme_active'),
+                                                variant: 'success',
+                                                icon: 'fa-solid fa-circle-check'
+                                            } only %}
+                                        {% endif %}
+                                    </div>
                                 </td>
                                 <td>
                                     <form method="post" action="{{ route('admin.themes.activate') }}" class="admin-inline-actions">

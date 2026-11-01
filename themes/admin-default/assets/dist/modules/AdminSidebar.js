@@ -2,12 +2,34 @@ const VALID_STATES = ["expanded", "icons", "collapsed"];
 const DANGER_KEYWORDS = ["delete", "uninstall", "purge", "reset", "remove", "rollback", "ban", "sil", "kaldir"];
 
 function initViewSwitchers(root) {
-  const initialView = new URLSearchParams(window.location.search).get("view") || "";
+  const params = new URLSearchParams(window.location.search);
+  const initialView = params.get("view") || "";
+  const initialEdit = params.get("edit") || "";
   root.querySelectorAll("[data-admin-view-root]").forEach((container) => {
     const tabs = Array.from(container.querySelectorAll("[data-admin-view-tab]"));
     const panels = Array.from(container.querySelectorAll("[data-admin-view-panel]"));
+    const editCards = Array.from(container.querySelectorAll("[data-admin-edit-card]"));
+    const editEmpty = container.querySelector("[data-admin-edit-empty]");
     if (!tabs.length || !panels.length) return;
-    const activateView = (targetKey, pushQuery) => {
+    let activeEditKey = initialEdit || (editCards[0] ? editCards[0].getAttribute("data-admin-edit-card") || "" : "");
+    const syncEditCards = (itemKey) => {
+      if (itemKey) activeEditKey = itemKey;
+      if (!editCards.length) return;
+      let matched = false;
+      editCards.forEach((card) => {
+        const isTarget = activeEditKey !== "" && card.getAttribute("data-admin-edit-card") === activeEditKey;
+        card.hidden = !isTarget;
+        if (isTarget) matched = true;
+      });
+      if (!matched && editCards[0]) {
+        activeEditKey = editCards[0].getAttribute("data-admin-edit-card") || "";
+        editCards[0].hidden = false;
+        matched = true;
+      }
+      if (editEmpty) editEmpty.hidden = matched;
+    };
+    const activateView = (targetKey, pushQuery, editKey) => {
+      if (targetKey === "edit") syncEditCards(editKey || activeEditKey);
       tabs.forEach((tab) => {
         const isMatch = tab.getAttribute("data-admin-view-tab") === targetKey;
         tab.classList.toggle("btn-primary", isMatch);
@@ -19,17 +41,35 @@ function initViewSwitchers(root) {
       if (pushQuery && typeof window.history?.replaceState === "function") {
         const nextUrl = new URL(window.location.href);
         nextUrl.searchParams.set("view", targetKey);
+        if (targetKey === "edit" && activeEditKey) nextUrl.searchParams.set("edit", activeEditKey);
+        else nextUrl.searchParams.delete("edit");
         window.history.replaceState({}, "", nextUrl.toString());
       }
     };
+    syncEditCards(activeEditKey);
     const hasReq = initialView !== "" && tabs.some((t) => t.getAttribute("data-admin-view-tab") === initialView);
-    const defaultKey = hasReq ? initialView : (tabs[0].getAttribute("data-admin-view-tab") || "");
-    if (defaultKey !== "") activateView(defaultKey, false);
+    const defaultKey = hasReq ? initialView : (initialEdit && tabs.some((t) => t.getAttribute("data-admin-view-tab") === "edit") ? "edit" : (tabs[0].getAttribute("data-admin-view-tab") || ""));
+    if (defaultKey !== "") activateView(defaultKey, false, activeEditKey);
     tabs.forEach((tab) => {
       tab.addEventListener("click", () => {
         const key = tab.getAttribute("data-admin-view-tab") || "";
         if (key !== "") activateView(key, true);
       });
+    });
+    container.addEventListener("click", (event) => {
+      const target = event.target instanceof Element ? event.target : null;
+      if (!target) return;
+      const openBtn = target.closest("[data-admin-edit-open]");
+      if (openBtn && container.contains(openBtn)) {
+        const itemKey = openBtn.getAttribute("data-admin-edit-open") || "";
+        activateView("edit", true, itemKey);
+        return;
+      }
+      const backBtn = target.closest("[data-admin-edit-back]");
+      if (backBtn && container.contains(backBtn)) {
+        const backTarget = backBtn.getAttribute("data-admin-edit-back") || (tabs[0] ? tabs[0].getAttribute("data-admin-view-tab") || "list" : "list");
+        activateView(backTarget, true);
+      }
     });
   });
 }

@@ -21,6 +21,7 @@ use Extensions\Confession\Entities\Appeal;
 use Extensions\Confession\Entities\Comment;
 use Extensions\Confession\Entities\Confession;
 use Extensions\Confession\Entities\Setting;
+use Extensions\Confession\Enums\AppealReason;
 use Extensions\Confession\Enums\AppealStatus;
 use Extensions\Confession\Enums\CommentStatus;
 use Extensions\Confession\Enums\ConfessionColumn;
@@ -63,7 +64,9 @@ final readonly class ConfessionAdminService
         $appealItems = [];
         foreach ($this->appeals->findRecentForAdmin(25, $filter !== null ? AppealStatus::tryFrom($filter) : null) as $ap) {
             if ($ap instanceof Appeal) {
-                $appealItems[] = ['id' => $ap->id() ?? 0, 'tracking_code' => $ap->trackingCode(), 'confession_ref' => $ap->confessionRef(), 'reason' => $ap->reason(), 'contact_email' => $ap->contactEmail(), 'status' => $ap->status()->value, 'status_label' => $this->translator->get($ap->status()->label())];
+                $reasonEnum = AppealReason::tryFrom($ap->reason());
+                $reasonLabel = $reasonEnum !== null ? $this->translator->get($reasonEnum->label()) : $ap->reason();
+                $appealItems[] = ['id' => $ap->id() ?? 0, 'tracking_code' => $ap->trackingCode(), 'confession_ref' => $ap->confessionRef(), 'reason' => $ap->reason(), 'reason_label' => $reasonLabel, 'details' => $ap->details(), 'contact_email' => $ap->contactEmail(), 'status' => $ap->status()->value, 'status_label' => $this->translator->get($ap->status()->label())];
             }
         }
 
@@ -189,6 +192,15 @@ final readonly class ConfessionAdminService
     public function updateSetting(UpdateConfessionSettingRequest $dto, ?string $ipAddress = null): Setting
     {
         $keyName = trim($dto->key_name);
+        if ($keyName === 'appeal.fields_bundle') {
+            $bundle = ['appeal.show_target_type' => $dto->show_target_type, 'appeal.show_urgency' => $dto->show_urgency, 'appeal.show_requested_action' => $dto->show_requested_action, 'appeal.show_applicant_details' => $dto->show_applicant_details, 'appeal.show_contact_extras' => $dto->show_contact_extras, 'appeal.show_evidence_fields' => $dto->show_evidence_fields, 'appeal.show_good_faith' => $dto->show_good_faith];
+            foreach ($bundle as $bKey => $bVal) {
+                $last = $this->settings->set($bKey, ($bVal ?? 0) === 1 ? '1' : '0', null, 'appeal');
+            }
+            $this->audit?->record(SecurityEvent::EXTENSION_ACTION, $this->auth?->currentUser()?->id(), ['action' => 'setting.update', 'key_name' => $keyName, 'locale' => 'all'], $ipAddress);
+
+            return $last;
+        }
         $locale = $keyName === SettingService::KEY_REQUIRE_APPROVAL ? null : ($dto->locale !== '' ? Locale::tryFrom(strtolower(trim($dto->locale))) : null);
         $groupKey = trim($dto->group_key) !== '' ? trim($dto->group_key) : 'general';
         $saved = $this->settings->set($keyName, $dto->value_text, $locale, $groupKey);

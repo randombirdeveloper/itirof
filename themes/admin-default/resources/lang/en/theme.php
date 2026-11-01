@@ -14,6 +14,8 @@ return [
         'frontend_theme' => 'Frontend Theme',
         'admin_theme' => 'Admin Theme',
         'parent_theme' => 'Parent Theme',
+        'target_frontend' => 'Frontend',
+        'target_admin' => 'Control Center',
         'user_directory' => 'User Directory',
         'role_matrix' => 'Role & Permission Matrix',
         'audit_stream' => 'Security Audit Stream',

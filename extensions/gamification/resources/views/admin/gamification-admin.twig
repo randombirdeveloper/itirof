@@ -1,5 +1,7 @@
 {% extends 'components/admin/shell.twig' %}
 
+{% block admin_page_header %}{% endblock %}
+
 {% block admin_content %}
 <div class="feed-col-stack" data-admin-view-root="gamification">
     <section class="card">
@@ -19,6 +21,10 @@
                 <button type="button" class="btn btn-sm btn-secondary" data-admin-view-tab="create">
                     <i class="fa-solid fa-plus" aria-hidden="true"></i>
                     <span>{{ t('ext.gamification.admin.create_title', {}, 'vendor/gamification') }}</span>
+                </button>
+                <button type="button" class="btn btn-sm btn-secondary" data-admin-view-tab="edit">
+                    <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>
+                    <span>{{ t('common.edit') }}</span>
                 </button>
             </div>
         </div>
@@ -82,18 +88,10 @@
                                 <td>{{ b.min_karma }}</td>
                                 <td>
                                     <div class="admin-inline-actions">
-                                        <form method="post" action="{{ route('ext.gamification.admin.update_badge') }}" class="admin-inline-actions">
-                                            {{ csrf() }}
-                                            {{ ui_input({type: 'hidden', name: 'badge_id', value: b.id}) }}
-                                            {{ ui_input({name: 'title', value: b.title, required: true}) }}
-                                            {{ ui_input({type: 'number', name: 'min_karma', value: b.min_karma, min: 0, required: true}) }}
-                                            {{ ui_button({
-                                                type: 'submit',
-                                                variant: 'secondary btn-sm',
-                                                icon: 'fa-solid fa-floppy-disk',
-                                                label: t('ext.gamification.admin.update_btn', {}, 'vendor/gamification')
-                                            }) }}
-                                        </form>
+                                        <button type="button" class="btn btn-sm btn-secondary" data-admin-edit-open="badge-{{ b.id }}">
+                                            <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>
+                                            <span>{{ t('common.edit') }}</span>
+                                        </button>
                                         <form method="post" action="{{ route('ext.gamification.admin.delete_badge') }}" class="inline-form">
                                             {{ csrf() }}
                                             {{ ui_input({type: 'hidden', name: 'badge_id', value: b.id}) }}
@@ -134,22 +132,16 @@
                         {% for p in profiles|default([]) %}
                             <tr>
                                 <td>#{{ p.id }}</td>
-                                <td><strong>{{ p.alias_name }}</strong> <span class="admin-code-pill">{{ p.badge_slug }}</span></td>
+                                <td><strong>{{ p.alias_name }}</strong></td>
                                 <td>{{ p.karma_points }}</td>
                                 <td>{{ p.streak_days }}</td>
                                 <td>
-                                    <form method="post" action="{{ route('ext.gamification.admin.update_profile') }}" class="admin-inline-actions">
-                                        {{ csrf() }}
-                                        {{ ui_input({type: 'hidden', name: 'profile_id', value: p.id}) }}
-                                        {{ ui_input({type: 'number', name: 'karma_points', value: p.karma_points, min: 0, required: true}) }}
-                                        {{ ui_input({type: 'number', name: 'streak_days', value: p.streak_days, min: 0, required: true}) }}
-                                        {{ ui_button({
-                                            type: 'submit',
-                                            variant: 'secondary btn-sm',
-                                            icon: 'fa-solid fa-floppy-disk',
-                                            label: t('ext.gamification.admin.update_btn', {}, 'vendor/gamification')
-                                        }) }}
-                                    </form>
+                                    <div class="admin-inline-actions">
+                                        <button type="button" class="btn btn-sm btn-secondary" data-admin-edit-open="profile-{{ p.id }}">
+                                            <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>
+                                            <span>{{ t('common.edit') }}</span>
+                                        </button>
+                                    </div>
                                 </td>
                             </tr>
                         {% endfor %}
@@ -158,5 +150,74 @@
             {% endblock %}
         {% endembed %}
     </div>
+
+    <section class="card" data-admin-view-panel="edit" hidden>
+        <h2 class="section-title">{{ t('common.edit') }}</h2>
+        <p class="section-subtitle" data-admin-edit-empty>{{ t('common.select_item_to_edit') }}</p>
+        <div class="feed-col-stack">
+            {% for b in badges|default([]) %}
+                <div class="confession-card admin-edit-card" data-admin-edit-card="badge-{{ b.id }}" hidden>
+                    <div class="admin-edit-card-header">
+                        <div class="card-meta">
+                            <span class="serial-badge">#{{ b.id }}</span>
+                            <span class="status-badge">{{ b.title }}</span>
+                        </div>
+                        <button type="button" class="btn btn-sm btn-secondary" data-admin-edit-back="list">
+                            <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+                            <span>{{ t('common.back_to_list') }}</span>
+                        </button>
+                    </div>
+                    <form method="post" action="{{ route('ext.gamification.admin.update_badge') }}" class="composer-form-side">
+                        {{ csrf() }}
+                        {{ ui_input({type: 'hidden', name: 'badge_id', value: b.id}) }}
+                        <div class="form-grid-2">
+                            {{ ui_input({name: 'title', label: t('ext.gamification.admin.title_label', {}, 'vendor/gamification'), value: b.title, required: true}) }}
+                            {{ ui_input({type: 'number', name: 'min_karma', label: t('ext.gamification.admin.karma_label', {}, 'vendor/gamification'), value: b.min_karma, min: 0, required: true}) }}
+                        </div>
+                        <div>
+                            {{ ui_button({
+                                type: 'submit',
+                                variant: 'primary',
+                                size: 'sm',
+                                icon: 'fa-solid fa-floppy-disk',
+                                label: t('ext.gamification.admin.update_btn', {}, 'vendor/gamification')
+                            }) }}
+                        </div>
+                    </form>
+                </div>
+            {% endfor %}
+            {% for p in profiles|default([]) %}
+                <div class="confession-card admin-edit-card" data-admin-edit-card="profile-{{ p.id }}" hidden>
+                    <div class="admin-edit-card-header">
+                        <div class="card-meta">
+                            <span class="serial-badge">#{{ p.id }}</span>
+                            <span class="status-badge">{{ p.alias_name }}</span>
+                        </div>
+                        <button type="button" class="btn btn-sm btn-secondary" data-admin-edit-back="leaderboard">
+                            <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+                            <span>{{ t('common.back_to_list') }}</span>
+                        </button>
+                    </div>
+                    <form method="post" action="{{ route('ext.gamification.admin.update_profile') }}" class="composer-form-side">
+                        {{ csrf() }}
+                        {{ ui_input({type: 'hidden', name: 'profile_id', value: p.id}) }}
+                        <div class="form-grid-2">
+                            {{ ui_input({type: 'number', name: 'karma_points', label: t('ext.gamification.admin.karma_label', {}, 'vendor/gamification'), value: p.karma_points, min: 0, required: true}) }}
+                            {{ ui_input({type: 'number', name: 'streak_days', label: t('ext.gamification.admin.col_streak', {}, 'vendor/gamification'), value: p.streak_days, min: 0, required: true}) }}
+                        </div>
+                        <div>
+                            {{ ui_button({
+                                type: 'submit',
+                                variant: 'primary',
+                                size: 'sm',
+                                icon: 'fa-solid fa-floppy-disk',
+                                label: t('ext.gamification.admin.update_btn', {}, 'vendor/gamification')
+                            }) }}
+                        </div>
+                    </form>
+                </div>
+            {% endfor %}
+        </div>
+    </section>
 </div>
 {% endblock %}

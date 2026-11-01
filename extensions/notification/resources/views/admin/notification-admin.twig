@@ -1,5 +1,7 @@
 {% extends 'components/admin/shell.twig' %}
 
+{% block admin_page_header %}{% endblock %}
+
 {% block admin_content %}
 <div class="feed-col-stack" data-admin-view-root="notification">
     <section class="card">
@@ -112,7 +114,7 @@
                             <tr>
                                 <td>#{{ row.id }}</td>
                                 <td>#{{ row.recipient_user_id }}</td>
-                                <td>{{ row.type }}</td>
+                                <td><span class="status-badge">{{ t('ext.notification.admin.type_' ~ row.type, {}, 'vendor/notification') }}</span></td>
                                 <td>{{ row.title }}</td>
                                 <td>
                                     {% include 'components/admin/badge.twig' with {

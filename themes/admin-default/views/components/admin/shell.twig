@@ -19,16 +19,18 @@
                 {% if breadcrumbs is defined and breadcrumbs is not empty %}
                     {% include 'components/admin/breadcrumb.twig' with { breadcrumbs: breadcrumbs } only %}
                 {% endif %}
-                {% if page_title is defined and page_title %}
-                    {% include 'components/admin/page-header.twig' with {
-                        title: page_title,
-                        subtitle: page_subtitle|default(''),
-                        icon: page_icon|default('fa-solid fa-gauge-high'),
-                        action_href: page_action_href|default(''),
-                        action_label: page_action_label|default(''),
-                        action_icon: page_action_icon|default('')
-                    } only %}
-                {% endif %}
+                {% block admin_page_header %}
+                    {% if page_title is defined and page_title %}
+                        {% include 'components/admin/page-header.twig' with {
+                            title: page_title,
+                            subtitle: page_subtitle|default(''),
+                            icon: page_icon|default('fa-solid fa-gauge-high'),
+                            action_href: page_action_href|default(''),
+                            action_label: page_action_label|default(''),
+                            action_icon: page_action_icon|default('')
+                        } only %}
+                    {% endif %}
+                {% endblock %}
                 {% if alert_message is defined and alert_message %}
                     {% include 'components/admin/alert-banner.twig' with {
                         message: alert_message,

@@ -1,5 +1,7 @@
 {% extends 'components/admin/shell.twig' %}
 
+{% block admin_page_header %}{% endblock %}
+
 {% block admin_content %}
 <div class="feed-col-stack" data-admin-view-root="askbox">
     <section class="card">
@@ -15,6 +17,10 @@
                 <button type="button" class="btn btn-sm btn-secondary" data-admin-view-tab="create">
                     <i class="fa-solid fa-plus" aria-hidden="true"></i>
                     <span>{{ t('ext.askbox.admin.create_title', {}, 'vendor/askbox') }}</span>
+                </button>
+                <button type="button" class="btn btn-sm btn-secondary" data-admin-view-tab="edit">
+                    <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>
+                    <span>{{ t('common.edit') }}</span>
                 </button>
             </div>
         </div>
@@ -76,25 +82,10 @@
                                 </td>
                                 <td>
                                     <div class="admin-inline-actions">
-                                        <form method="post" action="{{ route('ext.askbox.admin.update') }}" class="admin-inline-actions">
-                                            {{ csrf() }}
-                                            {{ ui_input({ name: 'question_id', type: 'hidden', value: item.id }) }}
-                                            {{ ui_input({ name: 'question_text', value: item.question_text, required: true }) }}
-                                            {{ ui_select({
-                                                name: 'is_active',
-                                                selected: item.is_active ? '1' : '0',
-                                                options: {
-                                                    '1': t('ext.askbox.admin.status_active', {}, 'vendor/askbox'),
-                                                    '0': t('ext.askbox.admin.status_closed', {}, 'vendor/askbox')
-                                                }
-                                            }) }}
-                                            {{ ui_button({
-                                                type: 'submit',
-                                                variant: 'secondary btn-sm',
-                                                icon: 'fa-solid fa-floppy-disk',
-                                                label: t('ext.askbox.admin.update_btn', {}, 'vendor/askbox')
-                                            }) }}
-                                        </form>
+                                        <button type="button" class="btn btn-sm btn-secondary" data-admin-edit-open="question-{{ item.id }}">
+                                            <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>
+                                            <span>{{ t('common.edit') }}</span>
+                                        </button>
                                         <form method="post" action="{{ route('ext.askbox.admin.toggle') }}" class="inline-form">
                                             {{ csrf() }}
                                             {{ ui_input({ name: 'question_id', type: 'hidden', value: item.id }) }}
@@ -124,5 +115,51 @@
             {% endblock %}
         {% endembed %}
     </div>
+
+    <section class="card" data-admin-view-panel="edit" hidden>
+        <h2 class="section-title">{{ t('common.edit') }}</h2>
+        <p class="section-subtitle" data-admin-edit-empty>{{ t('common.select_item_to_edit') }}</p>
+        <div class="feed-col-stack">
+            {% for item in questions|default([]) %}
+                <div class="confession-card admin-edit-card" data-admin-edit-card="question-{{ item.id }}" hidden>
+                    <div class="admin-edit-card-header">
+                        <div class="card-meta">
+                            <span class="serial-badge">#{{ item.id }}</span>
+                            <span class="status-badge">{{ item.is_active ? t('ext.askbox.admin.status_active', {}, 'vendor/askbox') : t('ext.askbox.admin.status_closed', {}, 'vendor/askbox') }}</span>
+                        </div>
+                        <button type="button" class="btn btn-sm btn-secondary" data-admin-edit-back="list">
+                            <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+                            <span>{{ t('common.back_to_list') }}</span>
+                        </button>
+                    </div>
+                    <form method="post" action="{{ route('ext.askbox.admin.update') }}" class="composer-form-side">
+                        {{ csrf() }}
+                        {{ ui_input({ name: 'question_id', type: 'hidden', value: item.id }) }}
+                        <div class="form-grid-2">
+                            {{ ui_input({ name: 'question_text', label: t('ext.askbox.admin.question_label', {}, 'vendor/askbox'), value: item.question_text, required: true }) }}
+                            {{ ui_select({
+                                name: 'is_active',
+                                label: t('ext.askbox.admin.col_status', {}, 'vendor/askbox'),
+                                selected: item.is_active ? '1' : '0',
+                                options: {
+                                    '1': t('ext.askbox.admin.status_active', {}, 'vendor/askbox'),
+                                    '0': t('ext.askbox.admin.status_closed', {}, 'vendor/askbox')
+                                }
+                            }) }}
+                        </div>
+                        <div>
+                            {{ ui_button({
+                                type: 'submit',
+                                variant: 'primary',
+                                size: 'sm',
+                                icon: 'fa-solid fa-floppy-disk',
+                                label: t('ext.askbox.admin.update_btn', {}, 'vendor/askbox')
+                            }) }}
+                        </div>
+                    </form>
+                </div>
+            {% endfor %}
+        </div>
+    </section>
 </div>
 {% endblock %}

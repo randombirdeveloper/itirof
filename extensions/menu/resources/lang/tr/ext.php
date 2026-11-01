@@ -20,7 +20,16 @@ return [
             'target_type' => 'Hedef Türü',
             'target_value' => 'Hedef Değeri',
             'item_label' => 'Öğe Etiketi',
+            'edit_button' => 'Menüyü Düzenle',
+            'items_heading' => 'Menü Hiyerarşisi ve Öğeler',
             'empty' => 'Tanımlı menü öğesi yok.',
+        ],
+        'slugs' => [
+            'primary' => 'Ana Üst Gezinme Menüsü',
+            'header' => 'Üst Başlık Menüsü',
+            'footer' => 'Alt Bilgi (Footer) Menüsü',
+            'sidebar' => 'Kenar Çubuğu Menüsü',
+            'mobile' => 'Mobil Hızlı Menü',
         ],
         'error' => [
             'not_found' => 'İstenen menü veya menü öğesi bulunamadı.',

@@ -1,6 +1,7 @@
 {% extends 'components/admin/shell.twig' %}
 
 {% block title %}{{ page_title }}{% endblock %}
+{% block admin_page_header %}{% endblock %}
 
 {% block admin_content %}
 <div class="feed-col-stack" data-admin-view-root="aimoderation">
@@ -131,7 +132,7 @@
                 <div class="confession-card" data-verdict-id="{{ v.id }}">
                     <div class="card-meta">
                         <span class="serial-badge">{{ v.provider }} / {{ v.model }}</span>
-                        <span class="status-badge">{{ v.decision }}</span>
+                        <span class="status-badge">{{ policies[v.decision]|default(t('ext.aimoderation.policy.' ~ v.decision, {}, 'vendor/aimoderation')) }}</span>
                         <span class="status-badge">{{ v.top_category }}: {{ v.max_score }}</span>
                         <span class="status-badge">{{ v.latency_ms }} ms</span>
                     </div>

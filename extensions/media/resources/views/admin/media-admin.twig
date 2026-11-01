@@ -1,5 +1,7 @@
 {% extends 'components/admin/shell.twig' %}
 
+{% block admin_page_header %}{% endblock %}
+
 {% block admin_content %}
 <div class="feed-col-stack" data-admin-view-root="media">
     <section class="card">
@@ -15,6 +17,10 @@
                 <button type="button" class="btn btn-sm btn-secondary" data-admin-view-tab="create">
                     <i class="fa-solid fa-cloud-arrow-up" aria-hidden="true"></i>
                     <span>{{ t('ext.media.admin.upload_card', {}, 'vendor/media') }}</span>
+                </button>
+                <button type="button" class="btn btn-sm btn-secondary" data-admin-view-tab="edit">
+                    <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>
+                    <span>{{ t('common.edit') }}</span>
                 </button>
                 <button type="button" class="btn btn-sm btn-secondary" data-admin-view-tab="settings">
                     <i class="fa-solid fa-sliders" aria-hidden="true"></i>
@@ -50,8 +56,8 @@
                             </div>
                         </div>
                     {% else %}
-                        {{ ui_input({ name: 'alt_text_tr', label: t('ext.media.admin.alt_text_tr', {}, 'vendor/media') }) }}
-                        {{ ui_input({ name: 'caption_tr', label: t('ext.media.admin.caption_tr', {}, 'vendor/media') }) }}
+                        {{ ui_input({ name: 'alt_text_tr', label: t('ext.media.admin.alt_text_label', {}, 'vendor/media') }) }}
+                        {{ ui_input({ name: 'caption_tr', label: t('ext.media.admin.caption_label', {}, 'vendor/media') }) }}
                     {% endif %}
                     <div class="admin-form-actions">
                         {{ ui_button({
@@ -146,36 +152,10 @@
                                 <td>{{ item.width|default('-') }}x{{ item.height|default('-') }}</td>
                                 <td>
                                     <div class="admin-inline-actions">
-                                        <form method="post" action="{{ route('media.admin.update') }}" class="admin-inline-actions">
-                                            {{ csrf() }}
-                                            {{ ui_input({ name: 'id', type: 'hidden', value: item.id }) }}
-                                            {% if multilingual_content is not defined or multilingual_content %}
-                                                <div class="admin-locale-tabs" data-module="WidgetTabs">
-                                                    <div class="admin-locale-tablist" role="tablist">
-                                                        <button type="button" class="admin-locale-tab is-active" data-tab-target="tr" aria-selected="true">TR</button>
-                                                        <button type="button" class="admin-locale-tab" data-tab-target="en" aria-selected="false">EN</button>
-                                                    </div>
-                                                    <div class="admin-locale-panel admin-inline-actions" data-tab-panel="tr">
-                                                        {{ ui_input({ name: 'alt_text_tr', value: item.alt_text_tr|default(''), placeholder: t('ext.media.admin.alt_text_tr', {}, 'vendor/media') }) }}
-                                                        {{ ui_input({ name: 'caption_tr', value: item.caption_tr|default(''), placeholder: t('ext.media.admin.caption_tr', {}, 'vendor/media') }) }}
-                                                    </div>
-                                                    <div class="admin-locale-panel admin-inline-actions" data-tab-panel="en" hidden>
-                                                        {{ ui_input({ name: 'alt_text_en', value: item.alt_text_en|default(''), placeholder: t('ext.media.admin.alt_text_en', {}, 'vendor/media') }) }}
-                                                        {{ ui_input({ name: 'caption_en', value: item.caption_en|default(''), placeholder: t('ext.media.admin.caption_en', {}, 'vendor/media') }) }}
-                                                    </div>
-                                                </div>
-                                            {% else %}
-                                                {{ ui_input({ name: 'alt_text_tr', value: item.alt_text_tr|default(''), placeholder: t('ext.media.admin.alt_text_tr', {}, 'vendor/media') }) }}
-                                                {{ ui_input({ name: 'caption_tr', value: item.caption_tr|default(''), placeholder: t('ext.media.admin.caption_tr', {}, 'vendor/media') }) }}
-                                            {% endif %}
-                                            {{ ui_button({
-                                                type: 'submit',
-                                                variant: 'secondary',
-                                                size: 'sm',
-                                                icon: 'fa-solid fa-floppy-disk',
-                                                label: t('ext.media.admin.update_btn', {}, 'vendor/media')
-                                            }) }}
-                                        </form>
+                                        <button type="button" class="btn btn-sm btn-secondary" data-admin-edit-open="media-{{ item.id }}">
+                                            <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>
+                                            <span>{{ t('common.edit') }}</span>
+                                        </button>
                                         <form method="post" action="{{ route('media.admin.delete') }}" class="inline-form">
                                             {{ csrf() }}
                                             {{ ui_input({ name: 'id', type: 'hidden', value: item.id }) }}
@@ -196,5 +176,60 @@
             {% endblock %}
         {% endembed %}
     </div>
+
+    <section class="card" data-admin-view-panel="edit" hidden>
+        <h2 class="section-title">{{ t('common.edit') }}</h2>
+        <p class="section-subtitle" data-admin-edit-empty>{{ t('common.select_item_to_edit') }}</p>
+        <div class="feed-col-stack">
+            {% for item in items|default([]) %}
+                <div class="confession-card admin-edit-card" data-admin-edit-card="media-{{ item.id }}" hidden>
+                    <div class="admin-edit-card-header">
+                        <div class="card-meta">
+                            <span class="serial-badge">#{{ item.id }}</span>
+                            <span class="status-badge">{{ item.original_name }}</span>
+                        </div>
+                        <button type="button" class="btn btn-sm btn-secondary" data-admin-edit-back="list">
+                            <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+                            <span>{{ t('common.back_to_list') }}</span>
+                        </button>
+                    </div>
+                    <form method="post" action="{{ route('media.admin.update') }}" class="composer-form-side">
+                        {{ csrf() }}
+                        {{ ui_input({ name: 'id', type: 'hidden', value: item.id }) }}
+                        {% if multilingual_content is not defined or multilingual_content %}
+                            <div class="admin-locale-tabs" data-module="WidgetTabs">
+                                <div class="admin-locale-tablist" role="tablist">
+                                    <button type="button" class="admin-locale-tab is-active" data-tab-target="tr" aria-selected="true">TR</button>
+                                    <button type="button" class="admin-locale-tab" data-tab-target="en" aria-selected="false">EN</button>
+                                </div>
+                                <div class="admin-locale-panel form-grid-2" data-tab-panel="tr">
+                                    {{ ui_input({ name: 'alt_text_tr', label: t('ext.media.admin.alt_text_tr', {}, 'vendor/media'), value: item.alt_text_tr|default('') }) }}
+                                    {{ ui_input({ name: 'caption_tr', label: t('ext.media.admin.caption_tr', {}, 'vendor/media'), value: item.caption_tr|default('') }) }}
+                                </div>
+                                <div class="admin-locale-panel form-grid-2" data-tab-panel="en" hidden>
+                                    {{ ui_input({ name: 'alt_text_en', label: t('ext.media.admin.alt_text_en', {}, 'vendor/media'), value: item.alt_text_en|default('') }) }}
+                                    {{ ui_input({ name: 'caption_en', label: t('ext.media.admin.caption_en', {}, 'vendor/media'), value: item.caption_en|default('') }) }}
+                                </div>
+                            </div>
+                        {% else %}
+                            <div class="form-grid-2">
+                                {{ ui_input({ name: 'alt_text_tr', label: t('ext.media.admin.alt_text_label', {}, 'vendor/media'), value: item.alt_text_tr|default('') }) }}
+                                {{ ui_input({ name: 'caption_tr', label: t('ext.media.admin.caption_label', {}, 'vendor/media'), value: item.caption_tr|default('') }) }}
+                            </div>
+                        {% endif %}
+                        <div>
+                            {{ ui_button({
+                                type: 'submit',
+                                variant: 'primary',
+                                size: 'sm',
+                                icon: 'fa-solid fa-floppy-disk',
+                                label: t('ext.media.admin.update_btn', {}, 'vendor/media')
+                            }) }}
+                        </div>
+                    </form>
+                </div>
+            {% endfor %}
+        </div>
+    </section>
 </div>
 {% endblock %}

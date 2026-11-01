@@ -89,6 +89,7 @@ final readonly class LayoutEditorService
             'tree' => $tree,
             'palette' => $palette,
             'components_by_name' => $paletteByName,
+            'container_nodes' => $this->mover->collectContainerNodes($tree, $paletteByName),
             'missing_types' => $this->missingReporter->missingComponentTypes($tree),
             'locales' => [Locale::EN->value, Locale::TR->value],
         ];

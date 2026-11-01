@@ -80,13 +80,21 @@ final readonly class AnnouncementService
         $variant = AnnouncementVariant::tryFrom($variantValue) ?? AnnouncementVariant::PRIMARY;
         $iconClass = $this->stringAttr($announcement, AnnouncementColumn::ICON_CLASS);
 
+        $placement = $this->stringAttr($announcement, AnnouncementColumn::PLACEMENT, AnnouncementPlacement::BOTH->value);
+        $pageScope = $this->stringAttr($announcement, AnnouncementColumn::PAGE_SCOPE, AnnouncementPageScope::ALL->value);
+        $status = $this->stringAttr($announcement, AnnouncementColumn::STATUS, AnnouncementStatus::ACTIVE->value);
+
         return [
             'id' => $id,
             'slug' => $this->stringAttr($announcement, AnnouncementColumn::SLUG),
             'variant' => $variant->value,
-            'placement' => $this->stringAttr($announcement, AnnouncementColumn::PLACEMENT, AnnouncementPlacement::BOTH->value),
-            'page_scope' => $this->stringAttr($announcement, AnnouncementColumn::PAGE_SCOPE, AnnouncementPageScope::ALL->value),
-            'status' => $this->stringAttr($announcement, AnnouncementColumn::STATUS, AnnouncementStatus::ACTIVE->value),
+            'variant_label' => 'ext.announcement.variant.' . $variant->value,
+            'placement' => $placement,
+            'placement_label' => 'ext.announcement.placement.' . $placement,
+            'page_scope' => $pageScope,
+            'page_scope_label' => 'ext.announcement.scope.' . $pageScope,
+            'status' => $status,
+            'status_label' => 'ext.announcement.status.' . $status,
             'icon_class' => $iconClass !== '' ? $iconClass : $variant->defaultIcon(),
             'is_pinned' => (bool) $announcement->get(AnnouncementColumn::IS_PINNED),
             'is_dismissible' => (bool) $announcement->get(AnnouncementColumn::IS_DISMISSIBLE),
