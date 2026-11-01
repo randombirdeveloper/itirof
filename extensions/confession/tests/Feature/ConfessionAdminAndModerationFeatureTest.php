@@ -118,7 +118,13 @@ final class ConfessionAdminAndModerationFeatureTest extends TestCase
 
         $enView = $this->get('/en/admin/confessions?status=published');
         self::assertSame(HttpStatus::OK->value, $enView->getStatusCode());
-        self::assertStringContainsString('data-module="ConfessionAdmin"', (string) $enView->getBody());
+        $enBody = (string) $enView->getBody();
+        self::assertStringContainsString('data-module="ConfessionAdmin"', $enBody);
+        self::assertStringContainsString('Confessions', $enBody);
+
+        $trBody = (string) $this->get('/tr/yonetim/itiraflar?status=published')->getBody();
+        self::assertStringContainsString('data-module="ConfessionAdmin"', $trBody);
+        self::assertStringContainsString('İtiraflar', $trBody);
 
         $forbiddenMod = $this->post('/en/admin/confessions/status', ['id' => 1, 'status' => 'published']);
         self::assertSame(HttpStatus::FORBIDDEN->value, $forbiddenMod->getStatusCode());
@@ -264,21 +270,12 @@ final class ConfessionAdminAndModerationFeatureTest extends TestCase
         $perms = $this->app->container()->get(PermissionRepositoryInterface::class);
         self::assertInstanceOf(PermissionRepositoryInterface::class, $perms);
 
-        $user = $users->save(new User([
-            UserColumn::NAME->value => 'Moderator',
-            UserColumn::EMAIL->value => $email,
-            UserColumn::PASSWORD_HASH->value => $auth->hashPassword('Password123!'),
-            UserColumn::STATUS->value => UserStatus::ACTIVE,
-            UserColumn::LOCALE->value => Locale::EN,
-        ]));
+        $user = $users->save(new User([UserColumn::NAME->value => 'Moderator', UserColumn::EMAIL->value => $email, UserColumn::PASSWORD_HASH->value => $auth->hashPassword('Password123!'), UserColumn::STATUS->value => UserStatus::ACTIVE, UserColumn::LOCALE->value => Locale::EN]));
         $role = $roles->save(new Role([RoleColumn::SLUG->value => 'role_' . md5($email), RoleColumn::NAME_KEY->value => 'Role']));
 
         foreach ($permissionKeys as $key) {
-            if (!is_string($key)) {
-                continue;
-            }
-            $perm = $perms->findByKey($key);
-            if ($perm !== null && $perm->id() !== null && $role->id() !== null) {
+            $perm = is_string($key) ? $perms->findByKey($key) : null;
+            if ($perm?->id() !== null && $role->id() !== null) {
                 $roles->grantPermission($role->id(), $perm->id());
             }
         }

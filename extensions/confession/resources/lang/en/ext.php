@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 return [
     'ext.confession.ui.title' => 'itirof',
+    'ext.confession.admin.nav_label' => 'Confessions',
     'ext.confession.page.home_title' => 'itirof — Campus Confession & Daily Board',
     'ext.confession.page.submit_title' => 'Write Anonymous Confession & Poll — itirof',
     'ext.confession.page.detail_title' => 'Confession Detail — itirof Campus Board',

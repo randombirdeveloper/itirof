@@ -68,8 +68,8 @@
                 <div class="confession-card" data-admin-confession-id="{{ item.id }}">
                     <div class="card-meta">
                         <span class="serial-badge">{{ item.serial_code }}</span>
-                        <span class="author-alias">{{ item.author_alias }}</span>
-                        <span class="status-badge">{{ item.status_label }}</span>
+                        <span class="author-alias"><i class="fa-solid fa-user-ninja" aria-hidden="true"></i> {{ item.author_alias }}</span>
+                        <span class="status-badge status-{{ item.status }}">{{ item.status_label }}</span>
                     </div>
                     <p class="card-excerpt"><strong>{{ item.title }}</strong> — {{ item.body|default(item.title) }}</p>
                     <div class="admin-inline-actions">
@@ -99,8 +99,8 @@
                 <div class="confession-card" data-admin-comment-id="{{ comment.id }}">
                     <div class="card-meta">
                         <span class="serial-badge">{{ comment.confession_serial }}</span>
-                        <span class="author-alias">{{ comment.author_alias }}</span>
-                        <span class="status-badge">{{ comment.status_label }}</span>
+                        <span class="author-alias"><i class="fa-solid fa-user-ninja" aria-hidden="true"></i> {{ comment.author_alias }}</span>
+                        <span class="status-badge status-{{ comment.status }}">{{ comment.status_label }}</span>
                     </div>
                     <p class="card-excerpt">{{ comment.body }}</p>
                     <div class="admin-inline-actions">
@@ -131,7 +131,7 @@
                     <div class="card-meta">
                         <span class="serial-badge">{{ appeal.tracking_code }}</span>
                         <span class="author-alias">{{ appeal.confession_ref }}</span>
-                        <span class="status-badge">{{ appeal.status_label }}</span>
+                        <span class="status-badge status-{{ appeal.status }}">{{ appeal.status_label }}</span>
                     </div>
                     <p class="card-excerpt"><strong>{{ appeal.reason_label|default(appeal.reason) }}</strong> — {{ appeal.contact_email }}</p>
                     {% if appeal.details|default('') %}
@@ -161,8 +161,18 @@
             {% for item in confessions %}
                 <div class="admin-edit-card" data-admin-edit-card="confession-{{ item.id }}" {% if not loop.first %}hidden{% endif %}>
                     <div class="admin-edit-card-header">
-                        <h2 class="admin-edit-card-title"><i class="fa-solid fa-comments" aria-hidden="true"></i> {{ item.serial_code }} — {{ item.title }}</h2>
-                        <button type="button" class="btn btn-sm btn-ghost" data-admin-edit-back="confessions">
+                        <div class="admin-edit-card-title-group">
+                            <h2 class="admin-edit-card-title">
+                                <i class="fa-solid fa-comments" aria-hidden="true"></i>
+                                <span class="serial-badge">{{ item.serial_code }}</span>
+                                <span class="admin-edit-title-text">{{ item.title }}</span>
+                            </h2>
+                            <div class="card-meta">
+                                <span class="author-alias"><i class="fa-solid fa-user-ninja" aria-hidden="true"></i> {{ item.author_alias }}</span>
+                                <span class="status-badge status-{{ item.status }}">{{ item.status_label }}</span>
+                            </div>
+                        </div>
+                        <button type="button" class="btn btn-sm btn-secondary" data-admin-edit-back="confessions">
                             <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
                             <span>{{ t('common.back_to_list') }}</span>
                         </button>
@@ -171,13 +181,25 @@
                         {{ csrf() }}
                         {{ ui_input({type: 'hidden', name: 'id', value: item.id}) }}
                         <div class="form-grid-2">
-                            {{ ui_input({name: 'author_alias', label: t('theme.confession.alias_placeholder', {}, 'vendor/confession'), value: item.author_alias}) }}
-                            {{ ui_select({class: 'form-select', name: 'status', label: t('theme.kvkk.col_status', {}, 'vendor/confession'), options: confession_statuses, selected: item.status}) }}
+                            <div class="form-field">
+                                {{ ui_input({name: 'author_alias', label: t('theme.confession.alias_placeholder', {}, 'vendor/confession'), value: item.author_alias, icon: 'fa-solid fa-user-ninja'}) }}
+                            </div>
+                            <div class="form-field">
+                                {{ ui_select({class: 'form-select', name: 'status', label: t('theme.kvkk.col_status', {}, 'vendor/confession'), options: confession_statuses, selected: item.status, icon: 'fa-solid fa-shield-halved'}) }}
+                            </div>
                         </div>
-                        {{ ui_input({name: 'title', label: t('theme.confession.title_placeholder', {}, 'vendor/confession'), value: item.title}) }}
-                        {{ ui_textarea({name: 'body', label: t('theme.confession.body_placeholder', {}, 'vendor/confession'), value: item.body|default(item.title), rows: 4}) }}
+                        <div class="form-field">
+                            {{ ui_input({name: 'title', label: t('theme.confession.title_placeholder', {}, 'vendor/confession'), value: item.title, icon: 'fa-regular fa-bookmark'}) }}
+                        </div>
+                        <div class="form-field">
+                            {{ ui_textarea({name: 'body', label: t('theme.confession.body_placeholder', {}, 'vendor/confession'), value: item.body|default(item.title), rows: 5}) }}
+                        </div>
                         <div class="admin-inline-actions">
                             {{ ui_button({type: 'submit', variant: 'btn-primary', size: 'sm', label: t('theme.admin.update_button', {}, 'vendor/confession'), icon: 'fa-solid fa-check'}) }}
+                            <button type="button" class="btn btn-sm btn-secondary" data-admin-edit-back="confessions">
+                                <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+                                <span>{{ t('common.back_to_list') }}</span>
+                            </button>
                         </div>
                     </form>
                 </div>
@@ -185,8 +207,17 @@
             {% for comment in comments %}
                 <div class="admin-edit-card" data-admin-edit-card="comment-{{ comment.id }}" hidden>
                     <div class="admin-edit-card-header">
-                        <h2 class="admin-edit-card-title"><i class="fa-solid fa-comment-dots" aria-hidden="true"></i> {{ comment.confession_serial }} — {{ comment.author_alias }}</h2>
-                        <button type="button" class="btn btn-sm btn-ghost" data-admin-edit-back="comments">
+                        <div class="admin-edit-card-title-group">
+                            <h2 class="admin-edit-card-title">
+                                <i class="fa-solid fa-comment-dots" aria-hidden="true"></i>
+                                <span class="serial-badge">{{ comment.confession_serial }}</span>
+                                <span class="admin-edit-title-text">{{ comment.author_alias }}</span>
+                            </h2>
+                            <div class="card-meta">
+                                <span class="status-badge status-{{ comment.status }}">{{ comment.status_label }}</span>
+                            </div>
+                        </div>
+                        <button type="button" class="btn btn-sm btn-secondary" data-admin-edit-back="comments">
                             <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
                             <span>{{ t('common.back_to_list') }}</span>
                         </button>
@@ -195,12 +226,22 @@
                         {{ csrf() }}
                         {{ ui_input({type: 'hidden', name: 'id', value: comment.id}) }}
                         <div class="form-grid-2">
-                            {{ ui_input({name: 'author_alias', label: t('theme.confession.alias_placeholder', {}, 'vendor/confession'), value: comment.author_alias}) }}
-                            {{ ui_select({class: 'form-select', name: 'status', label: t('theme.kvkk.col_status', {}, 'vendor/confession'), options: comment_statuses, selected: comment.status}) }}
+                            <div class="form-field">
+                                {{ ui_input({name: 'author_alias', label: t('theme.confession.alias_placeholder', {}, 'vendor/confession'), value: comment.author_alias, icon: 'fa-solid fa-user-ninja'}) }}
+                            </div>
+                            <div class="form-field">
+                                {{ ui_select({class: 'form-select', name: 'status', label: t('theme.kvkk.col_status', {}, 'vendor/confession'), options: comment_statuses, selected: comment.status, icon: 'fa-solid fa-shield-halved'}) }}
+                            </div>
                         </div>
-                        {{ ui_textarea({name: 'body', label: t('theme.confession.comment_placeholder', {}, 'vendor/confession'), value: comment.body, rows: 3}) }}
+                        <div class="form-field">
+                            {{ ui_textarea({name: 'body', label: t('theme.confession.comment_placeholder', {}, 'vendor/confession'), value: comment.body, rows: 4}) }}
+                        </div>
                         <div class="admin-inline-actions">
                             {{ ui_button({type: 'submit', variant: 'btn-primary', size: 'sm', label: t('theme.admin.update_button', {}, 'vendor/confession'), icon: 'fa-solid fa-check'}) }}
+                            <button type="button" class="btn btn-sm btn-secondary" data-admin-edit-back="comments">
+                                <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+                                <span>{{ t('common.back_to_list') }}</span>
+                            </button>
                         </div>
                     </form>
                 </div>
@@ -208,8 +249,17 @@
             {% for appeal in appeals %}
                 <div class="admin-edit-card" data-admin-edit-card="appeal-{{ appeal.id }}" hidden>
                     <div class="admin-edit-card-header">
-                        <h2 class="admin-edit-card-title"><i class="fa-solid fa-scale-balanced" aria-hidden="true"></i> {{ appeal.tracking_code }} ({{ appeal.confession_ref }})</h2>
-                        <button type="button" class="btn btn-sm btn-ghost" data-admin-edit-back="appeals">
+                        <div class="admin-edit-card-title-group">
+                            <h2 class="admin-edit-card-title">
+                                <i class="fa-solid fa-scale-balanced" aria-hidden="true"></i>
+                                <span class="serial-badge">{{ appeal.tracking_code }}</span>
+                                <span class="admin-edit-title-text">{{ appeal.confession_ref }}</span>
+                            </h2>
+                            <div class="card-meta">
+                                <span class="status-badge status-{{ appeal.status }}">{{ appeal.status_label }}</span>
+                            </div>
+                        </div>
+                        <button type="button" class="btn btn-sm btn-secondary" data-admin-edit-back="appeals">
                             <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
                             <span>{{ t('common.back_to_list') }}</span>
                         </button>
@@ -221,9 +271,15 @@
                     <form method="post" action="{{ appeal_status_url|default(route('confession.admin.appeal_status')) }}" class="composer-form-side" data-confession-admin-form="appeal">
                         {{ csrf() }}
                         {{ ui_input({type: 'hidden', name: 'id', value: appeal.id}) }}
-                        {{ ui_select({class: 'form-select', name: 'status', label: t('theme.kvkk.col_status', {}, 'vendor/confession'), options: appeal_statuses, selected: appeal.status}) }}
+                        <div class="form-field">
+                            {{ ui_select({class: 'form-select', name: 'status', label: t('theme.kvkk.col_status', {}, 'vendor/confession'), options: appeal_statuses, selected: appeal.status, icon: 'fa-solid fa-shield-halved'}) }}
+                        </div>
                         <div class="admin-inline-actions">
                             {{ ui_button({type: 'submit', variant: 'btn-primary', size: 'sm', label: t('theme.admin.update_button', {}, 'vendor/confession'), icon: 'fa-solid fa-check'}) }}
+                            <button type="button" class="btn btn-sm btn-secondary" data-admin-edit-back="appeals">
+                                <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+                                <span>{{ t('common.back_to_list') }}</span>
+                            </button>
                         </div>
                     </form>
                 </div>

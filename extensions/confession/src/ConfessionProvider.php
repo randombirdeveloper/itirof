@@ -162,7 +162,7 @@ final class ConfessionProvider implements ExtensionProviderInterface
                 if ($repo instanceof ConfessionRepository && $translator instanceof TranslatorInterface) {
                     $list[] = new DashboardWidget(
                         key: 'confessions',
-                        label: $translator->get(ConfessionLang::UI_TITLE->value, [], null, self::VENDOR_NAMESPACE),
+                        label: $translator->get(ConfessionLang::ADMIN_NAV_LABEL->value, [], null, self::VENDOR_NAMESPACE),
                         value: $repo->count(),
                         icon: ConfessionIcon::ADMIN_NAV->value,
                         permission: ConfessionPermission::VIEW->value,
@@ -209,7 +209,7 @@ final class ConfessionProvider implements ExtensionProviderInterface
                     key: 'ext.confession',
                     pageName: ConfessionRoute::ADMIN_INDEX,
                     routeName: ConfessionRoute::ADMIN_INDEX,
-                    labelKey: ConfessionLang::UI_TITLE->value,
+                    labelKey: ConfessionLang::ADMIN_NAV_LABEL->value,
                     iconClass: ConfessionIcon::ADMIN_NAV->value,
                     group: AdminNavGroup::CONTENT,
                     order: 30,

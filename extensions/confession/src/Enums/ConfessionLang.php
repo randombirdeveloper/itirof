@@ -7,6 +7,7 @@ namespace Extensions\Confession\Enums;
 enum ConfessionLang: string
 {
     case UI_TITLE = 'ext.confession.ui.title';
+    case ADMIN_NAV_LABEL = 'ext.confession.admin.nav_label';
     case ROUTE_HOME = 'ext.confession.route.home';
     case ROUTE_SUBMIT = 'ext.confession.route.submit';
     case ROUTE_DETAIL = 'ext.confession.route.detail';

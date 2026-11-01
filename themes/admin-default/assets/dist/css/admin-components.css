@@ -148,6 +148,30 @@
   color: var(--color-primary);
 }
 
+.status-badge.status-published,
+.status-badge.status-active,
+.status-badge.status-approved,
+.status-badge.status-resolved {
+  background-color: color-mix(in srgb, var(--emerald-500) 12%, transparent);
+  border-color: color-mix(in srgb, var(--emerald-500) 35%, transparent);
+  color: light-dark(var(--emerald-600), var(--emerald-400));
+}
+
+.status-badge.status-pending,
+.status-badge.status-in_review {
+  background-color: color-mix(in srgb, var(--amber-500) 12%, transparent);
+  border-color: color-mix(in srgb, var(--amber-500) 35%, transparent);
+  color: light-dark(var(--amber-700), var(--amber-400));
+}
+
+.status-badge.status-rejected,
+.status-badge.status-spam,
+.status-badge.status-banned {
+  background-color: color-mix(in srgb, var(--crimson-500) 12%, transparent);
+  border-color: color-mix(in srgb, var(--crimson-500) 35%, transparent);
+  color: light-dark(var(--crimson-700), var(--crimson-400));
+}
+
 .admin-alert-banner,
 .admin-alert {
   display: flex;

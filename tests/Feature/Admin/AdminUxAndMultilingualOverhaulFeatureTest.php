@@ -56,6 +56,10 @@ final class AdminUxAndMultilingualOverhaulFeatureTest extends TestCase
         $this->app = new Application();
         $this->app->boot();
         $c = $this->app->container();
+        $cache = $c->get(CacheStoreInterface::class);
+        if ($cache instanceof CacheStoreInterface) {
+            $cache->clear();
+        }
 
         $conn = $c->get(ConnectionManager::class);
         self::assertInstanceOf(ConnectionManager::class, $conn);

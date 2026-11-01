@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 return [
     'ext.confession.ui.title' => 'itirof',
+    'ext.confession.admin.nav_label' => 'İtiraflar',
     'ext.confession.page.home_title' => 'itirof — Kampüs İtiraf & Günlük Panosu',
     'ext.confession.page.submit_title' => 'Anonim İtiraf & Anket Gönder — itirof',
     'ext.confession.page.detail_title' => 'İtiraf Detayı — itirof Kampüs Panosu',
