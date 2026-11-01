@@ -30,6 +30,7 @@
       "modules/ProofOfWork.js",
       "modules/InfiniteFeed.js",
       "modules/InstallWizard.js",
+      "modules/HeaderNav.js",
       "theme.js"
     ],
     "preloads": [

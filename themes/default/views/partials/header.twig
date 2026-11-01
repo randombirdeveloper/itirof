@@ -5,7 +5,7 @@
                 <span class="anim-fa-brand"><i class="fa-solid fa-pen-nib" aria-hidden="true"></i></span>
                 <span class="brand-name">{{ settings['site.brand_name']|default(t('theme.shell.brand_name')) }}</span>
             </a>
-            <nav class="desktop-nav site-nav" aria-label="{{ t('theme.shell.main_nav_aria') }}">
+            <nav class="desktop-nav site-nav" aria-label="{{ t('theme.shell.main_nav_aria') }}" data-module="HeaderNav">
                 {{ hook('header.after', {'location': 'desktop', 'orientation': 'horizontal'}) }}
             </nav>
         </div>
@@ -63,7 +63,7 @@
             </button>
         </div>
     </div>
-    <nav class="mobile-drawer-links drawer-nav" aria-label="{{ t('theme.shell.mobile_nav_aria') }}">
+    <nav class="mobile-drawer-links drawer-nav" aria-label="{{ t('theme.shell.mobile_nav_aria') }}" data-module="HeaderNav">
         {{ hook('header.after', {'location': 'mobile', 'orientation': 'vertical'}) }}
     </nav>
     <div class="mobile-drawer-footer">

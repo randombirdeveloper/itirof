@@ -98,6 +98,10 @@ final class AdminSiteSettingsFeatureTest extends TestCase
         self::assertStringContainsString('name="multilingual_enabled"', $body);
         self::assertStringContainsString('name="multilingual_content"', $body);
         self::assertStringContainsString('name="demo_mode"', $body);
+
+        self::assertStringContainsString('admin-hint-card', $body);
+        self::assertStringContainsString('admin-hint-card-icon', $body);
+        self::assertStringContainsString('admin-hint-card-text', $body);
     }
 
     public function test_admin_can_update_site_settings_and_enable_demo_mode(): void

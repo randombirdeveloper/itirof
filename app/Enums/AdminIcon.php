@@ -29,6 +29,7 @@ enum AdminIcon: string
     case ACTION_SECURITY = 'fa-solid fa-key';
     case PLUS = 'fa-solid fa-plus';
     case BACK = 'fa-solid fa-arrow-left';
+    case CIRCLE_DOT = 'fa-solid fa-circle-dot';
 
     public function label(): string
     {

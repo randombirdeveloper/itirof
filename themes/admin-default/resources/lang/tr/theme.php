@@ -160,6 +160,7 @@ return [
         'multilingual_system_disabled' => 'Kapalı — Sabit Varsayılan Dil Kullan',
         'multilingual_system_hint' => 'Ziyaretçilerin ve yöneticilerin site dilini serbestçe değiştirmesini açar veya kapatır.',
         'default_locale_label' => 'Varsayılan Platform Dili',
+        'default_locale_hint' => 'Ziyaretçiler ve yeni oturumlar için varsayılan olarak sunulan birincil platform dili.',
         'demo_mode_label' => 'Demo Modu Aktifliği',
         'demo_mode_enabled' => 'Demo Modu Açık (Koruma ve Uyarı Rozetleri Aktif)',
         'demo_mode_disabled' => 'Canlı Çalışma Modu',

@@ -6,11 +6,11 @@ namespace Extensions\Performance\Enums;
 
 enum PerformanceIcon: string
 {
-    case BOLT = 'bolt';
-    case BROOM = 'broom';
-    case COGS = 'cogs';
-    case CHART = 'chart-line';
-    case TACHOMETER = 'tachometer-alt';
+    case BOLT = 'fa-solid fa-bolt';
+    case BROOM = 'fa-solid fa-broom';
+    case COGS = 'fa-solid fa-gears';
+    case CHART = 'fa-solid fa-chart-line';
+    case TACHOMETER = 'fa-solid fa-gauge-high';
 
     public function label(): string
     {

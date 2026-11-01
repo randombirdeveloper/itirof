@@ -160,6 +160,7 @@ return [
         'multilingual_system_disabled' => 'Inactive — Fix to Default Language',
         'multilingual_system_hint' => 'Toggle whether visitors can switch between Turkish and English.',
         'default_locale_label' => 'Default Platform Locale',
+        'default_locale_hint' => 'Determines the fallback platform language used for guest visitors and initial sessions.',
         'demo_mode_label' => 'Demo Mode Active',
         'demo_mode_enabled' => 'Demo Mode Enabled (Protection & Visual Indicators Active)',
         'demo_mode_disabled' => 'Live Production Mode',

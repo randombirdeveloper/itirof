@@ -24,7 +24,10 @@
 
 .fa-solid,
 .fa-regular,
-.fa-brands {
+.fa-brands,
+.fas,
+.far,
+.fab {
   -moz-osx-font-smoothing: grayscale;
   -webkit-font-smoothing: antialiased;
   display: inline-flex;
@@ -37,24 +40,30 @@
   flex-shrink: 0;
 }
 
-.fa-solid {
+.fa-solid,
+.fas {
   font-family: "Font Awesome 6 Free";
   font-weight: 900;
 }
 
-.fa-regular {
+.fa-regular,
+.far {
   font-family: "Font Awesome 6 Free";
   font-weight: 400;
 }
 
-.fa-brands {
+.fa-brands,
+.fab {
   font-family: "Font Awesome 6 Brands";
   font-weight: 400;
 }
 
 .fa-solid::before,
 .fa-regular::before,
-.fa-brands::before {
+.fa-brands::before,
+.fas::before,
+.far::before,
+.fab::before {
   content: var(--fa);
 }
 
@@ -223,3 +232,36 @@
 .fa-magnifying-glass-chart { --fa: "\e522"; }
 .fa-swatchbook { --fa: "\f5c3"; }
 .fa-up-down-left-right { --fa: "\f0b2"; }
+.fa-heading { --fa: "\f1dc"; }
+.fa-quote-left { --fa: "\f10d"; }
+.fa-quote-right { --fa: "\f10e"; }
+.fa-arrow-up { --fa: "\f062"; }
+.fa-arrow-down { --fa: "\f063"; }
+.fa-arrow-pointer { --fa: "\f245"; }
+.fa-mouse-pointer { --fa: "\f245"; }
+.fa-bug { --fa: "\f188"; }
+.fa-code-branch { --fa: "\f126"; }
+.fa-code-fork { --fa: "\e13b"; }
+.fa-crop-simple { --fa: "\f565"; }
+.fa-fingerprint { --fa: "\f577"; }
+.fa-hard-drive { --fa: "\f0a0"; }
+.fa-hdd { --fa: "\f0a0"; }
+.fa-indent { --fa: "\f03c"; }
+.fa-outdent { --fa: "\f03b"; }
+.fa-location-dot { --fa: "\f3c5"; }
+.fa-map-marker-alt { --fa: "\f3c5"; }
+.fa-sort { --fa: "\f0dc"; }
+.fa-sort-up { --fa: "\f0de"; }
+.fa-sort-down { --fa: "\f0dd"; }
+.fa-table-cells-large { --fa: "\f009"; }
+.fa-th-large { --fa: "\f009"; }
+.fa-table-list { --fa: "\f00b"; }
+.fa-th-list { --fa: "\f00b"; }
+.fa-user-ninja { --fa: "\f647"; }
+.fa-cogs { --fa: "\f085"; }
+.fa-cog { --fa: "\f013"; }
+.fa-tachometer-alt { --fa: "\f625"; }
+.fa-times-circle { --fa: "\f057"; }
+.fa-square-rss { --fa: "\f143"; }
+.fa-rss-square { --fa: "\f143"; }
+

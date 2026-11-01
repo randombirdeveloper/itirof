@@ -6,10 +6,10 @@ namespace Extensions\Feed\Enums;
 
 enum FeedIcon: string
 {
-    case FEED = 'fas fa-rss';
-    case JSON = 'fas fa-code';
-    case IMAGE = 'fas fa-image';
-    case SHARE = 'fas fa-share-nodes';
+    case FEED = 'fa-solid fa-rss';
+    case JSON = 'fa-solid fa-code';
+    case IMAGE = 'fa-solid fa-image';
+    case SHARE = 'fa-solid fa-share-nodes';
 
     public function label(): string
     {

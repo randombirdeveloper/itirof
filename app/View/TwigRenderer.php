@@ -49,6 +49,7 @@ final class TwigRenderer implements ViewRendererInterface
     private ?Closure $themeContextProvider = null;
     private ?Closure $siteSettingsProvider = null;
     private ?Closure $cspNonceProvider = null;
+    private ?NavigationMatcher $navigationMatcher = null;
     private ?string $memoSiteUrl = null;
     private ?string $memoAssetsUrl = null;
 
@@ -114,6 +115,10 @@ final class TwigRenderer implements ViewRendererInterface
     {
         $this->siteSettingsProvider = $provider;
     }
+    public function setNavigationMatcher(NavigationMatcher $matcher): void
+    {
+        $this->navigationMatcher = $matcher;
+    }
 
     public function addPath(string $directory, bool $prepend = false): void
     {
@@ -155,9 +160,13 @@ final class TwigRenderer implements ViewRendererInterface
         $demoMode = (bool) ($sData['demo_mode'] ?? false);
         $multiSys = (bool) ($sData['multilingual_enabled'] ?? true);
         $nonce = !isset($context['csp_nonce']) && $this->cspNonceProvider !== null ? ($this->cspNonceProvider)() : ($context['csp_nonce'] ?? '');
+        if (isset($context['current_page']) && is_string($context['current_page'])) {
+            $this->navigationMatcher?->setCurrentPage($context['current_page']);
+        }
 
         $normalizedContext = array_merge([
             ViewKey::LOCALE->value => $this->translator->locale()->value,
+            'current_path' => $this->navigationMatcher?->currentPath() ?? '',
             'site_url' => $siteUrl,
             'assets_url' => $assetsUrl,
             'csp_nonce' => $nonce,
@@ -244,6 +253,7 @@ final class TwigRenderer implements ViewRendererInterface
         }, ['needs_context' => true]));
         $env->addFunction(new TwigFunction('localized_date', fn(DateTimeInterface|string $date): string => $this->localizedDate->format($date)));
         $env->addFunction(new TwigFunction('format_number', fn(int|float $number, int $decimals = 0): string => $this->formatter->number($number, $decimals)));
+        $env->addFunction(new TwigFunction('is_nav_active', fn(string $url): bool => $this->navigationMatcher?->isActive($url) ?? false));
         $env->addFunction(new TwigFunction('admin_sidebar', fn(string $activePageName = '', string $sidebarState = 'expanded'): Markup => $this->markup($this->adminSidebarRenderer !== null ? ($this->adminSidebarRenderer)($activePageName, $sidebarState) : '')));
         foreach (['ui_input' => ViewName::FORM_INPUT, 'ui_textarea' => ViewName::FORM_TEXTAREA, 'ui_select' => ViewName::FORM_SELECT, 'ui_checkbox' => ViewName::FORM_CHECKBOX, 'ui_button' => ViewName::FORM_BUTTON, 'ui_picture' => ViewName::MEDIA_PICTURE] as $fnName => $viewEnum) {
             $env->addFunction(new TwigFunction($fnName, function (array $props = []) use ($viewEnum): Markup {

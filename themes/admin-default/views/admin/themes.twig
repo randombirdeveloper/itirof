@@ -248,7 +248,10 @@
                                 options: theme_options.multilingual|default({'1': t('theme.admin.multilingual_enabled'), '0': t('theme.admin.multilingual_disabled')}),
                                 selected: (theme_defaults.multilingual_content is defined and not theme_defaults.multilingual_content) ? '0' : '1'
                             }) }}
-                            <span class="text-dim">{{ t('theme.admin.multilingual_hint') }}</span>
+                            {% include 'components/admin/hint-card.twig' with {
+                                text: t('theme.admin.multilingual_hint'),
+                                icon: 'fa-solid fa-language'
+                            } %}
                         </div>
                     </div>
                     <div class="cluster-row">

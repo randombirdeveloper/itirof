@@ -58,6 +58,7 @@ use App\Services\ThemePreferenceService;
 use App\Support\Formatter;
 use App\Support\LocalizedDate;
 use App\View\Admin\AdminSidebarRenderer;
+use App\View\NavigationMatcher;
 use App\View\TwigRenderer;
 
 final class ViewServiceProvider implements ServiceProviderInterface
@@ -104,6 +105,7 @@ final class ViewServiceProvider implements ServiceProviderInterface
 
         $container->singleton(TwigRenderer::class);
         $container->singleton(ViewRendererInterface::class, TwigRenderer::class);
+        $container->singleton(NavigationMatcher::class);
 
         $container->singleton(AdminNavigationRegistry::class);
         $container->singleton(AdminNavigationRegistryInterface::class, AdminNavigationRegistry::class);
@@ -193,6 +195,12 @@ final class ViewServiceProvider implements ServiceProviderInterface
                     $siteSettings = $container->get(SiteSettingServiceInterface::class);
                     if ($siteSettings instanceof SiteSettingServiceInterface) {
                         $twig->setSiteSettingsProvider(static fn(): array => $siteSettings->all());
+                    }
+                }
+                if ($container->has(NavigationMatcher::class)) {
+                    $matcher = $container->get(NavigationMatcher::class);
+                    if ($matcher instanceof NavigationMatcher) {
+                        $twig->setNavigationMatcher($matcher);
                     }
                 }
             }

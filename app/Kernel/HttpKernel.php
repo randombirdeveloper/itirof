@@ -18,6 +18,7 @@ use App\Enums\LangKey;
 use App\Exceptions\NotFoundException;
 use App\Http\MiddlewareRegistry;
 use App\Http\Routing\RouteMatch;
+use App\View\NavigationMatcher;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\RequestHandlerInterface;
@@ -39,6 +40,13 @@ final readonly class HttpKernel implements HttpKernelInterface
             $themePrefs = $this->container->get(ThemePreferenceServiceInterface::class);
             if ($themePrefs instanceof ThemePreferenceServiceInterface) {
                 $themePrefs->setRequestCookies($request->getCookieParams());
+            }
+        }
+
+        if ($this->container->has(NavigationMatcher::class)) {
+            $matcher = $this->container->get(NavigationMatcher::class);
+            if ($matcher instanceof NavigationMatcher) {
+                $matcher->setCurrentPath($request->getUri()->getPath());
             }
         }
 

@@ -49,9 +49,12 @@
                                 value: settings.site_name|default('itirof'),
                                 icon: 'fa-solid fa-heading',
                                 required: true,
-                                maxlength: 64,
-                                hint: t('theme.admin.site_name_hint')
+                                maxlength: 64
                             }) }}
+                            {% include 'components/admin/hint-card.twig' with {
+                                text: t('theme.admin.site_name_hint'),
+                                icon: 'fa-solid fa-heading'
+                            } %}
                         </div>
                         <div class="form-row">
                             {{ ui_input({
@@ -61,9 +64,12 @@
                                 value: settings.logo_text|default('itirof'),
                                 icon: 'fa-solid fa-shield-halved',
                                 required: true,
-                                maxlength: 64,
-                                hint: t('theme.admin.logo_text_hint')
+                                maxlength: 64
                             }) }}
+                            {% include 'components/admin/hint-card.twig' with {
+                                text: t('theme.admin.logo_text_hint'),
+                                icon: 'fa-solid fa-shield-halved'
+                            } %}
                         </div>
                     </div>
                     <div class="form-row">
@@ -73,9 +79,12 @@
                             label: t('theme.admin.slogan_label'),
                             value: settings.slogan|default('Campus Community Platform'),
                             icon: 'fa-solid fa-quote-left',
-                            maxlength: 160,
-                            hint: t('theme.admin.slogan_hint')
+                            maxlength: 160
                         }) }}
+                        {% include 'components/admin/hint-card.twig' with {
+                            text: t('theme.admin.slogan_hint'),
+                            icon: 'fa-solid fa-quote-left'
+                        } %}
                     </div>
                 {% endblock %}
             {% endembed %}
@@ -159,7 +168,10 @@
                                 options: multilingual_system_options|default([]),
                                 selected: settings.multilingual_enabled ? '1' : '0'
                             }) }}
-                            <span class="text-dim">{{ t('theme.admin.multilingual_system_hint') }}</span>
+                            {% include 'components/admin/hint-card.twig' with {
+                                text: t('theme.admin.multilingual_system_hint'),
+                                icon: 'fa-solid fa-globe'
+                            } %}
                         </div>
                         <div class="form-row">
                             {{ ui_select({
@@ -170,7 +182,10 @@
                                 options: multilingual_content_options|default([]),
                                 selected: settings.multilingual_content ? '1' : '0'
                             }) }}
-                            <span class="text-dim">{{ t('theme.admin.multilingual_hint') }}</span>
+                            {% include 'components/admin/hint-card.twig' with {
+                                text: t('theme.admin.multilingual_hint'),
+                                icon: 'fa-solid fa-language'
+                            } %}
                         </div>
                     </div>
                     <div class="form-row">
@@ -182,6 +197,10 @@
                             options: locale_options|default([]),
                             selected: settings.default_locale|default('tr')
                         }) }}
+                        {% include 'components/admin/hint-card.twig' with {
+                            text: t('theme.admin.default_locale_hint'),
+                            icon: 'fa-solid fa-flag'
+                        } %}
                     </div>
                 {% endblock %}
             {% endembed %}
@@ -202,7 +221,10 @@
                             options: demo_options|default([]),
                             selected: settings.demo_mode ? '1' : '0'
                         }) }}
-                        <span class="text-dim">{{ t('theme.admin.demo_mode_hint') }}</span>
+                        {% include 'components/admin/hint-card.twig' with {
+                            text: t('theme.admin.demo_mode_hint'),
+                            icon: 'fa-solid fa-flask'
+                        } %}
                     </div>
                 {% endblock %}
             {% endembed %}

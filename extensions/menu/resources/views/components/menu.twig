@@ -3,7 +3,8 @@
         <ul class="menu-list menu-level-{{ level }}">
             {% for item in items %}
                 <li class="menu-item" data-menu-item-id="{{ item.id }}">
-                    <a class="menu-link" href="{{ item.url }}"{% if item.rel %} rel="{{ item.rel }}"{% endif %}>{{ item.label }}</a>
+                    {% set is_active = is_nav_active(item.url) %}
+                    <a class="menu-link{% if is_active %} is-active{% endif %}" href="{{ item.url }}"{% if item.rel %} rel="{{ item.rel }}"{% endif %}{% if is_active %} aria-current="page"{% endif %}>{{ item.label }}</a>
                     {{ _self.render_items(item.children, level + 1) }}
                 </li>
             {% endfor %}
@@ -12,7 +13,7 @@
 {% endmacro %}
 {% if items is defined %}
     {% set resolved_orientation = orientation|default('horizontal') %}
-    <nav class="menu-nav menu-orientation-{{ resolved_orientation }}" data-menu-slug="{{ menu_slug|default('') }}" data-menu-orientation="{{ resolved_orientation }}">
+    <nav class="menu-nav menu-orientation-{{ resolved_orientation }}" data-menu-slug="{{ menu_slug|default('') }}" data-menu-orientation="{{ resolved_orientation }}" data-module="HeaderNav">
         {{ _self.render_items(items, 1) }}
     </nav>
 {% elseif props is defined %}
