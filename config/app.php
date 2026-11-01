@@ -80,4 +80,5 @@ return [
     ConfigKey::QUEUE_MAX_ATTEMPTS->value => max(1, (int) $env->get('QUEUE_MAX_ATTEMPTS', '3')),
     ConfigKey::QUEUE_BACKOFF_SECONDS->value => max(1, (int) $env->get('QUEUE_BACKOFF_SECONDS', '5')),
     ConfigKey::ASSETS_BUNDLE->value => $env->get('ASSETS_BUNDLE', 'true') === 'true',
+    ConfigKey::CACHE_REVALIDATE_SECONDS->value => max(0, (int) $env->get('CACHE_REVALIDATE_SECONDS', $isProduction ? '3600' : '60')),
 ];

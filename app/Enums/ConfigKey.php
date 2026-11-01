@@ -50,6 +50,7 @@ enum ConfigKey: string
     case QUEUE_MAX_ATTEMPTS = 'queue.max_attempts';
     case QUEUE_BACKOFF_SECONDS = 'queue.backoff_seconds';
     case ASSETS_BUNDLE = 'assets.bundle';
+    case CACHE_REVALIDATE_SECONDS = 'cache.revalidate_seconds';
 
     public function label(): string
     {
