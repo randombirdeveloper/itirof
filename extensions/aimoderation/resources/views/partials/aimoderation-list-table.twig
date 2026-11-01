@@ -1,0 +1,155 @@
+<div class="admin-table-system" data-module="AdminTableSystem" data-admin-table-system="aimoderation" data-view-mode="table">
+    <div class="admin-table-toolbar">
+        <div class="admin-table-filters">
+            {{ ui_input({
+                type: 'search',
+                name: 'aimoderation_search',
+                placeholder: t('common.admin.filter'),
+                class: 'admin-toolbar-search',
+                data: {'table-search': 'true'}
+            }) }}
+            {{ ui_select({
+                name: 'aimoderation_sort',
+                options: {
+                    'id_desc': t('common.admin.sort_newest'),
+                    'id_asc': t('common.admin.sort_oldest'),
+                    'score_desc': 'Score High to Low',
+                    'latency_asc': 'Fastest First'
+                },
+                selected: 'id_desc',
+                data: {'table-sort': 'true'}
+            }) }}
+            <span class="admin-table-count" data-table-count>{{ verdicts|default([])|length }} / {{ verdicts|default([])|length }}</span>
+        </div>
+        <div class="admin-table-toolbar-right">
+            <div class="admin-view-mode-toggle" role="group" aria-label="{{ t('common.admin.view_mode') }}">
+                <button type="button" class="btn btn-secondary btn-sm is-active" data-view-mode-btn="table" title="{{ t('common.admin.view_table') }}">
+                    <i class="fa-solid fa-table-list" aria-hidden="true"></i>
+                </button>
+                <button type="button" class="btn btn-secondary btn-sm" data-view-mode-btn="cards" title="{{ t('common.admin.view_cards') }}">
+                    <i class="fa-solid fa-table-cells-large" aria-hidden="true"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="admin-bulk-bar" data-admin-bulk-bar hidden>
+        <div class="admin-bulk-info">
+            {{ ui_checkbox({
+                name: 'select_all_aimoderation_bulk',
+                data: {'select-all': 'true'},
+                aria_label: t('common.admin.select_all')
+            }) }}
+            <span><strong data-bulk-selected-count>0</strong> {{ t('common.admin.items_selected') }}</span>
+        </div>
+        <div class="admin-bulk-actions">
+            {{ ui_button({
+                type: 'button',
+                variant: 'ghost btn-sm',
+                label: t('common.admin.deselect_all'),
+                data: {'bulk-deselect': 'true'}
+            }) }}
+        </div>
+    </div>
+
+    <div class="admin-table-view admin-table-wrap">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th class="admin-table-check-col">
+                        {{ ui_checkbox({
+                            name: 'select_all_verdicts',
+                            data: {'select-all': 'true'},
+                            aria_label: t('common.admin.select_all')
+                        }) }}
+                    </th>
+                    <th class="sortable-th" data-sort-key="id">#</th>
+                    <th class="sortable-th" data-sort-key="model">{{ t('ext.aimoderation.admin.model', {}, 'vendor/aimoderation') }}</th>
+                    <th class="sortable-th" data-sort-key="decision">{{ t('ext.aimoderation.admin.failure_policy', {}, 'vendor/aimoderation') }}</th>
+                    <th class="sortable-th" data-sort-key="score">Score</th>
+                    <th class="sortable-th" data-sort-key="latency">Latency</th>
+                    <th>{{ t('theme.admin.col_actions') }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for v in verdicts|default([]) %}
+                    <tr
+                        data-table-item="{{ v.id }}"
+                        data-sort-id="{{ v.id }}"
+                        data-sort-model="{{ v.provider }} {{ v.model }}"
+                        data-sort-decision="{{ v.decision }}"
+                        data-sort-score="{{ v.max_score }}"
+                        data-sort-latency="{{ v.latency_ms }}"
+                        data-filter-text="{{ (v.id ~ ' ' ~ v.provider ~ ' ' ~ v.model ~ ' ' ~ v.decision ~ ' ' ~ v.top_category)|lower }}"
+                    >
+                        <td class="admin-table-check-col">
+                            {{ ui_checkbox({
+                                name: 'selected_verdicts[]',
+                                value: v.id,
+                                data: {'item-select': v.id},
+                                aria_label: v.id
+                            }) }}
+                        </td>
+                        <td>#{{ v.id }}</td>
+                        <td><span class="serial-badge">{{ v.provider }} / {{ v.model }}</span></td>
+                        <td><span class="status-badge status-{{ v.decision }}">{{ policies[v.decision]|default(t('ext.aimoderation.policy.' ~ v.decision, {}, 'vendor/aimoderation')) }}</span></td>
+                        <td>{{ v.top_category }}: {{ v.max_score }}</td>
+                        <td>{{ v.latency_ms }} ms</td>
+                        <td>
+                            <div class="admin-inline-actions">
+                                <button type="button" class="btn btn-sm btn-secondary" data-admin-edit-open="verdict-{{ v.id }}">
+                                    <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>
+                                    <span>{{ t('common.edit') }}</span>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="admin-cards-view">
+        <div class="admin-cards-grid">
+            {% for v in verdicts|default([]) %}
+                <div
+                    class="admin-data-card"
+                    data-table-item="{{ v.id }}"
+                    data-sort-id="{{ v.id }}"
+                    data-sort-model="{{ v.provider }} {{ v.model }}"
+                    data-sort-decision="{{ v.decision }}"
+                    data-sort-score="{{ v.max_score }}"
+                    data-sort-latency="{{ v.latency_ms }}"
+                    data-filter-text="{{ (v.id ~ ' ' ~ v.provider ~ ' ' ~ v.model ~ ' ' ~ v.decision ~ ' ' ~ v.top_category)|lower }}"
+                >
+                    <div class="admin-data-card-header">
+                        <div class="admin-inline-actions">
+                            {{ ui_checkbox({
+                                name: 'selected_card_verdicts[]',
+                                value: v.id,
+                                data: {'item-select': v.id},
+                                aria_label: v.id
+                            }) }}
+                            <span class="serial-badge">#{{ v.id }}</span>
+                        </div>
+                        <span class="status-badge status-{{ v.decision }}">{{ policies[v.decision]|default(t('ext.aimoderation.policy.' ~ v.decision, {}, 'vendor/aimoderation')) }}</span>
+                    </div>
+                    <div class="admin-data-card-body">
+                        <strong>{{ v.provider }} / {{ v.model }}</strong>
+                        <div class="card-meta">
+                            <span>{{ v.top_category }}: {{ v.max_score }}</span>
+                            <span>&middot;</span>
+                            <span>{{ v.latency_ms }} ms</span>
+                        </div>
+                    </div>
+                    <div class="admin-data-card-footer">
+                        <button type="button" class="btn btn-sm btn-secondary" data-admin-edit-open="verdict-{{ v.id }}">
+                            <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>
+                            <span>{{ t('common.edit') }}</span>
+                        </button>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>

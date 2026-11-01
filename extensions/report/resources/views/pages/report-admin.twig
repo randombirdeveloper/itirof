@@ -60,41 +60,7 @@
 
     <section class="card" data-admin-view-panel="cases">
         <h2 class="section-title">{{ t('ext.report.admin.cases_title', {}, 'vendor/report') }}</h2>
-        <div class="feed-col-stack">
-            {% for item in cases|default([]) %}
-                <div class="confession-card" data-admin-report-case="{{ item.id }}">
-                    <div class="card-meta">
-                        <span class="serial-badge">{{ item.target_type }} #{{ item.target_id }}</span>
-                        <span class="status-badge">{{ item.top_category }}</span>
-                        <span class="status-badge"><i class="fa-solid fa-users" aria-hidden="true"></i> {{ item.report_count }}</span>
-                        <span class="status-badge"><i class="fa-solid fa-bolt" aria-hidden="true"></i> {{ item.max_severity }}/5</span>
-                        <span class="status-badge">{{ status_labels[item.status]|default(item.status) }}</span>
-                        {% if item.target_url|default('') != '' %}
-                            <a href="{{ item.target_url }}" class="status-badge"><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i> {{ item.target_url }}</a>
-                        {% endif %}
-                    </div>
-                    <p class="card-body"><strong>{{ item.target_title }}</strong> — {{ item.target_excerpt }}</p>
-                    {% if item.notes|default([]) is not empty %}
-                        <ul class="tag-row">
-                            {% for note in item.notes %}
-                                <li class="tag-chip">{{ note }}</li>
-                            {% endfor %}
-                        </ul>
-                    {% endif %}
-                    <div class="admin-inline-actions">
-                        <button type="button" class="btn btn-sm btn-secondary" data-admin-edit-open="case-{{ item.id }}">
-                            <i class="fa-solid fa-gavel" aria-hidden="true"></i>
-                            <span>{{ t('common.edit') }}</span>
-                        </button>
-                        <form method="post" action="{{ report_case_delete_url|default('') }}" class="inline-form">
-                            {{ csrf() }}
-                            {{ ui_input({type: 'hidden', name: 'case_id', value: item.id}) }}
-                            {{ ui_button({type: 'submit', variant: 'danger', size: 'sm', icon: 'fa-solid fa-trash', label: t('ext.report.admin.delete_btn', {}, 'vendor/report')}) }}
-                        </form>
-                    </div>
-                </div>
-            {% endfor %}
-        </div>
+        {% include 'partials/report-list-table.twig' %}
     </section>
 
     <section class="card" data-admin-view-panel="create" hidden>

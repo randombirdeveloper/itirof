@@ -1,0 +1,30 @@
+<div class="admin-bulk-bar" data-admin-bulk-bar hidden>
+    <div class="admin-bulk-info">
+        {{ ui_checkbox({
+            name: 'select_all_bulk',
+            data: {'select-all': 'true'},
+            aria_label: t('common.admin.select_all')
+        }) }}
+        <span><strong data-bulk-selected-count>0</strong> {{ t('common.admin.items_selected') }}</span>
+    </div>
+    <div class="admin-bulk-actions">
+        {{ ui_button({
+            type: 'button',
+            variant: 'ghost btn-sm',
+            label: t('common.admin.deselect_all'),
+            data: {'bulk-deselect': 'true'}
+        }) }}
+        {% if enable_delete|default(true) %}
+            {{ ui_button({
+                type: 'button',
+                variant: 'danger btn-sm',
+                icon: 'fa-solid fa-trash',
+                label: delete_label|default(t('common.admin.bulk_delete')),
+                data: {
+                    'bulk-action': 'delete',
+                    'confirm-text': delete_confirm|default(t('common.admin.bulk_delete_confirm'))
+                }
+            }) }}
+        {% endif %}
+    </div>
+</div>

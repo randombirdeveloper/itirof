@@ -104,41 +104,11 @@
     <div data-admin-view-panel="list">
         {% embed 'components/admin/panel-card.twig' with {
             title: t('ext.twofactor.enrolled_users_title', {}, 'vendor/two-factor'),
-            icon: 'fa-solid fa-shield-halved'
+            icon: 'fa-solid fa-shield-halved',
+            enrolled_users: enrolled_users|default([])
         } %}
             {% block panel_body %}
-                {% embed 'components/admin/data-table.twig' with {
-                    headers: [
-                        '#',
-                        t('ext.twofactor.user_id_label', {}, 'vendor/two-factor'),
-                        t('ext.twofactor.recovery_count_label', {}, 'vendor/two-factor'),
-                        t('theme.admin.col_actions')
-                    ],
-                    rows: enrolled_users|default([])
-                } %}
-                    {% block table_rows %}
-                        {% for item in enrolled_users|default([]) %}
-                            <tr>
-                                <td>#{{ item.id }}</td>
-                                <td>#{{ item.user_id }}</td>
-                                <td>{{ item.unused_recovery_codes }}</td>
-                                <td>
-                                    <form method="post" action="{{ route('twofactor.admin.reset_user') }}" class="admin-inline-actions">
-                                        {{ csrf() }}
-                                        {{ ui_input({ name: 'user_id', type: 'hidden', value: item.user_id }) }}
-                                        {{ ui_button({
-                                            type: 'submit',
-                                            variant: 'danger',
-                                            size: 'sm',
-                                            icon: 'fa-solid fa-rotate-left',
-                                            label: t('ext.twofactor.reset_submit', {}, 'vendor/two-factor')
-                                        }) }}
-                                    </form>
-                                </td>
-                            </tr>
-                        {% endfor %}
-                    {% endblock %}
-                {% endembed %}
+                {% include 'admin/twofactor-list-table.twig' %}
             {% endblock %}
         {% endembed %}
     </div>

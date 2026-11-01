@@ -1,0 +1,188 @@
+<div class="admin-table-system" data-module="AdminTableSystem" data-admin-table-system="media" data-view-mode="table">
+    <div class="admin-table-toolbar">
+        <div class="admin-table-filters">
+            {{ ui_input({
+                type: 'search',
+                name: 'media_search',
+                placeholder: t('common.admin.filter'),
+                class: 'admin-toolbar-search',
+                data: {'table-search': 'true'}
+            }) }}
+            {{ ui_select({
+                name: 'media_sort',
+                options: {
+                    'id_desc': t('common.admin.sort_newest'),
+                    'id_asc': t('common.admin.sort_oldest'),
+                    'name_asc': t('common.admin.sort_name_asc'),
+                    'name_desc': t('common.admin.sort_name_desc')
+                },
+                selected: 'id_desc',
+                data: {'table-sort': 'true'}
+            }) }}
+            <span class="admin-table-count" data-table-count>{{ items|default([])|length }} / {{ items|default([])|length }}</span>
+        </div>
+        <div class="admin-table-toolbar-right">
+            <div class="admin-view-mode-toggle" role="group" aria-label="{{ t('common.admin.view_mode') }}">
+                <button type="button" class="btn btn-secondary btn-sm is-active" data-view-mode-btn="table" title="{{ t('common.admin.view_table') }}">
+                    <i class="fa-solid fa-table-list" aria-hidden="true"></i>
+                </button>
+                <button type="button" class="btn btn-secondary btn-sm" data-view-mode-btn="cards" title="{{ t('common.admin.view_cards') }}">
+                    <i class="fa-solid fa-table-cells-large" aria-hidden="true"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="admin-bulk-bar" data-admin-bulk-bar hidden>
+        <div class="admin-bulk-info">
+            {{ ui_checkbox({
+                name: 'select_all_media_bulk',
+                data: {'select-all': 'true'},
+                aria_label: t('common.admin.select_all')
+            }) }}
+            <span><strong data-bulk-selected-count>0</strong> {{ t('common.admin.items_selected') }}</span>
+        </div>
+        <div class="admin-bulk-actions">
+            {{ ui_button({
+                type: 'button',
+                variant: 'ghost btn-sm',
+                label: t('common.admin.deselect_all'),
+                data: {'bulk-deselect': 'true'}
+            }) }}
+            {{ ui_button({
+                type: 'button',
+                variant: 'danger btn-sm',
+                icon: 'fa-solid fa-trash',
+                label: t('common.admin.bulk_delete'),
+                data: {
+                    'bulk-action': 'delete',
+                    'confirm-text': t('common.admin.bulk_delete_confirm')
+                }
+            }) }}
+        </div>
+    </div>
+
+    <div class="admin-table-view admin-table-wrap">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th class="admin-table-check-col">
+                        {{ ui_checkbox({
+                            name: 'select_all_media',
+                            data: {'select-all': 'true'},
+                            aria_label: t('common.admin.select_all')
+                        }) }}
+                    </th>
+                    <th class="sortable-th" data-sort-key="id">{{ t('ext.media.admin.col_id', {}, 'vendor/media') }}</th>
+                    <th class="sortable-th" data-sort-key="name">{{ t('ext.media.admin.col_filename', {}, 'vendor/media') }}</th>
+                    <th class="sortable-th" data-sort-key="mime">{{ t('ext.media.admin.col_mime', {}, 'vendor/media') }}</th>
+                    <th class="sortable-th" data-sort-key="size">{{ t('ext.media.admin.col_size', {}, 'vendor/media') }}</th>
+                    <th>{{ t('ext.media.admin.col_dimensions', {}, 'vendor/media') }}</th>
+                    <th>{{ t('ext.media.admin.col_actions', {}, 'vendor/media') }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in items|default([]) %}
+                    <tr
+                        data-table-item="{{ item.id }}"
+                        data-sort-id="{{ item.id }}"
+                        data-sort-name="{{ item.original_name }}"
+                        data-sort-mime="{{ item.mime_type }}"
+                        data-sort-size="{{ item.size_bytes }}"
+                        data-filter-text="{{ (item.id ~ ' ' ~ item.original_name ~ ' ' ~ item.filename ~ ' ' ~ item.mime_type)|lower }}"
+                    >
+                        <td class="admin-table-check-col">
+                            {{ ui_checkbox({
+                                name: 'selected_media[]',
+                                value: item.id,
+                                data: {'item-select': item.id},
+                                aria_label: item.original_name
+                            }) }}
+                        </td>
+                        <td>#{{ item.id }}</td>
+                        <td>
+                            <strong>{{ item.original_name }}</strong>
+                            <div class="text-muted">{{ item.filename }}</div>
+                        </td>
+                        <td><span class="admin-badge">{{ item.mime_type }}</span></td>
+                        <td>{{ item.size_bytes }} B</td>
+                        <td>{{ item.width|default('-') }}x{{ item.height|default('-') }}</td>
+                        <td>
+                            <div class="admin-inline-actions">
+                                <button type="button" class="btn btn-sm btn-secondary" data-admin-edit-open="media-{{ item.id }}">
+                                    <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>
+                                    <span>{{ t('common.edit') }}</span>
+                                </button>
+                                <form method="post" action="{{ route('media.admin.delete') }}" class="inline-form">
+                                    {{ csrf() }}
+                                    {{ ui_input({ name: 'id', type: 'hidden', value: item.id }) }}
+                                    {{ ui_button({
+                                        type: 'submit',
+                                        variant: 'danger',
+                                        size: 'sm',
+                                        icon: 'fa-solid fa-trash',
+                                        label: t('ext.media.admin.delete_btn', {}, 'vendor/media')
+                                    }) }}
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="admin-cards-view">
+        <div class="admin-cards-grid">
+            {% for item in items|default([]) %}
+                <div
+                    class="admin-data-card"
+                    data-table-item="{{ item.id }}"
+                    data-sort-id="{{ item.id }}"
+                    data-sort-name="{{ item.original_name }}"
+                    data-sort-mime="{{ item.mime_type }}"
+                    data-sort-size="{{ item.size_bytes }}"
+                    data-filter-text="{{ (item.id ~ ' ' ~ item.original_name ~ ' ' ~ item.filename ~ ' ' ~ item.mime_type)|lower }}"
+                >
+                    <div class="admin-data-card-header">
+                        <div class="admin-inline-actions">
+                            {{ ui_checkbox({
+                                name: 'selected_card_media[]',
+                                value: item.id,
+                                data: {'item-select': item.id},
+                                aria_label: item.original_name
+                            }) }}
+                            <span class="serial-badge">#{{ item.id }}</span>
+                        </div>
+                        <span class="admin-badge">{{ item.mime_type }}</span>
+                    </div>
+                    <div class="admin-data-card-body">
+                        <strong>{{ item.original_name }}</strong>
+                        <div class="text-muted">{{ item.filename }}</div>
+                        <div class="card-meta">
+                            <span><i class="fa-solid fa-hard-drive" aria-hidden="true"></i> {{ item.size_bytes }} B</span>
+                            <span><i class="fa-solid fa-expand" aria-hidden="true"></i> {{ item.width|default('-') }}x{{ item.height|default('-') }}</span>
+                        </div>
+                    </div>
+                    <div class="admin-data-card-footer">
+                        <button type="button" class="btn btn-sm btn-secondary" data-admin-edit-open="media-{{ item.id }}">
+                            <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>
+                            <span>{{ t('common.edit') }}</span>
+                        </button>
+                        <form method="post" action="{{ route('media.admin.delete') }}" class="inline-form">
+                            {{ csrf() }}
+                            {{ ui_input({ name: 'id', type: 'hidden', value: item.id }) }}
+                            {{ ui_button({
+                                type: 'submit',
+                                variant: 'danger',
+                                size: 'sm',
+                                icon: 'fa-solid fa-trash',
+                                label: t('ext.media.admin.delete_btn', {}, 'vendor/media')
+                            }) }}
+                        </form>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>

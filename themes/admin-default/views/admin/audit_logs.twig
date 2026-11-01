@@ -3,75 +3,152 @@
 {% block admin_page_header %}{% endblock %}
 
 {% block admin_content %}
-    <div data-module="AdminRoleEditor">
+    <div class="admin-table-system" data-module="AdminTableSystem" data-admin-table-system="audit_logs" data-view-mode="table">
         {% embed 'components/admin/panel-card.twig' with {
             title: t('theme.admin.audit_stream'),
-            icon: 'fa-solid fa-clipboard-list'
+            icon: 'fa-solid fa-clipboard-list',
+            audit_logs: audit_logs|default([]),
+            filter_q: filter_q|default(''),
+            filter_event: filter_event|default('all'),
+            filter_event_options: filter_event_options|default({'all': t('theme.admin.audit_filter_all_events')})
         } %}
             {% block panel_actions %}
-                <div class="admin-toolbar-actions">
-                    {{ ui_input({
-                        type: 'search',
-                        name: 'audit_table_search',
-                        value: filter_q|default(''),
-                        placeholder: t('theme.admin.audit_search_placeholder'),
-                        class: 'admin-toolbar-search',
-                        data: {'admin-table-search': 'audit'}
-                    }) }}
-                    {{ ui_select({
-                        name: 'audit_event_filter',
-                        options: filter_event_options|default({'all': t('theme.admin.audit_filter_all_events')}),
-                        selected: filter_event|default('all'),
-                        aria_label: t('theme.admin.col_event'),
-                        data: {'admin-table-filter': 'audit'}
-                    }) }}
-                </div>
+                {% include 'components/admin/table-system-toolbar.twig' with {
+                    search_name: 'audit_table_search',
+                    search_placeholder: t('theme.admin.audit_search_placeholder'),
+                    filter_name: 'audit_event_filter',
+                    filter_key: 'event',
+                    filter_options: filter_event_options,
+                    filter_selected: filter_event,
+                    filter_label: t('theme.admin.col_event'),
+                    sort_name: 'audit_table_sort',
+                    sort_options: {
+                        'id_desc': t('common.admin.sort_newest'),
+                        'id_asc': t('common.admin.sort_oldest'),
+                        'event_asc': t('common.admin.sort_name_asc')
+                    },
+                    count_current: audit_logs|length,
+                    count_total: audit_logs|length
+                } %}
             {% endblock %}
             {% block panel_body %}
-                {% embed 'components/admin/data-table.twig' with {
-                    headers: [
-                        t('theme.admin.col_id'),
-                        t('theme.admin.col_event'),
-                        t('theme.admin.col_actor'),
-                        t('theme.admin.col_ip'),
-                        t('theme.admin.col_context'),
-                        t('theme.admin.col_date')
-                    ],
-                    rows: audit_logs|default([])
+                {% include 'components/admin/table-bulk-bar.twig' with {
+                    enable_delete: false
                 } %}
-                    {% block table_rows %}
+
+                <div class="admin-table-view">
+                    <div class="admin-table-wrap">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th scope="col" class="admin-table-check-col">
+                                        {{ ui_checkbox({
+                                            name: 'select_all_audit',
+                                            data: {'select-all': 'true'},
+                                            aria_label: t('common.admin.select_all')
+                                        }) }}
+                                    </th>
+                                    <th scope="col" class="sortable-th" data-sort-key="id">{{ t('theme.admin.col_id') }}</th>
+                                    <th scope="col" class="sortable-th" data-sort-key="event">{{ t('theme.admin.col_event') }}</th>
+                                    <th scope="col" class="sortable-th" data-sort-key="actor">{{ t('theme.admin.col_actor') }}</th>
+                                    <th scope="col" class="sortable-th" data-sort-key="ip">{{ t('theme.admin.col_ip') }}</th>
+                                    <th scope="col">{{ t('theme.admin.col_context') }}</th>
+                                    <th scope="col" class="sortable-th" data-sort-key="date">{{ t('theme.admin.col_date') }}</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in audit_logs|default([]) %}
+                                    <tr
+                                        data-table-item="{{ item.id }}"
+                                        data-audit-row="{{ item.id }}"
+                                        data-sort-id="{{ item.id }}"
+                                        data-sort-event="{{ item.event }}"
+                                        data-sort-actor="{{ item.actor_id|default('') }}"
+                                        data-sort-ip="{{ item.ip_address|default('') }}"
+                                        data-sort-date="{{ item.created_at|default('') }}"
+                                        data-filter-status="{{ item.event }}"
+                                        data-filter-text="{{ (item.id ~ ' ' ~ item.event ~ ' ' ~ t(item.event) ~ ' ' ~ (item.actor_id|default('')) ~ ' ' ~ (item.ip_address|default('')) ~ ' ' ~ (item.context_json|default('')))|lower }}"
+                                    >
+                                        <td class="admin-table-check-col">
+                                            {{ ui_checkbox({
+                                                name: 'selected_audit[]',
+                                                value: item.id,
+                                                data: {'item-select': item.id},
+                                                aria_label: item.event
+                                            }) }}
+                                        </td>
+                                        <td>#{{ item.id }}</td>
+                                        <td>
+                                            {% include 'components/admin/badge.twig' with {
+                                                label: t(item.event),
+                                                variant: 'primary',
+                                                icon: 'fa-solid fa-shield-halved'
+                                            } only %}
+                                        </td>
+                                        <td>{{ item.actor_id|default('-') }}</td>
+                                        <td>{{ item.ip_address|default('-') }}</td>
+                                        <td>
+                                            {% if item.context_json|default('') != '' %}
+                                                <code class="admin-code-pill">{{ item.context_json }}</code>
+                                            {% else %}
+                                                -
+                                            {% endif %}
+                                        </td>
+                                        <td>{{ item.created_at|default('-') }}</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="admin-cards-view">
+                    <div class="admin-cards-grid">
                         {% for item in audit_logs|default([]) %}
-                            <tr
-                                data-audit-row="{{ item.id }}"
-                                data-audit-event="{{ item.event }}"
-                                data-admin-filter-row="audit"
+                            <div
+                                class="admin-data-card"
+                                data-table-item="{{ item.id }}"
+                                data-sort-id="{{ item.id }}"
+                                data-sort-event="{{ item.event }}"
+                                data-sort-actor="{{ item.actor_id|default('') }}"
+                                data-sort-ip="{{ item.ip_address|default('') }}"
+                                data-sort-date="{{ item.created_at|default('') }}"
                                 data-filter-status="{{ item.event }}"
                                 data-filter-text="{{ (item.id ~ ' ' ~ item.event ~ ' ' ~ t(item.event) ~ ' ' ~ (item.actor_id|default('')) ~ ' ' ~ (item.ip_address|default('')) ~ ' ' ~ (item.context_json|default('')))|lower }}"
                             >
-                                <td>#{{ item.id }}</td>
-                                <td>
+                                <div class="admin-data-card-header">
+                                    <div class="admin-inline-actions">
+                                        {{ ui_checkbox({
+                                            name: 'selected_card_audit[]',
+                                            value: item.id,
+                                            data: {'item-select': item.id},
+                                            aria_label: item.event
+                                        }) }}
+                                        <span class="serial-badge">#{{ item.id }}</span>
+                                    </div>
                                     {% include 'components/admin/badge.twig' with {
                                         label: t(item.event),
                                         variant: 'primary',
                                         icon: 'fa-solid fa-shield-halved'
                                     } only %}
-                                </td>
-                                <td>{{ item.actor_id|default('-') }}</td>
-                                <td>{{ item.ip_address|default('-') }}</td>
-                                <td>
+                                </div>
+                                <div class="admin-data-card-body">
+                                    <div class="card-meta">
+                                        <span><i class="fa-solid fa-user" aria-hidden="true"></i> {{ item.actor_id|default('-') }}</span>
+                                        <span><i class="fa-solid fa-network-wired" aria-hidden="true"></i> {{ item.ip_address|default('-') }}</span>
+                                    </div>
                                     {% if item.context_json|default('') != '' %}
                                         <code class="admin-code-pill">{{ item.context_json }}</code>
-                                    {% else %}
-                                        -
                                     {% endif %}
-                                </td>
-                                <td>{{ item.created_at|default('-') }}</td>
-                            </tr>
+                                </div>
+                                <div class="admin-data-card-footer">
+                                    <span class="admin-stat-label"><i class="fa-solid fa-clock" aria-hidden="true"></i> {{ item.created_at|default('-') }}</span>
+                                </div>
+                            </div>
                         {% endfor %}
-                    {% endblock %}
-                {% endembed %}
+                    </div>
+                </div>
             {% endblock %}
         {% endembed %}
     </div>
 {% endblock %}
-

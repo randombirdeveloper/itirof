@@ -1,0 +1,47 @@
+<div class="admin-table-toolbar">
+    <div class="admin-table-filters">
+        {{ ui_input({
+            type: 'search',
+            name: search_name|default('table_search'),
+            placeholder: search_placeholder|default(t('common.admin.filter')),
+            class: 'admin-toolbar-search',
+            data: {'table-search': 'true'}
+        }) }}
+        {% if filter_options is defined and filter_options is not empty %}
+            {{ ui_select({
+                name: filter_name|default('table_filter'),
+                options: filter_options,
+                selected: filter_selected|default('all'),
+                aria_label: filter_label|default(t('common.admin.filter')),
+                data: {'table-filter': filter_key|default('status')}
+            }) }}
+        {% endif %}
+        {{ ui_select({
+            name: sort_name|default('table_sort'),
+            options: sort_options|default({
+                'id_desc': t('common.admin.sort_newest'),
+                'id_asc': t('common.admin.sort_oldest')
+            }),
+            selected: sort_selected|default('id_desc'),
+            aria_label: t('common.admin.sort_label'),
+            data: {'table-sort': 'true'}
+        }) }}
+        <span class="admin-table-count" data-table-count>{{ count_current|default(0) }} / {{ count_total|default(count_current|default(0)) }}</span>
+    </div>
+    <div class="admin-table-toolbar-right">
+        <div class="admin-view-mode-toggle" role="group" aria-label="{{ t('common.admin.view_mode') }}">
+            <button type="button" class="btn btn-secondary btn-sm is-active" data-view-mode-btn="table" title="{{ t('common.admin.view_table') }}">
+                <i class="fa-solid fa-table-list" aria-hidden="true"></i>
+            </button>
+            <button type="button" class="btn btn-secondary btn-sm" data-view-mode-btn="cards" title="{{ t('common.admin.view_cards') }}">
+                <i class="fa-solid fa-table-cells-large" aria-hidden="true"></i>
+            </button>
+        </div>
+        {% if create_url is defined and create_url %}
+            <a href="{{ create_url }}" class="btn btn-primary btn-sm" {% if create_data_attr is defined %}{{ create_data_attr }}{% elseif create_data is defined %}data-create-btn{% endif %}>
+                <i class="{{ create_icon|default('fa-solid fa-plus') }}" aria-hidden="true"></i>
+                <span>{{ create_label|default(t('common.view_create')) }}</span>
+            </a>
+        {% endif %}
+    </div>
+</div>

@@ -95,34 +95,125 @@
         icon: 'fa-solid fa-clock-rotate-left'
     } %}
         {% block panel_body %}
-            {% embed 'components/admin/data-table.twig' with {
-                headers: [
-                    t('theme.admin.col_id'),
-                    t('theme.admin.col_event'),
-                    t('theme.admin.col_actor'),
-                    t('theme.admin.col_ip'),
-                    t('theme.admin.col_date')
-                ],
-                rows: recent_audits|default([])
-            } %}
-                {% block table_rows %}
+            <div class="admin-table-system" data-module="AdminTableSystem" data-admin-table-system="dashboard_audits" data-view-mode="table">
+                {% include 'components/admin/table-system-toolbar.twig' with {
+                    scope: 'dashboard_audits',
+                    search_name: 'dashboard_audit_search',
+                    search_placeholder: t('common.admin.filter'),
+                    total_count: recent_audits|default([])|length,
+                    sort_name: 'dashboard_audit_sort',
+                    sort_options: {
+                        'id_desc': t('common.admin.sort_newest'),
+                        'id_asc': t('common.admin.sort_oldest')
+                    },
+                    selected_sort: 'id_desc'
+                } only %}
+
+                {% include 'components/admin/table-bulk-bar.twig' with {
+                    scope: 'dashboard_audits',
+                    bulk_checkbox_name: 'select_all_dashboard_audits_bulk'
+                } only %}
+
+                <div class="admin-table-view admin-table-wrap">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th class="admin-table-check-col">
+                                    {{ ui_checkbox({
+                                        name: 'select_all_dashboard_audits',
+                                        data: {'select-all': 'true'},
+                                        aria_label: t('common.admin.select_all')
+                                    }) }}
+                                </th>
+                                <th scope="col" class="sortable-th is-sorted-desc" data-sort-key="id" role="button" tabindex="0">
+                                    <span>{{ t('theme.admin.col_id') }}</span>
+                                    <i class="fa-solid fa-sort-down sort-icon" aria-hidden="true"></i>
+                                </th>
+                                <th scope="col">{{ t('theme.admin.col_event') }}</th>
+                                <th scope="col">{{ t('theme.admin.col_actor') }}</th>
+                                <th scope="col">{{ t('theme.admin.col_ip') }}</th>
+                                <th scope="col">{{ t('theme.admin.col_date') }}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for log in recent_audits|default([]) %}
+                                <tr data-item-row="{{ log.id }}" data-search-target="{{ log.event|lower }} {{ log.actor_id|default('') }} {{ log.ip_address|default('') }}" data-sort-id="{{ log.id }}">
+                                    <td class="admin-table-check-col">
+                                        {{ ui_checkbox({
+                                            name: 'selected_audits[]',
+                                            value: log.id,
+                                            data: {'item-select': log.id},
+                                            aria_label: t('common.admin.select_item')
+                                        }) }}
+                                    </td>
+                                    <td><strong>#{{ log.id }}</strong></td>
+                                    <td>
+                                        {% include 'components/admin/badge.twig' with {
+                                            label: t(log.event),
+                                            variant: 'primary',
+                                            icon: 'fa-solid fa-shield-halved'
+                                        } only %}
+                                    </td>
+                                    <td>{{ log.actor_id|default('-') }}</td>
+                                    <td><code>{{ log.ip_address|default('-') }}</code></td>
+                                    <td>{{ log.created_at|default('-') }}</td>
+                                </tr>
+                            {% else %}
+                                <tr>
+                                    <td colspan="6">
+                                        {% include 'components/admin/empty-state.twig' with {
+                                            message: t('common.admin.empty_state'),
+                                            icon: 'fa-solid fa-clock-rotate-left'
+                                        } only %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="admin-cards-view admin-cards-grid" hidden>
                     {% for log in recent_audits|default([]) %}
-                        <tr data-audit-event="{{ log.event }}">
-                            <td>#{{ log.id }}</td>
-                            <td>
+                        <div class="admin-data-card" data-item-card="{{ log.id }}" data-search-target="{{ log.event|lower }} {{ log.actor_id|default('') }} {{ log.ip_address|default('') }}" data-sort-id="{{ log.id }}">
+                            <div class="admin-card-header">
+                                <div class="admin-card-header-left">
+                                    {{ ui_checkbox({
+                                        name: 'selected_audits_card[]',
+                                        value: log.id,
+                                        data: {'item-select': log.id},
+                                        aria_label: t('common.admin.select_item')
+                                    }) }}
+                                    <h4 class="admin-card-title">#{{ log.id }}</h4>
+                                </div>
                                 {% include 'components/admin/badge.twig' with {
                                     label: t(log.event),
                                     variant: 'primary',
                                     icon: 'fa-solid fa-shield-halved'
                                 } only %}
-                            </td>
-                            <td>{{ log.actor_id|default('-') }}</td>
-                            <td>{{ log.ip_address|default('-') }}</td>
-                            <td>{{ log.created_at|default('-') }}</td>
-                        </tr>
+                            </div>
+                            <div class="admin-card-body">
+                                <div class="admin-card-field">
+                                    <span class="admin-card-label">{{ t('theme.admin.col_actor') }}:</span>
+                                    <span>{{ log.actor_id|default('-') }}</span>
+                                </div>
+                                <div class="admin-card-field">
+                                    <span class="admin-card-label">{{ t('theme.admin.col_ip') }}:</span>
+                                    <code>{{ log.ip_address|default('-') }}</code>
+                                </div>
+                                <div class="admin-card-field">
+                                    <span class="admin-card-label">{{ t('theme.admin.col_date') }}:</span>
+                                    <span>{{ log.created_at|default('-') }}</span>
+                                </div>
+                            </div>
+                        </div>
+                    {% else %}
+                        {% include 'components/admin/empty-state.twig' with {
+                            message: t('common.admin.empty_state'),
+                            icon: 'fa-solid fa-clock-rotate-left'
+                        } only %}
                     {% endfor %}
-                {% endblock %}
-            {% endembed %}
+                </div>
+            </div>
         {% endblock %}
     {% endembed %}
 {% endblock %}

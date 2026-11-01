@@ -66,50 +66,11 @@
     <div data-admin-view-panel="list">
         {% embed 'components/admin/panel-card.twig' with {
             title: t('ext.versus.admin.duels_title', {}, 'vendor/versus'),
-            icon: 'fa-solid fa-scale-balanced'
+            icon: 'fa-solid fa-scale-balanced',
+            duels: duels|default([])
         } %}
             {% block panel_body %}
-                {% embed 'components/admin/data-table.twig' with {
-                    headers: [
-                        '#',
-                        t('ext.versus.admin.title_label', {}, 'vendor/versus'),
-                        t('ext.versus.admin.option_a_label', {}, 'vendor/versus'),
-                        t('ext.versus.admin.option_b_label', {}, 'vendor/versus'),
-                        t('theme.admin.col_actions')
-                    ],
-                    rows: duels|default([])
-                } %}
-                    {% block table_rows %}
-                        {% for d in rows %}
-                            <tr>
-                                <td>{{ d.id }}</td>
-                                <td>
-                                    <strong>{{ d.title }}</strong>
-                                </td>
-                                <td>{{ d.option_a }} ({{ d.votes_a }} · {{ d.percent_a }}%)</td>
-                                <td>{{ d.option_b }} ({{ d.votes_b }} · {{ d.percent_b }}%)</td>
-                                <td>
-                                    <div class="admin-inline-actions">
-                                        <button type="button" class="btn btn-sm btn-secondary" data-admin-edit-open="duel-{{ d.id }}">
-                                            <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>
-                                            <span>{{ t('common.edit') }}</span>
-                                        </button>
-                                        <form method="post" action="{{ route('ext.versus.admin.delete') }}" class="inline-form">
-                                            {{ csrf() }}
-                                            {{ ui_input({type: 'hidden', name: 'duel_id', value: d.id}) }}
-                                            {{ ui_button({
-                                                type: 'submit',
-                                                variant: 'danger btn-sm',
-                                                icon: 'fa-solid fa-trash-can',
-                                                label: t('ext.versus.admin.delete_btn', {}, 'vendor/versus')
-                                            }) }}
-                                        </form>
-                                    </div>
-                                </td>
-                            </tr>
-                        {% endfor %}
-                    {% endblock %}
-                {% endembed %}
+                {% include 'admin/versus-list-table.twig' %}
             {% endblock %}
         {% endembed %}
     </div>

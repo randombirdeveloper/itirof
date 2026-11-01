@@ -154,31 +154,7 @@
 
     <section class="card" data-admin-view-panel="list">
         <h2 class="section-title">{{ t('ext.announcement.admin.list_title', {}, 'vendor/announcement') }}</h2>
-        <div class="feed-col-stack">
-            {% for item in announcements|default([]) %}
-                <div class="confession-card" data-admin-announcement-id="{{ item.id }}">
-                    <div class="card-meta">
-                        <span class="serial-badge">{{ item.slug }}</span>
-                        <span class="status-badge">{{ t(item.variant_label|default('ext.announcement.variant.' ~ item.variant), {}, 'vendor/announcement') }}</span>
-                        <span class="status-badge">{{ t(item.placement_label|default('ext.announcement.placement.' ~ item.placement), {}, 'vendor/announcement') }}</span>
-                        <span class="status-badge">{{ t(item.page_scope_label|default('ext.announcement.scope.' ~ item.page_scope), {}, 'vendor/announcement') }}</span>
-                        <span class="status-badge">{{ t(item.status_label|default('ext.announcement.status.' ~ item.status), {}, 'vendor/announcement') }}</span>
-                    </div>
-                    <p class="card-excerpt"><strong>{{ item.title }}</strong> — {{ item.body }}</p>
-                    <div class="admin-inline-actions">
-                        <button type="button" class="btn btn-sm btn-secondary" data-admin-edit-open="announcement-{{ item.id }}">
-                            <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>
-                            <span>{{ t('common.edit') }}</span>
-                        </button>
-                        <form method="post" action="{{ announcement_delete_url|default('') }}" class="inline-form">
-                            {{ csrf() }}
-                            {{ ui_input({type: 'hidden', name: 'announcement_id', value: item.id}) }}
-                            {{ ui_button({type: 'submit', variant: 'danger', size: 'sm', icon: 'fa-solid fa-trash', label: t('ext.announcement.admin.delete_btn', {}, 'vendor/announcement')}) }}
-                        </form>
-                    </div>
-                </div>
-            {% endfor %}
-        </div>
+        {% include 'partials/announcement-list-table.twig' %}
     </section>
 
     <section class="card" data-admin-view-panel="edit" hidden>

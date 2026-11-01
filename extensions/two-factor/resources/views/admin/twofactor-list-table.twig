@@ -1,0 +1,154 @@
+<div class="admin-table-system" data-module="AdminTableSystem" data-admin-table-system="twofactor" data-view-mode="table">
+    <div class="admin-table-toolbar">
+        <div class="admin-table-filters">
+            {{ ui_input({
+                type: 'search',
+                name: 'twofactor_search',
+                placeholder: t('common.admin.filter'),
+                class: 'admin-toolbar-search',
+                data: {'table-search': 'true'}
+            }) }}
+            {{ ui_select({
+                name: 'twofactor_sort',
+                options: {
+                    'id_desc': t('common.admin.sort_newest'),
+                    'id_asc': t('common.admin.sort_oldest'),
+                    'user_asc': t('ext.twofactor.user_id_label', {}, 'vendor/two-factor')
+                },
+                selected: 'id_desc',
+                data: {'table-sort': 'true'}
+            }) }}
+            <span class="admin-table-count" data-table-count>{{ enrolled_users|default([])|length }} / {{ enrolled_users|default([])|length }}</span>
+        </div>
+        <div class="admin-table-toolbar-right">
+            <div class="admin-view-mode-toggle" role="group" aria-label="{{ t('common.admin.view_mode') }}">
+                <button type="button" class="btn btn-secondary btn-sm is-active" data-view-mode-btn="table" title="{{ t('common.admin.view_table') }}">
+                    <i class="fa-solid fa-table-list" aria-hidden="true"></i>
+                </button>
+                <button type="button" class="btn btn-secondary btn-sm" data-view-mode-btn="cards" title="{{ t('common.admin.view_cards') }}">
+                    <i class="fa-solid fa-table-cells-large" aria-hidden="true"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="admin-bulk-bar" data-admin-bulk-bar hidden>
+        <div class="admin-bulk-info">
+            {{ ui_checkbox({
+                name: 'select_all_twofactor_bulk',
+                data: {'select-all': 'true'},
+                aria_label: t('common.admin.select_all')
+            }) }}
+            <span><strong data-bulk-selected-count>0</strong> {{ t('common.admin.items_selected') }}</span>
+        </div>
+        <div class="admin-bulk-actions">
+            {{ ui_button({
+                type: 'button',
+                variant: 'ghost btn-sm',
+                label: t('common.admin.deselect_all'),
+                data: {'bulk-deselect': 'true'}
+            }) }}
+        </div>
+    </div>
+
+    <div class="admin-table-view admin-table-wrap">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th class="admin-table-check-col">
+                        {{ ui_checkbox({
+                            name: 'select_all_twofactor',
+                            data: {'select-all': 'true'},
+                            aria_label: t('common.admin.select_all')
+                        }) }}
+                    </th>
+                    <th class="sortable-th" data-sort-key="id">#</th>
+                    <th class="sortable-th" data-sort-key="user">{{ t('ext.twofactor.user_id_label', {}, 'vendor/two-factor') }}</th>
+                    <th class="sortable-th" data-sort-key="codes">{{ t('ext.twofactor.recovery_count_label', {}, 'vendor/two-factor') }}</th>
+                    <th>{{ t('theme.admin.col_actions') }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in enrolled_users|default([]) %}
+                    <tr
+                        data-table-item="{{ item.id }}"
+                        data-sort-id="{{ item.id }}"
+                        data-sort-user="{{ item.user_id }}"
+                        data-sort-codes="{{ item.unused_recovery_codes }}"
+                        data-filter-text="{{ (item.id ~ ' ' ~ item.user_id ~ ' ' ~ item.unused_recovery_codes)|lower }}"
+                    >
+                        <td class="admin-table-check-col">
+                            {{ ui_checkbox({
+                                name: 'selected_twofactor[]',
+                                value: item.id,
+                                data: {'item-select': item.id},
+                                aria_label: item.user_id
+                            }) }}
+                        </td>
+                        <td>#{{ item.id }}</td>
+                        <td>#{{ item.user_id }}</td>
+                        <td>{{ item.unused_recovery_codes }}</td>
+                        <td>
+                            <form method="post" action="{{ route('twofactor.admin.reset_user') }}" class="admin-inline-actions">
+                                {{ csrf() }}
+                                {{ ui_input({ name: 'user_id', type: 'hidden', value: item.user_id }) }}
+                                {{ ui_button({
+                                    type: 'submit',
+                                    variant: 'danger',
+                                    size: 'sm',
+                                    icon: 'fa-solid fa-rotate-left',
+                                    label: t('ext.twofactor.reset_submit', {}, 'vendor/two-factor')
+                                }) }}
+                            </form>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="admin-cards-view">
+        <div class="admin-cards-grid">
+            {% for item in enrolled_users|default([]) %}
+                <div
+                    class="admin-data-card"
+                    data-table-item="{{ item.id }}"
+                    data-sort-id="{{ item.id }}"
+                    data-sort-user="{{ item.user_id }}"
+                    data-sort-codes="{{ item.unused_recovery_codes }}"
+                    data-filter-text="{{ (item.id ~ ' ' ~ item.user_id ~ ' ' ~ item.unused_recovery_codes)|lower }}"
+                >
+                    <div class="admin-data-card-header">
+                        <div class="admin-inline-actions">
+                            {{ ui_checkbox({
+                                name: 'selected_card_twofactor[]',
+                                value: item.id,
+                                data: {'item-select': item.id},
+                                aria_label: item.user_id
+                            }) }}
+                            <span class="serial-badge">#{{ item.id }}</span>
+                        </div>
+                        <span class="admin-badge"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> 2FA</span>
+                    </div>
+                    <div class="admin-data-card-body">
+                        <strong>{{ t('ext.twofactor.user_id_label', {}, 'vendor/two-factor') }}: #{{ item.user_id }}</strong>
+                        <span class="text-secondary">{{ t('ext.twofactor.recovery_count_label', {}, 'vendor/two-factor') }}: {{ item.unused_recovery_codes }}</span>
+                    </div>
+                    <div class="admin-data-card-footer">
+                        <form method="post" action="{{ route('twofactor.admin.reset_user') }}" class="admin-inline-actions">
+                            {{ csrf() }}
+                            {{ ui_input({ name: 'user_id', type: 'hidden', value: item.user_id }) }}
+                            {{ ui_button({
+                                type: 'submit',
+                                variant: 'danger',
+                                size: 'sm',
+                                icon: 'fa-solid fa-rotate-left',
+                                label: t('ext.twofactor.reset_submit', {}, 'vendor/two-factor')
+                            }) }}
+                        </form>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>

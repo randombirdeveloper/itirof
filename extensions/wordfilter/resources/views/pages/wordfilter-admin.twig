@@ -84,34 +84,7 @@
 
     <section class="card" data-admin-view-panel="list">
         <h2 class="section-title">{{ t('ext.wordfilter.admin.list_title', {}, 'vendor/wordfilter') }}</h2>
-        <div class="feed-col-stack">
-            {% for item in terms|default([]) %}
-                <div class="confession-card" data-admin-wordfilter-id="{{ item.id }}">
-                    <div class="card-meta">
-                        <span class="serial-badge">{{ item.term }}</span>
-                        <span class="status-badge">{{ match_modes[item.match_mode]|default(item.match_mode) }}</span>
-                        <span class="status-badge">{{ item.is_active ? t('ext.wordfilter.admin.active', {}, 'vendor/wordfilter') : t('ext.wordfilter.admin.inactive', {}, 'vendor/wordfilter') }}</span>
-                        <span class="status-badge"><i class="fa-solid fa-ban" aria-hidden="true"></i> {{ item.hit_count }}</span>
-                    </div>
-                    <div class="admin-inline-actions">
-                        <button type="button" class="btn btn-sm btn-secondary" data-admin-edit-open="term-{{ item.id }}">
-                            <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>
-                            <span>{{ t('common.edit') }}</span>
-                        </button>
-                        <form method="post" action="{{ wordfilter_toggle_url|default('') }}" class="inline-form">
-                            {{ csrf() }}
-                            {{ ui_input({type: 'hidden', name: 'term_id', value: item.id}) }}
-                            {{ ui_button({type: 'submit', variant: 'secondary', size: 'sm', icon: 'fa-solid fa-power-off', label: t('ext.wordfilter.admin.toggle_btn', {}, 'vendor/wordfilter')}) }}
-                        </form>
-                        <form method="post" action="{{ wordfilter_delete_url|default('') }}" class="inline-form">
-                            {{ csrf() }}
-                            {{ ui_input({type: 'hidden', name: 'term_id', value: item.id}) }}
-                            {{ ui_button({type: 'submit', variant: 'danger', size: 'sm', icon: 'fa-solid fa-trash', label: t('ext.wordfilter.admin.delete_btn', {}, 'vendor/wordfilter')}) }}
-                        </form>
-                    </div>
-                </div>
-            {% endfor %}
-        </div>
+        {% include 'partials/wordfilter-list-table.twig' %}
     </section>
 
     <section class="card" data-admin-view-panel="edit" hidden>

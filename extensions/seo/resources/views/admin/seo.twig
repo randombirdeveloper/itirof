@@ -114,43 +114,11 @@
     <div data-admin-view-panel="redirects" hidden>
         {% embed 'components/admin/panel-card.twig' with {
             title: t('ext.seo.admin.tab_redirects', {}, 'vendor/seo'),
-            icon: 'fa-solid fa-arrow-right-arrow-left'
+            icon: 'fa-solid fa-arrow-right-arrow-left',
+            redirects: redirects|default([])
         } %}
             {% block panel_body %}
-                {% embed 'components/admin/data-table.twig' with {
-                    headers: [
-                        t('ext.seo.admin.col_source', {}, 'vendor/seo'),
-                        t('ext.seo.admin.col_target', {}, 'vendor/seo'),
-                        t('ext.seo.admin.col_status', {}, 'vendor/seo'),
-                        t('ext.seo.admin.col_hits', {}, 'vendor/seo'),
-                        t('ext.seo.admin.col_actions', {}, 'vendor/seo')
-                    ],
-                    rows: redirects|default([])
-                } %}
-                    {% block table_rows %}
-                        {% for redirect in redirects|default([]) %}
-                            <tr>
-                                <td><code>{{ redirect.sourcePath() }}</code></td>
-                                <td><code>{{ redirect.targetUrl() }}</code></td>
-                                <td>{{ redirect.statusCode() }}</td>
-                                <td>{{ redirect.hitCount() }}</td>
-                                <td>
-                                    <div class="admin-inline-actions">
-                                        <button type="button" class="btn btn-sm btn-secondary" data-admin-edit-open="redirect-{{ redirect.id() }}">
-                                            <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>
-                                            <span>{{ t('common.edit') }}</span>
-                                        </button>
-                                        <form method="post" action="{{ route('admin.seo.redirects.delete') }}" class="inline-form">
-                                            {{ csrf() }}
-                                            {{ ui_input({ type: 'hidden', name: 'id', value: redirect.id() }) }}
-                                            {{ ui_button({ type: 'submit', variant: 'danger', size: 'xs', icon: 'fa-solid fa-trash', label: t('ext.seo.admin.delete_btn', {}, 'vendor/seo') }) }}
-                                        </form>
-                                    </div>
-                                </td>
-                            </tr>
-                        {% endfor %}
-                    {% endblock %}
-                {% endembed %}
+                {% include 'admin/seo-redirects-table.twig' %}
             {% endblock %}
         {% endembed %}
     </div>
@@ -158,41 +126,11 @@
     <div data-admin-view-panel="rules" hidden>
         {% embed 'components/admin/panel-card.twig' with {
             title: t('ext.seo.admin.tab_rules', {}, 'vendor/seo'),
-            icon: 'fa-solid fa-list-check'
+            icon: 'fa-solid fa-list-check',
+            rules: rules|default([])
         } %}
             {% block panel_body %}
-                {% embed 'components/admin/data-table.twig' with {
-                    headers: [
-                        t('ext.seo.admin.col_pattern', {}, 'vendor/seo'),
-                        t('ext.seo.admin.col_title', {}, 'vendor/seo'),
-                        t('ext.seo.admin.col_robots', {}, 'vendor/seo'),
-                        t('ext.seo.admin.col_actions', {}, 'vendor/seo')
-                    ],
-                    rows: rules|default([])
-                } %}
-                    {% block table_rows %}
-                        {% for rule in rules|default([]) %}
-                            <tr>
-                                <td><code>{{ rule.pathPattern() }}</code></td>
-                                <td>{{ rule.title()|default('-') }}</td>
-                                <td>{{ rule.robots()|default(t('ext.seo.admin.default_robots', {}, 'vendor/seo')) }}</td>
-                                <td>
-                                    <div class="admin-inline-actions">
-                                        <button type="button" class="btn btn-sm btn-secondary" data-admin-edit-open="rule-{{ rule.id() }}">
-                                            <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>
-                                            <span>{{ t('common.edit') }}</span>
-                                        </button>
-                                        <form method="post" action="{{ route('admin.seo.rules.delete') }}" class="inline-form">
-                                            {{ csrf() }}
-                                            {{ ui_input({ type: 'hidden', name: 'id', value: rule.id() }) }}
-                                            {{ ui_button({ type: 'submit', variant: 'danger', size: 'xs', icon: 'fa-solid fa-trash', label: t('ext.seo.admin.delete_btn', {}, 'vendor/seo') }) }}
-                                        </form>
-                                    </div>
-                                </td>
-                            </tr>
-                        {% endfor %}
-                    {% endblock %}
-                {% endembed %}
+                {% include 'admin/seo-rules-table.twig' %}
             {% endblock %}
         {% endembed %}
     </div>

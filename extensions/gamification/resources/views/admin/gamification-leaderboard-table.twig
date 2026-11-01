@@ -1,0 +1,149 @@
+<div class="admin-table-system" data-module="AdminTableSystem" data-admin-table-system="gamification_leaderboard" data-view-mode="table">
+    <div class="admin-table-toolbar">
+        <div class="admin-table-filters">
+            {{ ui_input({
+                type: 'search',
+                name: 'leaderboard_search',
+                placeholder: t('common.admin.filter'),
+                class: 'admin-toolbar-search',
+                data: {'table-search': 'true'}
+            }) }}
+            {{ ui_select({
+                name: 'leaderboard_sort',
+                options: {
+                    'karma_desc': t('ext.gamification.admin.karma_label', {}, 'vendor/gamification'),
+                    'streak_desc': t('ext.gamification.admin.col_streak', {}, 'vendor/gamification'),
+                    'id_desc': t('common.admin.sort_newest'),
+                    'id_asc': t('common.admin.sort_oldest')
+                },
+                selected: 'karma_desc',
+                data: {'table-sort': 'true'}
+            }) }}
+            <span class="admin-table-count" data-table-count>{{ profiles|default([])|length }} / {{ profiles|default([])|length }}</span>
+        </div>
+        <div class="admin-table-toolbar-right">
+            <div class="admin-view-mode-toggle" role="group" aria-label="{{ t('common.admin.view_mode') }}">
+                <button type="button" class="btn btn-secondary btn-sm is-active" data-view-mode-btn="table" title="{{ t('common.admin.view_table') }}">
+                    <i class="fa-solid fa-table-list" aria-hidden="true"></i>
+                </button>
+                <button type="button" class="btn btn-secondary btn-sm" data-view-mode-btn="cards" title="{{ t('common.admin.view_cards') }}">
+                    <i class="fa-solid fa-table-cells-large" aria-hidden="true"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="admin-bulk-bar" data-admin-bulk-bar hidden>
+        <div class="admin-bulk-info">
+            {{ ui_checkbox({
+                name: 'select_all_leaderboard_bulk',
+                data: {'select-all': 'true'},
+                aria_label: t('common.admin.select_all')
+            }) }}
+            <span><strong data-bulk-selected-count>0</strong> {{ t('common.admin.items_selected') }}</span>
+        </div>
+        <div class="admin-bulk-actions">
+            {{ ui_button({
+                type: 'button',
+                variant: 'ghost btn-sm',
+                label: t('common.admin.deselect_all'),
+                data: {'bulk-deselect': 'true'}
+            }) }}
+        </div>
+    </div>
+
+    <div class="admin-table-view admin-table-wrap">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th class="admin-table-check-col">
+                        {{ ui_checkbox({
+                            name: 'select_all_leaderboard',
+                            data: {'select-all': 'true'},
+                            aria_label: t('common.admin.select_all')
+                        }) }}
+                    </th>
+                    <th class="sortable-th" data-sort-key="id">#</th>
+                    <th class="sortable-th" data-sort-key="alias">{{ t('ext.gamification.admin.col_alias', {}, 'vendor/gamification') }}</th>
+                    <th class="sortable-th" data-sort-key="karma">{{ t('ext.gamification.admin.karma_label', {}, 'vendor/gamification') }}</th>
+                    <th class="sortable-th" data-sort-key="streak">{{ t('ext.gamification.admin.col_streak', {}, 'vendor/gamification') }}</th>
+                    <th>{{ t('theme.admin.col_actions') }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in profiles|default([]) %}
+                    <tr
+                        data-table-item="{{ p.id }}"
+                        data-sort-id="{{ p.id }}"
+                        data-sort-alias="{{ p.alias_name }}"
+                        data-sort-karma="{{ p.karma_points }}"
+                        data-sort-streak="{{ p.streak_days }}"
+                        data-filter-text="{{ (p.id ~ ' ' ~ p.alias_name ~ ' ' ~ p.karma_points)|lower }}"
+                    >
+                        <td class="admin-table-check-col">
+                            {{ ui_checkbox({
+                                name: 'selected_profiles[]',
+                                value: p.id,
+                                data: {'item-select': p.id},
+                                aria_label: p.alias_name
+                            }) }}
+                        </td>
+                        <td>#{{ p.id }}</td>
+                        <td><strong>{{ p.alias_name }}</strong></td>
+                        <td><span class="admin-badge">{{ p.karma_points }}</span></td>
+                        <td><span class="admin-badge"><i class="fa-solid fa-fire" aria-hidden="true"></i> {{ p.streak_days }}</span></td>
+                        <td>
+                            <div class="admin-inline-actions">
+                                <button type="button" class="btn btn-sm btn-secondary" data-admin-edit-open="profile-{{ p.id }}">
+                                    <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>
+                                    <span>{{ t('common.edit') }}</span>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="admin-cards-view">
+        <div class="admin-cards-grid">
+            {% for p in profiles|default([]) %}
+                <div
+                    class="admin-data-card"
+                    data-table-item="{{ p.id }}"
+                    data-sort-id="{{ p.id }}"
+                    data-sort-alias="{{ p.alias_name }}"
+                    data-sort-karma="{{ p.karma_points }}"
+                    data-sort-streak="{{ p.streak_days }}"
+                    data-filter-text="{{ (p.id ~ ' ' ~ p.alias_name ~ ' ' ~ p.karma_points)|lower }}"
+                >
+                    <div class="admin-data-card-header">
+                        <div class="admin-inline-actions">
+                            {{ ui_checkbox({
+                                name: 'selected_card_profiles[]',
+                                value: p.id,
+                                data: {'item-select': p.id},
+                                aria_label: p.alias_name
+                            }) }}
+                            <span class="serial-badge">#{{ p.id }}</span>
+                        </div>
+                        <span class="admin-badge"><i class="fa-solid fa-fire" aria-hidden="true"></i> {{ p.streak_days }}</span>
+                    </div>
+                    <div class="admin-data-card-body">
+                        <strong>{{ p.alias_name }}</strong>
+                        <div class="card-meta">
+                            <span><i class="fa-solid fa-bolt" aria-hidden="true"></i> {{ p.karma_points }} {{ t('ext.gamification.admin.karma_label', {}, 'vendor/gamification') }}</span>
+                        </div>
+                    </div>
+                    <div class="admin-data-card-footer">
+                        <button type="button" class="btn btn-sm btn-secondary" data-admin-edit-open="profile-{{ p.id }}">
+                            <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>
+                            <span>{{ t('common.edit') }}</span>
+                        </button>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>

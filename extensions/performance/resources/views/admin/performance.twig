@@ -71,70 +71,17 @@
             icon: 'fa-solid fa-chart-line'
         } %}
             {% block panel_body %}
-                {% embed 'components/admin/data-table.twig' with {
-                    headers: [
-                        t('ext.performance.admin.col_metric', {}, 'vendor/performance'),
-                        t('ext.performance.admin.col_p75', {}, 'vendor/performance'),
-                        t('ext.performance.admin.col_good', {}, 'vendor/performance'),
-                        t('ext.performance.admin.col_needs_improvement', {}, 'vendor/performance'),
-                        t('ext.performance.admin.col_poor', {}, 'vendor/performance'),
-                        t('ext.performance.admin.col_total', {}, 'vendor/performance')
-                    ],
-                    rows: vitals_summary|default([])
-                } %}
-                    {% block table_rows %}
-                        {% for name, metric in vitals_summary|default([]) %}
-                            <tr>
-                                <td><strong>{{ name }}</strong></td>
-                                <td>
-                                    {% if name == 'CLS' %}
-                                        {{ metric.p75|number_format(3) }}
-                                    {% else %}
-                                        {{ metric.p75|number_format(0) }} ms
-                                    {% endif %}
-                                </td>
-                                <td><span class="badge badge-success">{{ metric.good }}</span></td>
-                                <td><span class="badge badge-warning">{{ metric.needs_improvement }}</span></td>
-                                <td><span class="badge badge-danger">{{ metric.poor }}</span></td>
-                                <td>{{ metric.count }}</td>
-                            </tr>
-                        {% endfor %}
-                    {% endblock %}
-                {% endembed %}
+                {% include 'admin/performance-vitals-table.twig' %}
             {% endblock %}
         {% endembed %}
 
         {% embed 'components/admin/panel-card.twig' with {
             title: t('ext.performance.admin.beacons_section_title', {}, 'vendor/performance'),
-            icon: 'fa-solid fa-clock-rotate-left'
+            icon: 'fa-solid fa-clock-rotate-left',
+            recent_metrics: recent_metrics|default([])
         } %}
             {% block panel_body %}
-                {% embed 'components/admin/data-table.twig' with {
-                    headers: [
-                        t('ext.performance.admin.col_metric', {}, 'vendor/performance'),
-                        t('ext.performance.admin.col_value', {}, 'vendor/performance'),
-                        t('ext.performance.admin.col_rating', {}, 'vendor/performance'),
-                        t('ext.performance.admin.col_path', {}, 'vendor/performance'),
-                        t('ext.performance.admin.col_device', {}, 'vendor/performance')
-                    ],
-                    rows: recent_metrics|default([])
-                } %}
-                    {% block table_rows %}
-                        {% for m in recent_metrics|default([]) %}
-                            <tr>
-                                <td><strong>{{ m.metricName() }}</strong></td>
-                                <td>{{ m.metricValue() }}</td>
-                                <td>
-                                    <span class="badge badge-{{ m.rating() == 'good' ? 'success' : (m.rating() == 'poor' ? 'danger' : 'warning') }}">
-                                        {{ t('ext.performance.admin.rating_' ~ (m.rating()|replace({'-': '_'})), {}, 'vendor/performance') }}
-                                    </span>
-                                </td>
-                                <td><code>{{ m.path() }}</code></td>
-                                <td>{{ t('ext.performance.admin.device_' ~ m.device(), {}, 'vendor/performance') }}</td>
-                            </tr>
-                        {% endfor %}
-                    {% endblock %}
-                {% endembed %}
+                {% include 'admin/performance-beacons-table.twig' %}
             {% endblock %}
         {% endembed %}
     </div>

@@ -25,64 +25,11 @@
     <div data-admin-view-panel="list">
         {% embed 'components/admin/panel-card.twig' with {
             title: page_title,
-            icon: 'fa-solid fa-clipboard-list'
+            icon: 'fa-solid fa-clipboard-list',
+            listings: listings|default([])
         } %}
             {% block panel_body %}
-                {% embed 'components/admin/data-table.twig' with {
-                    headers: [
-                        '#',
-                        t('ext.campusboard.ui.type_label', {}, 'vendor/campusboard'),
-                        t('ext.campusboard.ui.title_label', {}, 'vendor/campusboard'),
-                        t('ext.campusboard.ui.loc_label', {}, 'vendor/campusboard'),
-                        t('ext.campusboard.admin.col_status', {}, 'vendor/campusboard'),
-                        t('ext.campusboard.admin.col_action', {}, 'vendor/campusboard')
-                    ],
-                    rows: listings|default([])
-                } %}
-                    {% block table_rows %}
-                        {% for item in listings|default([]) %}
-                            <tr>
-                                <td>#{{ item.id }}</td>
-                                <td>{{ t('ext.campusboard.type.' ~ item.board_type, {}, 'vendor/campusboard') }}</td>
-                                <td><strong>{{ item.title }}</strong></td>
-                                <td>{{ item.location }}</td>
-                                <td>
-                                    <span class="admin-badge {{ item.is_resolved ? 'admin-badge-success' : '' }}">
-                                        {{ item.is_resolved ? t('ext.campusboard.status.resolved', {}, 'vendor/campusboard') : t('ext.campusboard.status.open', {}, 'vendor/campusboard') }}
-                                    </span>
-                                </td>
-                                <td>
-                                    <div class="admin-inline-actions">
-                                        <button type="button" class="btn btn-sm btn-secondary" data-admin-edit-open="listing-{{ item.id }}">
-                                            <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>
-                                            <span>{{ t('common.edit') }}</span>
-                                        </button>
-                                        <form method="post" action="{{ route('ext.campusboard.admin.resolve') }}" class="inline-form">
-                                            {{ csrf() }}
-                                            {{ ui_input({ name: 'listing_id', type: 'hidden', value: item.id }) }}
-                                            {{ ui_button({
-                                                type: 'submit',
-                                                variant: 'ghost btn-sm',
-                                                icon: 'fa-solid fa-check',
-                                                label: t('ext.campusboard.admin.resolve_btn', {}, 'vendor/campusboard')
-                                            }) }}
-                                        </form>
-                                        <form method="post" action="{{ route('ext.campusboard.admin.delete') }}" class="inline-form">
-                                            {{ csrf() }}
-                                            {{ ui_input({ name: 'listing_id', type: 'hidden', value: item.id }) }}
-                                            {{ ui_button({
-                                                type: 'submit',
-                                                variant: 'danger btn-sm',
-                                                icon: 'fa-solid fa-trash-can',
-                                                label: t('ext.campusboard.admin.delete_btn', {}, 'vendor/campusboard')
-                                            }) }}
-                                        </form>
-                                    </div>
-                                </td>
-                            </tr>
-                        {% endfor %}
-                    {% endblock %}
-                {% endembed %}
+                {% include 'admin/campusboard-list-table.twig' %}
             {% endblock %}
         {% endembed %}
     </div>

@@ -125,54 +125,11 @@
     <div data-admin-view-panel="list">
         {% embed 'components/admin/panel-card.twig' with {
             title: t('ext.media.admin.items_card', {}, 'vendor/media'),
-            icon: 'fa-solid fa-photo-film'
+            icon: 'fa-solid fa-photo-film',
+            items: items|default([])
         } %}
             {% block panel_body %}
-                {% embed 'components/admin/data-table.twig' with {
-                    headers: [
-                        t('ext.media.admin.col_id', {}, 'vendor/media'),
-                        t('ext.media.admin.col_filename', {}, 'vendor/media'),
-                        t('ext.media.admin.col_mime', {}, 'vendor/media'),
-                        t('ext.media.admin.col_size', {}, 'vendor/media'),
-                        t('ext.media.admin.col_dimensions', {}, 'vendor/media'),
-                        t('ext.media.admin.col_actions', {}, 'vendor/media')
-                    ],
-                    rows: items|default([])
-                } %}
-                    {% block table_rows %}
-                        {% for item in items|default([]) %}
-                            <tr data-media-item="{{ item.id }}">
-                                <td>#{{ item.id }}</td>
-                                <td>
-                                    <strong>{{ item.original_name }}</strong>
-                                    <div class="text-muted">{{ item.filename }}</div>
-                                </td>
-                                <td>{{ item.mime_type }}</td>
-                                <td>{{ item.size_bytes }}</td>
-                                <td>{{ item.width|default('-') }}x{{ item.height|default('-') }}</td>
-                                <td>
-                                    <div class="admin-inline-actions">
-                                        <button type="button" class="btn btn-sm btn-secondary" data-admin-edit-open="media-{{ item.id }}">
-                                            <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>
-                                            <span>{{ t('common.edit') }}</span>
-                                        </button>
-                                        <form method="post" action="{{ route('media.admin.delete') }}" class="inline-form">
-                                            {{ csrf() }}
-                                            {{ ui_input({ name: 'id', type: 'hidden', value: item.id }) }}
-                                            {{ ui_button({
-                                                type: 'submit',
-                                                variant: 'danger',
-                                                size: 'sm',
-                                                icon: 'fa-solid fa-trash',
-                                                label: t('ext.media.admin.delete_btn', {}, 'vendor/media')
-                                            }) }}
-                                        </form>
-                                    </div>
-                                </td>
-                            </tr>
-                        {% endfor %}
-                    {% endblock %}
-                {% endembed %}
+                {% include 'admin/media-list-table.twig' %}
             {% endblock %}
         {% endembed %}
     </div>

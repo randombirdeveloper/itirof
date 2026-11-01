@@ -3,6 +3,17 @@
         <div class="admin-table-filters">
             {{ ui_input({type: 'search', name: 'sites_search', placeholder: t('theme.admin.search_placeholder'), class: 'admin-toolbar-search', data: {'table-search': 'true'}}) }}
             {{ ui_select({name: 'sites_status_filter', options: ({'all': t('theme.admin.audit_filter_all_events')|default('All')}|merge(status_options|default({}))), selected: 'all', data: {'table-filter': 'status'}}) }}
+            {{ ui_select({
+                name: 'sites_sort',
+                options: {
+                    'id_desc': t('common.admin.sort_newest'),
+                    'id_asc': t('common.admin.sort_oldest'),
+                    'title_asc': t('common.admin.sort_name_asc'),
+                    'title_desc': t('common.admin.sort_name_desc')
+                },
+                selected: 'id_desc',
+                data: {'table-sort': 'true'}
+            }) }}
             <span class="admin-table-count" data-table-count>{{ sites|default([])|length }} / {{ sites|default([])|length }}</span>
         </div>
         <div class="admin-table-toolbar-right">
@@ -25,7 +36,7 @@
             <span><strong data-bulk-selected-count>0</strong> {{ t('theme.admin.bulk_actions') }}</span>
         </div>
         <div class="admin-bulk-actions">
-            <button type="button" class="btn btn-sm btn-danger" data-bulk-delete data-confirm-text="{{ t('theme.admin.confirm_delete_message') }}">
+            <button type="button" class="btn btn-sm btn-danger" data-bulk-action="delete" data-confirm-text="{{ t('theme.admin.confirm_delete_message') }}">
                 <i class="fa-solid fa-trash" aria-hidden="true"></i>
                 <span>{{ t('theme.admin.bulk_delete') }}</span>
             </button>
@@ -41,18 +52,26 @@
             <thead>
                 <tr>
                     <th class="admin-table-check-col">{{ ui_checkbox({name: 'select_all_sites', data: {'select-all': 'true'}}) }}</th>
-                    <th>{{ t('ext.franchise.col_id') }}</th>
-                    <th>{{ t('ext.franchise.subdomain_label') }}</th>
-                    <th>{{ t('ext.franchise.title_label') }}</th>
+                    <th class="sortable-th" data-sort-key="id">{{ t('ext.franchise.col_id') }}</th>
+                    <th class="sortable-th" data-sort-key="subdomain">{{ t('ext.franchise.subdomain_label') }}</th>
+                    <th class="sortable-th" data-sort-key="title">{{ t('ext.franchise.title_label') }}</th>
                     <th>{{ t('ext.franchise.col_prefix') }}</th>
                     <th>{{ t('ext.franchise.owner_email_label') }}</th>
-                    <th>{{ t('ext.franchise.col_status') }}</th>
+                    <th class="sortable-th" data-sort-key="status">{{ t('ext.franchise.col_status') }}</th>
                     <th>{{ t('ext.franchise.col_actions') }}</th>
                 </tr>
             </thead>
             <tbody>
                 {% for site in sites|default([]) %}
-                <tr data-table-item="site-{{ site.id }}" data-filter-status="{{ site.status }}" data-filter-text="{{ (site.id ~ ' ' ~ site.subdomain ~ ' ' ~ site.fqdn ~ ' ' ~ site.title ~ ' ' ~ site.owner_email ~ ' ' ~ site.status)|lower }}">
+                <tr
+                    data-table-item="site-{{ site.id }}"
+                    data-sort-id="{{ site.id }}"
+                    data-sort-subdomain="{{ site.subdomain }}"
+                    data-sort-title="{{ site.title }}"
+                    data-sort-status="{{ site.status }}"
+                    data-filter-status="{{ site.status }}"
+                    data-filter-text="{{ (site.id ~ ' ' ~ site.subdomain ~ ' ' ~ site.fqdn ~ ' ' ~ site.title ~ ' ' ~ site.owner_email ~ ' ' ~ site.status)|lower }}"
+                >
                     <td>{{ ui_checkbox({name: 'selected_sites[]', value: site.id, data: {'item-select': site.id}}) }}</td>
                     <td>#{{ site.id }}</td>
                     <td><code>{{ site.fqdn }}</code></td>
@@ -87,7 +106,16 @@
     <div class="admin-cards-view">
         <div class="admin-cards-grid">
             {% for site in sites|default([]) %}
-            <div class="admin-data-card" data-table-item="site-{{ site.id }}" data-filter-status="{{ site.status }}" data-filter-text="{{ (site.id ~ ' ' ~ site.subdomain ~ ' ' ~ site.fqdn ~ ' ' ~ site.title ~ ' ' ~ site.owner_email ~ ' ' ~ site.status)|lower }}">
+            <div
+                class="admin-data-card"
+                data-table-item="site-{{ site.id }}"
+                data-sort-id="{{ site.id }}"
+                data-sort-subdomain="{{ site.subdomain }}"
+                data-sort-title="{{ site.title }}"
+                data-sort-status="{{ site.status }}"
+                data-filter-status="{{ site.status }}"
+                data-filter-text="{{ (site.id ~ ' ' ~ site.subdomain ~ ' ' ~ site.fqdn ~ ' ' ~ site.title ~ ' ' ~ site.owner_email ~ ' ' ~ site.status)|lower }}"
+            >
                 <div class="admin-data-card-header">
                     <div class="cluster-row">
                         {{ ui_checkbox({name: 'selected_site_cards[]', value: site.id, data: {'item-select': site.id}}) }}

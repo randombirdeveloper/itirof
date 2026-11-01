@@ -31,31 +31,7 @@
             </div>
             <div data-admin-view-panel="list">
                 {% if menus is iterable and menus|length > 0 %}
-                    <ul class="menu-admin-list feed-col-stack">
-                        {% for menu in menus %}
-                            {% set slug_key = 'ext.menu.slugs.' ~ menu.slug %}
-                            {% set slug_translated = t(slug_key, {}, 'vendor/menu') %}
-                            {% set menu_display = slug_translated != slug_key ? slug_translated : (menu.slug|capitalize) %}
-                            <li class="confession-card" data-menu-id="{{ menu.id }}">
-                                <div class="section-header">
-                                    <div class="card-meta">
-                                        <a href="{{ route('ext.menu.admin.edit', {id: menu.id}) }}" class="serial-badge">{{ menu_display }}</a>
-                                        <code class="pb-slot-code">{{ menu.slug }}</code>
-                                    </div>
-                                    <div class="admin-inline-actions">
-                                        <a href="{{ route('ext.menu.admin.edit', {id: menu.id}) }}" class="btn btn-sm btn-secondary">
-                                            <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>
-                                            <span>{{ t('common.edit') }}</span>
-                                        </a>
-                                        <form method="post" action="{{ route('ext.menu.admin.delete', {id: menu.id}) }}" class="inline-form">
-                                            {{ csrf() }}
-                                            {{ ui_button({type: 'submit', variant: 'danger', size: 'sm', label: t('ext.menu.ui.delete_button', {}, 'vendor/menu'), icon: 'fa-solid fa-trash'}) }}
-                                        </form>
-                                    </div>
-                                </div>
-                            </li>
-                        {% endfor %}
-                    </ul>
+                    {% include 'admin/menu-list-table.twig' %}
                 {% else %}
                     <p>{{ t('ext.menu.ui.empty', {}, 'vendor/menu') }}</p>
                 {% endif %}

@@ -1,0 +1,206 @@
+<div class="admin-table-system" data-module="AdminTableSystem" data-admin-table-system="askbox" data-view-mode="table">
+    <div class="admin-table-toolbar">
+        <div class="admin-table-filters">
+            {{ ui_input({
+                type: 'search',
+                name: 'askbox_search',
+                placeholder: t('common.admin.filter'),
+                class: 'admin-toolbar-search',
+                data: {'table-search': 'true'}
+            }) }}
+            {{ ui_select({
+                name: 'askbox_sort',
+                options: {
+                    'id_desc': t('common.admin.sort_newest'),
+                    'id_asc': t('common.admin.sort_oldest'),
+                    'answers_desc': t('ext.askbox.admin.col_answers', {}, 'vendor/askbox')
+                },
+                selected: 'id_desc',
+                data: {'table-sort': 'true'}
+            }) }}
+            <span class="admin-table-count" data-table-count>{{ questions|default([])|length }} / {{ questions|default([])|length }}</span>
+        </div>
+        <div class="admin-table-toolbar-right">
+            <div class="admin-view-mode-toggle" role="group" aria-label="{{ t('common.admin.view_mode') }}">
+                <button type="button" class="btn btn-secondary btn-sm is-active" data-view-mode-btn="table" title="{{ t('common.admin.view_table') }}">
+                    <i class="fa-solid fa-table-list" aria-hidden="true"></i>
+                </button>
+                <button type="button" class="btn btn-secondary btn-sm" data-view-mode-btn="cards" title="{{ t('common.admin.view_cards') }}">
+                    <i class="fa-solid fa-table-cells-large" aria-hidden="true"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="admin-bulk-bar" data-admin-bulk-bar hidden>
+        <div class="admin-bulk-info">
+            {{ ui_checkbox({
+                name: 'select_all_askbox_bulk',
+                data: {'select-all': 'true'},
+                aria_label: t('common.admin.select_all')
+            }) }}
+            <span><strong data-bulk-selected-count>0</strong> {{ t('common.admin.items_selected') }}</span>
+        </div>
+        <div class="admin-bulk-actions">
+            {{ ui_button({
+                type: 'button',
+                variant: 'ghost btn-sm',
+                label: t('common.admin.deselect_all'),
+                data: {'bulk-deselect': 'true'}
+            }) }}
+            {{ ui_button({
+                type: 'button',
+                variant: 'danger btn-sm',
+                icon: 'fa-solid fa-trash',
+                label: t('common.admin.bulk_delete'),
+                data: {
+                    'bulk-action': 'delete',
+                    'confirm-text': t('common.admin.bulk_delete_confirm')
+                }
+            }) }}
+        </div>
+    </div>
+
+    <div class="admin-table-view admin-table-wrap">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th class="admin-table-check-col">
+                        {{ ui_checkbox({
+                            name: 'select_all_askbox',
+                            data: {'select-all': 'true'},
+                            aria_label: t('common.admin.select_all')
+                        }) }}
+                    </th>
+                    <th class="sortable-th" data-sort-key="id">#</th>
+                    <th class="sortable-th" data-sort-key="text">{{ t('ext.askbox.admin.col_question', {}, 'vendor/askbox') }}</th>
+                    <th class="sortable-th" data-sort-key="answers">{{ t('ext.askbox.admin.col_answers', {}, 'vendor/askbox') }}</th>
+                    <th class="sortable-th" data-sort-key="status">{{ t('ext.askbox.admin.col_status', {}, 'vendor/askbox') }}</th>
+                    <th>{{ t('theme.admin.col_actions') }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in questions|default([]) %}
+                    <tr
+                        data-table-item="{{ item.id }}"
+                        data-sort-id="{{ item.id }}"
+                        data-sort-text="{{ item.question_text }}"
+                        data-sort-answers="{{ item.answer_count }}"
+                        data-sort-status="{{ item.is_active ? 'active' : 'closed' }}"
+                        data-filter-status="{{ item.is_active ? 'active' : 'closed' }}"
+                        data-filter-text="{{ (item.id ~ ' ' ~ item.question_text)|lower }}"
+                    >
+                        <td class="admin-table-check-col">
+                            {{ ui_checkbox({
+                                name: 'selected_questions[]',
+                                value: item.id,
+                                data: {'item-select': item.id},
+                                aria_label: item.question_text
+                            }) }}
+                        </td>
+                        <td>#{{ item.id }}</td>
+                        <td><strong>{{ item.question_text }}</strong></td>
+                        <td>{{ item.answer_count }}</td>
+                        <td>
+                            <span class="admin-badge {{ item.is_active ? 'admin-badge-success' : '' }}">
+                                {{ item.is_active ? t('ext.askbox.admin.status_active', {}, 'vendor/askbox') : t('ext.askbox.admin.status_closed', {}, 'vendor/askbox') }}
+                            </span>
+                        </td>
+                        <td>
+                            <div class="admin-inline-actions">
+                                <button type="button" class="btn btn-sm btn-secondary" data-admin-edit-open="question-{{ item.id }}">
+                                    <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>
+                                    <span>{{ t('common.edit') }}</span>
+                                </button>
+                                <form method="post" action="{{ route('ext.askbox.admin.toggle') }}" class="inline-form">
+                                    {{ csrf() }}
+                                    {{ ui_input({ name: 'question_id', type: 'hidden', value: item.id }) }}
+                                    {{ ui_button({
+                                        type: 'submit',
+                                        variant: 'ghost btn-sm',
+                                        icon: 'fa-solid fa-sliders',
+                                        label: t('ext.askbox.admin.toggle_btn', {}, 'vendor/askbox')
+                                    }) }}
+                                </form>
+                                <form method="post" action="{{ route('ext.askbox.admin.delete') }}" class="inline-form">
+                                    {{ csrf() }}
+                                    {{ ui_input({ name: 'question_id', type: 'hidden', value: item.id }) }}
+                                    {{ ui_button({
+                                        type: 'submit',
+                                        variant: 'danger btn-sm',
+                                        icon: 'fa-solid fa-trash-can',
+                                        label: t('ext.askbox.admin.delete_btn', {}, 'vendor/askbox')
+                                    }) }}
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="admin-cards-view">
+        <div class="admin-cards-grid">
+            {% for item in questions|default([]) %}
+                <div
+                    class="admin-data-card"
+                    data-table-item="{{ item.id }}"
+                    data-sort-id="{{ item.id }}"
+                    data-sort-text="{{ item.question_text }}"
+                    data-sort-answers="{{ item.answer_count }}"
+                    data-sort-status="{{ item.is_active ? 'active' : 'closed' }}"
+                    data-filter-status="{{ item.is_active ? 'active' : 'closed' }}"
+                    data-filter-text="{{ (item.id ~ ' ' ~ item.question_text)|lower }}"
+                >
+                    <div class="admin-data-card-header">
+                        <div class="admin-inline-actions">
+                            {{ ui_checkbox({
+                                name: 'selected_card_questions[]',
+                                value: item.id,
+                                data: {'item-select': item.id},
+                                aria_label: item.question_text
+                            }) }}
+                            <span class="serial-badge">#{{ item.id }}</span>
+                        </div>
+                        <span class="admin-badge {{ item.is_active ? 'admin-badge-success' : '' }}">
+                            {{ item.is_active ? t('ext.askbox.admin.status_active', {}, 'vendor/askbox') : t('ext.askbox.admin.status_closed', {}, 'vendor/askbox') }}
+                        </span>
+                    </div>
+                    <div class="admin-data-card-body">
+                        <strong>{{ item.question_text }}</strong>
+                        <div class="card-meta">
+                            <span><i class="fa-solid fa-comments" aria-hidden="true"></i> {{ item.answer_count }} {{ t('ext.askbox.admin.col_answers', {}, 'vendor/askbox') }}</span>
+                        </div>
+                    </div>
+                    <div class="admin-data-card-footer">
+                        <button type="button" class="btn btn-sm btn-secondary" data-admin-edit-open="question-{{ item.id }}">
+                            <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>
+                            <span>{{ t('common.edit') }}</span>
+                        </button>
+                        <form method="post" action="{{ route('ext.askbox.admin.toggle') }}" class="inline-form">
+                            {{ csrf() }}
+                            {{ ui_input({ name: 'question_id', type: 'hidden', value: item.id }) }}
+                            {{ ui_button({
+                                type: 'submit',
+                                variant: 'ghost btn-sm',
+                                icon: 'fa-solid fa-sliders',
+                                label: t('ext.askbox.admin.toggle_btn', {}, 'vendor/askbox')
+                            }) }}
+                        </form>
+                        <form method="post" action="{{ route('ext.askbox.admin.delete') }}" class="inline-form">
+                            {{ csrf() }}
+                            {{ ui_input({ name: 'question_id', type: 'hidden', value: item.id }) }}
+                            {{ ui_button({
+                                type: 'submit',
+                                variant: 'danger btn-sm',
+                                icon: 'fa-solid fa-trash-can',
+                                label: t('ext.askbox.admin.delete_btn', {}, 'vendor/askbox')
+                            }) }}
+                        </form>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>

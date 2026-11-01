@@ -68,46 +68,11 @@
     <div data-admin-view-panel="list">
         {% embed 'components/admin/panel-card.twig' with {
             title: t('ext.gamification.ui.badges_title', {}, 'vendor/gamification'),
-            icon: 'fa-solid fa-award'
+            icon: 'fa-solid fa-award',
+            badges: badges|default([])
         } %}
             {% block panel_body %}
-                {% embed 'components/admin/data-table.twig' with {
-                    headers: [
-                        '#',
-                        t('ext.gamification.admin.title_label', {}, 'vendor/gamification'),
-                        t('ext.gamification.admin.karma_label', {}, 'vendor/gamification'),
-                        t('theme.admin.col_actions')
-                    ],
-                    rows: badges|default([])
-                } %}
-                    {% block table_rows %}
-                        {% for b in badges|default([]) %}
-                            <tr>
-                                <td>#{{ b.id }}</td>
-                                <td><i class="{{ b.icon_class }}" aria-hidden="true"></i> <strong>{{ b.title }}</strong></td>
-                                <td>{{ b.min_karma }}</td>
-                                <td>
-                                    <div class="admin-inline-actions">
-                                        <button type="button" class="btn btn-sm btn-secondary" data-admin-edit-open="badge-{{ b.id }}">
-                                            <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>
-                                            <span>{{ t('common.edit') }}</span>
-                                        </button>
-                                        <form method="post" action="{{ route('ext.gamification.admin.delete_badge') }}" class="inline-form">
-                                            {{ csrf() }}
-                                            {{ ui_input({type: 'hidden', name: 'badge_id', value: b.id}) }}
-                                            {{ ui_button({
-                                                type: 'submit',
-                                                variant: 'danger btn-sm',
-                                                icon: 'fa-solid fa-trash-can',
-                                                label: t('ext.gamification.admin.delete_btn', {}, 'vendor/gamification')
-                                            }) }}
-                                        </form>
-                                    </div>
-                                </td>
-                            </tr>
-                        {% endfor %}
-                    {% endblock %}
-                {% endembed %}
+                {% include 'admin/gamification-badges-table.twig' %}
             {% endblock %}
         {% endembed %}
     </div>
@@ -115,38 +80,11 @@
     <div data-admin-view-panel="leaderboard" hidden>
         {% embed 'components/admin/panel-card.twig' with {
             title: t('ext.gamification.ui.leaderboard_title', {}, 'vendor/gamification'),
-            icon: 'fa-solid fa-ranking-star'
+            icon: 'fa-solid fa-ranking-star',
+            profiles: profiles|default([])
         } %}
             {% block panel_body %}
-                {% embed 'components/admin/data-table.twig' with {
-                    headers: [
-                        '#',
-                        t('ext.gamification.admin.col_alias', {}, 'vendor/gamification'),
-                        t('ext.gamification.admin.karma_label', {}, 'vendor/gamification'),
-                        t('ext.gamification.admin.col_streak', {}, 'vendor/gamification'),
-                        t('theme.admin.col_actions')
-                    ],
-                    rows: profiles|default([])
-                } %}
-                    {% block table_rows %}
-                        {% for p in profiles|default([]) %}
-                            <tr>
-                                <td>#{{ p.id }}</td>
-                                <td><strong>{{ p.alias_name }}</strong></td>
-                                <td>{{ p.karma_points }}</td>
-                                <td>{{ p.streak_days }}</td>
-                                <td>
-                                    <div class="admin-inline-actions">
-                                        <button type="button" class="btn btn-sm btn-secondary" data-admin-edit-open="profile-{{ p.id }}">
-                                            <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>
-                                            <span>{{ t('common.edit') }}</span>
-                                        </button>
-                                    </div>
-                                </td>
-                            </tr>
-                        {% endfor %}
-                    {% endblock %}
-                {% endembed %}
+                {% include 'admin/gamification-leaderboard-table.twig' %}
             {% endblock %}
         {% endembed %}
     </div>

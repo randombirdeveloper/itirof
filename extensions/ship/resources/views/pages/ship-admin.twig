@@ -86,33 +86,7 @@
 
     <section class="card" data-admin-view-panel="pairs">
         <h2 class="section-title">{{ t('ext.ship.admin.pairs_title', {}, 'vendor/ship') }}</h2>
-        <div class="feed-col-stack">
-            {% for item in ships|default([]) %}
-                <div class="confession-card" data-admin-ship-id="{{ item.id }}">
-                    <div class="card-meta">
-                        <span class="serial-badge">{{ item.male_name }} &amp; {{ item.female_name }}</span>
-                        <span class="status-badge">{{ item.ship_nickname }}</span>
-                        <span class="status-badge"><i class="fa-solid fa-heart" aria-hidden="true"></i> {{ item.vote_count }}</span>
-                        <span class="status-badge">%{{ item.compatibility_score }}</span>
-                        <span class="status-badge">{{ statuses[item.status]|default(item.status) }}</span>
-                    </div>
-                    {% if item.note %}
-                        <p class="card-body">{{ item.note }}</p>
-                    {% endif %}
-                    <div class="admin-inline-actions">
-                        <button type="button" class="btn btn-sm btn-secondary" data-admin-edit-open="pair-{{ item.id }}">
-                            <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>
-                            <span>{{ t('common.edit') }}</span>
-                        </button>
-                        <form method="post" action="{{ ship_pair_delete_url|default('') }}" class="inline-form">
-                            {{ csrf() }}
-                            {{ ui_input({type: 'hidden', name: 'ship_id', value: item.id}) }}
-                            {{ ui_button({type: 'submit', variant: 'danger', size: 'sm', icon: 'fa-solid fa-trash', label: t('ext.ship.admin.delete_btn', {}, 'vendor/ship')}) }}
-                        </form>
-                    </div>
-                </div>
-            {% endfor %}
-        </div>
+        {% include 'partials/ship-pairs-list-table.twig' %}
     </section>
 
     <section class="card" data-admin-view-panel="names" hidden>

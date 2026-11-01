@@ -3,103 +3,221 @@
 {% block admin_page_header %}{% endblock %}
 
 {% block admin_content %}
-    <div data-module="AdminRoleEditor">
+    <div class="admin-table-system" data-module="AdminTableSystem" data-admin-table-system="roles" data-view-mode="table">
         {% embed 'components/admin/panel-card.twig' with {
             title: t('theme.admin.role_matrix'),
-            icon: 'fa-solid fa-user-shield'
+            icon: 'fa-solid fa-user-shield',
+            roles: roles|default([])
         } %}
             {% block panel_actions %}
-                <div class="admin-toolbar-actions">
-                    {{ ui_input({
-                        type: 'search',
-                        name: 'role_table_search',
-                        placeholder: t('theme.admin.role_table_search_placeholder'),
-                        class: 'admin-toolbar-search',
-                        data: {'admin-table-search': 'roles'}
-                    }) }}
-                    <a href="{{ route('admin.roles.create') }}" class="btn btn-primary btn-sm" data-role-create-btn>
-                        <i class="fa-solid fa-plus" aria-hidden="true"></i>
-                        <span>{{ t('theme.admin.role_create_btn') }}</span>
-                    </a>
-                </div>
+                {% include 'components/admin/table-system-toolbar.twig' with {
+                    search_name: 'role_table_search',
+                    search_placeholder: t('theme.admin.role_table_search_placeholder'),
+                    sort_name: 'role_table_sort',
+                    sort_options: {
+                        'id_desc': t('common.admin.sort_newest'),
+                        'id_asc': t('common.admin.sort_oldest'),
+                        'name_asc': t('common.admin.sort_name_asc'),
+                        'name_desc': t('common.admin.sort_name_desc')
+                    },
+                    count_current: roles|length,
+                    count_total: roles|length,
+                    create_url: route('admin.roles.create'),
+                    create_label: t('theme.admin.role_create_btn'),
+                    create_icon: 'fa-solid fa-plus',
+                    create_data_attr: 'data-role-create-btn'
+                } %}
             {% endblock %}
             {% block panel_body %}
-                {% embed 'components/admin/data-table.twig' with {
-                    headers: [
-                        t('theme.admin.col_id'),
-                        t('theme.admin.col_name'),
-                        t('theme.admin.role_users_count'),
-                        t('theme.admin.role_perms_count'),
-                        t('theme.admin.col_actions')
-                    ],
-                    rows: roles|default([])
+                {% include 'components/admin/table-bulk-bar.twig' with {
+                    delete_label: t('common.admin.bulk_delete'),
+                    delete_confirm: t('common.admin.bulk_delete_confirm')
                 } %}
-                    {% block table_rows %}
-                        {% for r in roles|default([]) %}
-                            <tr data-role-row="{{ r.slug }}" data-admin-filter-row="roles" data-filter-text="{{ (r.name ~ ' ' ~ r.slug ~ ' ' ~ r.description)|lower }}">
-                                <td>#{{ r.id }}</td>
-                                <td>
-                                    <div class="admin-role-cell">
-                                        <div class="admin-role-cell-head">
-                                            <strong class="admin-role-cell-title">{{ r.name|default(r.slug) }}</strong>
-                                            <code class="admin-code-pill">{{ r.slug }}</code>
-                                            {% if r.is_system|default(false) %}
-                                                {% include 'components/admin/badge.twig' with {
-                                                    label: t('theme.admin.role_system_badge'),
-                                                    variant: 'warning',
-                                                    icon: 'fa-solid fa-shield-halved'
-                                                } only %}
-                                            {% else %}
-                                                {% include 'components/admin/badge.twig' with {
-                                                    label: t('theme.admin.role_custom_badge'),
-                                                    variant: 'neutral',
-                                                    icon: 'fa-solid fa-user-tag'
-                                                } only %}
+
+                <div class="admin-table-view">
+                    <div class="admin-table-wrap">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th scope="col" class="admin-table-check-col">
+                                        {{ ui_checkbox({
+                                            name: 'select_all_roles',
+                                            data: {'select-all': 'true'},
+                                            aria_label: t('common.admin.select_all')
+                                        }) }}
+                                    </th>
+                                    <th scope="col" class="sortable-th" data-sort-key="id">{{ t('theme.admin.col_id') }}</th>
+                                    <th scope="col" class="sortable-th" data-sort-key="name">{{ t('theme.admin.col_name') }}</th>
+                                    <th scope="col" class="sortable-th" data-sort-key="users">{{ t('theme.admin.role_users_count') }}</th>
+                                    <th scope="col" class="sortable-th" data-sort-key="perms">{{ t('theme.admin.role_perms_count') }}</th>
+                                    <th scope="col">{{ t('theme.admin.col_actions') }}</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for r in roles|default([]) %}
+                                    <tr
+                                        data-table-item="{{ r.id }}"
+                                        data-role-row="{{ r.slug }}"
+                                        data-sort-id="{{ r.id }}"
+                                        data-sort-name="{{ r.name|default(r.slug) }}"
+                                        data-sort-users="{{ r.users_count|default(0) }}"
+                                        data-sort-perms="{{ r.permissions_count|default(r.permissions|default([])|length) }}"
+                                        data-filter-text="{{ (r.id ~ ' ' ~ r.name ~ ' ' ~ r.slug ~ ' ' ~ r.description)|lower }}"
+                                    >
+                                        <td class="admin-table-check-col">
+                                            {% if not (r.is_system|default(false)) %}
+                                                {{ ui_checkbox({
+                                                    name: 'selected_roles[]',
+                                                    value: r.id,
+                                                    data: {'item-select': r.id},
+                                                    aria_label: r.name|default(r.slug)
+                                                }) }}
                                             {% endif %}
-                                        </div>
-                                        {% if r.description is defined and r.description %}
-                                            <p class="admin-role-cell-desc">{{ r.description }}</p>
-                                        {% endif %}
-                                    </div>
-                                </td>
-                                <td>
-                                    {% include 'components/admin/badge.twig' with {
-                                        label: r.users_count|default(0) ~ ' ' ~ t('theme.admin.role_users_count'),
-                                        variant: r.users_count|default(0) > 0 ? 'primary' : 'neutral',
-                                        icon: 'fa-solid fa-users'
-                                    } only %}
-                                </td>
-                                <td>
-                                    {% include 'components/admin/badge.twig' with {
-                                        label: r.permissions_count|default(r.permissions|default([])|length) ~ ' ' ~ t('theme.admin.role_perms_count'),
-                                        variant: 'success',
-                                        icon: 'fa-solid fa-key'
-                                    } only %}
-                                </td>
-                                <td>
+                                        </td>
+                                        <td>#{{ r.id }}</td>
+                                        <td>
+                                            <div class="admin-role-cell">
+                                                <div class="admin-role-cell-head">
+                                                    <strong class="admin-role-cell-title">{{ r.name|default(r.slug) }}</strong>
+                                                    <code class="admin-code-pill">{{ r.slug }}</code>
+                                                    {% if r.is_system|default(false) %}
+                                                        {% include 'components/admin/badge.twig' with {
+                                                            label: t('theme.admin.role_system_badge'),
+                                                            variant: 'warning',
+                                                            icon: 'fa-solid fa-shield-halved'
+                                                        } only %}
+                                                    {% else %}
+                                                        {% include 'components/admin/badge.twig' with {
+                                                            label: t('theme.admin.role_custom_badge'),
+                                                            variant: 'neutral',
+                                                            icon: 'fa-solid fa-user-tag'
+                                                        } only %}
+                                                    {% endif %}
+                                                </div>
+                                                {% if r.description is defined and r.description %}
+                                                    <p class="admin-role-cell-desc">{{ r.description }}</p>
+                                                {% endif %}
+                                            </div>
+                                        </td>
+                                        <td>
+                                            {% include 'components/admin/badge.twig' with {
+                                                label: r.users_count|default(0) ~ ' ' ~ t('theme.admin.role_users_count'),
+                                                variant: r.users_count|default(0) > 0 ? 'primary' : 'neutral',
+                                                icon: 'fa-solid fa-users'
+                                            } only %}
+                                        </td>
+                                        <td>
+                                            {% include 'components/admin/badge.twig' with {
+                                                label: r.permissions_count|default(r.permissions|default([])|length) ~ ' ' ~ t('theme.admin.role_perms_count'),
+                                                variant: 'success',
+                                                icon: 'fa-solid fa-key'
+                                            } only %}
+                                        </td>
+                                        <td>
+                                            <div class="admin-inline-actions">
+                                                <a href="{{ route('admin.roles.edit', {id: r.id}) }}" class="btn btn-secondary btn-sm" data-role-edit="{{ r.id }}">
+                                                    <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>
+                                                    <span>{{ t('theme.admin.role_edit_btn') }}</span>
+                                                </a>
+                                                <form method="post" action="{{ route('admin.roles.delete') }}" class="admin-inline-actions">
+                                                    {{ csrf() }}
+                                                    {{ ui_input({type: 'hidden', name: 'role_id', value: r.id}) }}
+                                                    {{ ui_button({
+                                                        type: 'submit',
+                                                        variant: 'danger btn-sm',
+                                                        icon: 'fa-solid fa-trash',
+                                                        label: t('theme.admin.role_delete_btn'),
+                                                        disabled: r.is_system|default(false),
+                                                        data: {'role-delete': r.id}
+                                                    }) }}
+                                                </form>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="admin-cards-view">
+                    <div class="admin-cards-grid">
+                        {% for r in roles|default([]) %}
+                            <div
+                                class="admin-data-card"
+                                data-table-item="{{ r.id }}"
+                                data-sort-id="{{ r.id }}"
+                                data-sort-name="{{ r.name|default(r.slug) }}"
+                                data-sort-users="{{ r.users_count|default(0) }}"
+                                data-sort-perms="{{ r.permissions_count|default(r.permissions|default([])|length) }}"
+                                data-filter-text="{{ (r.id ~ ' ' ~ r.name ~ ' ' ~ r.slug ~ ' ' ~ r.description)|lower }}"
+                            >
+                                <div class="admin-data-card-header">
                                     <div class="admin-inline-actions">
-                                        <a href="{{ route('admin.roles.edit', {id: r.id}) }}" class="btn btn-secondary btn-sm" data-role-edit="{{ r.id }}">
-                                            <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>
-                                            <span>{{ t('theme.admin.role_edit_btn') }}</span>
-                                        </a>
-                                        <form method="post" action="{{ route('admin.roles.delete') }}" class="admin-inline-actions">
-                                            {{ csrf() }}
-                                            {{ ui_input({type: 'hidden', name: 'role_id', value: r.id}) }}
-                                            {{ ui_button({
-                                                type: 'submit',
-                                                variant: 'danger btn-sm',
-                                                icon: 'fa-solid fa-trash',
-                                                label: t('theme.admin.role_delete_btn'),
-                                                disabled: r.is_system|default(false),
-                                                data: {'role-delete': r.id}
+                                        {% if not (r.is_system|default(false)) %}
+                                            {{ ui_checkbox({
+                                                name: 'selected_card_roles[]',
+                                                value: r.id,
+                                                data: {'item-select': r.id},
+                                                aria_label: r.name|default(r.slug)
                                             }) }}
-                                        </form>
+                                        {% endif %}
+                                        <span class="serial-badge">#{{ r.id }}</span>
                                     </div>
-                                </td>
-                            </tr>
+                                    {% if r.is_system|default(false) %}
+                                        {% include 'components/admin/badge.twig' with {
+                                            label: t('theme.admin.role_system_badge'),
+                                            variant: 'warning',
+                                            icon: 'fa-solid fa-shield-halved'
+                                        } only %}
+                                    {% else %}
+                                        {% include 'components/admin/badge.twig' with {
+                                            label: t('theme.admin.role_custom_badge'),
+                                            variant: 'neutral',
+                                            icon: 'fa-solid fa-user-tag'
+                                        } only %}
+                                    {% endif %}
+                                </div>
+                                <div class="admin-data-card-body">
+                                    <strong>{{ r.name|default(r.slug) }}</strong>
+                                    <code class="admin-code-pill">{{ r.slug }}</code>
+                                    {% if r.description is defined and r.description %}
+                                        <p class="admin-role-cell-desc">{{ r.description }}</p>
+                                    {% endif %}
+                                    <div class="admin-inline-actions">
+                                        {% include 'components/admin/badge.twig' with {
+                                            label: r.users_count|default(0) ~ ' ' ~ t('theme.admin.role_users_count'),
+                                            variant: r.users_count|default(0) > 0 ? 'primary' : 'neutral',
+                                            icon: 'fa-solid fa-users'
+                                        } only %}
+                                        {% include 'components/admin/badge.twig' with {
+                                            label: r.permissions_count|default(r.permissions|default([])|length) ~ ' ' ~ t('theme.admin.role_perms_count'),
+                                            variant: 'success',
+                                            icon: 'fa-solid fa-key'
+                                        } only %}
+                                    </div>
+                                </div>
+                                <div class="admin-data-card-footer">
+                                    <a href="{{ route('admin.roles.edit', {id: r.id}) }}" class="btn btn-secondary btn-sm">
+                                        <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>
+                                        <span>{{ t('theme.admin.role_edit_btn') }}</span>
+                                    </a>
+                                    <form method="post" action="{{ route('admin.roles.delete') }}" class="admin-inline-actions">
+                                        {{ csrf() }}
+                                        {{ ui_input({type: 'hidden', name: 'role_id', value: r.id}) }}
+                                        {{ ui_button({
+                                            type: 'submit',
+                                            variant: 'danger btn-sm',
+                                            icon: 'fa-solid fa-trash',
+                                            label: t('theme.admin.role_delete_btn'),
+                                            disabled: r.is_system|default(false)
+                                        }) }}
+                                    </form>
+                                </div>
+                            </div>
                         {% endfor %}
-                    {% endblock %}
-                {% endembed %}
+                    </div>
+                </div>
             {% endblock %}
         {% endembed %}
     </div>

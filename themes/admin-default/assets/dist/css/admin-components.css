@@ -40,6 +40,11 @@
 .admin-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
 .admin-table th, .admin-table td { padding: 0.75rem 1rem; text-align: left; border-bottom: 1px solid var(--color-border); vertical-align: middle; }
 .admin-table th { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--color-text-secondary); background-color: var(--color-surface-elevated); white-space: nowrap; }
+.admin-table th.sortable-th { cursor: pointer; user-select: none; transition: color 0.15s ease; }
+.admin-table th.sortable-th:hover { color: var(--color-primary); }
+.admin-table th.sortable-th .sort-icon { margin-left: 0.35rem; font-size: 0.75rem; opacity: 0.5; }
+.admin-table th.sortable-th[aria-sort="ascending"] .sort-icon,
+.admin-table th.sortable-th[aria-sort="descending"] .sort-icon { opacity: 1; color: var(--color-primary); }
 .admin-table-check-col { width: 40px; }
 .admin-table tbody tr { transition: background-color 0.15s ease; }
 .admin-table tbody tr:hover { background-color: var(--color-surface-hover, var(--color-surface-elevated)); }

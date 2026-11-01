@@ -22,58 +22,160 @@
         </div>
     </section>
 
-    <div data-admin-view-panel="list">
+    <div data-admin-view-panel="list" class="admin-table-system" data-module="AdminTableSystem" data-admin-table-system="themes" data-view-mode="table">
         {% embed 'components/admin/panel-card.twig' with {
             title: t('theme.admin.theme_catalog'),
-            icon: 'fa-solid fa-palette'
+            icon: 'fa-solid fa-palette',
+            themes: themes|default([])
         } %}
-            {% block panel_body %}
-                {% embed 'components/admin/data-table.twig' with {
-                    headers: [
-                        t('theme.admin.col_slug'),
-                        t('theme.admin.col_name'),
-                        t('theme.admin.parent_theme'),
-                        t('theme.admin.col_version'),
-                        t('theme.admin.col_status'),
-                        t('theme.admin.col_actions')
-                    ],
-                    rows: themes|default([])
+            {% block panel_actions %}
+                {% include 'components/admin/table-system-toolbar.twig' with {
+                    search_name: 'theme_table_search',
+                    search_placeholder: t('common.admin.filter'),
+                    sort_name: 'theme_table_sort',
+                    sort_options: {
+                        'name_asc': t('common.admin.sort_name_asc'),
+                        'name_desc': t('common.admin.sort_name_desc'),
+                        'slug_asc': t('theme.admin.col_slug')
+                    },
+                    count_current: themes|length,
+                    count_total: themes|length
                 } %}
-                    {% block table_rows %}
+            {% endblock %}
+            {% block panel_body %}
+                {% include 'components/admin/table-bulk-bar.twig' with {
+                    enable_delete: false
+                } %}
+
+                <div class="admin-table-view">
+                    <div class="admin-table-wrap">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th scope="col" class="admin-table-check-col">
+                                        {{ ui_checkbox({
+                                            name: 'select_all_themes',
+                                            data: {'select-all': 'true'},
+                                            aria_label: t('common.admin.select_all')
+                                        }) }}
+                                    </th>
+                                    <th scope="col" class="sortable-th" data-sort-key="slug">{{ t('theme.admin.col_slug') }}</th>
+                                    <th scope="col" class="sortable-th" data-sort-key="name">{{ t('theme.admin.col_name') }}</th>
+                                    <th scope="col" class="sortable-th" data-sort-key="parent">{{ t('theme.admin.parent_theme') }}</th>
+                                    <th scope="col" class="sortable-th" data-sort-key="version">{{ t('theme.admin.col_version') }}</th>
+                                    <th scope="col" class="sortable-th" data-sort-key="status">{{ t('theme.admin.col_status') }}</th>
+                                    <th scope="col">{{ t('theme.admin.col_actions') }}</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for thm in themes|default([]) %}
+                                    <tr
+                                        data-table-item="{{ thm.slug }}"
+                                        data-theme-row="{{ thm.slug }}"
+                                        data-sort-id="{{ thm.slug }}"
+                                        data-sort-slug="{{ thm.slug }}"
+                                        data-sort-name="{{ thm.name }}"
+                                        data-sort-parent="{{ thm.parent|default('-') }}"
+                                        data-sort-version="{{ thm.version }}"
+                                        data-sort-status="{{ thm.active ? 'active' : 'inactive' }}"
+                                        data-filter-text="{{ (thm.slug ~ ' ' ~ thm.name ~ ' ' ~ (thm.parent|default('')) ~ ' ' ~ thm.version)|lower }}"
+                                    >
+                                        <td class="admin-table-check-col">
+                                            {{ ui_checkbox({
+                                                name: 'selected_themes[]',
+                                                value: thm.slug,
+                                                data: {'item-select': thm.slug},
+                                                aria_label: thm.name
+                                            }) }}
+                                        </td>
+                                        <td><strong>{{ thm.slug }}</strong></td>
+                                        <td>{{ thm.name }}</td>
+                                        <td>{{ thm.parent|default('-') }}</td>
+                                        <td>{{ thm.version }}</td>
+                                        <td>
+                                            <div class="admin-inline-actions">
+                                                {% include 'components/admin/badge.twig' with {
+                                                    label: t('theme.admin.target_' ~ (thm.target|default('frontend'))),
+                                                    variant: 'neutral',
+                                                    icon: 'fa-solid fa-layer-group'
+                                                } only %}
+                                                {% if thm.active %}
+                                                    {% include 'components/admin/badge.twig' with {
+                                                        label: t('common.admin.theme_active'),
+                                                        variant: 'success',
+                                                        icon: 'fa-solid fa-circle-check'
+                                                    } only %}
+                                                {% endif %}
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <form method="post" action="{{ route('admin.themes.activate') }}" class="admin-inline-actions">
+                                                {{ csrf() }}
+                                                {{ ui_input({type: 'hidden', name: 'theme', value: thm.slug}) }}
+                                                {{ ui_input({type: 'hidden', name: 'context', value: thm.target|default('frontend')}) }}
+                                                {{ ui_button({type: 'submit', variant: 'primary btn-sm', icon: 'fa-solid fa-check', label: t('common.admin.theme_activate')}) }}
+                                            </form>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="admin-cards-view">
+                    <div class="admin-cards-grid">
                         {% for thm in themes|default([]) %}
-                            <tr data-theme-row="{{ thm.slug }}">
-                                <td><strong>{{ thm.slug }}</strong></td>
-                                <td>{{ thm.name }}</td>
-                                <td>{{ thm.parent|default('-') }}</td>
-                                <td>{{ thm.version }}</td>
-                                <td>
+                            <div
+                                class="admin-data-card"
+                                data-table-item="{{ thm.slug }}"
+                                data-sort-id="{{ thm.slug }}"
+                                data-sort-slug="{{ thm.slug }}"
+                                data-sort-name="{{ thm.name }}"
+                                data-sort-parent="{{ thm.parent|default('-') }}"
+                                data-sort-version="{{ thm.version }}"
+                                data-sort-status="{{ thm.active ? 'active' : 'inactive' }}"
+                                data-filter-text="{{ (thm.slug ~ ' ' ~ thm.name ~ ' ' ~ (thm.parent|default('')) ~ ' ' ~ thm.version)|lower }}"
+                            >
+                                <div class="admin-data-card-header">
                                     <div class="admin-inline-actions">
-                                        {% include 'components/admin/badge.twig' with {
-                                            label: t('theme.admin.target_' ~ (thm.target|default('frontend'))),
-                                            variant: 'neutral',
-                                            icon: 'fa-solid fa-layer-group'
-                                        } only %}
-                                        {% if thm.active %}
-                                            {% include 'components/admin/badge.twig' with {
-                                                label: t('common.admin.theme_active'),
-                                                variant: 'success',
-                                                icon: 'fa-solid fa-circle-check'
-                                            } only %}
-                                        {% endif %}
+                                        {{ ui_checkbox({
+                                            name: 'selected_card_themes[]',
+                                            value: thm.slug,
+                                            data: {'item-select': thm.slug},
+                                            aria_label: thm.name
+                                        }) }}
+                                        <code class="admin-code-pill">{{ thm.slug }}</code>
                                     </div>
-                                </td>
-                                <td>
+                                    {% if thm.active %}
+                                        {% include 'components/admin/badge.twig' with {
+                                            label: t('common.admin.theme_active'),
+                                            variant: 'success',
+                                            icon: 'fa-solid fa-circle-check'
+                                        } only %}
+                                    {% endif %}
+                                </div>
+                                <div class="admin-data-card-body">
+                                    <strong>{{ thm.name }}</strong>
+                                    <span class="admin-stat-label"><i class="fa-solid fa-code-fork" aria-hidden="true"></i> {{ thm.parent|default('-') }} &middot; v{{ thm.version }}</span>
+                                    {% include 'components/admin/badge.twig' with {
+                                        label: t('theme.admin.target_' ~ (thm.target|default('frontend'))),
+                                        variant: 'neutral',
+                                        icon: 'fa-solid fa-layer-group'
+                                    } only %}
+                                </div>
+                                <div class="admin-data-card-footer">
                                     <form method="post" action="{{ route('admin.themes.activate') }}" class="admin-inline-actions">
                                         {{ csrf() }}
                                         {{ ui_input({type: 'hidden', name: 'theme', value: thm.slug}) }}
                                         {{ ui_input({type: 'hidden', name: 'context', value: thm.target|default('frontend')}) }}
                                         {{ ui_button({type: 'submit', variant: 'primary btn-sm', icon: 'fa-solid fa-check', label: t('common.admin.theme_activate')}) }}
                                     </form>
-                                </td>
-                            </tr>
+                                </div>
+                            </div>
                         {% endfor %}
-                    {% endblock %}
-                {% endembed %}
+                    </div>
+                </div>
             {% endblock %}
         {% endembed %}
     </div>

@@ -131,24 +131,7 @@
 
     <section class="card" data-admin-view-panel="verdicts">
         <h2 class="section-title">{{ t('ext.aimoderation.admin.verdicts_title', {}, 'vendor/aimoderation') }}</h2>
-        <div class="feed-col-stack">
-            {% for v in verdicts|default([]) %}
-                <div class="confession-card" data-verdict-id="{{ v.id }}">
-                    <div class="card-meta">
-                        <span class="serial-badge">{{ v.provider }} / {{ v.model }}</span>
-                        <span class="status-badge">{{ policies[v.decision]|default(t('ext.aimoderation.policy.' ~ v.decision, {}, 'vendor/aimoderation')) }}</span>
-                        <span class="status-badge">{{ v.top_category }}: {{ v.max_score }}</span>
-                        <span class="status-badge">{{ v.latency_ms }} ms</span>
-                    </div>
-                    <div class="admin-inline-actions">
-                        <button type="button" class="btn btn-sm btn-secondary" data-admin-edit-open="verdict-{{ v.id }}">
-                            <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>
-                            <span>{{ t('common.edit') }}</span>
-                        </button>
-                    </div>
-                </div>
-            {% endfor %}
-        </div>
+        {% include 'partials/aimoderation-list-table.twig' %}
     </section>
 
     <section class="card" data-admin-view-panel="edit" hidden>

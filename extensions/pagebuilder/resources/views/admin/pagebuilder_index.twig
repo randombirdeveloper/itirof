@@ -25,47 +25,12 @@
     <div data-admin-view-panel="list">
         {% embed 'components/admin/panel-card.twig' with {
             title: t('ext.pagebuilder.ui.title'),
-            icon: 'fa-solid fa-table-columns'
+            icon: 'fa-solid fa-table-columns',
+            layouts: layouts|default([])
         } %}
             {% block panel_body %}
                 {% if layouts is iterable and layouts|length > 0 %}
-                    <ul class="pb-layout-list">
-                        {% for item in layouts %}
-                            {% set raw_label = t(item.slot_key|default('ext.pagebuilder.slots.' ~ (item.slot|replace({'.': '_', '-': '_'})))) %}
-                            {% set slot_title = (raw_label != (item.slot_key|default(''))) ? raw_label : (item.slot_fallback|default(item.slot)) %}
-                            <li class="pb-slot-card" data-layout-id="{{ item.id }}" data-slot="{{ item.slot }}">
-                                <div class="pb-slot-card-info">
-                                    <div class="pb-slot-card-title-row">
-                                        <a href="{{ route('ext.pagebuilder.admin.editor', {id: item.id}) }}" class="pb-slot-primary-link">{{ slot_title }}</a>
-                                        {% if item.published_version_id|default(0) > 0 %}
-                                            <span class="admin-badge admin-badge-success"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> {{ t('ext.pagebuilder.ui.status_published') }}</span>
-                                        {% else %}
-                                            <span class="admin-badge admin-badge-warning"><i class="fa-solid fa-clock" aria-hidden="true"></i> {{ t('ext.pagebuilder.ui.status_draft') }}</span>
-                                        {% endif %}
-                                        <span class="admin-badge admin-badge-neutral">v{{ item.version }}</span>
-                                    </div>
-                                    <div class="pb-slot-card-meta">
-                                        <span class="text-dim">{{ t('ext.pagebuilder.ui.slot_code') }}:</span>
-                                        <code class="pb-slot-code">{{ item.slot }}</code>
-                                    </div>
-                                </div>
-                                <div class="admin-inline-actions">
-                                    <a href="{{ route('ext.pagebuilder.admin.editor', {id: item.id}) }}" class="btn btn-primary btn-sm">
-                                        <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>
-                                        <span>{{ t('ext.pagebuilder.ui.editor') }}</span>
-                                    </a>
-                                    <a href="{{ route('ext.pagebuilder.admin.preview', {id: item.id}) }}" class="btn btn-secondary btn-sm">
-                                        <i class="fa-solid fa-eye" aria-hidden="true"></i>
-                                        <span>{{ t('ext.pagebuilder.ui.preview') }}</span>
-                                    </a>
-                                    <a href="{{ route('ext.pagebuilder.admin.versions', {id: item.id}) }}" class="btn btn-ghost btn-sm">
-                                        <i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i>
-                                        <span>{{ t('ext.pagebuilder.ui.versions') }}</span>
-                                    </a>
-                                </div>
-                            </li>
-                        {% endfor %}
-                    </ul>
+                    {% include 'admin/pagebuilder-list-table.twig' %}
                 {% else %}
                     <p class="admin-empty-state">{{ t('common.admin.empty_state') }}</p>
                 {% endif %}

@@ -102,45 +102,11 @@
     <div data-admin-view-panel="list">
         {% embed 'components/admin/panel-card.twig' with {
             title: t('ext.backup.archives_title', {}, 'vendor/backup'),
-            icon: 'fa-solid fa-database'
+            icon: 'fa-solid fa-database',
+            archives: archives|default([])
         } %}
             {% block panel_body %}
-                {% embed 'components/admin/data-table.twig' with {
-                    headers: [
-                        '#',
-                        t('ext.backup.col_filename', {}, 'vendor/backup'),
-                        t('ext.backup.col_label', {}, 'vendor/backup'),
-                        t('ext.backup.col_size', {}, 'vendor/backup'),
-                        t('ext.backup.col_checksum', {}, 'vendor/backup'),
-                        t('ext.backup.col_actions', {}, 'vendor/backup')
-                    ],
-                    rows: archives|default([])
-                } %}
-                    {% block table_rows %}
-                        {% for item in archives|default([]) %}
-                            <tr>
-                                <td>#{{ item.id }}</td>
-                                <td><code>{{ item.filename }}</code></td>
-                                <td>{{ item.label }}</td>
-                                <td>{{ item.size_bytes }} B</td>
-                                <td><code>{{ item.checksum_sha256|slice(0, 12) }}</code></td>
-                                <td>
-                                    <form method="post" action="{{ route('backup.admin.delete') }}" class="admin-inline-actions">
-                                        {{ csrf() }}
-                                        {{ ui_input({ name: 'id', type: 'hidden', value: item.id }) }}
-                                        {{ ui_button({
-                                            type: 'submit',
-                                            variant: 'danger',
-                                            size: 'sm',
-                                            icon: 'fa-solid fa-trash',
-                                            label: t('ext.backup.delete_btn', {}, 'vendor/backup')
-                                        }) }}
-                                    </form>
-                                </td>
-                            </tr>
-                        {% endfor %}
-                    {% endblock %}
-                {% endembed %}
+                {% include 'admin/backup-list-table.twig' %}
             {% endblock %}
         {% endembed %}
     </div>

@@ -1,0 +1,175 @@
+<div class="admin-table-system" data-module="AdminTableSystem" data-admin-table-system="polls" data-view-mode="table">
+    <div class="admin-table-toolbar">
+        <div class="admin-table-filters">
+            {{ ui_input({
+                type: 'search',
+                name: 'poll_search',
+                placeholder: t('common.admin.filter'),
+                class: 'admin-toolbar-search',
+                data: {'table-search': 'true'}
+            }) }}
+            {{ ui_select({
+                name: 'poll_sort',
+                options: {
+                    'id_desc': t('common.admin.sort_newest'),
+                    'id_asc': t('common.admin.sort_oldest'),
+                    'votes_desc': t('theme.poll.total_votes_label', {}, 'vendor/poll')
+                },
+                selected: 'id_desc',
+                data: {'table-sort': 'true'}
+            }) }}
+            <span class="admin-table-count" data-table-count>{{ polls|default([])|length }} / {{ polls|default([])|length }}</span>
+        </div>
+        <div class="admin-table-toolbar-right">
+            <div class="admin-view-mode-toggle" role="group" aria-label="{{ t('common.admin.view_mode') }}">
+                <button type="button" class="btn btn-secondary btn-sm is-active" data-view-mode-btn="table" title="{{ t('common.admin.view_table') }}">
+                    <i class="fa-solid fa-table-list" aria-hidden="true"></i>
+                </button>
+                <button type="button" class="btn btn-secondary btn-sm" data-view-mode-btn="cards" title="{{ t('common.admin.view_cards') }}">
+                    <i class="fa-solid fa-table-cells-large" aria-hidden="true"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="admin-bulk-bar" data-admin-bulk-bar hidden>
+        <div class="admin-bulk-info">
+            {{ ui_checkbox({
+                name: 'select_all_polls_bulk',
+                data: {'select-all': 'true'},
+                aria_label: t('common.admin.select_all')
+            }) }}
+            <span><strong data-bulk-selected-count>0</strong> {{ t('common.admin.items_selected') }}</span>
+        </div>
+        <div class="admin-bulk-actions">
+            {{ ui_button({
+                type: 'button',
+                variant: 'ghost btn-sm',
+                label: t('common.admin.deselect_all'),
+                data: {'bulk-deselect': 'true'}
+            }) }}
+            {{ ui_button({
+                type: 'button',
+                variant: 'danger btn-sm',
+                icon: 'fa-solid fa-trash',
+                label: t('common.admin.bulk_delete'),
+                data: {
+                    'bulk-action': 'delete',
+                    'confirm-text': t('common.admin.bulk_delete_confirm')
+                }
+            }) }}
+        </div>
+    </div>
+
+    <div class="admin-table-view admin-table-wrap">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th class="admin-table-check-col">
+                        {{ ui_checkbox({
+                            name: 'select_all_polls',
+                            data: {'select-all': 'true'},
+                            aria_label: t('common.admin.select_all')
+                        }) }}
+                    </th>
+                    <th class="sortable-th" data-sort-key="id">#</th>
+                    <th class="sortable-th" data-sort-key="slug">{{ t('theme.admin.col_slug') }}</th>
+                    <th class="sortable-th" data-sort-key="question">{{ t('theme.poll.question_label', {}, 'vendor/poll') }}</th>
+                    <th class="sortable-th" data-sort-key="votes">{{ t('theme.poll.total_votes_label', {}, 'vendor/poll') }}</th>
+                    <th class="sortable-th" data-sort-key="status">{{ t('theme.admin.col_status') }}</th>
+                    <th>{{ t('theme.admin.col_actions') }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for poll in polls|default([]) %}
+                    <tr
+                        data-table-item="{{ poll.id }}"
+                        data-sort-id="{{ poll.id }}"
+                        data-sort-slug="{{ poll.slug }}"
+                        data-sort-question="{{ poll.question }}"
+                        data-sort-votes="{{ poll.total_votes }}"
+                        data-sort-status="{{ poll.status }}"
+                        data-filter-status="{{ poll.status }}"
+                        data-filter-text="{{ (poll.id ~ ' ' ~ poll.slug ~ ' ' ~ poll.question ~ ' ' ~ poll.status)|lower }}"
+                    >
+                        <td class="admin-table-check-col">
+                            {{ ui_checkbox({
+                                name: 'selected_polls[]',
+                                value: poll.id,
+                                data: {'item-select': poll.id},
+                                aria_label: poll.question
+                            }) }}
+                        </td>
+                        <td>#{{ poll.id }}</td>
+                        <td><code>{{ poll.slug }}</code></td>
+                        <td><strong>{{ poll.question }}</strong></td>
+                        <td><span class="admin-badge"><i class="fa-solid fa-check-to-slot" aria-hidden="true"></i> {{ poll.total_votes }}</span></td>
+                        <td><span class="status-badge status-{{ poll.status }}">{{ t(poll.status_label|default('ext.poll.status.' ~ poll.status), {}, 'vendor/poll') }}</span></td>
+                        <td>
+                            <div class="admin-inline-actions">
+                                <button type="button" class="btn btn-sm btn-secondary" data-admin-edit-open="poll-{{ poll.id }}">
+                                    <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>
+                                    <span>{{ t('common.edit') }}</span>
+                                </button>
+                                <form method="post" action="{{ poll_delete_url|default('') }}" class="inline-form" data-poll-admin-delete>
+                                    {{ csrf() }}
+                                    {{ ui_input({type: 'hidden', name: 'poll_id', value: poll.id}) }}
+                                    {{ ui_button({type: 'submit', variant: 'danger', size: 'sm', icon: 'fa-solid fa-trash', label: t('theme.poll.delete_button', {}, 'vendor/poll')}) }}
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="admin-cards-view">
+        <div class="admin-cards-grid">
+            {% for poll in polls|default([]) %}
+                <div
+                    class="admin-data-card"
+                    data-table-item="{{ poll.id }}"
+                    data-sort-id="{{ poll.id }}"
+                    data-sort-slug="{{ poll.slug }}"
+                    data-sort-question="{{ poll.question }}"
+                    data-sort-votes="{{ poll.total_votes }}"
+                    data-sort-status="{{ poll.status }}"
+                    data-filter-status="{{ poll.status }}"
+                    data-filter-text="{{ (poll.id ~ ' ' ~ poll.slug ~ ' ' ~ poll.question ~ ' ' ~ poll.status)|lower }}"
+                >
+                    <div class="admin-data-card-header">
+                        <div class="admin-inline-actions">
+                            {{ ui_checkbox({
+                                name: 'selected_card_polls[]',
+                                value: poll.id,
+                                data: {'item-select': poll.id},
+                                aria_label: poll.question
+                            }) }}
+                            <code class="pb-slot-code">{{ poll.slug }}</code>
+                        </div>
+                        <span class="status-badge status-{{ poll.status }}">{{ t(poll.status_label|default('ext.poll.status.' ~ poll.status), {}, 'vendor/poll') }}</span>
+                    </div>
+                    <div class="admin-data-card-body">
+                        <strong>{{ poll.question }}</strong>
+                        <div class="card-meta">
+                            <span class="status-badge"><i class="fa-solid fa-check-to-slot" aria-hidden="true"></i> {{ poll.total_votes }}</span>
+                            <span class="status-badge">{{ t(poll.placement_label|default('ext.poll.placement.' ~ poll.placement), {}, 'vendor/poll') }}</span>
+                        </div>
+                    </div>
+                    <div class="admin-data-card-footer">
+                        <button type="button" class="btn btn-sm btn-secondary" data-admin-edit-open="poll-{{ poll.id }}">
+                            <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>
+                            <span>{{ t('common.edit') }}</span>
+                        </button>
+                        <form method="post" action="{{ poll_delete_url|default('') }}" class="inline-form" data-poll-admin-delete>
+                            {{ csrf() }}
+                            {{ ui_input({type: 'hidden', name: 'poll_id', value: poll.id}) }}
+                            {{ ui_button({type: 'submit', variant: 'danger', size: 'sm', icon: 'fa-solid fa-trash', label: t('theme.poll.delete_button', {}, 'vendor/poll')}) }}
+                        </form>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>

@@ -136,31 +136,7 @@
 
     <section class="card" data-admin-view-panel="list">
         <h2 class="section-title">{{ t('theme.poll.list_heading', {}, 'vendor/poll') }}</h2>
-        <div class="feed-col-stack">
-            {% for poll in polls %}
-                <div class="confession-card" data-admin-poll-id="{{ poll.id }}">
-                    <div class="card-meta">
-                        <span class="serial-badge">{{ poll.slug }}</span>
-                        <span class="status-badge">{{ t(poll.placement_label|default('ext.poll.placement.' ~ poll.placement), {}, 'vendor/poll') }}</span>
-                        <span class="status-badge">{{ t(poll.page_scope_label|default('ext.poll.scope.' ~ poll.page_scope), {}, 'vendor/poll') }}</span>
-                        <span class="status-badge">{{ t(poll.status_label|default('ext.poll.status.' ~ poll.status), {}, 'vendor/poll') }}</span>
-                        <span class="status-badge">{{ poll.total_votes }} {{ t('theme.poll.total_votes_label', {}, 'vendor/poll') }}</span>
-                    </div>
-                    <p class="card-excerpt"><strong>{{ poll.question }}</strong></p>
-                    <div class="admin-inline-actions">
-                        <button type="button" class="btn btn-sm btn-secondary" data-admin-edit-open="poll-{{ poll.id }}">
-                            <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>
-                            <span>{{ t('common.edit') }}</span>
-                        </button>
-                        <form method="post" action="{{ poll_delete_url|default('') }}" class="inline-form" data-poll-admin-delete>
-                            {{ csrf() }}
-                            {{ ui_input({type: 'hidden', name: 'poll_id', value: poll.id}) }}
-                            {{ ui_button({type: 'submit', variant: 'danger', size: 'sm', icon: 'fa-solid fa-trash', label: t('theme.poll.delete_button', {}, 'vendor/poll')}) }}
-                        </form>
-                    </div>
-                </div>
-            {% endfor %}
-        </div>
+        {% include 'partials/poll-list-table.twig' %}
     </section>
 
     <section class="card" data-admin-view-panel="edit" hidden>

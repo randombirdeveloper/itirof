@@ -56,62 +56,11 @@
     <div data-admin-view-panel="list">
         {% embed 'components/admin/panel-card.twig' with {
             title: t('ext.askbox.admin.list_title', {}, 'vendor/askbox'),
-            icon: 'fa-solid fa-list'
+            icon: 'fa-solid fa-list',
+            questions: questions|default([])
         } %}
             {% block panel_body %}
-                {% embed 'components/admin/data-table.twig' with {
-                    headers: [
-                        '#',
-                        t('ext.askbox.admin.col_question', {}, 'vendor/askbox'),
-                        t('ext.askbox.admin.col_answers', {}, 'vendor/askbox'),
-                        t('ext.askbox.admin.col_status', {}, 'vendor/askbox'),
-                        t('theme.admin.col_actions')
-                    ],
-                    rows: questions|default([])
-                } %}
-                    {% block table_rows %}
-                        {% for item in questions|default([]) %}
-                            <tr>
-                                <td>#{{ item.id }}</td>
-                                <td><strong>{{ item.question_text }}</strong></td>
-                                <td>{{ item.answer_count }}</td>
-                                <td>
-                                    <span class="admin-badge {{ item.is_active ? 'admin-badge-success' : '' }}">
-                                        {{ item.is_active ? t('ext.askbox.admin.status_active', {}, 'vendor/askbox') : t('ext.askbox.admin.status_closed', {}, 'vendor/askbox') }}
-                                    </span>
-                                </td>
-                                <td>
-                                    <div class="admin-inline-actions">
-                                        <button type="button" class="btn btn-sm btn-secondary" data-admin-edit-open="question-{{ item.id }}">
-                                            <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>
-                                            <span>{{ t('common.edit') }}</span>
-                                        </button>
-                                        <form method="post" action="{{ route('ext.askbox.admin.toggle') }}" class="inline-form">
-                                            {{ csrf() }}
-                                            {{ ui_input({ name: 'question_id', type: 'hidden', value: item.id }) }}
-                                            {{ ui_button({
-                                                type: 'submit',
-                                                variant: 'ghost btn-sm',
-                                                icon: 'fa-solid fa-sliders',
-                                                label: t('ext.askbox.admin.toggle_btn', {}, 'vendor/askbox')
-                                            }) }}
-                                        </form>
-                                        <form method="post" action="{{ route('ext.askbox.admin.delete') }}" class="inline-form">
-                                            {{ csrf() }}
-                                            {{ ui_input({ name: 'question_id', type: 'hidden', value: item.id }) }}
-                                            {{ ui_button({
-                                                type: 'submit',
-                                                variant: 'danger btn-sm',
-                                                icon: 'fa-solid fa-trash-can',
-                                                label: t('ext.askbox.admin.delete_btn', {}, 'vendor/askbox')
-                                            }) }}
-                                        </form>
-                                    </div>
-                                </td>
-                            </tr>
-                        {% endfor %}
-                    {% endblock %}
-                {% endembed %}
+                {% include 'admin/askbox-list-table.twig' %}
             {% endblock %}
         {% endembed %}
     </div>

@@ -1,0 +1,174 @@
+<div class="admin-table-system" data-module="AdminTableSystem" data-admin-table-system="backups" data-view-mode="table">
+    <div class="admin-table-toolbar">
+        <div class="admin-table-filters">
+            {{ ui_input({
+                type: 'search',
+                name: 'backup_search',
+                placeholder: t('common.admin.filter'),
+                class: 'admin-toolbar-search',
+                data: {'table-search': 'true'}
+            }) }}
+            {{ ui_select({
+                name: 'backup_sort',
+                options: {
+                    'id_desc': t('common.admin.sort_newest'),
+                    'id_asc': t('common.admin.sort_oldest'),
+                    'name_asc': t('common.admin.sort_name_asc'),
+                    'name_desc': t('common.admin.sort_name_desc')
+                },
+                selected: 'id_desc',
+                data: {'table-sort': 'true'}
+            }) }}
+            <span class="admin-table-count" data-table-count>{{ archives|default([])|length }} / {{ archives|default([])|length }}</span>
+        </div>
+        <div class="admin-table-toolbar-right">
+            <div class="admin-view-mode-toggle" role="group" aria-label="{{ t('common.admin.view_mode') }}">
+                <button type="button" class="btn btn-secondary btn-sm is-active" data-view-mode-btn="table" title="{{ t('common.admin.view_table') }}">
+                    <i class="fa-solid fa-table-list" aria-hidden="true"></i>
+                </button>
+                <button type="button" class="btn btn-secondary btn-sm" data-view-mode-btn="cards" title="{{ t('common.admin.view_cards') }}">
+                    <i class="fa-solid fa-table-cells-large" aria-hidden="true"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="admin-bulk-bar" data-admin-bulk-bar hidden>
+        <div class="admin-bulk-info">
+            {{ ui_checkbox({
+                name: 'select_all_backups_bulk',
+                data: {'select-all': 'true'},
+                aria_label: t('common.admin.select_all')
+            }) }}
+            <span><strong data-bulk-selected-count>0</strong> {{ t('common.admin.items_selected') }}</span>
+        </div>
+        <div class="admin-bulk-actions">
+            {{ ui_button({
+                type: 'button',
+                variant: 'ghost btn-sm',
+                label: t('common.admin.deselect_all'),
+                data: {'bulk-deselect': 'true'}
+            }) }}
+            {{ ui_button({
+                type: 'button',
+                variant: 'danger btn-sm',
+                icon: 'fa-solid fa-trash',
+                label: t('common.admin.bulk_delete'),
+                data: {
+                    'bulk-action': 'delete',
+                    'confirm-text': t('common.admin.bulk_delete_confirm')
+                }
+            }) }}
+        </div>
+    </div>
+
+    <div class="admin-table-view admin-table-wrap">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th class="admin-table-check-col">
+                        {{ ui_checkbox({
+                            name: 'select_all_backups',
+                            data: {'select-all': 'true'},
+                            aria_label: t('common.admin.select_all')
+                        }) }}
+                    </th>
+                    <th class="sortable-th" data-sort-key="id">#</th>
+                    <th class="sortable-th" data-sort-key="name">{{ t('ext.backup.col_filename', {}, 'vendor/backup') }}</th>
+                    <th class="sortable-th" data-sort-key="label">{{ t('ext.backup.col_label', {}, 'vendor/backup') }}</th>
+                    <th class="sortable-th" data-sort-key="size">{{ t('ext.backup.col_size', {}, 'vendor/backup') }}</th>
+                    <th>{{ t('ext.backup.col_checksum', {}, 'vendor/backup') }}</th>
+                    <th>{{ t('ext.backup.col_actions', {}, 'vendor/backup') }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in archives|default([]) %}
+                    <tr
+                        data-table-item="{{ item.id }}"
+                        data-sort-id="{{ item.id }}"
+                        data-sort-name="{{ item.filename }}"
+                        data-sort-label="{{ item.label }}"
+                        data-sort-size="{{ item.size_bytes }}"
+                        data-filter-text="{{ (item.id ~ ' ' ~ item.filename ~ ' ' ~ item.label ~ ' ' ~ item.checksum_sha256)|lower }}"
+                    >
+                        <td class="admin-table-check-col">
+                            {{ ui_checkbox({
+                                name: 'selected_backups[]',
+                                value: item.id,
+                                data: {'item-select': item.id},
+                                aria_label: item.filename
+                            }) }}
+                        </td>
+                        <td>#{{ item.id }}</td>
+                        <td><code>{{ item.filename }}</code></td>
+                        <td><span class="admin-badge">{{ item.label }}</span></td>
+                        <td>{{ item.size_bytes }} B</td>
+                        <td><code>{{ item.checksum_sha256|slice(0, 12) }}</code></td>
+                        <td>
+                            <form method="post" action="{{ route('backup.admin.delete') }}" class="admin-inline-actions">
+                                {{ csrf() }}
+                                {{ ui_input({ name: 'id', type: 'hidden', value: item.id }) }}
+                                {{ ui_button({
+                                    type: 'submit',
+                                    variant: 'danger',
+                                    size: 'sm',
+                                    icon: 'fa-solid fa-trash',
+                                    label: t('ext.backup.delete_btn', {}, 'vendor/backup')
+                                }) }}
+                            </form>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="admin-cards-view">
+        <div class="admin-cards-grid">
+            {% for item in archives|default([]) %}
+                <div
+                    class="admin-data-card"
+                    data-table-item="{{ item.id }}"
+                    data-sort-id="{{ item.id }}"
+                    data-sort-name="{{ item.filename }}"
+                    data-sort-label="{{ item.label }}"
+                    data-sort-size="{{ item.size_bytes }}"
+                    data-filter-text="{{ (item.id ~ ' ' ~ item.filename ~ ' ' ~ item.label ~ ' ' ~ item.checksum_sha256)|lower }}"
+                >
+                    <div class="admin-data-card-header">
+                        <div class="admin-inline-actions">
+                            {{ ui_checkbox({
+                                name: 'selected_card_backups[]',
+                                value: item.id,
+                                data: {'item-select': item.id},
+                                aria_label: item.filename
+                            }) }}
+                            <span class="serial-badge">#{{ item.id }}</span>
+                        </div>
+                        <span class="admin-badge">{{ item.label }}</span>
+                    </div>
+                    <div class="admin-data-card-body">
+                        <code>{{ item.filename }}</code>
+                        <div class="card-meta">
+                            <span><i class="fa-solid fa-hard-drive" aria-hidden="true"></i> {{ item.size_bytes }} B</span>
+                            <span><i class="fa-solid fa-fingerprint" aria-hidden="true"></i> {{ item.checksum_sha256|slice(0, 12) }}</span>
+                        </div>
+                    </div>
+                    <div class="admin-data-card-footer">
+                        <form method="post" action="{{ route('backup.admin.delete') }}" class="admin-inline-actions">
+                            {{ csrf() }}
+                            {{ ui_input({ name: 'id', type: 'hidden', value: item.id }) }}
+                            {{ ui_button({
+                                type: 'submit',
+                                variant: 'danger',
+                                size: 'sm',
+                                icon: 'fa-solid fa-trash',
+                                label: t('ext.backup.delete_btn', {}, 'vendor/backup')
+                            }) }}
+                        </form>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>

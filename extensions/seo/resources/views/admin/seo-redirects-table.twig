@@ -1,0 +1,168 @@
+<div class="admin-table-system" data-module="AdminTableSystem" data-admin-table-system="seo_redirects" data-view-mode="table">
+    <div class="admin-table-toolbar">
+        <div class="admin-table-filters">
+            {{ ui_input({
+                type: 'search',
+                name: 'redirects_search',
+                placeholder: t('common.admin.filter'),
+                class: 'admin-toolbar-search',
+                data: {'table-search': 'true'}
+            }) }}
+            {{ ui_select({
+                name: 'redirects_sort',
+                options: {
+                    'hits_desc': 'Most Hits',
+                    'id_desc': t('common.admin.sort_newest'),
+                    'id_asc': t('common.admin.sort_oldest')
+                },
+                selected: 'hits_desc',
+                data: {'table-sort': 'true'}
+            }) }}
+            <span class="admin-table-count" data-table-count>{{ redirects|default([])|length }} / {{ redirects|default([])|length }}</span>
+        </div>
+        <div class="admin-table-toolbar-right">
+            <div class="admin-view-mode-toggle" role="group" aria-label="{{ t('common.admin.view_mode') }}">
+                <button type="button" class="btn btn-secondary btn-sm is-active" data-view-mode-btn="table" title="{{ t('common.admin.view_table') }}">
+                    <i class="fa-solid fa-table-list" aria-hidden="true"></i>
+                </button>
+                <button type="button" class="btn btn-secondary btn-sm" data-view-mode-btn="cards" title="{{ t('common.admin.view_cards') }}">
+                    <i class="fa-solid fa-table-cells-large" aria-hidden="true"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="admin-bulk-bar" data-admin-bulk-bar hidden>
+        <div class="admin-bulk-info">
+            {{ ui_checkbox({
+                name: 'select_all_redirects_bulk',
+                data: {'select-all': 'true'},
+                aria_label: t('common.admin.select_all')
+            }) }}
+            <span><strong data-bulk-selected-count>0</strong> {{ t('common.admin.items_selected') }}</span>
+        </div>
+        <div class="admin-bulk-actions">
+            {{ ui_button({
+                type: 'button',
+                variant: 'ghost btn-sm',
+                label: t('common.admin.deselect_all'),
+                data: {'bulk-deselect': 'true'}
+            }) }}
+            {{ ui_button({
+                type: 'button',
+                variant: 'danger btn-sm',
+                icon: 'fa-solid fa-trash',
+                label: t('common.admin.bulk_delete'),
+                data: {
+                    'bulk-action': 'delete',
+                    'confirm-text': t('common.admin.bulk_delete_confirm')
+                }
+            }) }}
+        </div>
+    </div>
+
+    <div class="admin-table-view admin-table-wrap">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th class="admin-table-check-col">
+                        {{ ui_checkbox({
+                            name: 'select_all_redirects',
+                            data: {'select-all': 'true'},
+                            aria_label: t('common.admin.select_all')
+                        }) }}
+                    </th>
+                    <th class="sortable-th" data-sort-key="source">{{ t('ext.seo.admin.col_source', {}, 'vendor/seo') }}</th>
+                    <th class="sortable-th" data-sort-key="target">{{ t('ext.seo.admin.col_target', {}, 'vendor/seo') }}</th>
+                    <th class="sortable-th" data-sort-key="status">{{ t('ext.seo.admin.col_status', {}, 'vendor/seo') }}</th>
+                    <th class="sortable-th" data-sort-key="hits">{{ t('ext.seo.admin.col_hits', {}, 'vendor/seo') }}</th>
+                    <th>{{ t('ext.seo.admin.col_actions', {}, 'vendor/seo') }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for redirect in redirects|default([]) %}
+                    <tr
+                        data-table-item="{{ redirect.id() }}"
+                        data-sort-id="{{ redirect.id() }}"
+                        data-sort-source="{{ redirect.sourcePath() }}"
+                        data-sort-target="{{ redirect.targetUrl() }}"
+                        data-sort-status="{{ redirect.statusCode() }}"
+                        data-sort-hits="{{ redirect.hitCount() }}"
+                        data-filter-text="{{ (redirect.id() ~ ' ' ~ redirect.sourcePath() ~ ' ' ~ redirect.targetUrl() ~ ' ' ~ redirect.statusCode())|lower }}"
+                    >
+                        <td class="admin-table-check-col">
+                            {{ ui_checkbox({
+                                name: 'selected_redirects[]',
+                                value: redirect.id(),
+                                data: {'item-select': redirect.id()},
+                                aria_label: redirect.sourcePath()
+                            }) }}
+                        </td>
+                        <td><code>{{ redirect.sourcePath() }}</code></td>
+                        <td><code>{{ redirect.targetUrl() }}</code></td>
+                        <td><span class="admin-badge">{{ redirect.statusCode() }}</span></td>
+                        <td><span class="admin-badge"><i class="fa-solid fa-arrow-pointer" aria-hidden="true"></i> {{ redirect.hitCount() }}</span></td>
+                        <td>
+                            <div class="admin-inline-actions">
+                                <button type="button" class="btn btn-sm btn-secondary" data-admin-edit-open="redirect-{{ redirect.id() }}">
+                                    <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>
+                                    <span>{{ t('common.edit') }}</span>
+                                </button>
+                                <form method="post" action="{{ route('admin.seo.redirects.delete') }}" class="inline-form">
+                                    {{ csrf() }}
+                                    {{ ui_input({ type: 'hidden', name: 'id', value: redirect.id() }) }}
+                                    {{ ui_button({ type: 'submit', variant: 'danger', size: 'xs', icon: 'fa-solid fa-trash', label: t('ext.seo.admin.delete_btn', {}, 'vendor/seo') }) }}
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="admin-cards-view">
+        <div class="admin-cards-grid">
+            {% for redirect in redirects|default([]) %}
+                <div
+                    class="admin-data-card"
+                    data-table-item="{{ redirect.id() }}"
+                    data-sort-id="{{ redirect.id() }}"
+                    data-sort-source="{{ redirect.sourcePath() }}"
+                    data-sort-target="{{ redirect.targetUrl() }}"
+                    data-sort-status="{{ redirect.statusCode() }}"
+                    data-sort-hits="{{ redirect.hitCount() }}"
+                    data-filter-text="{{ (redirect.id() ~ ' ' ~ redirect.sourcePath() ~ ' ' ~ redirect.targetUrl() ~ ' ' ~ redirect.statusCode())|lower }}"
+                >
+                    <div class="admin-data-card-header">
+                        <div class="admin-inline-actions">
+                            {{ ui_checkbox({
+                                name: 'selected_card_redirects[]',
+                                value: redirect.id(),
+                                data: {'item-select': redirect.id()},
+                                aria_label: redirect.sourcePath()
+                            }) }}
+                            <span class="admin-badge">{{ redirect.statusCode() }}</span>
+                        </div>
+                        <span class="admin-badge"><i class="fa-solid fa-arrow-pointer" aria-hidden="true"></i> {{ redirect.hitCount() }}</span>
+                    </div>
+                    <div class="admin-data-card-body">
+                        <div><code>{{ redirect.sourcePath() }}</code></div>
+                        <div class="text-muted"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i> <code>{{ redirect.targetUrl() }}</code></div>
+                    </div>
+                    <div class="admin-data-card-footer">
+                        <button type="button" class="btn btn-sm btn-secondary" data-admin-edit-open="redirect-{{ redirect.id() }}">
+                            <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>
+                            <span>{{ t('common.edit') }}</span>
+                        </button>
+                        <form method="post" action="{{ route('admin.seo.redirects.delete') }}" class="inline-form">
+                            {{ csrf() }}
+                            {{ ui_input({ type: 'hidden', name: 'id', value: redirect.id() }) }}
+                            {{ ui_button({ type: 'submit', variant: 'danger', size: 'xs', icon: 'fa-solid fa-trash', label: t('ext.seo.admin.delete_btn', {}, 'vendor/seo') }) }}
+                        </form>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>

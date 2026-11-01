@@ -1,0 +1,153 @@
+<div class="admin-table-system" data-module="AdminTableSystem" data-admin-table-system="menus" data-view-mode="table">
+    <div class="admin-table-toolbar">
+        <div class="admin-table-filters">
+            {{ ui_input({
+                type: 'search',
+                name: 'menu_search',
+                placeholder: t('common.admin.filter'),
+                class: 'admin-toolbar-search',
+                data: {'table-search': 'true'}
+            }) }}
+            {{ ui_select({
+                name: 'menu_sort',
+                options: {
+                    'id_desc': t('common.admin.sort_newest'),
+                    'id_asc': t('common.admin.sort_oldest'),
+                    'slug_asc': t('theme.admin.col_slug')
+                },
+                selected: 'id_desc',
+                data: {'table-sort': 'true'}
+            }) }}
+            <span class="admin-table-count" data-table-count>{{ menus|default([])|length }} / {{ menus|default([])|length }}</span>
+        </div>
+        <div class="admin-table-toolbar-right">
+            <div class="admin-view-mode-toggle" role="group" aria-label="{{ t('common.admin.view_mode') }}">
+                <button type="button" class="btn btn-secondary btn-sm is-active" data-view-mode-btn="table" title="{{ t('common.admin.view_table') }}">
+                    <i class="fa-solid fa-table-list" aria-hidden="true"></i>
+                </button>
+                <button type="button" class="btn btn-secondary btn-sm" data-view-mode-btn="cards" title="{{ t('common.admin.view_cards') }}">
+                    <i class="fa-solid fa-table-cells-large" aria-hidden="true"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="admin-bulk-bar" data-admin-bulk-bar hidden>
+        <div class="admin-bulk-info">
+            {{ ui_checkbox({
+                name: 'select_all_menus_bulk',
+                data: {'select-all': 'true'},
+                aria_label: t('common.admin.select_all')
+            }) }}
+            <span><strong data-bulk-selected-count>0</strong> {{ t('common.admin.items_selected') }}</span>
+        </div>
+        <div class="admin-bulk-actions">
+            {{ ui_button({
+                type: 'button',
+                variant: 'ghost btn-sm',
+                label: t('common.admin.deselect_all'),
+                data: {'bulk-deselect': 'true'}
+            }) }}
+        </div>
+    </div>
+
+    <div class="admin-table-view admin-table-wrap">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th class="admin-table-check-col">
+                        {{ ui_checkbox({
+                            name: 'select_all_menus',
+                            data: {'select-all': 'true'},
+                            aria_label: t('common.admin.select_all')
+                        }) }}
+                    </th>
+                    <th class="sortable-th" data-sort-key="id">#</th>
+                    <th class="sortable-th" data-sort-key="slug">{{ t('ext.menu.ui.slug_label', {}, 'vendor/menu') }}</th>
+                    <th>{{ t('theme.admin.col_name') }}</th>
+                    <th>{{ t('theme.admin.col_actions') }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for menu in menus|default([]) %}
+                    {% set slug_key = 'ext.menu.slugs.' ~ menu.slug %}
+                    {% set slug_translated = t(slug_key, {}, 'vendor/menu') %}
+                    {% set menu_display = slug_translated != slug_key ? slug_translated : (menu.slug|capitalize) %}
+                    <tr
+                        data-table-item="{{ menu.id }}"
+                        data-sort-id="{{ menu.id }}"
+                        data-sort-slug="{{ menu.slug }}"
+                        data-filter-text="{{ (menu.id ~ ' ' ~ menu.slug ~ ' ' ~ menu_display)|lower }}"
+                    >
+                        <td class="admin-table-check-col">
+                            {{ ui_checkbox({
+                                name: 'selected_menus[]',
+                                value: menu.id,
+                                data: {'item-select': menu.id},
+                                aria_label: menu.slug
+                            }) }}
+                        </td>
+                        <td>#{{ menu.id }}</td>
+                        <td><code>{{ menu.slug }}</code></td>
+                        <td><strong>{{ menu_display }}</strong></td>
+                        <td>
+                            <div class="admin-inline-actions">
+                                <a href="{{ route('ext.menu.admin.edit', {id: menu.id}) }}" class="btn btn-sm btn-secondary">
+                                    <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>
+                                    <span>{{ t('common.edit') }}</span>
+                                </a>
+                                <form method="post" action="{{ route('ext.menu.admin.delete', {id: menu.id}) }}" class="inline-form">
+                                    {{ csrf() }}
+                                    {{ ui_button({type: 'submit', variant: 'danger', size: 'sm', label: t('ext.menu.ui.delete_button', {}, 'vendor/menu'), icon: 'fa-solid fa-trash'}) }}
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="admin-cards-view">
+        <div class="admin-cards-grid">
+            {% for menu in menus|default([]) %}
+                {% set slug_key = 'ext.menu.slugs.' ~ menu.slug %}
+                {% set slug_translated = t(slug_key, {}, 'vendor/menu') %}
+                {% set menu_display = slug_translated != slug_key ? slug_translated : (menu.slug|capitalize) %}
+                <div
+                    class="admin-data-card"
+                    data-table-item="{{ menu.id }}"
+                    data-sort-id="{{ menu.id }}"
+                    data-sort-slug="{{ menu.slug }}"
+                    data-filter-text="{{ (menu.id ~ ' ' ~ menu.slug ~ ' ' ~ menu_display)|lower }}"
+                >
+                    <div class="admin-data-card-header">
+                        <div class="admin-inline-actions">
+                            {{ ui_checkbox({
+                                name: 'selected_card_menus[]',
+                                value: menu.id,
+                                data: {'item-select': menu.id},
+                                aria_label: menu.slug
+                            }) }}
+                            <code class="pb-slot-code">{{ menu.slug }}</code>
+                        </div>
+                        <span class="serial-badge">#{{ menu.id }}</span>
+                    </div>
+                    <div class="admin-data-card-body">
+                        <strong>{{ menu_display }}</strong>
+                    </div>
+                    <div class="admin-data-card-footer">
+                        <a href="{{ route('ext.menu.admin.edit', {id: menu.id}) }}" class="btn btn-sm btn-secondary">
+                            <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>
+                            <span>{{ t('common.edit') }}</span>
+                        </a>
+                        <form method="post" action="{{ route('ext.menu.admin.delete', {id: menu.id}) }}" class="inline-form">
+                            {{ csrf() }}
+                            {{ ui_button({type: 'submit', variant: 'danger', size: 'sm', label: t('ext.menu.ui.delete_button', {}, 'vendor/menu'), icon: 'fa-solid fa-trash'}) }}
+                        </form>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>

@@ -1,0 +1,181 @@
+<div class="admin-table-system" data-module="AdminTableSystem" data-admin-table-system="versus" data-view-mode="table">
+    <div class="admin-table-toolbar">
+        <div class="admin-table-filters">
+            {{ ui_input({
+                type: 'search',
+                name: 'versus_search',
+                placeholder: t('common.admin.filter'),
+                class: 'admin-toolbar-search',
+                data: {'table-search': 'true'}
+            }) }}
+            {{ ui_select({
+                name: 'versus_sort',
+                options: {
+                    'id_desc': t('common.admin.sort_newest'),
+                    'id_asc': t('common.admin.sort_oldest'),
+                    'title_asc': t('common.admin.sort_name_asc'),
+                    'title_desc': t('common.admin.sort_name_desc')
+                },
+                selected: 'id_desc',
+                data: {'table-sort': 'true'}
+            }) }}
+            <span class="admin-table-count" data-table-count>{{ duels|default([])|length }} / {{ duels|default([])|length }}</span>
+        </div>
+        <div class="admin-table-toolbar-right">
+            <div class="admin-view-mode-toggle" role="group" aria-label="{{ t('common.admin.view_mode') }}">
+                <button type="button" class="btn btn-secondary btn-sm is-active" data-view-mode-btn="table" title="{{ t('common.admin.view_table') }}">
+                    <i class="fa-solid fa-table-list" aria-hidden="true"></i>
+                </button>
+                <button type="button" class="btn btn-secondary btn-sm" data-view-mode-btn="cards" title="{{ t('common.admin.view_cards') }}">
+                    <i class="fa-solid fa-table-cells-large" aria-hidden="true"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="admin-bulk-bar" data-admin-bulk-bar hidden>
+        <div class="admin-bulk-info">
+            {{ ui_checkbox({
+                name: 'select_all_versus_bulk',
+                data: {'select-all': 'true'},
+                aria_label: t('common.admin.select_all')
+            }) }}
+            <span><strong data-bulk-selected-count>0</strong> {{ t('common.admin.items_selected') }}</span>
+        </div>
+        <div class="admin-bulk-actions">
+            {{ ui_button({
+                type: 'button',
+                variant: 'ghost btn-sm',
+                label: t('common.admin.deselect_all'),
+                data: {'bulk-deselect': 'true'}
+            }) }}
+            {{ ui_button({
+                type: 'button',
+                variant: 'danger btn-sm',
+                icon: 'fa-solid fa-trash',
+                label: t('common.admin.bulk_delete'),
+                data: {
+                    'bulk-action': 'delete',
+                    'confirm-text': t('common.admin.bulk_delete_confirm')
+                }
+            }) }}
+        </div>
+    </div>
+
+    <div class="admin-table-view admin-table-wrap">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th class="admin-table-check-col">
+                        {{ ui_checkbox({
+                            name: 'select_all_versus',
+                            data: {'select-all': 'true'},
+                            aria_label: t('common.admin.select_all')
+                        }) }}
+                    </th>
+                    <th class="sortable-th" data-sort-key="id">#</th>
+                    <th class="sortable-th" data-sort-key="title">{{ t('ext.versus.admin.title_label', {}, 'vendor/versus') }}</th>
+                    <th class="sortable-th" data-sort-key="opta">{{ t('ext.versus.admin.option_a_label', {}, 'vendor/versus') }}</th>
+                    <th class="sortable-th" data-sort-key="optb">{{ t('ext.versus.admin.option_b_label', {}, 'vendor/versus') }}</th>
+                    <th>{{ t('theme.admin.col_actions') }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for d in duels|default([]) %}
+                    <tr
+                        data-table-item="{{ d.id }}"
+                        data-sort-id="{{ d.id }}"
+                        data-sort-title="{{ d.title }}"
+                        data-sort-opta="{{ d.option_a }}"
+                        data-sort-optb="{{ d.option_b }}"
+                        data-filter-text="{{ (d.id ~ ' ' ~ d.title ~ ' ' ~ d.option_a ~ ' ' ~ d.option_b)|lower }}"
+                    >
+                        <td class="admin-table-check-col">
+                            {{ ui_checkbox({
+                                name: 'selected_duels[]',
+                                value: d.id,
+                                data: {'item-select': d.id},
+                                aria_label: d.title
+                            }) }}
+                        </td>
+                        <td>#{{ d.id }}</td>
+                        <td><strong>{{ d.title }}</strong></td>
+                        <td>{{ d.option_a }} ({{ d.votes_a }} · {{ d.percent_a }}%)</td>
+                        <td>{{ d.option_b }} ({{ d.votes_b }} · {{ d.percent_b }}%)</td>
+                        <td>
+                            <div class="admin-inline-actions">
+                                <button type="button" class="btn btn-sm btn-secondary" data-admin-edit-open="duel-{{ d.id }}">
+                                    <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>
+                                    <span>{{ t('common.edit') }}</span>
+                                </button>
+                                <form method="post" action="{{ route('ext.versus.admin.delete') }}" class="inline-form">
+                                    {{ csrf() }}
+                                    {{ ui_input({type: 'hidden', name: 'duel_id', value: d.id}) }}
+                                    {{ ui_button({
+                                        type: 'submit',
+                                        variant: 'danger btn-sm',
+                                        icon: 'fa-solid fa-trash-can',
+                                        label: t('common.delete')
+                                    }) }}
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="admin-cards-view">
+        <div class="admin-cards-grid">
+            {% for d in duels|default([]) %}
+                <div
+                    class="admin-data-card"
+                    data-table-item="{{ d.id }}"
+                    data-sort-id="{{ d.id }}"
+                    data-sort-title="{{ d.title }}"
+                    data-sort-opta="{{ d.option_a }}"
+                    data-sort-optb="{{ d.option_b }}"
+                    data-filter-text="{{ (d.id ~ ' ' ~ d.title ~ ' ' ~ d.option_a ~ ' ' ~ d.option_b)|lower }}"
+                >
+                    <div class="admin-data-card-header">
+                        <div class="admin-inline-actions">
+                            {{ ui_checkbox({
+                                name: 'selected_card_duels[]',
+                                value: d.id,
+                                data: {'item-select': d.id},
+                                aria_label: d.title
+                            }) }}
+                            <span class="serial-badge">#{{ d.id }}</span>
+                        </div>
+                        <span class="admin-badge"><i class="fa-solid fa-scale-balanced" aria-hidden="true"></i> VS</span>
+                    </div>
+                    <div class="admin-data-card-body">
+                        <strong>{{ d.title }}</strong>
+                        <div class="card-meta">
+                            <span>{{ d.option_a }} ({{ d.percent_a }}%)</span>
+                            <span>&middot;</span>
+                            <span>{{ d.option_b }} ({{ d.percent_b }}%)</span>
+                        </div>
+                    </div>
+                    <div class="admin-data-card-footer">
+                        <button type="button" class="btn btn-sm btn-secondary" data-admin-edit-open="duel-{{ d.id }}">
+                            <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>
+                            <span>{{ t('common.edit') }}</span>
+                        </button>
+                        <form method="post" action="{{ route('ext.versus.admin.delete') }}" class="inline-form">
+                            {{ csrf() }}
+                            {{ ui_input({type: 'hidden', name: 'duel_id', value: d.id}) }}
+                            {{ ui_button({
+                                type: 'submit',
+                                variant: 'danger btn-sm',
+                                icon: 'fa-solid fa-trash-can',
+                                label: t('common.delete')
+                            }) }}
+                        </form>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>

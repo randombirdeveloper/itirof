@@ -1,0 +1,193 @@
+<div class="admin-table-system" data-module="AdminTableSystem" data-admin-table-system="wordfilter" data-view-mode="table">
+    <div class="admin-table-toolbar">
+        <div class="admin-table-filters">
+            {{ ui_input({
+                type: 'search',
+                name: 'wordfilter_search',
+                placeholder: t('common.admin.filter'),
+                class: 'admin-toolbar-search',
+                data: {'table-search': 'true'}
+            }) }}
+            {{ ui_select({
+                name: 'wordfilter_sort',
+                options: {
+                    'id_desc': t('common.admin.sort_newest'),
+                    'id_asc': t('common.admin.sort_oldest'),
+                    'hits_desc': t('ext.wordfilter.admin.hits_title', {}, 'vendor/wordfilter'),
+                    'term_asc': t('common.admin.sort_name_asc'),
+                    'term_desc': t('common.admin.sort_name_desc')
+                },
+                selected: 'id_desc',
+                data: {'table-sort': 'true'}
+            }) }}
+            <span class="admin-table-count" data-table-count>{{ terms|default([])|length }} / {{ terms|default([])|length }}</span>
+        </div>
+        <div class="admin-table-toolbar-right">
+            <div class="admin-view-mode-toggle" role="group" aria-label="{{ t('common.admin.view_mode') }}">
+                <button type="button" class="btn btn-secondary btn-sm is-active" data-view-mode-btn="table" title="{{ t('common.admin.view_table') }}">
+                    <i class="fa-solid fa-table-list" aria-hidden="true"></i>
+                </button>
+                <button type="button" class="btn btn-secondary btn-sm" data-view-mode-btn="cards" title="{{ t('common.admin.view_cards') }}">
+                    <i class="fa-solid fa-table-cells-large" aria-hidden="true"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="admin-bulk-bar" data-admin-bulk-bar hidden>
+        <div class="admin-bulk-info">
+            {{ ui_checkbox({
+                name: 'select_all_wordfilter_bulk',
+                data: {'select-all': 'true'},
+                aria_label: t('common.admin.select_all')
+            }) }}
+            <span><strong data-bulk-selected-count>0</strong> {{ t('common.admin.items_selected') }}</span>
+        </div>
+        <div class="admin-bulk-actions">
+            {{ ui_button({
+                type: 'button',
+                variant: 'ghost btn-sm',
+                label: t('common.admin.deselect_all'),
+                data: {'bulk-deselect': 'true'}
+            }) }}
+            {{ ui_button({
+                type: 'button',
+                variant: 'danger btn-sm',
+                icon: 'fa-solid fa-trash',
+                label: t('common.admin.bulk_delete'),
+                data: {
+                    'bulk-action': 'delete',
+                    'confirm-text': t('common.admin.bulk_delete_confirm')
+                }
+            }) }}
+        </div>
+    </div>
+
+    <div class="admin-table-view admin-table-wrap">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th class="admin-table-check-col">
+                        {{ ui_checkbox({
+                            name: 'select_all_wordfilter',
+                            data: {'select-all': 'true'},
+                            aria_label: t('common.admin.select_all')
+                        }) }}
+                    </th>
+                    <th class="sortable-th" data-sort-key="id">#</th>
+                    <th class="sortable-th" data-sort-key="term">{{ t('ext.wordfilter.admin.terms_label', {}, 'vendor/wordfilter') }}</th>
+                    <th class="sortable-th" data-sort-key="mode">{{ t('ext.wordfilter.admin.match_mode', {}, 'vendor/wordfilter') }}</th>
+                    <th class="sortable-th" data-sort-key="hits">{{ t('ext.wordfilter.admin.hits_title', {}, 'vendor/wordfilter') }}</th>
+                    <th class="sortable-th" data-sort-key="status">{{ t('theme.admin.col_status') }}</th>
+                    <th>{{ t('theme.admin.col_actions') }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in terms|default([]) %}
+                    <tr
+                        data-table-item="{{ item.id }}"
+                        data-sort-id="{{ item.id }}"
+                        data-sort-term="{{ item.term }}"
+                        data-sort-mode="{{ item.match_mode }}"
+                        data-sort-hits="{{ item.hit_count }}"
+                        data-sort-status="{{ item.is_active ? 'active' : 'inactive' }}"
+                        data-filter-status="{{ item.is_active ? 'active' : 'inactive' }}"
+                        data-filter-text="{{ (item.id ~ ' ' ~ item.term ~ ' ' ~ item.match_mode)|lower }}"
+                    >
+                        <td class="admin-table-check-col">
+                            {{ ui_checkbox({
+                                name: 'selected_terms[]',
+                                value: item.id,
+                                data: {'item-select': item.id},
+                                aria_label: item.term
+                            }) }}
+                        </td>
+                        <td>#{{ item.id }}</td>
+                        <td><strong>{{ item.term }}</strong></td>
+                        <td><span class="admin-badge">{{ match_modes[item.match_mode]|default(item.match_mode) }}</span></td>
+                        <td><span class="admin-badge"><i class="fa-solid fa-ban" aria-hidden="true"></i> {{ item.hit_count }}</span></td>
+                        <td>
+                            <span class="status-badge {{ item.is_active ? 'status-active' : '' }}">
+                                {{ item.is_active ? t('ext.wordfilter.admin.active', {}, 'vendor/wordfilter') : t('ext.wordfilter.admin.inactive', {}, 'vendor/wordfilter') }}
+                            </span>
+                        </td>
+                        <td>
+                            <div class="admin-inline-actions">
+                                <button type="button" class="btn btn-sm btn-secondary" data-admin-edit-open="term-{{ item.id }}">
+                                    <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>
+                                    <span>{{ t('common.edit') }}</span>
+                                </button>
+                                <form method="post" action="{{ wordfilter_toggle_url|default('') }}" class="inline-form">
+                                    {{ csrf() }}
+                                    {{ ui_input({type: 'hidden', name: 'term_id', value: item.id}) }}
+                                    {{ ui_button({type: 'submit', variant: 'secondary', size: 'sm', icon: 'fa-solid fa-power-off', label: t('ext.wordfilter.admin.toggle_btn', {}, 'vendor/wordfilter')}) }}
+                                </form>
+                                <form method="post" action="{{ wordfilter_delete_url|default('') }}" class="inline-form">
+                                    {{ csrf() }}
+                                    {{ ui_input({type: 'hidden', name: 'term_id', value: item.id}) }}
+                                    {{ ui_button({type: 'submit', variant: 'danger', size: 'sm', icon: 'fa-solid fa-trash', label: t('ext.wordfilter.admin.delete_btn', {}, 'vendor/wordfilter')}) }}
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="admin-cards-view">
+        <div class="admin-cards-grid">
+            {% for item in terms|default([]) %}
+                <div
+                    class="admin-data-card"
+                    data-table-item="{{ item.id }}"
+                    data-sort-id="{{ item.id }}"
+                    data-sort-term="{{ item.term }}"
+                    data-sort-mode="{{ item.match_mode }}"
+                    data-sort-hits="{{ item.hit_count }}"
+                    data-sort-status="{{ item.is_active ? 'active' : 'inactive' }}"
+                    data-filter-status="{{ item.is_active ? 'active' : 'inactive' }}"
+                    data-filter-text="{{ (item.id ~ ' ' ~ item.term ~ ' ' ~ item.match_mode)|lower }}"
+                >
+                    <div class="admin-data-card-header">
+                        <div class="admin-inline-actions">
+                            {{ ui_checkbox({
+                                name: 'selected_card_terms[]',
+                                value: item.id,
+                                data: {'item-select': item.id},
+                                aria_label: item.term
+                            }) }}
+                            <span class="serial-badge">{{ item.term }}</span>
+                        </div>
+                        <span class="status-badge {{ item.is_active ? 'status-active' : '' }}">
+                            {{ item.is_active ? t('ext.wordfilter.admin.active', {}, 'vendor/wordfilter') : t('ext.wordfilter.admin.inactive', {}, 'vendor/wordfilter') }}
+                        </span>
+                    </div>
+                    <div class="admin-data-card-body">
+                        <strong>{{ item.term }}</strong>
+                        <div class="card-meta">
+                            <span class="admin-badge">{{ match_modes[item.match_mode]|default(item.match_mode) }}</span>
+                            <span class="admin-badge"><i class="fa-solid fa-ban" aria-hidden="true"></i> {{ item.hit_count }}</span>
+                        </div>
+                    </div>
+                    <div class="admin-data-card-footer">
+                        <button type="button" class="btn btn-sm btn-secondary" data-admin-edit-open="term-{{ item.id }}">
+                            <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>
+                            <span>{{ t('common.edit') }}</span>
+                        </button>
+                        <form method="post" action="{{ wordfilter_toggle_url|default('') }}" class="inline-form">
+                            {{ csrf() }}
+                            {{ ui_input({type: 'hidden', name: 'term_id', value: item.id}) }}
+                            {{ ui_button({type: 'submit', variant: 'secondary', size: 'sm', icon: 'fa-solid fa-power-off', label: t('ext.wordfilter.admin.toggle_btn', {}, 'vendor/wordfilter')}) }}
+                        </form>
+                        <form method="post" action="{{ wordfilter_delete_url|default('') }}" class="inline-form">
+                            {{ csrf() }}
+                            {{ ui_input({type: 'hidden', name: 'term_id', value: item.id}) }}
+                            {{ ui_button({type: 'submit', variant: 'danger', size: 'sm', icon: 'fa-solid fa-trash', label: t('ext.wordfilter.admin.delete_btn', {}, 'vendor/wordfilter')}) }}
+                        </form>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>

@@ -71,52 +71,11 @@
     <div data-admin-view-panel="list">
         {% embed 'components/admin/panel-card.twig' with {
             title: t('ext.socialstudio.admin.templates_title', {}, 'vendor/socialstudio'),
-            icon: 'fa-solid fa-palette'
+            icon: 'fa-solid fa-palette',
+            templates: templates|default([])
         } %}
             {% block panel_body %}
-                {% embed 'components/admin/data-table.twig' with {
-                    headers: [
-                        '#',
-                        t('ext.socialstudio.admin.title_label', {}, 'vendor/socialstudio'),
-                        t('ext.socialstudio.admin.ratio_label', {}, 'vendor/socialstudio'),
-                        t('ext.socialstudio.admin.preset_label', {}, 'vendor/socialstudio'),
-                        t('ext.socialstudio.admin.preview_label', {}, 'vendor/socialstudio')
-                    ],
-                    rows: templates|default([])
-                } %}
-                    {% block table_rows %}
-                        {% for tpl in rows %}
-                            <tr>
-                                <td>{{ tpl.id }}</td>
-                                <td><strong>{{ tpl.title }}</strong></td>
-                                <td>{{ tpl.aspect_ratio }}</td>
-                                <td><span class="admin-badge">{{ tpl.gradient_preset }}</span></td>
-                                <td>
-                                    <div class="admin-inline-actions">
-                                        <button type="button" class="btn btn-sm btn-secondary" data-admin-edit-open="card-{{ tpl.id }}">
-                                            <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>
-                                            <span>{{ t('common.edit') }}</span>
-                                        </button>
-                                        <a href="{{ route('ext.socialstudio.card', { id: tpl.id }) }}?ratio={{ tpl.aspect_ratio|url_encode }}" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm">
-                                            <i class="fa-solid fa-eye" aria-hidden="true"></i>
-                                            {{ t('ext.socialstudio.admin.preview_label', {}, 'vendor/socialstudio') }}
-                                        </a>
-                                        <form method="post" action="{{ route('ext.socialstudio.admin.delete') }}" class="inline-form">
-                                            {{ csrf() }}
-                                            {{ ui_input({type: 'hidden', name: 'template_id', value: tpl.id}) }}
-                                            {{ ui_button({
-                                                type: 'submit',
-                                                variant: 'danger btn-sm',
-                                                icon: 'fa-solid fa-trash-can',
-                                                label: t('ext.socialstudio.admin.delete_btn', {}, 'vendor/socialstudio')
-                                            }) }}
-                                        </form>
-                                    </div>
-                                </td>
-                            </tr>
-                        {% endfor %}
-                    {% endblock %}
-                {% endembed %}
+                {% include 'admin/socialstudio-list-table.twig' %}
             {% endblock %}
         {% endembed %}
     </div>

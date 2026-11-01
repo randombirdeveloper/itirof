@@ -1,0 +1,165 @@
+<div class="admin-table-system" data-module="AdminTableSystem" data-admin-table-system="performance_vitals" data-view-mode="table">
+    <div class="admin-table-toolbar">
+        <div class="admin-table-filters">
+            {{ ui_input({
+                type: 'search',
+                name: 'vitals_search',
+                placeholder: t('common.admin.filter'),
+                class: 'admin-toolbar-search',
+                data: {'table-search': 'true'}
+            }) }}
+            {{ ui_select({
+                name: 'vitals_sort',
+                options: {
+                    'name_asc': t('common.admin.sort_name_asc'),
+                    'name_desc': t('common.admin.sort_name_desc'),
+                    'count_desc': 'Highest Total',
+                    'count_asc': 'Lowest Total'
+                },
+                selected: 'name_asc',
+                data: {'table-sort': 'true'}
+            }) }}
+            <span class="admin-table-count" data-table-count>{{ vitals_summary|default([])|length }} / {{ vitals_summary|default([])|length }}</span>
+        </div>
+        <div class="admin-table-toolbar-right">
+            <div class="admin-view-mode-toggle" role="group" aria-label="{{ t('common.admin.view_mode') }}">
+                <button type="button" class="btn btn-secondary btn-sm is-active" data-view-mode-btn="table" title="{{ t('common.admin.view_table') }}">
+                    <i class="fa-solid fa-table-list" aria-hidden="true"></i>
+                </button>
+                <button type="button" class="btn btn-secondary btn-sm" data-view-mode-btn="cards" title="{{ t('common.admin.view_cards') }}">
+                    <i class="fa-solid fa-table-cells-large" aria-hidden="true"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="admin-bulk-bar" data-admin-bulk-bar hidden>
+        <div class="admin-bulk-info">
+            {{ ui_checkbox({
+                name: 'select_all_vitals_bulk',
+                data: {'select-all': 'true'},
+                aria_label: t('common.admin.select_all')
+            }) }}
+            <span><strong data-bulk-selected-count>0</strong> {{ t('common.admin.items_selected') }}</span>
+        </div>
+        <div class="admin-bulk-actions">
+            {{ ui_button({
+                type: 'button',
+                variant: 'ghost btn-sm',
+                label: t('common.admin.deselect_all'),
+                data: {'bulk-deselect': 'true'}
+            }) }}
+        </div>
+    </div>
+
+    <div class="admin-table-view admin-table-wrap">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th class="admin-table-check-col">
+                        {{ ui_checkbox({
+                            name: 'select_all_vitals',
+                            data: {'select-all': 'true'},
+                            aria_label: t('common.admin.select_all')
+                        }) }}
+                    </th>
+                    <th scope="col" class="sortable-th is-sorted-asc" data-sort-key="name" role="button" tabindex="0">
+                        <span>{{ t('ext.performance.admin.col_metric', {}, 'vendor/performance') }}</span>
+                        <i class="fa-solid fa-sort-up sort-icon" aria-hidden="true"></i>
+                    </th>
+                    <th scope="col">{{ t('ext.performance.admin.col_p75', {}, 'vendor/performance') }}</th>
+                    <th scope="col">{{ t('ext.performance.admin.col_good', {}, 'vendor/performance') }}</th>
+                    <th scope="col">{{ t('ext.performance.admin.col_needs_improvement', {}, 'vendor/performance') }}</th>
+                    <th scope="col">{{ t('ext.performance.admin.col_poor', {}, 'vendor/performance') }}</th>
+                    <th scope="col" class="sortable-th" data-sort-key="count" role="button" tabindex="0">
+                        <span>{{ t('ext.performance.admin.col_total', {}, 'vendor/performance') }}</span>
+                        <i class="fa-solid fa-sort sort-icon" aria-hidden="true"></i>
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for name, metric in vitals_summary|default([]) %}
+                    <tr data-item-row="{{ name }}" data-search-target="{{ name|lower }}" data-sort-name="{{ name }}" data-sort-count="{{ metric.count }}">
+                        <td class="admin-table-check-col">
+                            {{ ui_checkbox({
+                                name: 'selected_vitals[]',
+                                value: name,
+                                data: {'item-select': name},
+                                aria_label: t('common.admin.select_item')
+                            }) }}
+                        </td>
+                        <td><strong>{{ name }}</strong></td>
+                        <td>
+                            {% if name == 'CLS' %}
+                                {{ metric.p75|number_format(3) }}
+                            {% else %}
+                                {{ metric.p75|number_format(0) }} ms
+                            {% endif %}
+                        </td>
+                        <td><span class="badge badge-success">{{ metric.good }}</span></td>
+                        <td><span class="badge badge-warning">{{ metric.needs_improvement }}</span></td>
+                        <td><span class="badge badge-danger">{{ metric.poor }}</span></td>
+                        <td>{{ metric.count }}</td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="7">
+                            {% include 'components/admin/empty-state.twig' with {
+                                message: t('common.admin.empty_state'),
+                                icon: 'fa-solid fa-chart-line'
+                            } only %}
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="admin-cards-view admin-cards-grid" hidden>
+        {% for name, metric in vitals_summary|default([]) %}
+            <div class="admin-data-card" data-item-card="{{ name }}" data-search-target="{{ name|lower }}" data-sort-name="{{ name }}" data-sort-count="{{ metric.count }}">
+                <div class="admin-card-header">
+                    <div class="admin-card-header-left">
+                        {{ ui_checkbox({
+                            name: 'selected_vitals_card[]',
+                            value: name,
+                            data: {'item-select': name},
+                            aria_label: t('common.admin.select_item')
+                        }) }}
+                        <h4 class="admin-card-title">{{ name }}</h4>
+                    </div>
+                    <span class="badge badge-primary">
+                        {% if name == 'CLS' %}
+                            {{ metric.p75|number_format(3) }}
+                        {% else %}
+                            {{ metric.p75|number_format(0) }} ms
+                        {% endif %}
+                    </span>
+                </div>
+                <div class="admin-card-body">
+                    <div class="admin-card-field">
+                        <span class="admin-card-label">{{ t('ext.performance.admin.col_good', {}, 'vendor/performance') }}:</span>
+                        <span class="badge badge-success">{{ metric.good }}</span>
+                    </div>
+                    <div class="admin-card-field">
+                        <span class="admin-card-label">{{ t('ext.performance.admin.col_needs_improvement', {}, 'vendor/performance') }}:</span>
+                        <span class="badge badge-warning">{{ metric.needs_improvement }}</span>
+                    </div>
+                    <div class="admin-card-field">
+                        <span class="admin-card-label">{{ t('ext.performance.admin.col_poor', {}, 'vendor/performance') }}:</span>
+                        <span class="badge badge-danger">{{ metric.poor }}</span>
+                    </div>
+                    <div class="admin-card-field">
+                        <span class="admin-card-label">{{ t('ext.performance.admin.col_total', {}, 'vendor/performance') }}:</span>
+                        <span>{{ metric.count }}</span>
+                    </div>
+                </div>
+            </div>
+        {% else %}
+            {% include 'components/admin/empty-state.twig' with {
+                message: t('common.admin.empty_state'),
+                icon: 'fa-solid fa-chart-line'
+            } only %}
+        {% endfor %}
+    </div>
+</div>
