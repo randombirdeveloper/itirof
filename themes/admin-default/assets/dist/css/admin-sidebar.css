@@ -68,6 +68,7 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
+  text-align: left;
   transition: color 0.15s ease, background-color 0.15s ease;
 }
 
@@ -79,6 +80,8 @@
 .admin-sidebar-group-heading {
   display: inline-flex;
   align-items: center;
+  justify-content: flex-start;
+  text-align: left;
   gap: 0.5rem;
 }
 
@@ -87,10 +90,12 @@
   color: var(--color-primary);
   width: 1.1rem;
   text-align: center;
+  flex-shrink: 0;
 }
 
 .admin-sidebar-group-caret {
   font-size: 0.68rem;
+  margin-left: auto;
   transition: transform 0.2s ease;
 }
 
@@ -105,6 +110,7 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
+  text-align: left;
   color: var(--color-text-muted);
 }
 
@@ -118,6 +124,16 @@
   gap: 0.2rem;
 }
 
+.admin-sidebar-list[hidden],
+.admin-sidebar-sublist[hidden],
+.admin-sidebar-group:not(.is-open) > .admin-sidebar-list {
+  display: none !important;
+}
+
+.admin-sidebar-group.is-open > .admin-sidebar-list {
+  display: flex !important;
+}
+
 .admin-sidebar-sublist {
   margin-top: 0.2rem;
   padding-left: 1.5rem;
@@ -126,6 +142,8 @@
 .admin-sidebar-link {
   display: flex;
   align-items: center;
+  justify-content: flex-start;
+  text-align: left;
   gap: 0.75rem;
   padding: 0.6rem 0.75rem;
   border-radius: var(--radius-md);

@@ -168,7 +168,7 @@ function initDropdowns(root) {
     toggle.addEventListener("click", (event) => {
       event.preventDefault();
       event.stopPropagation();
-      const isOpen = shell.classList.contains("is-open");
+      const isOpen = shell.classList.contains("is-open") || toggle.getAttribute("aria-expanded") === "true";
       closeAll(shell);
       const next = !isOpen;
       shell.classList.toggle("is-open", next);
@@ -193,8 +193,10 @@ function initSidebarAccordions(root) {
     const toggle = group.querySelector("[data-sidebar-group-toggle]");
     const list = group.querySelector("[data-sidebar-group-list]");
     if (!toggle || !list) return;
-    toggle.addEventListener("click", () => {
-      const isExpanded = toggle.getAttribute("aria-expanded") === "true";
+    toggle.addEventListener("click", (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      const isExpanded = toggle.getAttribute("aria-expanded") === "true" || group.classList.contains("is-open");
       const next = !isExpanded;
       toggle.setAttribute("aria-expanded", next ? "true" : "false");
       group.classList.toggle("is-open", next);

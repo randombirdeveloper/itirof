@@ -113,24 +113,29 @@
   border-radius: var(--radius-xl); box-shadow: var(--shadow-lg); padding: 0.75rem;
   display: none; flex-direction: column; gap: 0.55rem;
   backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  text-align: left;
 }
-.admin-dropdown-shell.is-open > .admin-dropdown-menu,
-.admin-dropdown-menu:not([hidden]) { display: flex !important; }
+.admin-dropdown-menu[hidden],
+.admin-dropdown-shell:not(.is-open) > .admin-dropdown-menu { display: none !important; }
+.admin-dropdown-shell.is-open > .admin-dropdown-menu { display: flex !important; }
 .admin-user-btn { display: inline-flex; align-items: center; gap: 0.65rem; padding: 0.35rem 0.65rem; border-radius: var(--radius-full); }
 .admin-user-avatar { width: 2rem; height: 2rem; border-radius: var(--radius-full); background-color: var(--color-primary-soft); color: var(--color-primary); display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.85rem; border: 1px solid var(--color-border-accent); }
 .admin-user-name { font-weight: 600; font-size: 0.88rem; color: var(--color-text); }
 .admin-user-caret { font-size: 0.75rem; color: var(--color-text-secondary); transition: transform 0.2s ease; }
 .admin-dropdown-shell.is-open .admin-user-caret { transform: rotate(180deg); }
-.admin-user-menu-header { display: flex; align-items: center; gap: 0.75rem; padding: 0.35rem 0.25rem 0.65rem; }
+.admin-user-menu-header { display: flex; align-items: center; justify-content: flex-start; text-align: left; gap: 0.75rem; padding: 0.35rem 0.25rem 0.65rem; }
 .admin-user-avatar-lg { width: 2.75rem; height: 2.75rem; border-radius: var(--radius-full); background-color: var(--color-primary-soft); color: var(--color-primary); display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1.15rem; border: 1px solid var(--color-border-accent); flex-shrink: 0; }
-.admin-user-info { display: flex; flex-direction: column; gap: 0.15rem; min-width: 0; }
-.admin-user-name-title { font-size: 0.92rem; font-weight: 700; color: var(--color-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.admin-user-email-text { font-size: 0.78rem; color: var(--color-text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.admin-user-info { display: flex; flex-direction: column; align-items: flex-start; text-align: left; gap: 0.15rem; min-width: 0; }
+.admin-user-name-title { font-size: 0.92rem; font-weight: 700; color: var(--color-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: left; }
+.admin-user-email-text { font-size: 0.78rem; color: var(--color-text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: left; }
 .admin-dropdown-divider { height: 1px; background-color: var(--color-border); margin: 0.2rem 0; }
-.admin-dropdown-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.25rem; }
-.admin-dropdown-link { display: flex; align-items: center; gap: 0.65rem; padding: 0.5rem 0.65rem; border-radius: var(--radius-md); color: var(--color-text); text-decoration: none; font-size: 0.88rem; font-weight: 500; transition: background-color 0.15s ease, color 0.15s ease; width: 100%; border: none; background: transparent; cursor: pointer; }
+.admin-dropdown-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.25rem; text-align: left; }
+.admin-dropdown-list li { width: 100%; display: flex; }
+.admin-dropdown-link, .admin-dropdown-link.btn, .admin-logout-action, .admin-logout-form, .admin-dropdown-footer { width: 100%; display: flex; align-items: center; justify-content: flex-start !important; text-align: left !important; }
+.admin-dropdown-link { gap: 0.65rem; padding: 0.5rem 0.65rem; border-radius: var(--radius-md); color: var(--color-text); text-decoration: none; font-size: 0.88rem; font-weight: 500; transition: background-color 0.15s ease, color 0.15s ease; border: none; background: transparent; cursor: pointer; }
 .admin-dropdown-link:hover { background-color: var(--color-surface-elevated); color: var(--color-primary); }
-.admin-notification-menu { width: 320px; max-width: calc(100vw - 2rem); padding: 0.85rem; }
+.admin-dropdown-link i { width: 1.25rem; text-align: center; flex-shrink: 0; }
+.admin-notification-menu { width: 320px; max-width: calc(100vw - 2rem); padding: 0.85rem; text-align: left; }
 .admin-notification-header { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding-bottom: 0.5rem; border-bottom: 1px solid var(--color-border); }
 .admin-notification-empty { padding: 1.5rem 0.5rem; text-align: center; color: var(--color-text-secondary); font-size: 0.85rem; display: flex; flex-direction: column; align-items: center; gap: 0.5rem; }
 .admin-notification-empty i { font-size: 1.5rem; color: var(--color-primary); }

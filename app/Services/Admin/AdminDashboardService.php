@@ -9,6 +9,8 @@ use App\Contracts\AuditLoggerInterface;
 use App\Contracts\AuditLogRepositoryInterface;
 use App\Contracts\AuthorizerInterface;
 use App\Contracts\AuthServiceInterface;
+use App\Contracts\CacheStoreInterface;
+use App\Contracts\ConfigInterface;
 use App\Contracts\ExtensionRepositoryInterface;
 use App\Contracts\HookDispatcherInterface;
 use App\Contracts\RoleRepositoryInterface;
@@ -25,6 +27,8 @@ use App\Entities\AuditLog;
 use App\Entities\ExtensionRecord;
 use App\Enums\AdminPageName;
 use App\Enums\AuditLogColumn;
+use App\Enums\CacheKey;
+use App\Enums\Environment;
 use App\Enums\ExtensionStatus;
 use App\Enums\HookName;
 use App\Enums\LangKey;
@@ -63,6 +67,8 @@ final readonly class AdminDashboardService
         private ?AuthorizerInterface $authorizer = null,
         private AdminNavigationRegistryInterface $adminNavigation = new AdminNavigationRegistry(),
         private RouterInterface $router = new Router(),
+        private ?CacheStoreInterface $cache = null,
+        private ?ConfigInterface $config = null,
     ) {}
 
     public function dashboardViewData(): array
@@ -70,15 +76,12 @@ final readonly class AdminDashboardService
         $recent = [];
         foreach ($this->auditLogs->findRecent(10) as $log) {
             if ($log instanceof AuditLog && $log->id() !== null) {
-                $rawEvent = $log->get(AuditLogColumn::EVENT);
-                $rawIp = $log->get(AuditLogColumn::IP_ADDRESS);
-                $rawCreated = $log->get(AuditLogColumn::CREATED_AT);
                 $recent[] = [
                     'id' => $log->id(),
-                    'event' => is_string($rawEvent) ? $rawEvent : '',
+                    'event' => is_string($log->get(AuditLogColumn::EVENT)) ? $log->get(AuditLogColumn::EVENT) : '',
                     'actor_id' => $log->get(AuditLogColumn::USER_ID),
-                    'ip_address' => is_string($rawIp) ? $rawIp : '',
-                    'created_at' => is_string($rawCreated) ? $rawCreated : '',
+                    'ip_address' => is_string($log->get(AuditLogColumn::IP_ADDRESS)) ? $log->get(AuditLogColumn::IP_ADDRESS) : '',
+                    'created_at' => is_string($log->get(AuditLogColumn::CREATED_AT)) ? $log->get(AuditLogColumn::CREATED_AT) : '',
                 ];
             }
         }
@@ -90,41 +93,63 @@ final readonly class AdminDashboardService
             'page_icon' => AdminPageName::DASHBOARD->icon()->value,
             'active_theme' => $this->themeManager->activeTheme(),
             'active_admin_theme' => $this->themeManager->activeAdminTheme(),
-            'stats' => [
-                'users_count' => $this->users->count(),
-                'roles_count' => $this->roles->count(),
-                'extensions_count' => count($this->extensions->findAllAttached()),
-                'audit_count' => $this->auditLogs->count(),
-            ],
+            'stats' => $this->resolveStats(),
             'extension_widgets' => $this->resolveExtensionWidgets(),
             'recent_audits' => $recent,
         ];
     }
 
+    private function resolveStats(): array
+    {
+        $isTesting = $this->config?->environment() === Environment::TESTING;
+        if (!$isTesting && $this->cache !== null) {
+            $cached = $this->cache->getScoped(CacheKey::SITE_SETTINGS, 'admin_dashboard_stats');
+            if (is_array($cached)) {
+                return $cached;
+            }
+        }
+
+        $stats = [
+            'users_count' => $this->users->count(),
+            'roles_count' => $this->roles->count(),
+            'extensions_count' => count($this->extensions->findAllAttached()),
+            'audit_count' => $this->auditLogs->count(),
+        ];
+
+        if (!$isTesting && $this->cache !== null) {
+            $this->cache->setScoped(CacheKey::SITE_SETTINGS, 'admin_dashboard_stats', $stats, 60);
+        }
+
+        return $stats;
+    }
+
     private function resolveExtensionWidgets(): array
     {
+        $actorId = $this->auth?->currentUser()?->id();
+        $isTesting = $this->config?->environment() === Environment::TESTING;
+        $cacheId = 'admin_dashboard_widgets_' . ($actorId ?? 0);
+
+        if (!$isTesting && $this->cache !== null) {
+            $cached = $this->cache->getScoped(CacheKey::SITE_SETTINGS, $cacheId);
+            if (is_array($cached)) {
+                return $cached;
+            }
+        }
+
         $filtered = $this->hooks->filter(HookName::ADMIN_DASHBOARD_WIDGETS, []);
         if (!is_array($filtered)) {
             return [];
         }
 
-        $actorId = $this->auth?->currentUser()?->id();
         $widgets = [];
-
         foreach ($filtered as $item) {
-            if ($item instanceof DashboardWidget) {
-                $row = $item->toArray();
-            } elseif (is_array($item)) {
-                $row = $item;
-            } else {
+            $row = $item instanceof DashboardWidget ? $item->toArray() : (is_array($item) ? $item : null);
+            if ($row === null) {
                 continue;
             }
 
             $permission = is_string($row['permission'] ?? null) ? trim($row['permission']) : '';
-            if ($permission === '') {
-                continue;
-            }
-            if ($actorId !== null && $this->authorizer !== null && !$this->authorizer->can($actorId, $permission)) {
+            if ($permission === '' || ($actorId !== null && $this->authorizer !== null && !$this->authorizer->can($actorId, $permission))) {
                 continue;
             }
 
@@ -140,6 +165,10 @@ final readonly class AdminDashboardService
         }
 
         usort($widgets, static fn(array $a, array $b): int => ((int) $a['priority']) <=> ((int) $b['priority']));
+
+        if (!$isTesting && $this->cache !== null) {
+            $this->cache->setScoped(CacheKey::SITE_SETTINGS, $cacheId, $widgets, 60);
+        }
 
         return $widgets;
     }
@@ -160,33 +189,28 @@ final readonly class AdminDashboardService
                 continue;
             }
             $name = is_string($manifest['name'] ?? null) ? $manifest['name'] : $slug;
-            $version = is_string($manifest['version'] ?? null) ? $manifest['version'] : '1.0.0';
             $namespace = is_string($manifest['namespace'] ?? null) ? $manifest['namespace'] : '';
             $descKey = is_string($manifest['description_key'] ?? null) ? $manifest['description_key'] : '';
-            $perms = is_array($manifest['permissions'] ?? null) ? array_values(array_filter($manifest['permissions'], 'is_string')) : [];
             $record = $this->extensions->findByName($name);
             $status = $record instanceof ExtensionRecord
                 ? $record->status()
                 : ($this->registrar->isAttached($slug) ? ExtensionStatus::ATTACHED : ExtensionStatus::AVAILABLE);
             $isAttached = $status === ExtensionStatus::ATTACHED || $this->registrar->isAttached($slug);
-            $isInstalled = $record instanceof ExtensionRecord || $isAttached;
-
             $navItem = $namespace !== '' ? ($navByNamespace[$namespace] ?? null) : null;
             $manageUrl = ($isAttached && $navItem instanceof AdminNavItem && isset($this->router->routes()[$navItem->resolvedRouteName]))
                 ? $this->router->url($navItem->resolvedRouteName)
                 : null;
-            $displayName = ($descKey !== '' && $this->translator->has($descKey))
-                ? $this->translator->get($descKey)
-                : ucfirst($slug);
+            $displayName = ($descKey !== '' && $this->translator->has($descKey)) ? $this->translator->get($descKey) : ucfirst($slug);
+            $perms = is_array($manifest['permissions'] ?? null) ? array_filter($manifest['permissions'], 'is_string') : [];
 
             $rows[] = [
                 'slug' => $slug,
                 'name' => $name,
                 'display_name' => $displayName,
-                'version' => $version,
+                'version' => is_string($manifest['version'] ?? null) ? $manifest['version'] : '1.0.0',
                 'status' => $status->value,
                 'status_label' => $this->translator->get($status->label()),
-                'installed' => $isInstalled,
+                'installed' => $record instanceof ExtensionRecord || $isAttached,
                 'attached' => $isAttached,
                 'manage_url' => $manageUrl,
                 'icon' => $navItem instanceof AdminNavItem ? $navItem->iconClass : AdminPageName::EXTENSIONS->icon()->value,
@@ -204,17 +228,16 @@ final readonly class AdminDashboardService
 
     public function executeExtensionAction(ExtensionLifecycleActionRequest $dto): AdminActionResponse
     {
-        $slug = $dto->slug;
         match ($dto->operation) {
-            'install' => $this->extensionManager->install($slug),
-            'attach' => $this->extensionManager->attach($slug),
-            'detach' => $this->extensionManager->detach($slug),
-            'uninstall' => $this->extensionManager->uninstall($slug),
-            'update' => $this->extensionManager->syncExtension($slug),
+            'install' => $this->extensionManager->install($dto->slug),
+            'attach' => $this->extensionManager->attach($dto->slug),
+            'detach' => $this->extensionManager->detach($dto->slug),
+            'uninstall' => $this->extensionManager->uninstall($dto->slug),
+            'update' => $this->extensionManager->syncExtension($dto->slug),
             default => throw new ValidationException(['operation' => [LangKey::ERROR_VALIDATION->value]]),
         };
 
-        return new AdminActionResponse('extension.' . $dto->operation, $slug);
+        return new AdminActionResponse('extension.' . $dto->operation, $dto->slug);
     }
 
     public function themesViewData(): array
@@ -228,20 +251,14 @@ final readonly class AdminDashboardService
             if (!is_string($slug) || !is_array($manifest)) {
                 continue;
             }
-            $name = is_string($manifest['name'] ?? null) ? $manifest['name'] : $slug;
-            $version = is_string($manifest['version'] ?? null) ? $manifest['version'] : '1.0.0';
-            $parent = is_string($manifest['parent'] ?? null) ? $manifest['parent'] : null;
             $isAdminTheme = str_starts_with($slug, 'admin');
-            $target = $isAdminTheme ? 'admin' : 'frontend';
-            $isActive = $isAdminTheme ? ($slug === $activeAdmin) : ($slug === $activeFrontend);
-
             $rows[] = [
                 'slug' => $slug,
-                'name' => $name,
-                'version' => $version,
-                'parent' => $parent,
-                'target' => $target,
-                'active' => $isActive,
+                'name' => is_string($manifest['name'] ?? null) ? $manifest['name'] : $slug,
+                'version' => is_string($manifest['version'] ?? null) ? $manifest['version'] : '1.0.0',
+                'parent' => is_string($manifest['parent'] ?? null) ? $manifest['parent'] : null,
+                'target' => $isAdminTheme ? 'admin' : 'frontend',
+                'active' => $isAdminTheme ? ($slug === $activeAdmin) : ($slug === $activeFrontend),
             ];
         }
 
@@ -257,16 +274,13 @@ final readonly class AdminDashboardService
 
     public function activateTheme(ActivateThemeRequest $dto, ?string $ip = null): AdminActionResponse
     {
-        if ($dto->context === 'admin' || str_starts_with($dto->theme, 'admin')) {
-            $this->themeManager->activateAdmin($dto->theme);
-        } else {
-            $this->themeManager->activate($dto->theme);
-        }
+        $dto->context === 'admin' || str_starts_with($dto->theme, 'admin')
+            ? $this->themeManager->activateAdmin($dto->theme)
+            : $this->themeManager->activate($dto->theme);
 
-        $actorId = $this->auth?->currentUser()?->id();
         $this->auditLogger->record(
             SecurityEvent::EXTENSION_ACTION,
-            $actorId,
+            $this->auth?->currentUser()?->id(),
             ['action' => 'theme.activate', 'theme' => $dto->theme, 'context' => $dto->context],
             $ip,
         );
