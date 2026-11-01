@@ -264,6 +264,10 @@ enum LangKey: string
     case INSTALL_TITLE = 'common.install.title';
     case INSTALL_OPEN_WIZARD = 'common.install.open_wizard';
     case INSTALL_COMPLETED = 'common.install.completed';
+    case INSTALL_STATUS_LOCKED = 'common.install.status_locked';
+    case INSTALL_SETUP_REQUIRED = 'common.install.setup_required';
+    case INSTALL_SETUP_DESC = 'common.install.setup_desc';
+    case INSTALL_LOCKED_DESC = 'common.install.locked_desc';
 
     case CLI_MIGRATE_DONE = 'cli.migrate.done';
     case CLI_ROLLBACK_DONE = 'cli.rollback.done';

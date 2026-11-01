@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Controllers;
 
+use App\Contracts\AuthorizerInterface;
+use App\Contracts\AuthServiceInterface;
 use App\Contracts\RouterInterface;
 use App\Contracts\SessionInterface;
 use App\Contracts\TranslatorInterface;
@@ -12,10 +14,12 @@ use App\DTO\Request\InstallPlatformRequest;
 use App\Enums\HttpStatus;
 use App\Enums\LangKey;
 use App\Enums\Locale;
+use App\Enums\PermissionKey;
 use App\Enums\RouteName;
 use App\Enums\RouteParam;
 use App\Enums\ViewKey;
 use App\Enums\ViewName;
+use App\Exceptions\AuthorizationException;
 use App\Http\JsonResponder;
 use App\Http\Routing\Router;
 use App\I18n\Translator;
@@ -33,10 +37,16 @@ final readonly class InstallController
         private RouterInterface $router = new Router(),
         private TranslatorInterface $translator = new Translator(),
         private ?SessionInterface $session = null,
+        private ?AuthServiceInterface $auth = null,
+        private ?AuthorizerInterface $authorizer = null,
     ) {}
 
     public function index(ServerRequestInterface $request): ResponseInterface
     {
+        if ($this->installService->isInstalled() && !$this->canAccessInstalledWizard()) {
+            throw new AuthorizationException(LangKey::ERROR_INSTALL_LOCKED);
+        }
+
         $locale = $this->resolveLocale($request);
         $altLocale = $locale === Locale::TR ? Locale::EN : Locale::TR;
         $data = $this->installService->wizardViewData($locale);
@@ -50,12 +60,23 @@ final readonly class InstallController
 
     public function run(InstallPlatformRequest $request, ServerRequestInterface $httpRequest): ResponseInterface
     {
+        if ($this->installService->isInstalled() && !$this->canAccessInstalledWizard()) {
+            throw new AuthorizationException(LangKey::ERROR_INSTALL_LOCKED);
+        }
+
         $locale = $this->resolveLocale($httpRequest);
         $dto = $this->installService->executeInstall($request, $this->resolveClientIp($httpRequest));
         $target = $this->router->url(RouteName::INSTALL, [], $locale);
         $flash = $this->translator->get(LangKey::INSTALL_COMPLETED, [], $locale);
 
         return $this->responder->respondOrRedirect($httpRequest, $dto, HttpStatus::OK, $target, $this->session, $flash);
+    }
+
+    private function canAccessInstalledWizard(): bool
+    {
+        $actorId = $this->auth?->currentUser()?->id();
+
+        return $actorId !== null && $this->authorizer !== null && $this->authorizer->can($actorId, PermissionKey::EXTENSION_MANAGE);
     }
 
     private function resolveLocale(ServerRequestInterface $request): Locale

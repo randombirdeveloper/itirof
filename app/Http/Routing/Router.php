@@ -44,7 +44,7 @@ final class Router implements RouterInterface
     public function add(RouteDefinition $route): void
     {
         $existing = $this->routes[$route->routeName] ?? null;
-        if ($existing instanceof RouteDefinition && $existing->extensionNamespace === null && $route->extensionNamespace !== null) {
+        if ($existing instanceof RouteDefinition && $existing->extensionNamespace === null && $route->extensionNamespace !== null && $route->routeName !== RouteName::HOME->value) {
             return;
         }
         $this->routes[$route->routeName] = $route;
@@ -74,10 +74,7 @@ final class Router implements RouterInterface
 
     public function adminRoutes(): array
     {
-        return array_filter(
-            $this->routes,
-            static fn(mixed $route): bool => $route instanceof RouteDefinition && $route->isAdmin,
-        );
+        return array_filter($this->routes, static fn(mixed $r): bool => $r instanceof RouteDefinition && $r->isAdmin);
     }
 
     public function compile(): array

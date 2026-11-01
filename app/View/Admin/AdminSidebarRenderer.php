@@ -137,6 +137,7 @@ final readonly class AdminSidebarRenderer implements AdminSidebarRendererInterfa
             'label' => $this->translator->get($item->resolvedLabelKey, [], null, $item->translationNamespace ?? 'core'),
             'icon_class' => $item->iconClass,
             'active' => $isActive,
+            'has_active_child' => $hasActiveChild,
             'badge_text' => $item->badgeText,
             'children' => $children,
         ];

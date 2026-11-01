@@ -12,6 +12,7 @@ use App\Enums\ViewKey;
 use App\Enums\ViewName;
 use App\Http\JsonResponder;
 use App\Mappers\SystemStatusMapper;
+use App\Services\InstallService;
 use App\Services\SystemStatusService;
 use App\View\TwigRenderer;
 use Psr\Http\Message\ResponseInterface;
@@ -24,6 +25,7 @@ final readonly class SystemController
         private SystemStatusMapper $mapper = new SystemStatusMapper(),
         private JsonResponder $responder = new JsonResponder(),
         private ViewRendererInterface $view = new TwigRenderer(),
+        private ?InstallService $installService = null,
     ) {}
 
     public function health(HealthCheckRequest $request): ResponseInterface
@@ -39,10 +41,12 @@ final readonly class SystemController
         $locale = is_string($rawLocale) ? (Locale::tryFrom($rawLocale) ?? Locale::EN) : Locale::EN;
         $data = $this->statusService->check($locale);
         $dto = $this->mapper->toResponse($data);
+        $installer = $this->installService ?? new InstallService();
 
         return $this->view->renderResponse(ViewName::HOME, [
             ViewKey::STATUS->value => $dto,
             ViewKey::LOCALE->value => $locale->value,
+            'is_installed' => $installer->isInstalled(),
         ]);
     }
 }

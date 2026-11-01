@@ -178,12 +178,9 @@ function initDropdowns(root) {
     menu.addEventListener("click", (event) => { event.stopPropagation(); });
   });
   document.addEventListener("click", (event) => {
-    if (event.target instanceof Element && event.target.closest("[data-admin-dropdown]")) return;
-    closeAll();
+    if (!(event.target instanceof Element && event.target.closest("[data-admin-dropdown]"))) closeAll();
   });
-  document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape") closeAll();
-  });
+  document.addEventListener("keydown", (event) => { if (event.key === "Escape") closeAll(); });
 }
 
 function initSidebarAccordions(root) {
@@ -193,6 +190,11 @@ function initSidebarAccordions(root) {
     const toggle = group.querySelector("[data-sidebar-group-toggle]");
     const list = group.querySelector("[data-sidebar-group-list]");
     if (!toggle || !list) return;
+    if (group.querySelector(".is-active") || group.classList.contains("is-open")) {
+      group.classList.add("is-open");
+      toggle.setAttribute("aria-expanded", "true");
+      list.hidden = false;
+    }
     toggle.addEventListener("click", (event) => {
       event.preventDefault();
       event.stopPropagation();

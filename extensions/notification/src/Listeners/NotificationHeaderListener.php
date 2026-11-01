@@ -20,6 +20,11 @@ final readonly class NotificationHeaderListener implements ActionListenerInterfa
 
     public function handle(HookContext $context): string
     {
+        $location = $context->get('location');
+        if (!is_string($location) || !in_array($location, ['desktop', 'mobile', 'header', 'header_actions'], true)) {
+            return '';
+        }
+
         $user = $this->auth?->currentUser();
         if ($user === null || $user->id() === null) {
             return '';

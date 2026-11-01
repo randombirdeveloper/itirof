@@ -3,18 +3,64 @@
 {% block title %}{{ t('common.about.title') }}{% endblock %}
 
 {% block content %}
-<section class="page-home hero-card">
-    <h1>{{ t('common.about.title') }}</h1>
-    <p>{{ t('common.welcome', { name: status.environment|default('User') }) }}</p>
-    <p data-status="{{ status.status|default('ok') }}">{{ t('common.status.ok') }}</p>
-    <div class="cluster-row">
-        <a href="{{ route('about') }}" class="nav-link">{{ t('common.about.title') }}</a>
-        {% if not is_installed|default(false) %}
-        <a href="{{ route('install') }}" class="btn btn-primary btn-sm">
-            <i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i>
-            <span>{{ t('common.install.open_wizard') }}</span>
-        </a>
-        {% endif %}
+<div class="setup-landing-shell">
+    <div class="setup-landing-card card">
+        <div class="setup-card-glow" aria-hidden="true"></div>
+        <div class="setup-brand-badge">
+            <i class="fa-solid fa-pen-nib setup-brand-icon" aria-hidden="true"></i>
+        </div>
+        <div class="setup-card-header">
+            <h1 class="setup-card-title">{{ t('common.about.title') }}</h1>
+            <p class="setup-card-subtitle">{{ t('common.welcome', { name: status.environment|default('Platform') }) }}</p>
+        </div>
+        <div class="setup-status-row">
+            <div class="setup-status-pill is-operational" data-status="{{ status.status|default('ok') }}">
+                <span class="status-dot" aria-hidden="true"></span>
+                <span class="status-text">{{ t('common.status.ok') }}</span>
+            </div>
+            {% if is_installed|default(false) %}
+                <div class="setup-status-pill is-locked">
+                    <i class="fa-solid fa-shield-halved" aria-hidden="true"></i>
+                    <span>{{ t('common.install.status_locked') }}</span>
+                </div>
+            {% else %}
+                <div class="setup-status-pill is-pending">
+                    <i class="fa-solid fa-clock" aria-hidden="true"></i>
+                    <span>{{ t('common.install.setup_required') }}</span>
+                </div>
+            {% endif %}
+        </div>
+        <div class="setup-card-body">
+            {% if is_installed|default(false) %}
+                <p class="setup-desc-text">{{ t('common.install.locked_desc') }}</p>
+                <div class="setup-actions-cluster">
+                    <a href="{{ home_url|default('/') }}" class="btn btn-primary">
+                        <i class="fa-solid fa-house" aria-hidden="true"></i>
+                        <span>{{ t('common.error.home') }}</span>
+                    </a>
+                    <a href="{{ route('about') }}" class="btn btn-secondary">
+                        <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+                        <span>{{ t('common.about.title') }}</span>
+                    </a>
+                    <a href="{{ route('admin.dashboard') }}" class="btn btn-secondary">
+                        <i class="fa-solid fa-gauge-high" aria-hidden="true"></i>
+                        <span>{{ t('common.admin.title') }}</span>
+                    </a>
+                </div>
+            {% else %}
+                <p class="setup-desc-text">{{ t('common.install.setup_desc') }}</p>
+                <div class="setup-actions-cluster">
+                    <a href="{{ route('install') }}" class="btn btn-primary btn-lg">
+                        <i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i>
+                        <span>{{ t('common.install.open_wizard') }}</span>
+                    </a>
+                    <a href="{{ route('about') }}" class="btn btn-secondary">
+                        <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+                        <span>{{ t('common.about.title') }}</span>
+                    </a>
+                </div>
+            {% endif %}
+        </div>
     </div>
-</section>
+</div>
 {% endblock %}

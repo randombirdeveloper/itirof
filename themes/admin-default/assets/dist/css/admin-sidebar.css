@@ -104,6 +104,16 @@
   transform: rotate(180deg);
 }
 
+.admin-sidebar-group.is-open {
+  border-left: 2px solid var(--color-primary);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--color-surface) 60%, transparent);
+}
+
+.admin-sidebar-group.is-open .admin-sidebar-group-title {
+  color: var(--color-text);
+}
+
 .admin-sidebar-group-title {
   margin: 0;
   font-size: 0.7rem;
