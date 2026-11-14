@@ -152,51 +152,50 @@
 .admin-hint-card {
   display: flex;
   align-items: flex-start;
-  gap: 0.65rem;
-  padding: 0.55rem 0.8rem;
-  margin-top: 0.4rem;
-  border-radius: var(--radius-md, 9px);
+  gap: 0.55rem;
+  padding: 0.4rem 0.65rem;
+  margin-top: 0.2rem;
+  border-radius: var(--radius-md, 8px);
   background-color: var(--color-surface-elevated, #faf9f6);
-  border: 1px solid var(--color-border, #e3e0d8);
+  border: 1px solid var(--color-border-subtle, var(--color-border, #e3e0d8));
   border-left: 3px solid var(--color-primary, #b81d24);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02);
   transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
 }
 .admin-hint-card:hover {
   border-color: var(--color-border-accent, var(--color-border));
   border-left-color: var(--color-primary);
   background-color: var(--color-surface-hover, var(--color-surface-elevated));
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
 }
 .admin-hint-card-icon {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  width: 1.35rem;
-  height: 1.35rem;
-  margin-top: 0.08rem;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-top: 0.05rem;
   border-radius: var(--radius-full, 9999px);
   background-color: var(--color-primary-soft, rgba(184, 29, 36, 0.08));
   color: var(--color-primary, #b81d24);
-  font-size: 0.72rem;
+  font-size: 0.68rem;
 }
 .admin-hint-card-body {
   display: flex;
   flex-direction: column;
-  gap: 0.15rem;
+  gap: 0.1rem;
   flex: 1 1 auto;
   min-width: 0;
 }
 .admin-hint-card-title {
-  font-size: 0.76rem;
+  font-size: 0.74rem;
   font-weight: 700;
   color: var(--color-text);
   line-height: 1.3;
 }
 .admin-hint-card-text {
-  font-size: 0.76rem;
-  line-height: 1.45;
+  font-size: 0.74rem;
+  line-height: 1.4;
   color: var(--color-text-secondary);
   margin: 0;
   word-break: break-word;
@@ -226,5 +225,33 @@
 .admin-hint-card-success .admin-hint-card-icon {
   background-color: color-mix(in srgb, var(--emerald-500, #0d9468) 12%, transparent);
   color: var(--emerald-500, #0d9468);
+}
+
+.sweet-confirm-prompt {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-top: 0.5rem;
+  text-align: left;
+}
+.sweet-confirm-prompt[hidden] {
+  display: none !important;
+}
+.sweet-confirm-prompt .ui-input-control {
+  width: 100%;
+  font-size: 0.88rem;
+  text-align: center;
+  font-weight: 600;
+  border-color: var(--color-border);
+}
+.sweet-confirm-prompt .ui-field-error {
+  color: var(--crimson-500);
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-align: center;
+}
+.sweet-confirm-prompt .ui-field-error[hidden] {
+  display: none !important;
 }
 

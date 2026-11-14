@@ -19,6 +19,7 @@ final readonly class UpdateSiteSettingsRequest
         public string $site_name = 'itirof',
         public string $logo_text = 'itirof',
         public string $slogan = '',
+        public string $site_url = '',
         public bool $multilingual_enabled = true,
         public bool $multilingual_content = true,
         public Locale $default_locale = Locale::EN,
@@ -39,6 +40,15 @@ final readonly class UpdateSiteSettingsRequest
         }
         if (mb_strlen($this->slogan) > 160) {
             throw new ValidationException(['slogan' => [LangKey::VALIDATION_MAX_LENGTH->value]]);
+        }
+        $url = trim($this->site_url);
+        if ($url !== '') {
+            if (mb_strlen($url) > 255) {
+                throw new ValidationException(['site_url' => [LangKey::VALIDATION_MAX_LENGTH->value]]);
+            }
+            if (!filter_var($url, FILTER_VALIDATE_URL) || (!str_starts_with($url, 'http://') && !str_starts_with($url, 'https://'))) {
+                throw new ValidationException(['site_url' => [LangKey::VALIDATION_REQUIRED->value]]);
+            }
         }
     }
 }

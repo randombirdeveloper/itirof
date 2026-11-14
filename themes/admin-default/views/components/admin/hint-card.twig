@@ -1,14 +1,15 @@
 {% set card_text = text|default(message|default(hint|default(''))) %}
 {% set card_icon = icon|default('fa-solid fa-circle-info') %}
 {% set card_variant = variant|default('default') %}
+{% set explicit_title = card_title|default(hint_title|default(null)) %}
 {% if card_text or block('hint_content') is defined %}
 <aside class="admin-hint-card admin-hint-card-{{ card_variant }}{% if class is defined and class %} {{ class }}{% endif %}" role="note">
     <span class="admin-hint-card-icon" aria-hidden="true">
         <i class="{{ card_icon }}"></i>
     </span>
     <div class="admin-hint-card-body">
-        {% if title is defined and title %}
-            <strong class="admin-hint-card-title">{{ title }}</strong>
+        {% if explicit_title %}
+            <strong class="admin-hint-card-title">{{ explicit_title }}</strong>
         {% endif %}
         <span class="admin-hint-card-text">
             {% block hint_content %}

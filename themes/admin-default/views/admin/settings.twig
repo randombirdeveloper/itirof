@@ -3,7 +3,7 @@
 {% block admin_page_header %}{% endblock %}
 
 {% block admin_content %}
-<div class="feed-col-stack" data-admin-view-root="settings">
+<div class="feed-col-stack" data-module="AdminSettings" data-admin-view-root="settings">
     <section class="card">
         <div class="section-header">
             <div>
@@ -31,7 +31,14 @@
         </div>
     </section>
 
-    <form method="post" action="{{ route('admin.settings.update') }}" class="admin-form" data-admin-settings-form>
+    <form method="post" action="{{ route('admin.settings.update') }}" class="admin-form" data-admin-settings-form
+          data-change-title="{{ t('theme.admin.site_url_change_confirm_title') }}"
+          data-change-desc="{{ t('theme.admin.site_url_change_confirm_desc') }}"
+          data-mismatch-title="{{ t('theme.admin.site_url_mismatch') }}"
+          data-mismatch-desc="{{ t('theme.admin.site_url_mismatch') }}"
+          data-prompt-error="{{ t('theme.admin.site_url_prompt_error') }}"
+          data-confirm-yes="{{ t('common.confirm_yes') }}"
+          data-confirm-cancel="{{ t('common.confirm_cancel') }}">
         {{ csrf() }}
 
         <div data-admin-view-panel="identity">
@@ -54,7 +61,7 @@
                             {% include 'components/admin/hint-card.twig' with {
                                 text: t('theme.admin.site_name_hint'),
                                 icon: 'fa-solid fa-heading'
-                            } %}
+                            } only %}
                         </div>
                         <div class="form-row">
                             {{ ui_input({
@@ -69,9 +76,48 @@
                             {% include 'components/admin/hint-card.twig' with {
                                 text: t('theme.admin.logo_text_hint'),
                                 icon: 'fa-solid fa-shield-halved'
-                            } %}
+                            } only %}
                         </div>
                     </div>
+
+                    <div class="admin-grid-2" data-site-url-section>
+                        <div class="form-row">
+                            {{ ui_input({
+                                id: 'settingsSiteUrl',
+                                name: 'site_url',
+                                label: t('theme.admin.site_url_label'),
+                                value: settings.site_url|default(site_url|default('')),
+                                icon: 'fa-solid fa-globe',
+                                required: true,
+                                maxlength: 255,
+                                data: {
+                                    'initial-url': settings.site_url|default(site_url|default(''))
+                                }
+                            }) }}
+                            {% include 'components/admin/hint-card.twig' with {
+                                text: t('theme.admin.site_url_hint'),
+                                icon: 'fa-solid fa-globe'
+                            } only %}
+                        </div>
+                        <div class="form-row" id="siteUrlConfirmRow" data-site-url-confirm-row hidden>
+                            {{ ui_input({
+                                id: 'settingsSiteUrlConfirm',
+                                name: 'site_url_confirm',
+                                label: t('theme.admin.site_url_confirm_label'),
+                                value: '',
+                                icon: 'fa-solid fa-shield-halved',
+                                maxlength: 255,
+                                placeholder: t('theme.admin.site_url_confirm_placeholder')
+                            }) }}
+                            {% include 'components/admin/hint-card.twig' with {
+                                text: t('theme.admin.site_url_confirm_hint'),
+                                icon: 'fa-solid fa-shield-halved',
+                                variant: 'warning'
+                            } only %}
+                            <span class="ui-field-error" data-site-url-match-error hidden>{{ t('theme.admin.site_url_mismatch') }}</span>
+                        </div>
+                    </div>
+
                     <div class="form-row">
                         {{ ui_input({
                             id: 'settingsSlogan',
@@ -84,7 +130,7 @@
                         {% include 'components/admin/hint-card.twig' with {
                             text: t('theme.admin.slogan_hint'),
                             icon: 'fa-solid fa-quote-left'
-                        } %}
+                        } only %}
                     </div>
                 {% endblock %}
             {% endembed %}
@@ -171,7 +217,7 @@
                             {% include 'components/admin/hint-card.twig' with {
                                 text: t('theme.admin.multilingual_system_hint'),
                                 icon: 'fa-solid fa-globe'
-                            } %}
+                            } only %}
                         </div>
                         <div class="form-row">
                             {{ ui_select({
@@ -185,7 +231,7 @@
                             {% include 'components/admin/hint-card.twig' with {
                                 text: t('theme.admin.multilingual_hint'),
                                 icon: 'fa-solid fa-language'
-                            } %}
+                            } only %}
                         </div>
                     </div>
                     <div class="form-row">
@@ -200,7 +246,7 @@
                         {% include 'components/admin/hint-card.twig' with {
                             text: t('theme.admin.default_locale_hint'),
                             icon: 'fa-solid fa-flag'
-                        } %}
+                        } only %}
                     </div>
                 {% endblock %}
             {% endembed %}
@@ -224,7 +270,7 @@
                         {% include 'components/admin/hint-card.twig' with {
                             text: t('theme.admin.demo_mode_hint'),
                             icon: 'fa-solid fa-flask'
-                        } %}
+                        } only %}
                     </div>
                 {% endblock %}
             {% endembed %}

@@ -68,6 +68,8 @@ final class SiteSettingService implements SiteSettingServiceInterface
         $localeEnum = Locale::tryFrom($rawLocale);
         $defaultLocale = $localeEnum !== null ? $localeEnum->value : Locale::EN->value;
         $demoMode = $this->asBool($source['demo_mode'] ?? null, false);
+        $defaultSiteUrl = rtrim($this->config->getString(ConfigKey::SITE_URL, $this->config->getString(ConfigKey::APP_URL, \App\Config\FileConfig::SITE_URL)), '/');
+        $siteUrl = $this->asString($source['site_url'] ?? null, $defaultSiteUrl);
 
         $mode = $this->asString($source['mode'] ?? null, $this->asString($themeDefaults['mode'] ?? null, ThemeSurfaceMode::LIGHT->value));
         $accent = $this->asString($source['accent'] ?? null, $this->asString($themeDefaults['accent'] ?? null, ThemeAccentPalette::CRIMSON->value));
@@ -83,6 +85,8 @@ final class SiteSettingService implements SiteSettingServiceInterface
             'logo_text' => $logoText,
             'site.slogan' => $slogan,
             'slogan' => $slogan,
+            'site.url' => $siteUrl,
+            'site_url' => $siteUrl,
             'multilingual_enabled' => $multilingualEnabled,
             'multilingual_content' => $multilingualContent,
             'default_locale' => $defaultLocale,
@@ -97,10 +101,12 @@ final class SiteSettingService implements SiteSettingServiceInterface
 
     public function updateSettings(UpdateSiteSettingsRequest $request, ?string $ip = null): AdminActionResponse
     {
+        $siteUrl = rtrim(trim($request->site_url), '/');
         $payload = [
             'site_name' => $request->site_name,
             'logo_text' => $request->logo_text,
             'slogan' => $request->slogan,
+            'site_url' => $siteUrl,
             'multilingual_enabled' => $request->multilingual_enabled,
             'multilingual_content' => $request->multilingual_content,
             'default_locale' => $request->default_locale->value,
@@ -111,6 +117,11 @@ final class SiteSettingService implements SiteSettingServiceInterface
             'nav' => $request->nav->value,
             'columns' => $request->columns->value,
         ];
+
+        if ($siteUrl !== '') {
+            $this->config->set(ConfigKey::SITE_URL, $siteUrl);
+            $this->config->set(ConfigKey::APP_URL, $siteUrl);
+        }
 
         $this->cache->setScoped(CacheKey::SITE_SETTINGS, self::CACHE_IDENTIFIER, $payload, 31536000);
         $this->memoryCache = null;

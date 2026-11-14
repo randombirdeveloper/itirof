@@ -15,7 +15,8 @@
       "modules/AdminSidebar.js",
       "modules/AdminRoleEditor.js",
       "modules/AdminTableSystem.js",
-      "modules/SessionGuard.js"
+      "modules/SessionGuard.js",
+      "modules/AdminSettings.js"
     ]
   },
   "translations": "resources/lang",

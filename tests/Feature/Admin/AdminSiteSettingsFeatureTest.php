@@ -93,6 +93,8 @@ final class AdminSiteSettingsFeatureTest extends TestCase
         self::assertStringContainsString('name="site_name"', $body);
         self::assertStringContainsString('name="logo_text"', $body);
         self::assertStringContainsString('name="slogan"', $body);
+        self::assertStringContainsString('name="site_url"', $body);
+        self::assertStringContainsString('name="site_url_confirm"', $body);
         self::assertStringContainsString('name="mode"', $body);
         self::assertStringContainsString('name="accent"', $body);
         self::assertStringContainsString('name="multilingual_enabled"', $body);
@@ -110,6 +112,7 @@ final class AdminSiteSettingsFeatureTest extends TestCase
             'site_name' => 'CampusVibe',
             'logo_text' => 'CampusVibe Hub',
             'slogan' => 'Official Campus Network',
+            'site_url' => 'https://campusvibe.edu',
             'multilingual_enabled' => '1',
             'multilingual_content' => '1',
             'default_locale' => Locale::TR->value,
@@ -128,6 +131,7 @@ final class AdminSiteSettingsFeatureTest extends TestCase
         self::assertInstanceOf(SiteSettingServiceInterface::class, $service);
         self::assertSame('CampusVibe', $service->get('site_name'));
         self::assertSame('CampusVibe Hub', $service->get('logo_text'));
+        self::assertSame('https://campusvibe.edu', $service->get('site_url'));
         self::assertTrue($service->isDemoMode());
 
         $refreshed = $this->dispatch('GET', '/en/admin/settings');

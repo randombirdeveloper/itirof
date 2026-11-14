@@ -89,6 +89,8 @@ function initSweetConfirm(root) {
   const closeModal = () => {
     modal.hidden = true;
     modal.classList.remove("is-open");
+    const promptWrap = modal.querySelector("[data-sweet-confirm-prompt]");
+    if (promptWrap) promptWrap.hidden = true;
     pendingForm = null;
     pendingSubmitter = null;
   };
