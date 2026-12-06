@@ -1,234 +1,213 @@
-# 🎓 itirof — Campus Confessions & Community Platform
+<div align="center">
+  <h1>itirof</h1>
+  <p>
+    <strong>Modular anonymous campus confessions, story stage, polls, matchmaking, and multi-campus community platform.</strong><br />
+    <sub>Domain-agnostic PHP 8.4+ micro-kernel, 22 pluggable extensions, multi-provider AI moderation, and strict Twig/CSP theming.</sub>
+  </p>
 
-[![PHP Version](https://img.shields.io/badge/PHP-8.4%2B%20%7C%208.5-777BB4?logo=php&logoColor=white)](https://www.php.net/)
-[![Version](https://img.shields.io/badge/Version-v2.4.9-blue.svg)](CHANGELOG.md)
-[![Architecture](https://img.shields.io/badge/Architecture-Modular%20Extensions%20%2F%20Hexagonal-blue)](docs/ARCHITECTURE.md)
-[![Quality Gate](https://img.shields.io/badge/PHPStan-Level%20Max%20(0%20errors)-brightgreen)](phpstan.neon)
-[![Test Suite](https://img.shields.io/badge/Tests-233%20Passed%20(917k%2B%20assertions)-success)](tests/)
-[![Docker Ready](https://img.shields.io/badge/Docker-Ready-2496ED?logo=docker&logoColor=white)](docker-compose.yml)
-[![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![i18n](https://img.shields.io/badge/i18n-EN%20%7C%20TR-orange)](resources/lang/)
-[![Franchise](https://img.shields.io/badge/Network-Multi--Campus%20(Franchise)-purple.svg)](docs/MULTISITE.md)
+  <br />
 
-Next-generation anonymous community and social interaction platform built for universities, campuses, and localized networks — empowering students to express themselves freely with smart AI moderation, interactive story feeds, campus polls, and matchmaking boards.
+  <p align="center">
+    <a href="#technology-stack"><img src="https://img.shields.io/badge/PHP_8.4%2B-0F172A?style=for-the-badge&logo=php&logoColor=818CF8" alt="PHP 8.4+" height="24" /></a>&nbsp;<a href="#technology-stack"><img src="https://img.shields.io/badge/MariaDB_%2B_Redis-0F172A?style=for-the-badge&logo=redis&logoColor=F87171" alt="MariaDB and Redis" height="24" /></a>&nbsp;<a href="#quick-start"><img src="https://img.shields.io/badge/Docker_Ready-0F172A?style=for-the-badge&logo=docker&logoColor=38BDF8" alt="Docker Ready" height="24" /></a>&nbsp;<a href="#developer-tooling-and-automation"><img src="https://img.shields.io/badge/PHPStan_Max-0F172A?style=for-the-badge&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMzREMzk5IiBzdHJva2Utd2lkdGg9IjIuMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNMTIgMjJzOC00IDgtMTBWNWwtOC0zLTggM3Y3YzAgNiA4IDEwIDggMTB6Ii8%2BPHBhdGggZD0ibTkgMTIgMiAyIDQtNCIvPjwvc3ZnPg%3D%3D" alt="PHPStan Level Max" height="24" /></a>&nbsp;<a href="#developer-tooling-and-automation"><img src="https://img.shields.io/badge/233_Tests_Passing-0F172A?style=for-the-badge&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMkRENEJGIiBzdHJva2Utd2lkdGg9IjIuMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cG9seWxpbmUgcG9pbnRzPSIyMCA2IDkgMTcgNCAxMiIvPjwvc3ZnPg%3D%3D" alt="233 Tests Passing" height="24" /></a>&nbsp;<a href="#license"><img src="https://img.shields.io/badge/MIT_License-0F172A?style=for-the-badge&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjQTc4QkZBIiBzdHJva2Utd2lkdGg9IjIuMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNMjEgOGEyIDIgMCAwIDAtMS0xLjczbC03LTRhMiAyIDAgMCAwLTIgMGwtNyA0QTIgMiAwIDAgMCAzIDh2OGEyIDIgMCAwIDAgMSAxLjczbDcgNGEyIDIgMCAwIDAgMiAwbDctNEEyIDIgMCAwIDAgMjEgMTZaIi8%2BPHBhdGggZD0ibTMuMyA3IDguNyA1IDguNy01TTEyIDIyVjEyIi8%2BPC9zdmc%2B" alt="MIT License" height="24" /></a>
+  </p>
+
+  <br />
+
+  <p>
+    <sub>
+      <a href="#overview">Overview</a> &nbsp;·&nbsp;
+      <a href="#visual-showcase">Showcase</a> &nbsp;·&nbsp;
+      <a href="#modular-extensions">Extensions</a> &nbsp;·&nbsp;
+      <a href="#key-platform-features">Features</a> &nbsp;·&nbsp;
+      <a href="#quick-start">Quick Start</a> &nbsp;·&nbsp;
+      <a href="#developer-tooling-and-automation">Tooling</a> &nbsp;·&nbsp;
+      <a href="#documentation">Docs</a> &nbsp;·&nbsp;
+      <a href="#license">License</a>
+    </sub>
+  </p>
+</div>
+
+<br />
+
+<p align="center">
+  <img src="docs/screenshots/home-preview.png" alt="itirof Community Feed and Interactive Story Stage" width="96%" />
+</p>
 
 ---
 
-## 🌟 Executive Overview
+## Overview
 
-**itirof** is a modern digital hub where students and community members can share memories, unfiltered thoughts, and personal stories without identity anxiety.
+**itirof** (`v2.4.9`) is a modern anonymous community and campus social platform designed for universities and localized networks. Beyond standard confession streams, it integrates **multi-provider AI moderation**, an **interactive story stage**, **campus polls**, a **matchmaking (ship) board**, **visual PageBuilder**, and a **multi-campus franchise architecture**:
 
-Going beyond traditional confession boards, the platform provides a rich social ecosystem powered by **intelligent AI moderation**, an **interactive story stage**, **campus polls**, an **affinity matchmaking (ship) board**, and a **multi-campus franchise architecture**:
-- **Pure Core Isolation**: The core framework (`app/`) is completely domain-agnostic; all business logic is encapsulated in modular extensions (`extensions/`), and presentation is decoupled into Twig themes (`themes/`).
-- **Safe & Layered Anonymity**: Provides privacy and freedom of expression while eliminating cyberbullying and hate speech through multi-provider AI moderation (Gemini, Claude, OpenAI, DeepSeek, Groq) and automatic profanity masking.
-- **High Concurrency & Resilience**: Redis-backed caching and session storage, PSR-15 layered middleware pipeline, drag-and-drop PageBuilder, and a native multi-campus franchise network capable of running hundreds of independent university portals on a single deployment.
-
----
-
-## 📸 Visual Showcase
-
-### Community Discussion Feed & Interactive Story Stage
-![Community Feed & Story Stage Preview](docs/screenshots/home-preview.png)
-
-### Administration Control Center & Metric Dashboard
-![Admin Dashboard & Control Center Preview](docs/screenshots/admin-preview.png)
+- **Pure Core Isolation:** The core framework (`app/`) is domain-agnostic; all features live inside independent pluggable extensions (`extensions/`), and presentation is decoupled into strict CSP Twig themes (`themes/`).
+- **Safe &amp; Layered Anonymity:** Encourages open expression while preventing harassment through multi-provider AI screening (Gemini, Claude, OpenAI, DeepSeek, Groq), profanity masking, and transparent appeal workflows.
+- **High Concurrency &amp; Multi-Campus Scale:** Redis caching and rate limiting, PSR-15 middleware pipeline, asynchronous job queues, cron scheduler, and subdomain-isolated university portals (`*.localhost`) from a single deployment.
 
 ---
 
-## 🏛️ System Architecture & Modular Extensions
+## Visual Showcase
 
-The platform is designed around a domain-agnostic micro-kernel extended by independent, pluggable extensions:
+<p align="center">
+  <a href="docs/screenshots/admin-preview.png"><img src="docs/screenshots/admin-preview.png" alt="Administration Control Center and Metric Dashboard" width="92%" /></a><br />
+  <strong>Administration Control Center &amp; Metric Dashboard</strong>
+</p>
 
-| Extension | Responsibility & Capabilities |
+---
+
+## Modular Extensions
+
+The platform ships with **22 pluggable domain and infrastructure extensions**:
+
+| Extension | Capabilities |
 | :--- | :--- |
-| **`extensions/confession`** | Anonymous or authenticated confession submissions, category filters, emotion reactions, and threaded comments. |
-| **`extensions/aimoderation`** | Multi-provider automated spam, toxicity, and hate speech screening (Gemini, Claude, OpenAI, DeepSeek, Groq). |
-| **`extensions/wordfilter`** | Keyword-based profanity filtering, asterisk masking, and automated quarantine queue routing. |
-| **`extensions/poll`** | Campus pulse polls, topic-based opinion surveys, and inline confession voting integrations. |
-| **`extensions/ship`** | Campus matchmaking board featuring real-time community compatibility voting and commentary. |
-| **`extensions/pagebuilder`** | Code-free drag-and-drop layout composer for landing pages, sidebars, and custom slot placements. |
-| **`extensions/franchise`** | Multi-campus franchise architecture enabling isolated subdomains (`*.localhost`) and per-campus administration. |
-| **`extensions/auth`** | Membership portal, encrypted credential management, session security, and admin-gated registration toggles. |
-| **`extensions/announcement`** | Campus alerts, activity calendars, urgent system broadcasts, and administrative notices. |
-| **`extensions/report`** | Community reporting workflow, moderation review queues, and transparent content appeal tracking. |
-| **`extensions/media`** | Centralized media library with EXIF/GPS metadata stripping, background variant generation, and PageBuilder options source. |
-| **`extensions/notification`** | In-app notification center with ETag-aware unread polling, user mute preferences, and admin system broadcasts. |
-| **`extensions/two-factor`** | RFC 6238 TOTP two-factor authentication with Sodium-encrypted secrets at rest, replay protection, and Argon2id recovery codes. |
-| **`extensions/backup`** | Sodium-encrypted ORM NDJSON + manifest `ZipArchive` snapshots, cron-scheduled backups, and retention pruning. |
-| **`extensions/seo`** | Dynamic XML sitemaps, robots.txt management, route-level meta overrides, 301/302 redirects, and OpenGraph/Twitter Card metadata. |
-| **`extensions/performance`** | Full-page micro-caching with CSRF/CSP nonce placeholder restoration, Chromium Speculation Rules prerendering, and Core Web Vitals RUM telemetry. |
-| **`extensions/feed`** | Syndication engine for RSS 2.0 and JSON Feed 1.1 feeds, paired with automated 1200x630 vector SVG & WebP social card generation. |
-| **`extensions/askbox`** | Daily Campus AskBox (`ab_questions`, `ab_answers`) for anonymous community Q&A streams. |
-| **`extensions/gamification`** | Anonymous Karma, Badges & Streak engine (`gm_badges`, `gm_profiles`) and campus leaderboards. |
-| **`extensions/campusboard`** | Campus Board (`cb_listings`, `cb_responses`) for Lost & Found, Roommate calls, and Course Notes. |
-| **`extensions/socialstudio`** | 9:16 Story (`1080x1920`) and 1:1 Post (`1080x1080`) SVG/WebP social card generator (`ss_templates`, `ss_exports`). |
-| **`extensions/versus`** | Campus Duel ("A vs B") interactive voting module (`vs_duels`, `vs_votes`). |
+| **`confession`** | Anonymous or member confessions, category filters, emotion reactions, and threaded comments |
+| **`aimoderation`** | Multi-provider spam, toxicity, and hate-speech screening (Gemini, Claude, OpenAI, DeepSeek, Groq) |
+| **`wordfilter`** | Keyword profanity filtering, asterisk masking, and quarantine queue routing |
+| **`poll`** | Campus pulse polls, opinion surveys, and inline confession voting |
+| **`ship`** | Campus matchmaking board with real-time compatibility voting and commentary |
+| **`versus`** | Interactive Campus Duel ("A vs B") voting battles (`vs_duels`, `vs_votes`) |
+| **`askbox`** | Daily Campus AskBox (`ab_questions`, `ab_answers`) for anonymous community Q&amp;A |
+| **`campusboard`** | Campus Board (`cb_listings`, `cb_responses`) for Lost &amp; Found, Roommates, and Course Notes |
+| **`gamification`** | Anonymous karma, badges, streaks (`gm_badges`, `gm_profiles`), and campus leaderboards |
+| **`socialstudio`** | 9:16 Story (`1080×1920`) and 1:1 Post (`1080×1080`) SVG/WebP social card generator |
+| **`pagebuilder`** | Drag-and-drop layout composer for landing pages, sidebars, and slot placements |
+| **`franchise`** | Multi-campus franchise network with isolated subdomains (`*.localhost`) and per-campus admins |
+| **`auth`** | Membership portal, encrypted credentials, session security, and registration toggles |
+| **`two-factor`** | RFC 6238 TOTP 2FA with Sodium-encrypted secrets, replay protection, and Argon2id recovery codes |
+| **`announcement`** | Campus alerts, activity calendars, urgent broadcasts, and administrative notices |
+| **`report`** | Community flagging workflow, moderation queues, and GDPR/privacy content appeals |
+| **`media`** | Centralized media library with EXIF/GPS stripping and background image variants |
+| **`notification`** | In-app notification center with ETag-aware unread polling, mute rules, and broadcasts |
+| **`backup`** | Sodium-encrypted ORM NDJSON + manifest `ZipArchive` snapshots and scheduled retention pruning |
+| **`seo`** | Dynamic XML sitemaps, `robots.txt`, route meta overrides, redirects, and OpenGraph/Twitter Cards |
+| **`performance`** | Full-page micro-caching with CSRF/CSP nonce restoration, Speculation Rules, and Core Web Vitals RUM |
+| **`feed`** | RSS 2.0 &amp; JSON Feed 1.1 syndication paired with automated `1200×630` vector SVG/WebP social cards |
 
 ---
 
-## ✨ Key Platform Features
+## Key Platform Features
 
-### 🗣️ Anonymous Confessions & Community Stream
-- **Freedom of Expression**: Users can submit confessions completely anonymously or optionally with verified member accounts.
-- **Categories & Hashtags**: Organized thematic streams including romance, coursework, dorm life, campus rumors, and exams.
-- **Emotion Reactions & Comments**: Instant emotional feedback (like, surprise, love, sad) with healthy threaded discussions.
-- **Trending & Highlights**: Automated algorithms surfacing the most engaging campus stories to the top of the feed.
-
-### ⚡ Interactive Story Stage
-- Dynamic story carousel positioned at the top of the page inspired by modern social media apps.
-- Allows students to swipe through the day's most talked-about confessions in a fast, visual format.
-
-### 📊 Campus Polls & Pulse Voting
-- Regular surveys and opinion polls driving student engagement on hot campus topics.
-- Inline poll questions embedded directly inside confessions, with instant sidebar voting.
-
-### 💘 Campus Matchmaking (Ship Board)
-- Dedicated interactive area for pairing and celebrating popular campus duos and friendships.
-- Live community compatibility scoring with voting percentages and friendly commentary.
-
-### 🤖 Intelligent AI Moderation & Security Shield
-- **Multi-AI Provider Pipeline**: Automatic pre-publication inspection supporting Gemini, Claude, OpenAI, DeepSeek, and Groq.
-- **Profanity & Abuse Protection**: Real-time filtering that masks offensive words and holds suspect content for review.
-- **Community Flagging**: One-click user reporting that dispatches flagged entries directly to the moderation queue.
-- **GDPR / Privacy Appeal Workflow**: Transparent appeal tracking portal for content removal requests and compliance.
-
-### 🎨 4-Tab Appearance & Theme Customizer
-- **4 Surface Modes**: Light, Dark, Midnight, and Ocean.
-- **5 Accent Colors**: Crimson, Blue, Emerald, Cyan, and Amber.
-- **Typography Engine**: Modern dynamic font (`Outfit`) or organic handwriting style (`Caveat`).
-- **Flexible Navigation**: Top header bar or collapsible left sidebar; single, double, or triple-column content flows.
-
-### 🏛️ Multi-Campus Franchise Network
-- Host multiple university or faculty portals from a single unified installation using dedicated subdomains (`*.localhost`).
-- Full data isolation: each campus maintains its own confession stream, moderation team, and student community.
-
-### 🛠️ Visual PageBuilder & Administration
-- Reorder and toggle layout blocks, sidebars, and dynamic widgets visually without modifying templates.
-- Comprehensive administrative control over users, role permissions, broadcast announcements, and audit logs.
-
-### 🌍 Bilingual Engine (EN / TR)
-- Native bilingual support with 100% translation key parity across English and Turkish locales.
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>Community &amp; Interactive Engagement</h3>
+      <ul>
+        <li>Anonymous or verified confessions with categories, hashtags, emotion reactions, and threaded discussions</li>
+        <li>Top-of-feed interactive <strong>Story Stage</strong> carousel for trending campus stories</li>
+        <li>Inline &amp; sidebar <strong>Campus Polls</strong>, <strong>Ship Board</strong> matchmaking, <strong>AskBox</strong>, and <strong>Versus Duels</strong></li>
+      </ul>
+    </td>
+    <td width="50%" valign="top">
+      <h3>AI Moderation, 2FA &amp; Compliance</h3>
+      <ul>
+        <li>Pre-publication moderation pipeline supporting Gemini, Claude, OpenAI, DeepSeek, and Groq</li>
+        <li>Real-time profanity masking, quarantine queues, and one-click community flagging</li>
+        <li>Transparent privacy appeal tracking, RBAC authorization, and strict CSP with zero inline scripts</li>
+      </ul>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>4-Tab Theme Customizer &amp; PageBuilder</h3>
+      <ul>
+        <li>4 surface modes (Light, Dark, Midnight, Ocean) × 5 accent colors (Crimson, Blue, Emerald, Cyan, Amber)</li>
+        <li>Dynamic typography switching (<code>Outfit</code> or <code>Caveat</code>) and flexible 1/2/3-column layouts</li>
+        <li>Visual drag-and-drop PageBuilder for sidebars, slots, and widgets without editing templates</li>
+      </ul>
+    </td>
+    <td width="50%" valign="top">
+      <h3>Multi-Campus Franchise &amp; Bilingual UI</h3>
+      <ul>
+        <li>Run isolated university or faculty portals under dedicated subdomains from one codebase</li>
+        <li>Dedicated confession streams, moderators, and settings per campus</li>
+        <li>Native <strong>English (`en`)</strong> and <strong>Turkish (`tr`)</strong> localization with 100% key parity</li>
+      </ul>
+    </td>
+  </tr>
+</table>
 
 ---
 
-## 📋 Technology Stack & Prerequisites
+## Technology Stack
 
-- **Language Runtime**: PHP 8.4+ or PHP 8.5 (CLI & PHP-FPM)
-- **Primary Database**: MariaDB 11.4+ (MySQL-compatible relational database)
-- **Cache & Session Store**: Redis 7.4+ (Caching, session persistence, distributed rate limiting)
-- **Web Server**: Nginx 1.27+ (Reverse Proxy & HTTP/2)
-- **Template Engine**: Twig 3.14+ / 3.30+ (Strict CSP, zero inline scripts/styles)
-- **Quality Gates**: PHPUnit 12.5 (223 tests, 894k+ assertions), PHPStan Level Max (Level 8)
+- **Runtime &amp; Web:** PHP 8.4+ / 8.5 (CLI &amp; PHP-FPM) · Nginx 1.27+ · Twig 3.14+ / 3.30+ (strict CSP)
+- **Data &amp; Cache:** MariaDB 11.4+ · Redis 7.4+ (caching, sessions, distributed rate limiting, queues)
+- **Quality Gates:** PHPUnit 12.5 (**233 tests, 917k+ assertions**) · PHPStan **Level Max** (0 errors) · PER-CS 2.0
 
 ---
 
-## 🚀 Quick Start
-
-### 1. Clone Repository & Setup Environment
+## Quick Start
 
 ```bash
 git clone https://github.com/randombirdeveloper/itirof.git
 cd itirof
 cp .env.example .env
-```
-
-### 2. Start Docker Containers
-
-```bash
 docker compose up -d --build
 ```
 
-### 3. Access Application Endpoints
+### Default Endpoints
 
-Once containers are healthy, open your browser to the following URLs:
+| Destination | English Route | Turkish Route |
+| :--- | :--- | :--- |
+| **Install Wizard** | `http://localhost:8081/en/install` | `http://localhost:8081/tr/kurulum` |
+| **Home / Feed** | `http://localhost:8081/en/confessions` | `http://localhost:8081/tr/itiraflar` |
+| **Submit Confession** | `http://localhost:8081/en/submit-confession` | `http://localhost:8081/tr/itiraf-yaz` |
+| **Ship Board** | `http://localhost:8081/en/ship` | `http://localhost:8081/tr/ship` |
+| **Appeals &amp; Privacy** | `http://localhost:8081/en/content-appeal` | `http://localhost:8081/tr/itiraz-basvurusu` |
+| **Admin Sign-In** | `http://localhost:8081/en/admin/sign-in` | `http://localhost:8081/tr/yonetim/oturum-ac` |
+| **Admin Dashboard** | `http://localhost:8081/en/admin` | `http://localhost:8081/tr/yonetim` |
 
-| Destination | English Route | Turkish Route | Description |
-| :--- | :--- | :--- | :--- |
-| **Install Wizard** | [http://localhost:8081/en/install](http://localhost:8081/en/install) | [http://localhost:8081/tr/kurulum](http://localhost:8081/tr/kurulum) | 5-step Default-Theme setup wizard (env, theme customizer, admin, plugins, entity tables & seeding) |
-| **Home / Feed** | [http://localhost:8081/en/confessions](http://localhost:8081/en/confessions) | [http://localhost:8081/tr/itiraflar](http://localhost:8081/tr/itiraflar) | Campus homepage, story stage, and confession stream |
-| **Submit Post** | [http://localhost:8081/en/submit-confession](http://localhost:8081/en/submit-confession) | [http://localhost:8081/tr/itiraf-yaz](http://localhost:8081/tr/itiraf-yaz) | New confession creation with category selection |
-| **Ship Board** | [http://localhost:8081/en/ship](http://localhost:8081/en/ship) | [http://localhost:8081/tr/ship](http://localhost:8081/tr/ship) | Campus matchmaking and compatibility voting |
-| **Appeals & Privacy** | [http://localhost:8081/en/content-appeal](http://localhost:8081/en/content-appeal) | [http://localhost:8081/tr/itiraz-basvurusu](http://localhost:8081/tr/itiraz-basvurusu) | Content removal requests and appeal tracking |
-| **Admin Login** | [http://localhost:8081/en/admin/sign-in](http://localhost:8081/en/admin/sign-in) | [http://localhost:8081/tr/yonetim/oturum-ac](http://localhost:8081/tr/yonetim/oturum-ac) | Secure administrative authentication wall |
-| **Admin Dashboard** | [http://localhost:8081/en/admin](http://localhost:8081/en/admin) | [http://localhost:8081/tr/yonetim](http://localhost:8081/tr/yonetim) | System metrics, extension toggles, and settings |
-| **Site Settings** | [http://localhost:8081/en/admin/settings](http://localhost:8081/en/admin/settings) | [http://localhost:8081/tr/yonetim/ayarlar](http://localhost:8081/tr/yonetim/ayarlar) | System branding, logo text, theme preferences, multi-language toggles, and demo mode safeguard |
-
-> **🔐 Default Administrator Credentials:**
-> - **Username**: `admin` (or `admin@example.com`)
-> - **Password**: `admin`
+> [!TIP]
+> **Default local dev admin credentials:** Username `admin` (or `admin@example.com`) · Password `admin` — change immediately in non-local environments.
 
 ---
 
-## 🛠️ Developer Tooling & Automation
-
-Standard developer commands for quality assurance, static analysis, and code styling:
+## Developer Tooling and Automation
 
 ```bash
-composer run test          # Execute PHPUnit test suite (156 tests, 681k+ assertions)
-composer run analyse       # Run PHPStan static analysis (Level Max)
-composer run style         # Check coding style compliance (PER-CS2.0)
-composer run style:fix     # Automatically fix coding style violations
-php bin/console queue:work # Process queued jobs across default/moderation/notifications/media/backup
-php bin/console schedule:run # Execute due cron-scheduled platform and extension tasks
-php bin/console optimize   # Pre-compile realpath, SRI digest, i18n, component manifest, Twig, and route caches
+composer run test            # Execute PHPUnit test suite (233 tests, 917k+ assertions)
+composer run analyse         # Run PHPStan static analysis (Level Max)
+composer run style           # Check PER-CS 2.0 coding style compliance
+composer run style:fix       # Auto-fix coding style violations
+php bin/console queue:work   # Process async queues (default, moderation, notifications, media, backup)
+php bin/console schedule:run # Execute due cron-scheduled tasks
+php bin/console optimize     # Pre-compile realpath, SRI, i18n, component, Twig, and route caches
 ```
 
----
-
-## 📁 Directory Structure
+<details>
+  <summary><strong>Directory Structure</strong></summary>
 
 ```text
-├── app/
-│   ├── Kernel/            # Service container, provider registration, bootstrap
-│   ├── Http/              # PSR-7 / PSR-15 router, middleware pipeline, responders
-│   ├── Controllers/       # Core and administrative HTTP controllers
-│   ├── Database/          # Fluent ORM, QueryBuilder, and SchemaBuilder
-│   ├── Entities/          # Domain entities and core data models
-│   ├── Services/          # Authentication, theme preferences, support services
-│   ├── Security/          # RBAC authorization engine, CSP, security policies
-│   ├── View/              # Twig engine adapter and ui_* component library
-│   ├── I18n/              # Bilingual (EN/TR) translation resolver
-│   ├── Queue/             # Asynchronous job queue drivers (DatabaseQueue, RedisQueue, SyncQueue, QueueWorker)
-│   ├── Scheduling/        # Pure-PHP 5-field cron evaluator and task scheduler
-│   └── Assets/            # Asset pipeline and scope manager
-├── config/                # Modular configuration files
-├── database/              # Schema definitions, seeders, and migration scripts
-├── docs/                  # Architecture, security, Docker, and memory indexes
-├── extensions/            # 16 pluggable domain & platform extensions (confession, poll, ship, media, notification, two-factor, backup, etc.)
-├── public/                # Document root (index.php, compiled assets, static files)
-├── resources/             # Language dictionaries (resources/lang/{en,tr}) and views
-├── storage/               # Application cache, logs, and user upload directory
-├── tests/                 # Comprehensive PHPUnit test suites
-└── themes/
-    ├── default/           # 4-tab customizer modern community theme
-    ├── admin-default/     # Clean administration theme
-    └── admin-ocean/       # Ocean-variant administrative interface
+├── app/                     # Micro-kernel, PSR-7/15 HTTP, ORM, RBAC, Twig adapter, Queue & Scheduler
+├── config/                  # Modular configuration files
+├── database/                # Schema definitions, migrations, and seeders
+├── docs/                    # Architecture, security, extensions, PageBuilder, multisite & Docker guides
+├── extensions/              # 22 pluggable domain & platform extensions
+├── public/                  # Document root (index.php, compiled assets, static files)
+├── resources/               # EN/TR language dictionaries and views
+├── storage/                 # Cache, logs, and uploads
+├── tests/                   # PHPUnit test suites
+└── themes/                  # default, admin-default, and admin-ocean Twig themes
 ```
 
+</details>
+
 ---
 
-## 📚 Technical Documentation Index
+## Documentation
 
-Comprehensive guides for architecture, security standards, extension development, and deployment:
-
-| Document | Scope & Contents |
+| Document | Scope |
 | :--- | :--- |
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Layered MVC architecture, core isolation, and HTTP request lifecycle |
-| [`docs/SECURITY.md`](docs/SECURITY.md) | Security protocols, CSP headers, RBAC, session management, and moderation audits |
-| [`docs/EXTENSIONS.md`](docs/EXTENSIONS.md) | Modular extension, theme, and hook development handbook |
-| [`docs/PAGEBUILDER.md`](docs/PAGEBUILDER.md) | Drag-and-drop slot architecture and component library specification |
-| [`docs/MULTISITE.md`](docs/MULTISITE.md) | Multi-campus franchise architecture and multi-tenant isolation principles |
-| [`docs/DOCKER.md`](docs/DOCKER.md) | Container orchestration, performance tuning, and production deployment |
-| [`CHANGELOG.md`](CHANGELOG.md) | Detailed version release notes and migration history |
+| [`docs/SECURITY.md`](docs/SECURITY.md) | CSP headers, RBAC, session security, and moderation audit trails |
+| [`docs/EXTENSIONS.md`](docs/EXTENSIONS.md) | Extension, theme, and hook development handbook |
+| [`docs/PAGEBUILDER.md`](docs/PAGEBUILDER.md) | Drag-and-drop slot architecture and UI component library |
+| [`docs/MULTISITE.md`](docs/MULTISITE.md) | Multi-campus franchise isolation and subdomain routing |
+| [`docs/DOCKER.md`](docs/DOCKER.md) | Container orchestration, tuning, and production deployment |
+| [`CHANGELOG.md`](CHANGELOG.md) | Release notes and migration history |
 
 ---
 
-## 🔒 Security Disclosure
+## License
 
-If you identify a security vulnerability within Campus Confessions, please practice coordinated responsible disclosure by contacting the project maintainers directly. Security reports are reviewed promptly and remediated with immediate patch releases.
-
----
-
-## 📄 License
-
-This project is open-source software licensed under the [MIT License](LICENSE).
+Released under the [MIT License](LICENSE).
